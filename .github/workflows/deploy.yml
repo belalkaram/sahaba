@@ -85,8 +85,11 @@ jobs:
       - name: Prepare Standalone Bundle
         working-directory: apps/web
         run: |
-          cp -r .next/static .next/standalone/.next/static
-          cp -r public .next/standalone/public
+          APP_DIR=$(dirname "$(find .next/standalone -name "server.js" -type f | head -n 1)")
+          echo "Standalone server.js directory: $APP_DIR"
+          mkdir -p "$APP_DIR/.next"
+          cp -r .next/static "$APP_DIR/.next/static"
+          cp -r public "$APP_DIR/public"
 
       - name: Deploy Web to Server
         uses: easingthemes/ssh-deploy@main
@@ -102,8 +105,9 @@ jobs:
           SCRIPT_AFTER: |
             chown -R www:www /www/wwwroot/sahabaplatform.com 2>/dev/null || true
             chmod -R 755 /www/wwwroot/sahabaplatform.com 2>/dev/null || true
-            if command -v pm2 >/dev/null 2>&1; then
-              cd /www/wwwroot/sahabaplatform.com
-              pm2 reload sahaba-web || PORT=3000 pm2 start server.js --name sahaba-web
+            SERVER_JS=$(find /www/wwwroot/sahabaplatform.com -maxdepth 3 -name "server.js" -type f | head -n 1)
+            if command -v pm2 >/dev/null 2>&1 && [ -n "$SERVER_JS" ]; then
+              cd "$(dirname "$SERVER_JS")"
+              pm2 reload sahaba-web || PORT=3000 pm2 start "$SERVER_JS" --name sahaba-web
               pm2 save || true
             fi
