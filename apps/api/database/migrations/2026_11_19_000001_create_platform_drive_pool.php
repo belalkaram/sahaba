@@ -54,7 +54,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('account_id')->references('id')->on('platform_drive_accounts')->cascadeOnDelete();
-            $table->index(['account_id', 'released_at', 'expires_at']);
+            $table->index(['account_id', 'released_at', 'expires_at'], 'pdr_account_released_expires_idx');
         });
     }
 
