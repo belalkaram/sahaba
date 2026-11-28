@@ -87,9 +87,15 @@ jobs:
         run: |
           APP_DIR=$(dirname "$(find .next/standalone -name "server.js" -type f | head -n 1)")
           echo "Standalone server.js directory: $APP_DIR"
-          mkdir -p "$APP_DIR/.next"
-          cp -r .next/static "$APP_DIR/.next/static"
-          cp -r public "$APP_DIR/public"
+          rm -rf dist-standalone
+          mkdir -p dist-standalone/.next
+          cp -a "$APP_DIR/." dist-standalone/
+          if [ "$APP_DIR" != ".next/standalone" ] && [ -d ".next/standalone/node_modules" ]; then
+            mkdir -p dist-standalone/node_modules
+            cp -rn .next/standalone/node_modules/. dist-standalone/node_modules/ || true
+          fi
+          cp -r .next/static dist-standalone/.next/static
+          cp -r public dist-standalone/public
 
       - name: Deploy Web to Server
         uses: easingthemes/ssh-deploy@main
@@ -98,16 +104,15 @@ jobs:
           REMOTE_HOST: 109.123.241.192
           REMOTE_USER: ${{ secrets.SSH_USER || 'root' }}
           REMOTE_PORT: 22
-          SOURCE: "apps/web/.next/standalone/"
+          SOURCE: "apps/web/dist-standalone/"
           TARGET: "/www/wwwroot/sahabaplatform.com"
           EXCLUDE: ".user.ini, /.well-known/, .env, .env.local"
           ARGS: "-rlgoDzvc -i --delete --exclude=.user.ini --exclude=.well-known --exclude=.env --exclude=.env.local --chown=www:www"
           SCRIPT_AFTER: |
             chown -R www:www /www/wwwroot/sahabaplatform.com 2>/dev/null || true
             chmod -R 755 /www/wwwroot/sahabaplatform.com 2>/dev/null || true
-            SERVER_JS=$(find /www/wwwroot/sahabaplatform.com -maxdepth 3 -name "server.js" -type f | head -n 1)
-            if command -v pm2 >/dev/null 2>&1 && [ -n "$SERVER_JS" ]; then
-              cd "$(dirname "$SERVER_JS")"
-              pm2 reload sahaba-web || PORT=3000 pm2 start "$SERVER_JS" --name sahaba-web
+            if command -v pm2 >/dev/null 2>&1; then
+              cd /www/wwwroot/sahabaplatform.com
+              pm2 reload sahaba-web || PORT=3000 pm2 start server.js --name sahaba-web
               pm2 save || true
             fi
