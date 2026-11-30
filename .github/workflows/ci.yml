@@ -1,4 +1,4 @@
-﻿name: CI / CD
+name: CI / CD
 
 on:
   push:
@@ -13,17 +13,17 @@ env:
 jobs:
   # ── 1. Backend CI ────────────────────────────────────────────────────────────
   backend:
-    name: Backend CI (PHP 8.3 + PHPUnit)
+    name: Backend CI (PHP 8.4 + PHPUnit)
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup PHP 8.3
+      - name: Setup PHP 8.4
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_sqlite, sqlite3
           coverage: none
           tools: composer:v2
@@ -83,10 +83,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup PHP 8.3
+      - name: Setup PHP 8.4
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_pgsql, pgsql, pdo_sqlite, sqlite3
           coverage: none
           tools: composer:v2
@@ -153,10 +153,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup PHP 8.3
+      - name: Setup PHP 8.4
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_sqlite, sqlite3
 
       - name: Setup Node.js 22

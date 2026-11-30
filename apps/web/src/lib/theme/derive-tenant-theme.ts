@@ -107,7 +107,8 @@ function enforceAA(
 ): string {
   const bgLum = relativeLuminance(bgHex);
   const needDarker = bgLum > 0.179; // text goes darker on light backgrounds
-  let { l, c, h } = textOklch;
+  const { c, h } = textOklch;
+  let { l } = textOklch;
   for (let i = 0; i < 20; i++) {
     const hex = oklchToHex({ l, c, h });
     if (contrastRatio(hex, bgHex) >= threshold) return hex;
