@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Process] - 2026-11-30 — Branch + Pull Request workflow
+
+- `main` is production (every push deploys). Each developer works on their own branch (`belal`, `abdallah`) and reaches `main` only through a reviewed Pull Request with green CI.
+- Guide: docs/project-management/git-workflow.md; rule added to AGENTS.md §10 and README.
+
 ## [Added] - 2026-11-24 — Each academy sets how students pay it (PAY-SET-1, OD-34)
 
 - New per-academy setting (tenant_settings key payment_settings): accepted methods (bank_transfer, instapay, cash), bank name, account holder, IBAN, InstaPay address, instructions.
