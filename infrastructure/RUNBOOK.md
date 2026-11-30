@@ -305,6 +305,18 @@ docker compose -f infrastructure/docker-compose.yml restart worker
 
 ---
 
+### Incident 2026-11-30 — page without CSS, 500 on `/_next/static/*`
+
+**Symptom:** the live site renders without styles; the browser console shows `500` for `/_next/static/chunks/*.css|js` and `ChunkLoadError`.
+
+**Cause:** the web deploy (`.github/workflows/deploy.yml`, job `deploy-web`) rsyncs the new build over `/www/wwwroot/sahabaplatform.com` with `--delete`, then is supposed to restart the Next.js process. The restart ran only `if command -v pm2`; on the server `pm2` was not on the PATH of the non-interactive SSH shell, so the step was skipped **silently** and the deploy still showed green. The old process kept serving HTML for the old build, whose chunk files rsync had just deleted.
+
+**Immediate fix:** restart the web app on the server (aaPanel → Website → Node project → Restart, or `pm2 restart sahaba-web`). Hard-refresh the browser.
+
+**Prevention (in the workflow now):**
+- The restart step looks for `pm2` in the usual server paths and **fails the deploy** if it cannot restart the app.
+- A final step, *Verify the live site serves this build*, checks that the live site serves the new build id and that every CSS/JS file the home page references answers `200`; otherwise the deploy turns red.
+
 ## 7. Rollback Procedure
 
 ```bash

@@ -95,8 +95,40 @@ jobs:
           SCRIPT_AFTER: |
             chown -R www:www /www/wwwroot/sahabaplatform.com 2>/dev/null || true
             chmod -R 755 /www/wwwroot/sahabaplatform.com 2>/dev/null || true
-            if command -v pm2 >/dev/null 2>&1; then
-              cd /www/wwwroot/sahabaplatform.com
-              pm2 reload sahaba-web || PORT=3000 pm2 start npm --name sahaba-web -- start
-              pm2 save || true
+            # The running Next.js server must be restarted after every sync: it keeps the old
+            # build in memory, and rsync --delete removed that build's chunks, so the live HTML
+            # pointed at missing files (500 on /_next/static/*, page without CSS). Never skip silently.
+            set -e
+            export PATH="$PATH:/usr/local/bin:/usr/bin:$HOME/.npm-global/bin"
+            for d in /www/server/nodejs/*/bin /root/.nvm/versions/node/*/bin; do [ -d "$d" ] && export PATH="$PATH:$d"; done
+            if ! command -v pm2 >/dev/null 2>&1; then
+              echo "::error::pm2 not found on the server; the web app was NOT restarted"
+              exit 1
             fi
+            cd /www/wwwroot/sahabaplatform.com
+            if pm2 describe sahaba-web >/dev/null 2>&1; then
+              pm2 restart sahaba-web --update-env
+            else
+              PORT=3000 pm2 start npm --name sahaba-web -- start
+            fi
+            pm2 save || true
+
+      - name: Verify the live site serves this build
+        # Fails the deploy (red) if the server still runs an old build: the new build id's
+        # manifest and every CSS/JS file the home page references must answer 200.
+        working-directory: apps/web
+        run: |
+          BUILD_ID=$(cat .next/BUILD_ID)
+          code=000
+          for i in $(seq 1 12); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://sahabaplatform.com/_next/static/$BUILD_ID/_ssgManifest.js")
+            [ "$code" = "200" ] && break
+            echo "waiting for the new build ($code)"; sleep 10
+          done
+          [ "$code" = "200" ] || { echo "::error::Live site is not serving build $BUILD_ID"; exit 1; }
+          bad=0
+          for p in $(curl -s https://sahabaplatform.com/ | grep -oE '/_next/static/[^"]+[.](css|js)' | sort -u); do
+            c=$(curl -s -o /dev/null -w '%{http_code}' "https://sahabaplatform.com$p")
+            [ "$c" = "200" ] || { echo "::error::$p -> $c"; bad=1; }
+          done
+          exit $bad

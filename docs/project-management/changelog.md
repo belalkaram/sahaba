@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Fixed] - 2026-11-30 — Web deploy always restarts the app and verifies the live build (DEPLOY-1)
+
+- Incident: after the MOB-1 deploy the live site lost its CSS (500 on `/_next/static/*`). The deploy synced the new build but skipped the Next.js restart because `pm2` was not on the SSH shell PATH, and the step was silent.
+- `deploy-web` now finds `pm2` in the known server paths, restarts `sahaba-web`, and fails the job if it cannot. A new step verifies the live site serves the new BUILD_ID and that all home-page CSS/JS answer 200.
+- Runbook: infrastructure/RUNBOOK.md (incident 2026-11-30). Root `deploy.yaml` kept identical to the workflow.
+
 ## [Changed] - 2026-11-30 — Mobile polish: smooth navigation, theme switch and page entry (MOB-1)
 
 - Landing header (mobile): the menu opens/closes with a height + fade animation (always mounted, grid-rows transition, links staggered), the menu icon morphs to X, Escape or a tap outside closes it. Hide-on-scroll uses direction hysteresis and a 500ms ease-out, so it no longer flickers on small scrolls.
