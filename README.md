@@ -8,8 +8,8 @@ Multi-tenant LMS and education-management platform (Laravel API + Next.js web) f
 
 1. Read `AGENTS.md` and `CLAUDE.md`.
 2. The project is in the **Recovery Program**: rules in `prompts/recovery/02-OPERATING-RULES.md`, decisions in `prompts/recovery/01-DECISIONS.md`, status in `prompts/recovery/03-PROGRESS-TRACKER.md`.
-4. Git: `main` is production and deploys on every push. Work on your own branch (`belal`, `abdallah`) and reach `main` only by Pull Request — see `docs/project-management/git-workflow.md`.
 3. Evidence per phase: `docs/recovery-reports/`. Specification: `docs/master/MASTER-SPECIFICATION.md`.
+4. Git: `main` is production and deploys on every push. Work on your own branch (`belal`, `abdallah`) and reach `main` only by Pull Request — see `docs/project-management/git-workflow.md`.
 
 ### Running locally
 
