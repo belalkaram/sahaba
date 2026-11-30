@@ -33,6 +33,8 @@ export function PublicHeader() {
     if (!header) return;
 
     let lastY = window.scrollY;
+    let travel = 0; // distance scrolled in the current direction (hysteresis: no flicker on tiny moves)
+    let hidden = false;
     let frame = 0;
 
     const update = () => {
@@ -43,8 +45,16 @@ export function PublicHeader() {
         progressRef.current.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
       }
       // Give the page back its full height while reading down; bring the header back on the way up.
-      const hide = !openRef.current && y > 180 && y > lastY + 4;
-      header.style.transform = hide ? 'translateY(calc(-100% - 12px))' : 'translateY(0)';
+      const delta = y - lastY;
+      travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
+      let next = hidden;
+      if (openRef.current || y < 120) next = false;
+      else if (travel > 24) next = true;
+      else if (travel < -16) next = false;
+      if (next !== hidden) {
+        hidden = next;
+        header.style.transform = hidden ? 'translateY(calc(-100% - 16px))' : 'translateY(0)';
+      }
       lastY = y;
     };
 
@@ -62,9 +72,18 @@ export function PublicHeader() {
     };
   }, []);
 
-  // Opening the menu must never leave the header off-screen.
+  // Opening the menu must never leave the header off-screen; Escape or a tap outside closes it.
   useEffect(() => {
-    if (open && headerRef.current) headerRef.current.style.transform = 'translateY(0)';
+    if (!open) return;
+    if (headerRef.current) headerRef.current.style.transform = 'translateY(0)';
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onDown = (e: PointerEvent) => !headerRef.current?.contains(e.target as Node) && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
   }, [open]);
 
   return (
@@ -72,14 +91,14 @@ export function PublicHeader() {
       ref={headerRef}
       className={cn(
         'sticky top-3 z-40 mx-3 sm:mx-6',
-        'transition-[transform,box-shadow] duration-300 will-change-transform motion-reduce:transition-none',
+        'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none',
       )}
     >
       {/* Floating glass pill (Emerald Glass): same glass, border and shadow as the app sidebar. */}
       <div
         className={cn(
-          'chrome-surface relative mx-auto max-w-[var(--content-max)] overflow-hidden border border-[var(--glass-border)] shadow-[var(--glass-shadow)] transition-[border-radius] duration-300',
-          open ? 'rounded-xl' : 'rounded-full',
+          'chrome-surface relative mx-auto max-w-[var(--content-max)] overflow-hidden border border-[var(--glass-border)] shadow-[var(--glass-shadow)] transition-[border-radius] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          open ? 'rounded-[28px]' : 'rounded-[32px]',
         )}
       >
       <span ref={progressRef} aria-hidden className="absolute inset-x-6 bottom-0 h-0.5 origin-right scale-x-0 rounded-full bg-primary" />
@@ -117,30 +136,56 @@ export function PublicHeader() {
             className="grid h-10 w-10 place-items-center rounded-full text-fg-muted hover:bg-surface-muted xl:hidden"
             aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'}
             aria-expanded={open}
+            aria-controls="public-mobile-menu"
           >
-            {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
+            <span className="relative grid h-5 w-5 place-items-center">
+              <Menu size={20} aria-hidden className={cn('absolute transition-[opacity,transform] duration-300', open ? 'rotate-90 scale-50 opacity-0' : 'opacity-100')} />
+              <X size={20} aria-hidden className={cn('absolute transition-[opacity,transform] duration-300', open ? 'opacity-100' : '-rotate-90 scale-50 opacity-0')} />
+            </span>
           </button>
         </div>
       </div>
-      {open && (
-        <div className="border-t border-border px-4 pb-4 pt-2 xl:hidden">
-          <nav className="grid gap-1" aria-label="روابط الموقع">
-            {NAV.map((item) => (
-              <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className="rounded-md px-3 py-3 text-base font-medium text-fg hover:bg-surface-muted">
-                {item.label}
+      {/* Mobile menu: always mounted, height animates via grid rows (0fr -> 1fr), links fade in one after another. */}
+      <div
+        id="public-mobile-menu"
+        inert={!open}
+        className={cn(
+          'grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none xl:hidden',
+          open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+        )}
+      >
+        <div className="overflow-hidden">
+          <div className="border-t border-border-subtle px-4 pb-4 pt-2">
+            <nav className="grid gap-1" aria-label="روابط الموقع">
+              {NAV.map((item, i) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  style={{ transitionDelay: open ? `${80 + i * 35}ms` : '0ms' }}
+                  className={cn(
+                    'rounded-md px-3 py-3 text-base font-medium text-fg transition-[opacity,transform] duration-300 hover:bg-surface-muted motion-reduce:transition-none',
+                    open ? 'translate-y-0 opacity-100' : '-translate-y-1.5 opacity-0',
+                  )}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <div
+              style={{ transitionDelay: open ? `${80 + NAV.length * 35}ms` : '0ms' }}
+              className={cn('mt-3 grid grid-cols-2 gap-2 transition-opacity duration-300', open ? 'opacity-100' : 'opacity-0')}
+            >
+              <Link href="/login" onClick={() => setOpen(false)} className={buttonClasses('secondary', 'lg')}>
+                تسجيل الدخول
               </Link>
-            ))}
-          </nav>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Link href="/login" className={buttonClasses('secondary', 'lg')}>
-              تسجيل الدخول
-            </Link>
-            <Link href="/register-school" className={buttonClasses('primary', 'lg')}>
-              سجّل أكاديميتك
-            </Link>
+              <Link href="/register-school" onClick={() => setOpen(false)} className={buttonClasses('primary', 'lg')}>
+                سجّل أكاديميتك
+              </Link>
+            </div>
           </div>
         </div>
-      )}
+      </div>
       </div>
     </header>
   );
@@ -150,8 +195,8 @@ export function PublicFooter() {
   return (
     <footer className="border-t border-border bg-surface">
       <div className="sadu w-full opacity-70" aria-hidden />
-      <div className="mx-auto grid max-w-[var(--content-max)] gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_repeat(4,1fr)]">
-        <div className="space-y-3">
+      <div className="mx-auto grid max-w-[var(--content-max)] grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_repeat(4,1fr)]">
+        <div className="col-span-2 space-y-3 md:col-span-1">
           <BrandLockup size={40} />
           <p className="max-w-sm text-sm leading-relaxed text-fg-muted">{BRAND.descriptionAr}</p>
         </div>
@@ -192,7 +237,7 @@ export function PublicPage({ children }: { children: React.ReactNode }) {
     <div className="relative isolate flex min-h-screen flex-col">
       <div className="ambient" aria-hidden><i /><i /><i /></div>
       <PublicHeader />
-      <main className="flex-1">{children}</main>
+      <main className="page-enter flex-1">{children}</main>
       <PublicFooter />
     </div>
   );

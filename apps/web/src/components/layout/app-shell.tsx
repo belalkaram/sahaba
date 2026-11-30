@@ -21,6 +21,7 @@ import { navIcon } from '../../config/nav-icons';
 import { BRAND } from '../../config/brand';
 import { SupportSessionBanner } from './support-session-banner';
 import { AnnouncementHost } from '../announcements/announcement-host';
+import { MobileSheet } from './mobile-sheet';
 import { ThemeSwitcher } from './theme-switcher';
 import { CommandPalette } from './command-palette';
 import { NotificationBell } from './notification-bell';
@@ -200,6 +201,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
   }, []);
 
   useEffect(() => setMoreOpen(false), [pathname]);
+  const closeMore = useCallback(() => setMoreOpen(false), []);
 
   // Rule §4: tell the user when part of the page failed to load instead of showing it as empty.
   const [partialFailure, setPartialFailure] = useState(false);
@@ -477,28 +479,32 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
         </button>
       </nav>
 
-      {/* Mobile "more" sheet */}
-      {moreOpen && (
-        <MobileSheet onClose={() => setMoreOpen(false)} title={contextName ?? BRAND.nameAr}>
-          {groups.map(({ group, items }) => (
-            <div key={group} className="mb-4">
-              <p className="mb-1.5 px-3 text-xs font-semibold text-fg-subtle">{NAV_GROUP_LABELS[group]}</p>
-              <div className="space-y-0.5">{items.map((item) => renderNavLink(item, { onClick: () => setMoreOpen(false) }))}</div>
-            </div>
-          ))}
+      {/* Mobile "more" sheet: always mounted so it opens without lag (components/layout/mobile-sheet.tsx). */}
+      <MobileSheet
+        open={moreOpen}
+        onClose={closeMore}
+        title={contextName ?? BRAND.nameAr}
+        footer={
           <button
             type="button"
             onClick={() => {
               setMoreOpen(false);
               handleLogout();
             }}
-            className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-md border border-danger/30 text-sm font-semibold text-danger hover:bg-danger-subtle"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-danger/30 text-sm font-semibold text-danger hover:bg-danger-subtle"
           >
             <LogOut size={16} aria-hidden />
             تسجيل الخروج
           </button>
-        </MobileSheet>
-      )}
+        }
+      >
+        {groups.map(({ group, items }) => (
+          <div key={group} className="mb-4">
+            <p className="mb-1.5 px-3 text-xs font-semibold text-fg-subtle">{NAV_GROUP_LABELS[group] ?? group}</p>
+            <div className="space-y-0.5">{items.map((item) => renderNavLink(item, { onClick: closeMore }))}</div>
+          </div>
+        ))}
+      </MobileSheet>
 
       <CommandPalette
         open={paletteOpen}
@@ -592,42 +598,6 @@ function UserMenu({
           </button>
         </div>
       )}
-    </div>
-  );
-}
-
-function MobileSheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  const panelRef = useRef<HTMLDivElement>(null);
-  const backdropRef = useRef<HTMLDivElement>(null);
-  useGSAP(() => {
-    if (prefersReducedMotion()) return;
-    gsap.from(backdropRef.current, { autoAlpha: 0, duration: MOTION.duration.base });
-    gsap.from(panelRef.current, { yPercent: 100, duration: 0.35, ease: MOTION.ease.out });
-  });
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div className="fixed inset-0 z-[60] md:hidden">
-      <div ref={backdropRef} className="absolute inset-0 bg-surface-overlay" onClick={onClose} aria-hidden />
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label="القائمة"
-        className="chrome-surface absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-xl border-t border-[var(--glass-border)] px-3 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-2 shadow-xl"
-      >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border-strong" aria-hidden />
-        <div className="mb-3 flex items-center justify-between px-3">
-          <span className="text-sm font-semibold text-fg">{title}</span>
-          <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-md text-fg-muted hover:bg-surface-muted" aria-label="إغلاق">
-            <X size={18} aria-hidden />
-          </button>
-        </div>
-        {children}
-      </div>
     </div>
   );
 }

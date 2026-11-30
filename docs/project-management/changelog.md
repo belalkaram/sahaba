@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Changed] - 2026-11-30 — Mobile polish: smooth navigation, theme switch and page entry (MOB-1)
+
+- Landing header (mobile): the menu opens/closes with a height + fade animation (always mounted, grid-rows transition, links staggered), the menu icon morphs to X, Escape or a tap outside closes it. Hide-on-scroll uses direction hysteresis and a 500ms ease-out, so it no longer flickers on small scrolls.
+- Landing "لكل دور تجربته": on phones the icon and title sit side by side with the description below. "ابدأ خلال يوم واحد": the three steps sit side by side (right to left) at every width.
+- Final CTA "سجّل أكاديميتك": fixed white button with dark text in both themes (dark mode made its text light on white).
+- Footer: two link columns per row on phones (المنصة | استكشف, الشركة | قانوني).
+- Theme switch: one View Transitions cross-fade (document.startViewTransition) instead of the per-element colour transition that repainted every glass layer and lagged. Falls back to an instant switch.
+- Page changes: thin top progress bar on any internal link (components/layout/route-progress.tsx) and a short fade/slide-in of public pages (.page-enter). The app shell keeps its staggered block entry.
+- App mobile menu (top-bar menu and "المزيد"): new components/layout/mobile-sheet.tsx. Always mounted (no lag on open), frosted near-opaque frame that does not scroll (the blur used to scroll away and the page showed through), title + X pinned at the top, a second "إغلاق" and logout at the bottom within thumb reach, body scroll locked, error boundary with a reload fallback.
+- Student dashboard: "دخول المحاضرة المباشرة" shows only while a lecture is live (from 15 min before start until it ends, or status in_progress; re-checked every 30s) and gets the link from GET /meetings/{id}/join (students never receive join_url in the list, so the old link was empty).
+- Student KPI cards: two per row on phones (also on /student/grades); KPI card is more compact on phones.
+- Checked: tsc, ESLint (no new errors), in the browser at 375px: landing menu, steps, role cards, CTA, footer, theme switch, student KPIs, live button hidden with no live lecture, "المزيد" sheet scroll/blur/close. Not checked: the join button during a real live lecture.
+
 ## [Process] - 2026-11-30 — Branch + Pull Request workflow
 
 - `main` is production (every push deploys). Each developer works on their own branch (`belal`, `abdallah`) and reaches `main` only through a reviewed Pull Request with green CI.

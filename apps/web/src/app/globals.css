@@ -392,17 +392,20 @@ html.motion-ready [data-hero-visual] {
  * Motion
  * ------------------------------------------------------------------------- */
 
-/* Applied for ~250ms only while switching theme (never a permanent transition). */
-.theme-transition,
-.theme-transition *,
-.theme-transition *::before,
-.theme-transition *::after {
-  transition:
-    background-color 250ms ease,
-    border-color 250ms ease,
-    color 250ms ease,
-    fill 250ms ease,
-    box-shadow 250ms ease !important;
+/* Theme switch: one cross-fade of the whole page (document.startViewTransition in theme-context). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Page entry (route change): content eases in; see components/layout/route-progress.tsx for the top bar. */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.page-enter {
+  animation: page-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

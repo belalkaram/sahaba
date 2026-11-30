@@ -103,12 +103,15 @@ export function RoleFeatures() {
                   <article
                     key={item.title}
                     data-role-item
-                    className="group rounded-lg border border-border bg-surface p-6 shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-md"
+                    className="group glass rounded-xl p-5 transition-transform duration-200 hover:-translate-y-1 sm:p-6"
                   >
-                    <span className="arch mb-5 grid h-14 w-12 place-items-center bg-primary-subtle text-primary transition-colors group-hover:bg-primary group-hover:text-primary-fg">
-                      <Icon size={22} strokeWidth={1.75} aria-hidden />
-                    </span>
-                    <h4 className="mb-2 text-base font-bold text-fg">{item.title}</h4>
+                    {/* Mobile: icon and title side by side, description below. Larger screens: stacked. */}
+                    <div className="mb-3 flex items-center gap-3 sm:mb-0 sm:block">
+                      <span className="arch grid h-12 w-11 shrink-0 place-items-center bg-primary-subtle text-primary transition-colors group-hover:bg-primary group-hover:text-primary-fg sm:mb-5 sm:h-14 sm:w-12">
+                        <Icon size={22} strokeWidth={1.75} aria-hidden />
+                      </span>
+                      <h4 className="text-base font-bold text-fg sm:mb-2">{item.title}</h4>
+                    </div>
                     <p className="text-sm leading-relaxed text-fg-muted">{item.text}</p>
                   </article>
                 );
@@ -139,15 +142,16 @@ export function HowItWorks() {
     <section id="how" className="scroll-mt-24 bg-surface py-20 lg:py-28" data-reveal-group>
       <div className="mx-auto max-w-[var(--content-max)] px-4 sm:px-6">
         <SectionHeading eyebrow="ابدأ خلال يوم واحد" title="ثلاث خطوات وتنطلق أكاديميتك" />
-        <ol className="relative grid gap-8 md:grid-cols-3">
-          <span className="absolute inset-x-[16%] top-7 hidden h-px bg-border-strong md:block" aria-hidden />
+        {/* Three steps side by side at every width (right to left in RTL); compact on phones. */}
+        <ol className="relative grid grid-cols-3 gap-3 sm:gap-8">
+          <span className="absolute inset-x-[16%] top-5 h-px bg-border-strong sm:top-7" aria-hidden />
           {STEPS.map((step, i) => (
             <li key={step.title} className="relative text-center" data-reveal>
-              <span className="relative mx-auto mb-5 grid h-14 w-14 place-items-center rounded-full border-4 border-surface bg-primary text-xl font-bold text-primary-fg shadow-md">
+              <span className="btn-primary relative mx-auto mb-3 grid h-10 w-10 place-items-center rounded-full text-base font-bold sm:mb-5 sm:h-14 sm:w-14 sm:text-xl">
                 {toArabicDigits(i + 1)}
               </span>
-              <h3 className="mb-2 text-lg font-bold text-fg">{step.title}</h3>
-              <p className="mx-auto max-w-xs text-sm leading-relaxed text-fg-muted">{step.text}</p>
+              <h3 className="mb-1.5 text-sm font-bold leading-snug text-fg sm:mb-2 sm:text-lg">{step.title}</h3>
+              <p className="mx-auto max-w-xs text-xs leading-relaxed text-fg-muted sm:text-sm">{step.text}</p>
             </li>
           ))}
         </ol>
@@ -226,7 +230,7 @@ export function FinalCta() {
           <h2 className="font-display text-3xl sm:text-4xl">جاهز تنقل أكاديميتك إلى سحابة؟</h2>
           <p className="text-base text-white/75">سجّل مؤسستك الآن، وابدأ بإضافة معلميك وطلابك في دقائق.</p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link href="/register-school" className={buttonClasses('secondary', 'lg', 'border-transparent bg-white text-[var(--emerald-800)] hover:bg-white/90')}>
+            <Link href="/register-school" className={buttonClasses('ghost', 'lg', 'bg-white! text-[var(--emerald-800)]! shadow-md hover:bg-white/90!')}>
               سجّل أكاديميتك
               <IconNext size={18} />
             </Link>
