@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\ModelAnswerRelease;
 use App\Models\Permission;
 use App\Models\Question;
 use App\Models\Role;
@@ -382,7 +383,7 @@ class AssessmentV2Test extends TestCase
         $this->student()->postJson("$base/release", ['scope' => 'all'])->assertForbidden();
         $this->student()->getJson("$base/status")->assertForbidden();
         $this->student()->postJson("$base/auto-release", ['enabled' => true])->assertForbidden();
-        $this->assertSame(0, \App\Models\ModelAnswerRelease::count());
+        $this->assertSame(0, ModelAnswerRelease::count());
         $this->assertNotNull($sid);
     }
 }

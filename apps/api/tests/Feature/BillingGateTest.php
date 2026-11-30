@@ -10,6 +10,7 @@ use App\Models\Staff;
 use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\TenantDatabase;
+use App\Models\TenantSetting;
 use App\Models\TenantToken;
 use App\Models\TenantUser;
 use App\Tenancy\TenantContext;
@@ -242,7 +243,7 @@ class BillingGateTest extends TestCase
             ->assertStatus(200)->assertJsonPath('data.accepted_methods', []);
         $context->setTenant($tenantA);
         $dbManager->configureConnection($tenantA);
-        \App\Models\TenantSetting::setValue(\App\Models\TenantSetting::PAYMENT_SETTINGS, [
+        TenantSetting::setValue(TenantSetting::PAYMENT_SETTINGS, [
             'accepted_methods' => ['instapay', 'cash'], 'instapay_address' => 'alnahda@instapay',
         ]);
 

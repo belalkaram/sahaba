@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
-use App\Models\AuditLog;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -113,9 +112,9 @@ class TenantLandingSettingsTest extends TestCase
         $teacherUser->roles()->attach($teacherRole->id);
 
         return [
-            'tenant'       => $tenant,
-            'slug'         => $slug,
-            'ownerToken'   => TenantToken::createTokenFor($ownerUser)['plainTextToken'],
+            'tenant' => $tenant,
+            'slug' => $slug,
+            'ownerToken' => TenantToken::createTokenFor($ownerUser)['plainTextToken'],
             'teacherToken' => TenantToken::createTokenFor($teacherUser)['plainTextToken'],
         ];
     }
@@ -125,24 +124,24 @@ class TenantLandingSettingsTest extends TestCase
         return [
             'template' => 'oasis',
             'palette' => [
-                'primary'   => '#0C7F6D',
+                'primary' => '#0C7F6D',
                 'secondary' => '#0B6659',
-                'accent'    => '#9C6B36',
-                'surface'   => '#F8F8F6',
+                'accent' => '#9C6B36',
+                'surface' => '#F8F8F6',
             ],
             'sections' => [
-                'stats'    => true,
-                'courses'  => true,
+                'stats' => true,
+                'courses' => true,
                 'teachers' => true,
-                'about'    => false,
-                'contact'  => false,
-                'faq'      => false,
+                'about' => false,
+                'contact' => false,
+                'faq' => false,
             ],
             'content' => [
                 'cover_path' => null,
-                'about'      => ['text' => 'أكاديمية رائدة.', 'highlights' => []],
-                'contact'    => ['phone' => null, 'whatsapp' => null, 'email' => null, 'address' => null, 'map_url' => null, 'social' => []],
-                'faq'        => [],
+                'about' => ['text' => 'أكاديمية رائدة.', 'highlights' => []],
+                'contact' => ['phone' => null, 'whatsapp' => null, 'email' => null, 'address' => null, 'map_url' => null, 'social' => []],
+                'faq' => [],
             ],
         ];
     }
@@ -207,12 +206,12 @@ class TenantLandingSettingsTest extends TestCase
         // Audit log was written
         $this->assertDatabaseHas('audit_logs', [
             'tenant_id' => $env['tenant']->id,
-            'action'    => 'tenant.landing.published',
+            'action' => 'tenant.landing.published',
         ]);
 
         // primary_color synced back (OD-42)
         $this->assertDatabaseHas('tenants', [
-            'id'            => $env['tenant']->id,
+            'id' => $env['tenant']->id,
             'primary_color' => '#0C7F6D',
         ]);
 

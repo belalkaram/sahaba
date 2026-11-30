@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\AttendanceRecord;
 use App\Models\Branch;
-use App\Models\ClassSession;
 use App\Models\Classroom;
+use App\Models\ClassSession;
 use App\Models\Course;
 use App\Models\Exam;
 use App\Models\Question;

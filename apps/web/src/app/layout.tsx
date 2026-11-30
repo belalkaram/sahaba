@@ -11,6 +11,7 @@ import './globals.css';
 import { displayArabic } from './fonts';
 import { Providers } from '../components/providers';
 import PwaRegister from '../components/PwaRegister';
+import { RouteProgress } from '../components/layout/route-progress';
 import { BRAND } from '../config/brand';
 
 export const metadata: Metadata = {
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body suppressHydrationWarning>
         <Providers>
           <PwaRegister />
+          <RouteProgress />
           {children}
         </Providers>
       </body>

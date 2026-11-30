@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Models\AccessCredential;
 use App\Models\Assignment;
 use App\Models\AssignmentSubmission;
@@ -19,16 +20,17 @@ use App\Models\Meeting;
 use App\Models\Package;
 use App\Models\ParentProfile;
 use App\Models\PaymentRequest;
-use App\Models\Permission;
 use App\Models\Role;
 use App\Models\SchoolClass;
 use App\Models\Staff;
+use App\Models\StaffAssignment;
 use App\Models\Student;
 use App\Models\StudentAnalyticsSnapshot;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\TenantDatabase;
 use App\Models\TenantDomain;
+use App\Models\TenantFeature;
 use App\Models\TenantUser;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Database\Seeder;
@@ -60,7 +62,7 @@ class DatabaseSeeder extends Seeder
         TenantDatabase::firstOrCreate(
             ['tenant_id' => $tenant->id],
             [
-                'connection_identifier' => 'tenant_' . $tenant->slug,
+                'connection_identifier' => 'tenant_'.$tenant->slug,
                 'status' => 'ready',
             ]
         );
@@ -75,7 +77,7 @@ class DatabaseSeeder extends Seeder
 
         // Enable all standard modules in tenant_features (R1-A5)
         foreach (array_keys(config('authorization.modules', [])) as $moduleKey) {
-            \App\Models\TenantFeature::firstOrCreate(
+            TenantFeature::firstOrCreate(
                 ['tenant_id' => $tenant->id, 'feature_key' => $moduleKey],
                 ['enabled' => true]
             );
@@ -87,7 +89,7 @@ class DatabaseSeeder extends Seeder
         $dbManager->configureConnection($tenant);
 
         // 3. Permissions & Standard System Roles via RoleSynchronizer (R1-A3)
-        $synchronizer = app(\App\Domain\Authorization\Services\RoleSynchronizer::class);
+        $synchronizer = app(RoleSynchronizer::class);
         $synchronizer->sync();
 
         $ownerRole = Role::where('name', 'owner')->firstOrFail();
@@ -293,7 +295,7 @@ class DatabaseSeeder extends Seeder
         );
 
         // Assign assistant to this demo class (R1-A3 / R1-A4)
-        \App\Models\StaffAssignment::firstOrCreate(
+        StaffAssignment::firstOrCreate(
             [
                 'staff_id' => $assistantStaff->id,
                 'assignable_type' => 'class',

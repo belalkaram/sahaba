@@ -2,6 +2,7 @@
 
 namespace App\Domain\Identity\Services;
 
+use App\Domain\Platform\Capacity\TenantCapacityService;
 use App\Models\GlobalIdentity;
 use App\Models\ParentProfile;
 use App\Models\Role;
@@ -102,7 +103,7 @@ class UserManagementService
         $this->ensureUniquePhoneAndEmail($data['email'] ?? null, $data['phone'] ?? null);
 
         // ADR-006: every student takes a seat of the academy's quota (409 CAPACITY_EXCEEDED when full).
-        app(\App\Domain\Platform\Capacity\TenantCapacityService::class)->assertCanAdd(1);
+        app(TenantCapacityService::class)->assertCanAdd(1);
 
         return DB::connection('tenant')->transaction(function () use ($data, $creator) {
             $password = ! empty($data['password']) ? $data['password'] : Str::random(10);

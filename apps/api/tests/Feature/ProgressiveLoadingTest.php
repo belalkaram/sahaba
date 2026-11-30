@@ -164,7 +164,9 @@ class ProgressiveLoadingTest extends TestCase
     private function countQueries(callable $fn): int
     {
         $n = 0;
-        $listener = function () use (&$n) { $n++; };
+        $listener = function () use (&$n) {
+            $n++;
+        };
         DB::connection('tenant')->listen($listener);
         DB::listen($listener);
         $fn();

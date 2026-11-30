@@ -81,11 +81,26 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [theme, mounted]);
 
   const setTheme = (newTheme: Theme) => {
-    // Short, one-off color transition so switching feels smooth (never a permanent transition).
+    // One GPU cross-fade of the whole page (View Transitions) instead of transitioning colours on
+    // every element: the old `* { transition }` approach repainted hundreds of glass layers and lagged.
+    // The attribute is applied synchronously inside the transition so the snapshot is the new theme.
     const root = document.documentElement;
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      root.classList.add('theme-transition');
-      window.setTimeout(() => root.classList.remove('theme-transition'), 300);
+    const resolved: ResolvedTheme =
+      newTheme === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : newTheme;
+    const apply = () => {
+      root.setAttribute('data-theme', resolved);
+      root.classList.toggle('dark', resolved === 'dark');
+    };
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (!reduced && typeof doc.startViewTransition === 'function') {
+      try {
+        doc.startViewTransition(apply);
+      } catch {
+        apply();
+      }
+    } else {
+      apply();
     }
     setThemeState(newTheme);
     try {

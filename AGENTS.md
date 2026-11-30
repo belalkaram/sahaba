@@ -88,3 +88,10 @@ A meaningful code change must produce the corresponding documentation/status cha
 Implement only the current task and its necessary dependencies.
 
 If the task cannot be safely completed without an unresolved architectural decision, stop that change, document the issue, and create an ADR proposal.
+
+## 10. Git Workflow
+
+`main` is production: every push to it deploys. Follow `docs/project-management/git-workflow.md`.
+
+- Work and commit only on the current person's own branch (`belal`, `abdallah`). Check `git branch --show-current` first.
+- Never push to `main` directly. Changes reach `main` only through a Pull Request, opened or merged only when the user asks.

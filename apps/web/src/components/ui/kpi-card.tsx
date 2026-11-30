@@ -72,13 +72,13 @@ export const KpiCard: React.FC<KpiCardProps> = ({
   const countRef = useCountUp(numeric, fmt);
 
   return (
-    <div className={cn('glass rounded-xl p-[22px]', className)}>
+    <div className={cn('glass rounded-xl p-4 sm:p-[22px]', className)}>
       <div className="flex items-center gap-3">
-        {icon && <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-sm', toneTile[tone])}>{icon}</span>}
-        <span className="text-sm font-semibold text-fg-muted">{label}</span>
+        {icon && <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-sm sm:h-10 sm:w-10', toneTile[tone])}>{icon}</span>}
+        <span className="text-xs font-semibold leading-snug text-fg-muted sm:text-sm">{label}</span>
       </div>
 
-      <div className="mt-4 break-words font-display text-4xl xl:text-[48px] leading-none text-fg-strong tabular">
+      <div className="mt-3 break-words font-display text-3xl sm:mt-4 sm:text-4xl xl:text-[48px] leading-none text-fg-strong tabular">
         {numeric !== null ? <span ref={countRef}>{fmt(numeric)}</span> : <span>{text ?? '—'}</span>}
       </div>
 

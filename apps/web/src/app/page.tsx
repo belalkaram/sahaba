@@ -34,7 +34,7 @@ export default async function HomePage() {
       <SignedInRedirect />
       <LandingMotion />
       <PublicHeader />
-      <main>
+      <main className="page-enter">
         <LandingHero />
         <TrustStrip stats={stats} academies={academies ?? []} />
         <ProblemSolution />

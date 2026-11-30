@@ -4,6 +4,7 @@ namespace App\Domain\Credentials\Services;
 
 use App\Domain\Communication\NotificationCatalog;
 use App\Domain\Communication\NotificationService;
+use App\Domain\Platform\Capacity\TenantCapacityService;
 use App\Models\AccessCredential;
 use App\Models\DeviceBinding;
 use App\Models\Student;
@@ -21,7 +22,7 @@ class CredentialLifecycleService
     public function issueCredential(Student $student, TenantUser $issuer, ?\DateTimeInterface $expiresAt = null): array
     {
         // ADR-006: a second live code (another device) takes another seat; the first uses the student's own seat.
-        app(\App\Domain\Platform\Capacity\TenantCapacityService::class)->assertCanIssueCode($student);
+        app(TenantCapacityService::class)->assertCanIssueCode($student);
 
         $result = AccessCredential::generate($student, $issuer, $expiresAt);
 

@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Api\Education;
 use App\Domain\Identity\Services\UserManagementService;
 use App\Http\Controllers\Controller;
 use App\Models\Student;
+use App\Models\StudentAnalyticsSnapshot;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Authorization\ScopeResolver;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -87,7 +89,7 @@ class StudentController extends Controller
      * `include=analytics`: attach each student's pre-computed overall snapshot in ONE query (instead of one dashboard
      * request per student). Only for students the caller may see analytics for (same scope rule as the dashboard).
      *
-     * @param  \Illuminate\Support\Collection<int, Student>  $students
+     * @param  Collection<int, Student>  $students
      */
     private function attachAnalytics(Request $request, TenantUser $user, $students): void
     {
@@ -97,7 +99,7 @@ class StudentController extends Controller
 
         $ids = $students->pluck('id')->all();
         $allowed = ScopeResolver::scopeStudents(Student::query()->whereIn('id', $ids), $user, 'analytics.view')->pluck('id')->flip();
-        $snapshots = \App\Models\StudentAnalyticsSnapshot::whereIn('student_id', $allowed->keys()->all())->whereNull('course_id')->get()->keyBy('student_id');
+        $snapshots = StudentAnalyticsSnapshot::whereIn('student_id', $allowed->keys()->all())->whereNull('course_id')->get()->keyBy('student_id');
 
         foreach ($students as $student) {
             $student->setAttribute('analytics', $allowed->has($student->id) ? $snapshots->get($student->id) : null);

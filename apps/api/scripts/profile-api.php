@@ -14,6 +14,7 @@
 use App\Models\Tenant;
 use App\Models\TenantToken;
 use App\Models\TenantUser;
+use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
@@ -32,7 +33,7 @@ $repeat = max(1, (int) ($opts['repeat'] ?? 2));
 
 $tenant = Tenant::where('slug', $slug)->firstOrFail();
 app(TenantDatabaseManager::class)->configureConnection($tenant);
-app(\App\Tenancy\TenantContext::class)->setTenant($tenant);
+app(TenantContext::class)->setTenant($tenant);
 
 $actors = [
     'student' => 'student@almustaqbal.edu',
@@ -96,8 +97,8 @@ foreach ($plan as $role => $paths) {
 
         if (isset($opts['list'])) {
             foreach ($log as $i => $l) {
-                echo sprintf('   %2d [%s] %5.0fms %s', $i + 1, $l[0], $l[1], substr($l[2], 0, 120)), "
-";
+                echo sprintf('   %2d [%s] %5.0fms %s', $i + 1, $l[0], $l[1], substr($l[2], 0, 120)), '
+';
             }
         }
 
