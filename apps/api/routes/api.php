@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\Authorization\RoleController;
 use App\Http\Controllers\Api\Billing\EntitlementController;
 use App\Http\Controllers\Api\Billing\PackageController;
 use App\Http\Controllers\Api\Billing\PaymentRequestController;
+use App\Http\Controllers\Api\Billing\PaymentSettingsController;
 use App\Http\Controllers\Api\Billing\SubscriptionController;
 use App\Http\Controllers\Api\CapacityController;
 use App\Http\Controllers\Api\Communication\AnnouncementController;
@@ -60,9 +61,9 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\Platform\PlatformAuthController;
 use App\Http\Controllers\Api\Platform\PlatformCapacityController;
 use App\Http\Controllers\Api\Platform\PlatformDirectoryController;
+use App\Http\Controllers\Api\Platform\PlatformDriveAccountController;
 use App\Http\Controllers\Api\Platform\PlatformPaymentController;
 use App\Http\Controllers\Api\Platform\PlatformPricingController;
-use App\Http\Controllers\Api\Platform\PlatformDriveAccountController;
 use App\Http\Controllers\Api\Platform\PlatformSettingsController;
 use App\Http\Controllers\Api\Platform\SupportAccessController;
 use App\Http\Controllers\Api\Platform\TenantController;
@@ -773,8 +774,8 @@ Route::middleware(['tenant', 'throttle:api'])->group(function () {
             // Payment Requests (R3-3, OD-27)
             Route::get('/billing/pricing', [PaymentRequestController::class, 'pricing'])->name('api.billing.pricing');
             // PAY-SET-1: how students pay this academy (methods + receiving account).
-            Route::get('/billing/payment-settings', [\App\Http\Controllers\Api\Billing\PaymentSettingsController::class, 'show'])->name('api.billing.payment_settings.show');
-            Route::put('/billing/payment-settings', [\App\Http\Controllers\Api\Billing\PaymentSettingsController::class, 'update'])
+            Route::get('/billing/payment-settings', [PaymentSettingsController::class, 'show'])->name('api.billing.payment_settings.show');
+            Route::put('/billing/payment-settings', [PaymentSettingsController::class, 'update'])
                 ->middleware('tenant.can:tenant.settings')
                 ->name('api.billing.payment_settings.update');
             Route::get('/payment-requests', [PaymentRequestController::class, 'index'])->name('api.payments.index');

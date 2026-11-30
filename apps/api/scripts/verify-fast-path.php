@@ -79,7 +79,9 @@ foreach ($users as $user) {
     $check("$tag: permissionScope/hasPermissionTo (".count($names).' perms)', $scopesEqual);
     $check("$tag: no extra queries needed to use it", (function () use ($b, $names) {
         $count = 0;
-        DB::connection('tenant')->listen(function () use (&$count) { $count++; });
+        DB::connection('tenant')->listen(function () use (&$count) {
+            $count++;
+        });
         foreach ($names as $perm) {
             $b->user->hasPermissionTo($perm);
             $b->user->permissionScope($perm);

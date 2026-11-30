@@ -12,6 +12,7 @@ use App\Models\Meeting;
 use App\Models\Package;
 use App\Models\PackageEntitlement;
 use App\Models\TenantUser;
+use Illuminate\Support\Collection;
 
 class ContentAccessPolicy
 {
@@ -26,11 +27,11 @@ class ContentAccessPolicy
     /** @var array<string, Enrollment|null> studentId|courseId => active enrollment */
     private array $enrollments = [];
 
-    /** @var array<string, \Illuminate\Support\Collection<int, Entitlement>> studentId => entitlements (relevant keys) */
+    /** @var array<string, Collection<int, Entitlement>> studentId => entitlements (relevant keys) */
     private array $entitlements = [];
 
-    /** @var \Illuminate\Support\Collection<int, PackageEntitlement>|null */
-    private ?\Illuminate\Support\Collection $packageEntitlements = null;
+    /** @var Collection<int, PackageEntitlement>|null */
+    private ?Collection $packageEntitlements = null;
 
     /** @var string[]|null */
     private ?array $activePackageIds = null;

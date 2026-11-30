@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,10 +15,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property array|null $published
  * @property array|null $draft
  * @property int $version
- * @property \Carbon\Carbon|null $published_at
+ * @property Carbon|null $published_at
  * @property string|null $published_by
  * @property string|null $preview_token_hash
- * @property \Carbon\Carbon|null $preview_expires_at
+ * @property Carbon|null $preview_expires_at
  */
 class TenantLandingSettings extends Model
 {

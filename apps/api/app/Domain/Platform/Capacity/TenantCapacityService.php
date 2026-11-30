@@ -8,7 +8,6 @@ use App\Models\Student;
 use App\Models\Tenant;
 use App\Support\Audit\AuditLogger;
 use App\Tenancy\TenantContext;
-use Illuminate\Support\Facades\DB;
 
 /**
  * ADR-006 / OD-38: seats of the current academy (tenant context required).

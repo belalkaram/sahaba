@@ -213,7 +213,6 @@ class PlatformPaymentController extends Controller
                 return ApiResponse::error('ACADEMY_REVIEWS_PACKAGES', 'مدفوعات باقات الأكاديمية تراجعها الأكاديمية نفسها.', Response::HTTP_FORBIDDEN);
             }
 
-
             if (! $paymentRequest->isPending()) {
                 return ApiResponse::error(
                     'ALREADY_PROCESSED',
@@ -286,7 +285,6 @@ class PlatformPaymentController extends Controller
             if ($paymentRequest->package_id !== null) {
                 return ApiResponse::error('ACADEMY_REVIEWS_PACKAGES', 'مدفوعات باقات الأكاديمية تراجعها الأكاديمية نفسها.', Response::HTTP_FORBIDDEN);
             }
-
 
             if (! $paymentRequest->isPending()) {
                 return ApiResponse::error(

@@ -62,6 +62,7 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
     }
+
     /**
      * Keep the pgsql tenant template schema in step with the tenant migrations automatically: after the
      * control-plane `php artisan migrate` (what every deploy runs) the template is brought up to date, so

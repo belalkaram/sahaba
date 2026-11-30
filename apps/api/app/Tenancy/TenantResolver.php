@@ -3,8 +3,8 @@
 namespace App\Tenancy;
 
 use App\Models\Tenant;
-use App\Support\Database\PostgresFastPath;
 use App\Models\TenantDomain;
+use App\Support\Database\PostgresFastPath;
 use App\Tenancy\Exceptions\TenantInactiveException;
 use App\Tenancy\Exceptions\TenantNotFoundException;
 use Illuminate\Http\Request;

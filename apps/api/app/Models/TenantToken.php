@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Database\PostgresFastPath;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
@@ -62,8 +63,8 @@ class TenantToken extends TenantModel
     {
         $hashed = hash('sha256', $plainTextToken);
 
-        $token = \App\Support\Database\PostgresFastPath::enabled('tenant')
-            ? \App\Support\Database\PostgresFastPath::tokenWithAuthGraph($hashed)
+        $token = PostgresFastPath::enabled('tenant')
+            ? PostgresFastPath::tokenWithAuthGraph($hashed)
             : self::with('user.roles.permissions')
                 ->where('token', $hashed)
                 ->first();

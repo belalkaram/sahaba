@@ -8,6 +8,7 @@ use App\Models\AccessCredential;
 use App\Models\TenantToken;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Support\Saudi\SaudiRules;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -118,7 +119,7 @@ class LoginController extends Controller
         $identifier = trim($validated['identifier']);
 
         // A mobile typed as +966…, 966…, 5… or with Arabic digits matches the stored 05… form.
-        $mobile = \App\Support\Saudi\SaudiRules::normalizeMobile($identifier);
+        $mobile = SaudiRules::normalizeMobile($identifier);
 
         $user = TenantUser::with(['roles.permissions', 'student', 'staff', 'parentProfile'])
             ->where(function ($query) use ($identifier, $mobile) {

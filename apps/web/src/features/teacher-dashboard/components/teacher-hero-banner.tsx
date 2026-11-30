@@ -18,7 +18,7 @@ export const TeacherHeroBanner: React.FC<TeacherHeroBannerProps> = ({ name }) =>
               بوابة الكادر التعليمي
             </span>
           </div>
-          <h1 className="mt-3 font-display text-3xl sm:text-[44px] leading-tight text-fg-strong">
+          <h1 className="mt-3 font-display text-3xl sm:text-5xl leading-tight text-fg-strong">
             مرحباً بك، {name}  
  </h1>
           <p className="mt-3 text-sm sm:text-base text-fg-muted max-w-xl leading-relaxed">

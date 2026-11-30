@@ -13,6 +13,7 @@ use App\Support\Audit\AuditLogger;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * OD-37 (ANN-1): academy announcements.
@@ -104,7 +105,7 @@ class AnnouncementService
             $now = now();
             foreach ($people->chunk(500) as $chunk) {
                 AnnouncementRecipient::insert($chunk->map(fn ($p) => [
-                    'id' => (string) \Illuminate\Support\Str::uuid7(),
+                    'id' => (string) Str::uuid7(),
                     'announcement_id' => $announcement->id,
                     'user_id' => $p['user']->id,
                     'role' => $p['role'],

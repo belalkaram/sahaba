@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Models\Role;
 use App\Models\Student;
 use App\Models\StudentRegistrationRequest;
@@ -9,7 +10,6 @@ use App\Models\Tenant;
 use App\Models\TenantDatabase;
 use App\Models\TenantToken;
 use App\Models\TenantUser;
-use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Support\Saudi\SaudiRules;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
