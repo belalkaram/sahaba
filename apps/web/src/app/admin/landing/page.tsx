@@ -14,7 +14,7 @@ export default function AdminLandingPage() {
       <div className="border-b border-border bg-surface px-4 py-4 sm:px-6">
         <h1 className="font-display text-xl font-semibold text-fg">صفحتي العامة</h1>
         <p className="mt-1 text-sm text-fg-muted">
-          خصّص مظهر صفحة أكاديميتك وانشرها — التغييرات تظهر لزوارك خلال دقيقة.
+          عدّل شكل صفحتك العامة وانشرها — التغييرات توصل لزوارك خلال دقيقة.
         </p>
       </div>
       <LandingEditor />

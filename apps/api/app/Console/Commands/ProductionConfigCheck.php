@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Tenancy\TenantSubdomain;
+use Illuminate\Console\Command;
+
+/**
+ * Lists the URLs and data stores this API is configured with and fails when any of them still points at a
+ * development host (localhost / 127.0.0.1) or at SQLite. Run on the server after editing .env.
+ * Prints hosts and drivers only - never credentials.
+ */
+class ProductionConfigCheck extends Command
+{
+    protected $signature = 'lms:config:check';
+
+    protected $description = 'Fail when URLs or databases still point at localhost or SQLite';
+
+    public function handle(): int
+    {
+        $checks = [
+            'APP_URL' => ['url', (string) config('app.url')],
+            'WEB_APP_URL (Google return page)' => ['url', (string) config('services.google.connect_return_url')],
+            'GOOGLE_REDIRECT_URI' => ['url', (string) config('services.google.redirect_uri')],
+            'Tenant subdomain base' => ['host', TenantSubdomain::base()],
+            'Control database driver' => ['driver', (string) config('database.connections.'.config('database.default').'.driver')],
+            'Tenant database driver' => ['driver', (string) config('database.connections.tenant.driver')],
+        ];
+
+        $failed = 0;
+        foreach ($checks as $label => [$kind, $value]) {
+            $bad = $kind === 'driver' ? $value !== 'pgsql' : $this->isDevHost($kind === 'url' ? (string) parse_url($value, PHP_URL_HOST) : $value);
+            $failed += $bad ? 1 : 0;
+            $shown = $kind === 'url' ? preg_replace('#^(https?://[^/]+).*$#', '$1', $value) : $value;
+            $this->line(sprintf('  [%s] %s: %s', $bad ? 'FAIL' : ' OK ', $label, $shown ?: '(empty)'));
+        }
+
+        if ($this->laravel->isProduction()) {
+            $debugOff = config('app.debug') === false;
+            $failed += $debugOff ? 0 : 1;
+            $this->line(sprintf('  [%s] APP_DEBUG: %s', $debugOff ? ' OK ' : 'FAIL', $debugOff ? 'false' : 'true'));
+
+            $corsOrigins = config('cors.allowed_origins', []);
+            $corsSafe = ! in_array('*', $corsOrigins, true);
+            $failed += $corsSafe ? 0 : 1;
+            $this->line(sprintf('  [%s] CORS allowed_origins: %s', $corsSafe ? ' OK ' : 'FAIL', implode(', ', $corsOrigins) ?: '(patterns only)'));
+        }
+
+        if ($failed > 0) {
+            $this->error("{$failed} setting(s) still point at a development host or SQLite. Fix .env, then run php artisan config:cache.");
+
+            return self::FAILURE;
+        }
+
+        $this->info('All URLs point at real hosts and both databases are PostgreSQL.');
+
+        return self::SUCCESS;
+    }
+
+    private function isDevHost(string $host): bool
+    {
+        $host = strtolower(trim($host, '[]'));
+
+        return $host === '' || $host === 'localhost' || str_ends_with($host, '.localhost')
+            || $host === '::1' || str_starts_with($host, '127.') || $host === '0.0.0.0';
+    }
+}

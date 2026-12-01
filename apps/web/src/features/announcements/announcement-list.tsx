@@ -62,11 +62,11 @@ export function AnnouncementCard({ item, onRecipients, onWithdraw }: { item: Ann
         </span>
         <div className="flex gap-2">
           <button type="button" onClick={onRecipients} className={buttonClasses('secondary', 'sm')}>
-            <Eye size={15} aria-hidden /> من شاهده؟
+            <Eye size={15} aria-hidden /> مين شافه؟
           </button>
           {item.state !== 'withdrawn' && item.state !== 'ended' && (
             <button type="button" onClick={onWithdraw} className={buttonClasses('ghost', 'sm') + ' text-danger'}>
-              سحب الإعلان
+              اسحب الإعلان
             </button>
           )}
         </div>

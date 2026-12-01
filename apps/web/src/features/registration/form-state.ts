@@ -57,31 +57,31 @@ export function validateStep(step: number, f: RegistrationForm): FieldErrors {
   const e: FieldErrors = {};
   switch (STEPS[step].id) {
     case 'student':
-      if (f.full_name.trim().length < 6) e.full_name = 'اكتب الاسم الكامل (٦ أحرف على الأقل).';
-      if (!isValidNationalId(f.national_id)) e.national_id = 'رقم الهوية غير صحيح (١٠ أرقام تبدأ بـ ١ أو ٢).';
-      e.education_stage = required(f.education_stage, 'اختر المرحلة الدراسية.');
-      e.grade = required(f.grade, 'اختر الصف.');
-      if (!normalizeMobile(f.student_phone)) e.student_phone = 'اكتب جوالًا سعوديًا صحيحًا يبدأ بـ 05.';
-      if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'البريد الإلكتروني غير صحيح.';
+      if (f.full_name.trim().length < 6) e.full_name = 'اكتب الاسم كامل (٦ أحرف على الأقل).';
+      if (!isValidNationalId(f.national_id)) e.national_id = 'رقم الهوية مو صحيح (١٠ أرقام تبدأ بـ ١ أو ٢).';
+      e.education_stage = required(f.education_stage, 'اختار المرحلة الدراسية.');
+      e.grade = required(f.grade, 'اختار الصف.');
+      if (!normalizeMobile(f.student_phone)) e.student_phone = 'اكتب جوال سعودي صحيح يبدأ بـ 05.';
+      if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'البريد الإلكتروني مو صحيح.';
       break;
     case 'address':
-      e.region = required(f.region, 'اختر المنطقة.');
+      e.region = required(f.region, 'اختار المنطقة.');
       e.governorate = required(f.governorate, 'اكتب المحافظة أو المدينة.');
       if (f.address.trim().length < 5) e.address = 'اكتب العنوان (٥ أحرف على الأقل).';
       break;
     case 'guardian':
-      if (f.guardian_name.trim().length < 6) e.guardian_name = 'اكتب اسم ولي الأمر كاملًا.';
-      if (!normalizeMobile(f.guardian_phone)) e.guardian_phone = 'اكتب جوالًا سعوديًا صحيحًا يبدأ بـ 05.';
-      else if (normalizeMobile(f.guardian_phone) === normalizeMobile(f.student_phone)) e.guardian_phone = 'يجب أن يختلف جوال ولي الأمر عن جوال الطالب.';
+      if (f.guardian_name.trim().length < 6) e.guardian_name = 'اكتب اسم ولي الأمر كامل.';
+      if (!normalizeMobile(f.guardian_phone)) e.guardian_phone = 'اكتب جوال سعودي صحيح يبدأ بـ 05.';
+      else if (normalizeMobile(f.guardian_phone) === normalizeMobile(f.student_phone)) e.guardian_phone = 'جوال ولي الأمر لازم يختلف عن جوال الطالب.';
       break;
     case 'security': {
       const problem = passwordProblem(f.password);
       if (problem) e.password = problem;
-      if (f.password !== f.password_confirmation) e.password_confirmation = 'كلمتا المرور غير متطابقتين.';
+      if (f.password !== f.password_confirmation) e.password_confirmation = 'كلمتي المرور مو متطابقة.';
       break;
     }
     case 'academies':
-      if (f.tenants.length === 0) e.tenants = 'اختر مؤسسة أو مدرسًا واحدًا على الأقل.';
+      if (f.tenants.length === 0) e.tenants = 'اختار جهة أو مدرس واحد على الأقل.';
       break;
   }
   return Object.fromEntries(Object.entries(e).filter(([, v]) => v)) as FieldErrors;

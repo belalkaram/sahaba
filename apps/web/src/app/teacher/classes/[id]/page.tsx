@@ -59,7 +59,7 @@ export default function TeacherClassDetailPage() {
       }
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'تعذر تحميل بيانات المجموعة.');
+      setError(e.response?.data?.message || 'ما قدرنا نحمّل بيانات المجموعة.');
     } finally {
       setLoading(false);
     }
@@ -78,7 +78,7 @@ export default function TeacherClassDetailPage() {
       setAllStudents(res);
     } catch (err: unknown) {
       const e = err as { message?: string };
-      setStudentsError(e.message || 'تعذر تحميل قائمة الطلاب.');
+      setStudentsError(e.message || 'ما قدرنا نحمّل الطلاب.');
     }
   };
 
@@ -90,20 +90,20 @@ export default function TeacherClassDetailPage() {
       setIsAddingStudent(false);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'تعذر قيد الطالب في المجموعة.');
+      alert(e.response?.data?.message || 'ما قدرنا نضيف الطالب للمجموعة.');
     } finally {
       setEnrollingStudentId(null);
     }
   };
 
   const handleRemoveStudent = async (studentId: string, studentName: string) => {
-    if (!confirm(`هل أنت متأكد من إزالة الطالب "${studentName}" من المجموعة؟`)) return;
+    if (!confirm(`متأكد تبي تشيل الطالب "${studentName}" من المجموعة؟`)) return;
     try {
       await attendanceApi.removeStudent(classId, studentId);
       await loadData();
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'تعذر إزالة الطالب.');
+      alert(e.response?.data?.message || 'ما قدرنا نشيل الطالب.');
     }
   };
 
@@ -129,7 +129,7 @@ export default function TeacherClassDetailPage() {
       setActiveTab('sessions');
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'تعذر جدولة الجلسة.');
+      alert(e.response?.data?.message || 'ما قدرنا نجدول الحصة.');
     } finally {
       setSessionSubmitting(false);
     }
@@ -139,7 +139,7 @@ export default function TeacherClassDetailPage() {
     return (
       <div className="py-24 text-center text-secondary text-sm">
         <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-        <p>جارٍ تحميل بيانات المجموعة الدراسية...</p>
+        <p>نجيب بيانات المجموعة...</p>
       </div>
     );
   }
@@ -147,14 +147,14 @@ export default function TeacherClassDetailPage() {
   if (error || !classData) {
     return (
       <div className="p-8 rounded-2xl bg-card border border-border text-center max-w-lg mx-auto mt-12 space-y-4">
-        <h3 className="text-base font-bold text-foreground">تعذر فتح المجموعة</h3>
-        <p className="text-xs text-secondary">{error || 'المجموعة المطلوبة غير موجودة.'}</p>
+        <h3 className="text-base font-bold text-foreground">ما قدرنا نفتح المجموعة</h3>
+        <p className="text-xs text-secondary">{error || 'المجموعة هذي مو موجودة.'}</p>
         <Link
           href="/teacher/classes"
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
         >
           <IconBack size={14} />
-          العودة للمجموعات
+          ارجع للمجموعات
         </Link>
       </div>
     );
@@ -216,14 +216,14 @@ export default function TeacherClassDetailPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-background transition-colors"
           >
             <PlusIcon size={14} />
-            إضافة طالب
+            ضيف طالب
           </button>
           <button
             onClick={() => setIsSchedulingSession(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity shadow-sm"
           >
             <CalendarIcon size={14} />
-            جدولة جلسة حضور
+            جدول حصة
           </button>
         </div>
       </div>
@@ -239,7 +239,7 @@ export default function TeacherClassDetailPage() {
           }`}
         >
           <UsersIcon size={14} />
-          الطلاب المقيدون ({classData.students?.length ?? 0})
+          الطلاب ({classData.students?.length ?? 0})
         </button>
 
         <button
@@ -251,7 +251,7 @@ export default function TeacherClassDetailPage() {
           }`}
         >
           <CalendarIcon size={14} />
-          الحصص والجلسات ({classData.sessions?.length ?? 0})
+          الحصص ({classData.sessions?.length ?? 0})
         </button>
       </div>
 
@@ -261,16 +261,16 @@ export default function TeacherClassDetailPage() {
           {(!classData.students || classData.students.length === 0) ? (
             <div className="p-12 text-center rounded-2xl bg-card border border-border space-y-3">
               <UsersIcon size={36} className="mx-auto text-secondary/40" />
-              <h3 className="text-sm font-bold text-foreground">لا يوجد طلاب مقيدون في هذه المجموعة بعد</h3>
+              <h3 className="text-sm font-bold text-foreground">للحين ما فيه طلاب في هذه المجموعة</h3>
               <p className="text-xs text-secondary">
-                أضف الطلاب إلى المجموعة لتتمكن من رصد حضورهم عبر بطاقة الـ QR أو كشف الحضور اليدوي.
+                ضيف الطلاب للمجموعة عشان ترصد حضورهم بكود QR أو يدوي.
               </p>
               <button
                 onClick={handleOpenAddStudent}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90"
               >
                 <PlusIcon size={14} />
-                إضافة أول طالب
+                ضيف أول طالب
               </button>
             </div>
           ) : (
@@ -302,7 +302,7 @@ export default function TeacherClassDetailPage() {
                       <button
                         onClick={() => handleRemoveStudent(st.id, st.user?.name || st.student_code)}
                         className="text-secondary hover:text-danger p-2 rounded-sm transition-colors"
-                        title="إزالة من المجموعة"
+                        title="شيله من المجموعة"
                       >
                         <TrashIcon size={14} />
                       </button>
@@ -321,16 +321,16 @@ export default function TeacherClassDetailPage() {
           {(!classData.sessions || classData.sessions.length === 0) ? (
             <div className="p-12 text-center rounded-2xl bg-card border border-border space-y-3">
               <CalendarIcon size={36} className="mx-auto text-secondary/40" />
-              <h3 className="text-sm font-bold text-foreground">لم يتم جدولة أي حصص لهذه المجموعة</h3>
+              <h3 className="text-sm font-bold text-foreground">للحين ما فيه حصص لهذه المجموعة</h3>
               <p className="text-xs text-secondary">
-                جدول حصص الأسبوع أو الشهر القادم لفتح تسجيل الحضور بالماسح الضوئي.
+                جدول حصص الأسبوع أو الشهر الجاي عشان تقدر تحضّر بالماسح.
               </p>
               <button
                 onClick={() => setIsSchedulingSession(true)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90"
               >
                 <PlusIcon size={14} />
-                جدولة أول حصة
+                جدول أول حصة
               </button>
             </div>
           ) : (
@@ -351,7 +351,7 @@ export default function TeacherClassDetailPage() {
                             : 'bg-primary/10 text-primary border border-primary/20'
                         }`}
                       >
-                        {sess.status === 'in_progress' ? 'جارية الآن' : sess.status === 'completed' ? 'منتهية' : 'مجدولة'}
+                        {sess.status === 'in_progress' ? 'شغّالة الحين' : sess.status === 'completed' ? 'منتهية' : 'مجدولة'}
                       </span>
 
                       {sess.classroom && (
@@ -382,7 +382,7 @@ export default function TeacherClassDetailPage() {
                     <Link
                       href={`/teacher/attendance/scan/${sess.id}`}
                       className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-md border border-border text-secondary hover:text-foreground hover:bg-background text-xs font-semibold"
-                      title="فتح ماسح الكاميرا"
+                      title="افتح الماسح"
                     >
                       <QrCodeIcon size={14} />
                       الماسح
@@ -402,7 +402,7 @@ export default function TeacherClassDetailPage() {
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 <UsersIcon size={18} className="text-primary" />
-                قيد طالب في المجموعة
+                ضيف طالب للمجموعة
               </h2>
               <button
                 onClick={() => setIsAddingStudent(false)}
@@ -417,7 +417,7 @@ export default function TeacherClassDetailPage() {
               <SearchIcon size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
               <input
                 type="text"
-                placeholder="ابحث بالاسم أو الكود..."
+                placeholder="دوّر بالاسم أو الكود..."
                 value={studentSearch}
                 onChange={(e) => setStudentSearch(e.target.value)}
                 className="w-full bg-background border border-border rounded-lg ps-9 pe-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
@@ -431,7 +431,7 @@ export default function TeacherClassDetailPage() {
                 </div>
               ) : filteredAvailableStudents.length === 0 ? (
                 <div className="p-6 text-center text-xs text-secondary">
-                  لم يتم العثور على طلاب متاحين.
+                  ما لقينا طلاب متاحين.
                 </div>
               ) : (
                 filteredAvailableStudents.map((st) => (
@@ -445,7 +445,7 @@ export default function TeacherClassDetailPage() {
                       disabled={enrollingStudentId === st.id}
                       className="px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 disabled:opacity-50"
                     >
-                      {enrollingStudentId === st.id ? 'جارٍ القيد...' : 'قيد الطالب'}
+                      {enrollingStudentId === st.id ? 'نضيفه...' : 'ضيف الطالب'}
                     </button>
                   </div>
                 ))
@@ -471,7 +471,7 @@ export default function TeacherClassDetailPage() {
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 <CalendarIcon size={18} className="text-primary" />
-                جدولة جلسة / حصة جديدة
+                جدول حصة جديدة
               </h2>
               <button
                 onClick={() => setIsSchedulingSession(false)}
@@ -485,12 +485,12 @@ export default function TeacherClassDetailPage() {
             <form onSubmit={handleScheduleSession} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-secondary mb-1">
-                  عنوان الجلسة <span className="text-danger">*</span>
+                  عنوان الحصة <span className="text-danger">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="مثال: مراجعة قوانين نيوتن والجاذبية"
+                  placeholder="مثلاً: مراجعة قوانين نيوتن والجاذبية"
                   value={sessionTitle}
                   onChange={(e) => setSessionTitle(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-3.5 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
@@ -498,8 +498,8 @@ export default function TeacherClassDetailPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-secondary mb-1">تاريخ وموعد البدء</label>
-                <DatePicker withTime aria-label="تاريخ وموعد البدء"
+                <label className="block text-xs font-semibold text-secondary mb-1">موعد البداية</label>
+                <DatePicker withTime aria-label="موعد البداية"
                   value={sessionStartsAt}
                   onChange={(e) => setSessionStartsAt(e.target.value)} />
               </div>
@@ -511,7 +511,7 @@ export default function TeacherClassDetailPage() {
                     value={sessionClassroomId}
                     onChange={(e) => setSessionClassroomId(e.target.value)}
                   >
-                    <option className="bg-surface text-fg py-1.5" value="">بدون تحديد قاعة</option>
+                    <option className="bg-surface text-fg py-1.5" value="">بدون قاعة</option>
                     {classrooms.map((room) => (
                       <option className="bg-surface text-fg py-1.5" key={room.id} value={room.id}>
                         {room.name} (سعة {room.capacity} طالب)
@@ -523,25 +523,25 @@ export default function TeacherClassDetailPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-secondary mb-1">أسلوب الحضور</label>
-                  <Select className="w-full" aria-label="أسلوب الحضور"
+                  <label className="block text-xs font-semibold text-secondary mb-1">طريقة التحضير</label>
+                  <Select className="w-full" aria-label="طريقة التحضير"
                     value={sessionMode}
                     onChange={(e) => setSessionMode(e.target.value as 'both' | 'qr' | 'manual')}
                   >
-                    <option className="bg-surface text-fg py-1.5" value="both">QR ويدوي معاً</option>
-                    <option className="bg-surface text-fg py-1.5" value="qr">مسح QR فقط</option>
-                    <option className="bg-surface text-fg py-1.5" value="manual">تسجيل يدوي فقط</option>
+                    <option className="bg-surface text-fg py-1.5" value="both">QR ويدوي مع بعض</option>
+                    <option className="bg-surface text-fg py-1.5" value="qr">QR بس</option>
+                    <option className="bg-surface text-fg py-1.5" value="manual">يدوي بس</option>
                   </Select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-secondary mb-1">نافذة التوقيت</label>
-                  <Select className="w-full" aria-label="نافذة التوقيت"
+                  <label className="block text-xs font-semibold text-secondary mb-1">وقت التحضير</label>
+                  <Select className="w-full" aria-label="وقت التحضير"
                     value={sessionTimingMode}
                     onChange={(e) => setSessionTimingMode(e.target.value as 'scheduled' | 'open')}
                   >
-                    <option className="bg-surface text-fg py-1.5" value="scheduled">مجدولة (فترة سماح 30 د)</option>
-                    <option className="bg-surface text-fg py-1.5" value="open">مفتوحة (أي وقت)</option>
+                    <option className="bg-surface text-fg py-1.5" value="scheduled">حسب الموعد (سماح ٣٠ دقيقة)</option>
+                    <option className="bg-surface text-fg py-1.5" value="open">مفتوح (أي وقت)</option>
                   </Select>
                 </div>
               </div>
@@ -559,7 +559,7 @@ export default function TeacherClassDetailPage() {
                   disabled={sessionSubmitting}
                   className="px-5 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:opacity-90 disabled:opacity-50 shadow-sm"
                 >
-                  {sessionSubmitting ? 'جارٍ الحفظ...' : 'جدولة الجلسة'}
+                  {sessionSubmitting ? 'نحفظ...' : 'جدول الحصة'}
                 </button>
               </div>
             </form>

@@ -26,7 +26,7 @@ export default function StaffAttendanceScanIndexPage() {
       const data = await attendanceApi.getMyTodaySessions();
       setSessions(data);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'تعذر تحميل حصص اليوم.');
+      setError(err instanceof Error ? err.message : 'ما قدرنا نحمّل حصص اليوم.');
     } finally {
       setLoading(false);
     }
@@ -43,8 +43,8 @@ export default function StaffAttendanceScanIndexPage() {
   return (
     <div className="space-y-6 text-start max-w-4xl mx-auto">
       <PageHeader
-        title="تسجيل الحضور بالكاميرا (QR)"
-        description="اختر الحصة الجارية لمسح بطاقات الطلاب وتسجيل الحضور المباشر بكاميرا الجوال."
+        title="التحضير بالكاميرا (QR)"
+        description="اختار الحصة اللي شغّالة، وامسح بطاقات الطلاب بكاميرا جوالك."
         breadcrumbs={[
           { label: 'الرئيسية', href: '/teacher/dashboard' },
           { label: 'الحصص والحضور', href: '/teacher/attendance' },
@@ -65,7 +65,7 @@ export default function StaffAttendanceScanIndexPage() {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Badge variant={activeSession.status === 'in_progress' ? 'success' : 'brand'}>
-                  {activeSession.status === 'in_progress' ? 'حصة جارية الآن' : 'الحصة التالية'}
+                  {activeSession.status === 'in_progress' ? 'حصة شغّالة الحين' : 'الحصة الجاية'}
                 </Badge>
                 <span className="text-xs text-fg-muted font-mono">
                   {formatTime(activeSession.starts_at)}
@@ -84,7 +84,7 @@ export default function StaffAttendanceScanIndexPage() {
               onClick={() => router.push(`/staff/attendance/scan/${activeSession.id}`)}
             >
               <QrCode size={20} />
-              <span>فتح كاميرا المسح فوراً</span>
+              <span>افتح الكاميرا وامسح</span>
             </Button>
           </div>
         </Card>
@@ -98,19 +98,19 @@ export default function StaffAttendanceScanIndexPage() {
             <span>حصص اليوم</span>
           </h2>
           <Button variant="ghost" size="sm" onClick={loadTodaySessions} disabled={loading}>
-            تحديث القائمة
+            حدّث القائمة
           </Button>
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-fg-muted text-sm">جاري جلب حصص اليوم...</div>
+          <div className="p-8 text-center text-fg-muted text-sm">نجيب حصص اليوم...</div>
         ) : sessions.length === 0 ? (
           <EmptyState
-            title="لا توجد حصص مجدولة لليوم"
-            description="لم يتم العثور على أي جلسات أو حصص دراسية مخصصة لك في تاريخ اليوم."
+            title="ما فيه حصص اليوم"
+            description="ما لقينا لك حصص اليوم."
             icon={<Calendar size={24} />}
             action={{
-              label: 'استعراض كل الحصص والجلسات',
+              label: 'شوف كل الحصص',
               onClick: () => router.push('/teacher/attendance'),
             }}
           />
@@ -158,7 +158,7 @@ export default function StaffAttendanceScanIndexPage() {
 
                   <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
                     <span className="text-xs text-fg-muted">
-                      {isDone ? 'تم رصد الحضور' : 'جاهزة للمسح'}
+                      {isDone ? 'انرصد الحضور' : 'جاهزة للمسح'}
                     </span>
                     <Button
                       variant={isCurrent ? 'primary' : 'outline'}
@@ -167,7 +167,7 @@ export default function StaffAttendanceScanIndexPage() {
                       className="gap-1.5 text-xs"
                     >
                       <QrCode size={14} />
-                      <span>{isDone ? 'عرض السجل' : 'مسح الحضور'}</span>
+                      <span>{isDone ? 'شوف السجل' : 'مسح الحضور'}</span>
                     </Button>
                   </div>
                 </Card>

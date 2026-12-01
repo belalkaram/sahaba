@@ -69,7 +69,7 @@ export interface FunnelSegment {
 /** Share of the enrolled students in each state. Shows the plain fact when nobody is enrolled. */
 export function ParticipationBar({ total, segments }: { total: number; segments: FunnelSegment[] }) {
   if (total === 0) {
-    return <p className="text-xs text-fg-muted">لا يوجد طلاب مسجلون في هذا المقرر.</p>;
+    return <p className="text-xs text-fg-muted">ما فيه طلاب مسجلين في هذا المقرر.</p>;
   }
 
   return (

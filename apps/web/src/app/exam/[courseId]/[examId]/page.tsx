@@ -21,9 +21,9 @@ type Phase =
   | { kind: 'finished'; reason: FinishReason; resultsHref: string };
 
 const FINISH_COPY: Record<FinishReason, { title: string; body: string }> = {
-  submitted: { title: 'تم تسليم الاختبار', body: 'استُلمت إجاباتك بنجاح.' },
-  time_up: { title: 'انتهى الوقت', body: 'سُلِّم الاختبار تلقائيًا بالإجابات المحفوظة.' },
-  violations: { title: 'سُلِّم الاختبار تلقائيًا', body: 'بلغتَ الحد الأقصى من المخالفات، فسُلِّم الاختبار بما أجبتَ عنه، وسيراجع المدرّس السجل.' },
+  submitted: { title: 'انسلّم الاختبار', body: 'وصلتنا إجاباتك.' },
+  time_up: { title: 'خلص الوقت', body: 'انسلّم الاختبار لحاله بالإجابات اللي حفظتها.' },
+  violations: { title: 'انسلّم الاختبار لحاله', body: 'وصلت لأقصى عدد مخالفات، فانسلّم الاختبار باللي جاوبته، والمعلم بيراجع السجل.' },
 };
 
 export default function SecureExamPage({ params }: { params: Promise<{ courseId: string; examId: string }> }) {
@@ -63,7 +63,7 @@ export default function SecureExamPage({ params }: { params: Promise<{ courseId:
       setPhase({ kind: 'running', exam: phase.exam, data });
     } catch (err) {
       await exitFullscreen();
-      setStartError(err instanceof ApiError ? err.message : 'تعذّر بدء الاختبار. حاول مرة أخرى.');
+      setStartError(err instanceof ApiError ? err.message : 'ما قدرنا نبدأ الاختبار. جرّب مرة ثانية.');
     } finally {
       setStarting(false);
     }
@@ -80,14 +80,14 @@ export default function SecureExamPage({ params }: { params: Promise<{ courseId:
   if (phase.kind === 'loading') {
     return (
       <div className="grid min-h-screen place-items-center bg-surface-sunken" aria-busy="true">
-        <p className="text-fg-muted">جارٍ تجهيز الاختبار…</p>
+        <p className="text-fg-muted">نجهّز الاختبار…</p>
       </div>
     );
   }
   if (phase.kind === 'error') {
     return (
       <div className="grid min-h-screen place-items-center bg-surface-sunken px-4">
-        <ErrorState title="تعذّر تحميل الاختبار" description="تحقق من الاتصال، أو أن الاختبار متاح لك." onRetry={load} />
+        <ErrorState title="ما قدرنا نحمّل الاختبار" description="تأكد من النت، أو إن الاختبار مفتوح لك." onRetry={load} />
       </div>
     );
   }
@@ -125,14 +125,14 @@ export default function SecureExamPage({ params }: { params: Promise<{ courseId:
     return (
       <div className="grid min-h-screen place-items-center bg-surface-sunken px-4">
         <div className="max-w-md space-y-4 rounded-2xl border border-border bg-surface p-8 text-center shadow-md">
-          <h1 className="font-display text-2xl text-fg">حُفظ تقدّمك</h1>
-          <p className="text-fg-muted">توقّف العدّاد وحُفظت إجاباتك. ارجع إلى هذه الصفحة وأكمل الاختبار في أي وقت خلال فترة الاختبار؛ يُحتسب فقط الوقت الذي تقضيه داخل الاختبار.</p>
+          <h1 className="font-display text-2xl text-fg">انحفظ تقدّمك</h1>
+          <p className="text-fg-muted">وقفنا العدّاد وحفظنا إجاباتك. تقدر ترجع لهذه الصفحة وتكمّل الاختبار أي وقت خلال فترته؛ وما ينحسب إلا الوقت اللي تكون فيه داخل الاختبار.</p>
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
             <button type="button" onClick={() => void load()} className={buttonClasses('primary', 'md')}>
-              متابعة الآن
+              كمّل الحين
             </button>
             <Link href={`/student/courses/${courseId}`} className={buttonClasses('secondary', 'md')}>
-              العودة للمقرر
+              ارجع للمقرر
             </Link>
           </div>
         </div>
@@ -148,10 +148,10 @@ export default function SecureExamPage({ params }: { params: Promise<{ courseId:
         <p className="text-fg-muted">{copy.body}</p>
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
           <button type="button" onClick={() => router.replace(phase.resultsHref)} className={buttonClasses('primary', 'md')}>
-            عرض حالة الاختبار
+            شوف حالة الاختبار
           </button>
           <Link href={`/student/courses/${courseId}`} className={buttonClasses('secondary', 'md')}>
-            العودة للمقرر
+            ارجع للمقرر
           </Link>
         </div>
       </div>

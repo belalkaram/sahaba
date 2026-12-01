@@ -3,7 +3,7 @@
 /**
  * R1B — Support Session Banner
  * Shows a persistent banner when a platform support session is active.
- * Calls POST /api/v1/platform/support-sessions/{id}/end on "إنهاء الجلسة".
+ * Calls POST /api/v1/platform/support-sessions/{id}/end on "أنهِ الجلسة".
  */
 
 import React, { useState } from 'react';
@@ -44,7 +44,7 @@ export const SupportSessionBanner: React.FC = () => {
     >
       <span className="flex items-center gap-2">
         <ShieldAlert size={16} aria-hidden />
-        <strong>جلسة دعم فني نشطة</strong>
+        <strong>فيه جلسة دعم فني شغّالة</strong>
         <span>تنتهي خلال {formatNumber(minutesLeft)} دقيقة</span>
       </span>
       <button
@@ -53,7 +53,7 @@ export const SupportSessionBanner: React.FC = () => {
         disabled={isEnding}
         className="h-8 rounded-sm bg-warning px-3 text-xs font-bold text-warning-fg transition-colors hover:bg-warning-hover disabled:opacity-60"
       >
-        {isEnding ? 'جارٍ الإنهاء…' : 'إنهاء الجلسة'}
+        {isEnding ? 'ننهيها…' : 'أنهِ الجلسة'}
       </button>
     </div>
   );

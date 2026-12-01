@@ -31,10 +31,10 @@ export const PackageTable: React.FC<PackageTableProps> = ({
   if (packages.length === 0) {
     return (
       <EmptyState
-        title="لا توجد باقات تطابق البحث"
-        description="لم يتم العثور على أي خطة اشتراك مطابقة لمعايير الفلترة الحالية."
+        title="ما فيه باقات تطابق بحثك"
+        description="ما لقينا أي باقة اشتراك تطابق الفلتر الحين."
         action={{
-          label: 'إنشاء باقة جديدة',
+          label: 'سوّ باقة جديدة',
           onClick: onOpenCreate,
         }}
         icon={<Package size={20} strokeWidth={1.75} aria-hidden />}

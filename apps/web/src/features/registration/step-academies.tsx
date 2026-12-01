@@ -54,7 +54,7 @@ export function AcademiesStep({ selected, max, error, onChange }: { selected: st
 
   return (
     <div className="space-y-4">
-      <Input label="ابحث عن مؤسسة أو مدرس" iconPrefix={<Search size={16} aria-hidden />} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="الاسم أو المدينة" />
+      <Input label="دوّر على مؤسسة أو مدرس" iconPrefix={<Search size={16} aria-hidden />} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="الاسم أو المدينة" />
 
       {selected.length > 0 && (
         <div className="flex flex-wrap gap-2" aria-label="الجهات المختارة">
@@ -71,9 +71,9 @@ export function AcademiesStep({ selected, max, error, onChange }: { selected: st
       )}
 
       {state.status === 'loading' && <div className="h-40 animate-pulse rounded-lg bg-surface-muted" aria-busy="true" />}
-      {state.status === 'error' && <ErrorState title="تعذّر تحميل القائمة" description="تحقق من الاتصال ثم أعد المحاولة." onRetry={() => setAttempt((n) => n + 1)} />}
+      {state.status === 'error' && <ErrorState title="ما قدرنا نحمّل القائمة" description="تأكد من النت وجرّب مرة ثانية." onRetry={() => setAttempt((n) => n + 1)} />}
       {state.status === 'ready' && state.items.length === 0 && (
-        <EmptyState icon={<Building2 size={20} aria-hidden />} title="لا توجد نتائج" description="لا توجد مؤسسات أو مدرسون يستقبلون طلبات التسجيل حاليًا بهذا البحث." />
+        <EmptyState icon={<Building2 size={20} aria-hidden />} title="ما فيه نتائج" description="ما فيه مؤسسات أو مدرسين يستقبلون طلبات التسجيل الحين بهذا البحث." />
       )}
       {state.status === 'ready' && state.items.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2" role="listbox" aria-multiselectable="true" aria-label="المؤسسات والمدرسون">

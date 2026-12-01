@@ -95,7 +95,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
         status: (outlineData.status as 'draft' | 'published' | 'archived') || 'draft',
       });
     } catch {
-      setFeedback({ type: 'error', text: 'فشل في تحميل بيانات المقرر ومخطط المحتوى.' });
+      setFeedback({ type: 'error', text: 'ما قدرنا نحمّل المقرر ومحتواه.' });
     } finally {
       setLoading(false);
     }
@@ -118,23 +118,23 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
       setIsAddModuleModalOpen(false);
       setModuleTitle('');
       setModuleDesc('');
-      setFeedback({ type: 'success', text: 'تمت إضافة الوحدة التعليمية بنجاح.' });
+      setFeedback({ type: 'success', text: 'انضافت الوحدة.' });
       loadCourseData();
     } catch {
-      setFeedback({ type: 'error', text: 'حدث خطأ أثناء إنشاء الوحدة.' });
+      setFeedback({ type: 'error', text: 'صار خطأ وإحنا نسوّي الوحدة.' });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDeleteModule = async (moduleId: string) => {
-    if (!confirm('هل أنت متأكد من حذف هذه الوحدة وجميع الدروس التابعة لها؟')) return;
+    if (!confirm('متأكد تبي تحذف الوحدة وكل دروسها؟')) return;
     try {
       await educationApi.deleteModule(moduleId);
-      setFeedback({ type: 'success', text: 'تم حذف الوحدة بنجاح.' });
+      setFeedback({ type: 'success', text: 'انحذفت الوحدة.' });
       loadCourseData();
     } catch {
-      setFeedback({ type: 'error', text: 'حدث خطأ أثناء حذف الوحدة.' });
+      setFeedback({ type: 'error', text: 'صار خطأ وإحنا نحذف الوحدة.' });
     }
   };
 
@@ -157,23 +157,23 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
       setLessonTitle('');
       setLessonContent('');
       setTargetModuleId(null);
-      setFeedback({ type: 'success', text: 'تمت إضافة الدرس بنجاح.' });
+      setFeedback({ type: 'success', text: 'انضاف الدرس.' });
       loadCourseData();
     } catch {
-      setFeedback({ type: 'error', text: 'حدث خطأ أثناء إضافة الدرس.' });
+      setFeedback({ type: 'error', text: 'صار خطأ وإحنا نضيف الدرس.' });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDeleteLesson = async (lessonId: string) => {
-    if (!confirm('هل أنت متأكد من حذف هذا الدرس ومرفقاته؟')) return;
+    if (!confirm('متأكد تبي تحذف الدرس ومرفقاته؟')) return;
     try {
       await educationApi.deleteLesson(lessonId);
-      setFeedback({ type: 'success', text: 'تم حذف الدرس بنجاح.' });
+      setFeedback({ type: 'success', text: 'انحذف الدرس.' });
       loadCourseData();
     } catch {
-      setFeedback({ type: 'error', text: 'حدث خطأ أثناء حذف الدرس.' });
+      setFeedback({ type: 'error', text: 'صار خطأ وإحنا نحذف الدرس.' });
     }
   };
 
@@ -181,14 +181,14 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
     try {
       if (lesson.status === 'published') {
         await educationApi.unpublishLesson(lesson.id);
-        setFeedback({ type: 'success', text: 'تم تحويل الدرس إلى مسودة.' });
+        setFeedback({ type: 'success', text: 'رجع الدرس مسودة.' });
       } else {
         await educationApi.publishLesson(lesson.id);
-        setFeedback({ type: 'success', text: 'تم نشر الدرس بنجاح.' });
+        setFeedback({ type: 'success', text: 'انتشر الدرس.' });
       }
       loadCourseData();
     } catch {
-      setFeedback({ type: 'error', text: 'حدث خطأ أثناء تغيير حالة الدرس.' });
+      setFeedback({ type: 'error', text: 'صار خطأ وإحنا نغيّر حالة الدرس.' });
     }
   };
 
@@ -213,23 +213,23 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
       setMaterialUrl('');
       setMaterialFile(null);
       setTargetLessonId(null);
-      setFeedback({ type: 'success', text: 'تمت إضافة المرفق التعليمي بنجاح.' });
+      setFeedback({ type: 'success', text: 'انضاف المرفق.' });
       loadCourseData();
     } catch {
-      setFeedback({ type: 'error', text: 'حدث خطأ أثناء رفع المرفق التعليمي.' });
+      setFeedback({ type: 'error', text: 'صار خطأ وإحنا نرفع المرفق.' });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDeleteMaterial = async (materialId: string) => {
-    if (!confirm('هل أنت متأكد من حذف هذا المرفق؟')) return;
+    if (!confirm('متأكد تبي تحذف المرفق؟')) return;
     try {
       await educationApi.deleteMaterial(materialId);
-      setFeedback({ type: 'success', text: 'تم حذف المرفق بنجاح.' });
+      setFeedback({ type: 'success', text: 'انحذف المرفق.' });
       loadCourseData();
     } catch {
-      setFeedback({ type: 'error', text: 'حدث خطأ أثناء حذف المرفق.' });
+      setFeedback({ type: 'error', text: 'صار خطأ وإحنا نحذف المرفق.' });
     }
   };
 
@@ -239,22 +239,22 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
     try {
       setIsSavingSettings(true);
       await educationApi.updateCourse(id, settingsForm);
-      setFeedback({ type: 'success', text: 'تم حفظ إعدادات المقرر بنجاح.' });
+      setFeedback({ type: 'success', text: 'انحفظت إعدادات المقرر.' });
       loadCourseData();
     } catch {
-      setFeedback({ type: 'error', text: 'حدث خطأ أثناء تحديث بيانات المقرر.' });
+      setFeedback({ type: 'error', text: 'صار خطأ وإحنا نحدّث المقرر.' });
     } finally {
       setIsSavingSettings(false);
     }
   };
 
   const handleDeleteCourse = async () => {
-    if (!confirm('تحذير: هل أنت متأكد من حذف المقرر بالكامل؟ لا يمكن التراجع عن هذا الإجراء.')) return;
+    if (!confirm('انتبه: متأكد تبي تحذف المقرر كامل؟ ما تقدر ترجعه بعدين.')) return;
     try {
       await educationApi.deleteCourse(id);
       router.push('/teacher/courses');
     } catch {
-      setFeedback({ type: 'error', text: 'حدث خطأ أثناء حذف المقرر.' });
+      setFeedback({ type: 'error', text: 'صار خطأ وإحنا نحذف المقرر.' });
     }
   };
 
@@ -270,9 +270,9 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
   if (!course) {
     return (
       <div className="max-w-xl mx-auto py-12 text-center space-y-4">
-        <p className="text-secondary">المقرر المطلوب غير موجود أو تم حذفه.</p>
+        <p className="text-secondary">المقرر هذا مو موجود أو انحذف.</p>
         <Link href="/teacher/courses">
-          <Button variant="secondary">العودة لقائمة المقررات</Button>
+          <Button variant="secondary">ارجع للمقررات</Button>
         </Link>
       </div>
     );
@@ -289,7 +289,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
           className="inline-flex items-center gap-1.5 text-xs text-secondary hover:text-foreground transition-colors"
         >
           <IconBack size={14} />
-          <span>العودة لقائمة المقررات</span>
+          <span>ارجع للمقررات</span>
         </Link>
       </div>
 
@@ -315,7 +315,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
           <Link href={`/student/courses/${course.id}`} target="_blank">
             <Button variant="secondary" size="sm">
               
- معاينة كطالب <IconExternal size={16} />
+ شوفه كأنك طالب <IconExternal size={16} />
  </Button>
           </Link>
           <Button
@@ -326,7 +326,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
               setIsAddLessonModalOpen(true);
             }}
           >
-            + إضافة درس سريع
+            + درس سريع
           </Button>
         </div>
       </div>
@@ -354,9 +354,9 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
       {/* Navigation Tabs */}
       <Tabs
         tabs={[
-          { id: 'outline', label: 'مخطط المحتوى والوحدات', badge: course.modules?.length || 0 },
-          { id: 'students', label: 'الطلاب ونسب الإنجاز', badge: progressOverview?.total_students || 0 },
-          { id: 'settings', label: 'إعدادات المقرر وبياناته' },
+          { id: 'outline', label: 'المحتوى والوحدات', badge: course.modules?.length || 0 },
+          { id: 'students', label: 'الطلاب ووين وصلوا', badge: progressOverview?.total_students || 0 },
+          { id: 'settings', label: 'إعدادات المقرر' },
         ]}
         activeTab={activeTab}
         onChange={(id) => setActiveTab(id as typeof activeTab)}
@@ -370,14 +370,14 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             <div>
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 <BookOpenIcon size={18} className="text-primary" />
-                <span>فهرس الوحدات والمحاضرات:</span>
+                <span>الوحدات والدروس:</span>
               </h2>
               <p className="text-xs text-secondary mt-0.5">
                 إجمالي {course.modules?.length || 0} وحدات • {totalLessons} درساً
               </p>
             </div>
             <Button variant="secondary" size="sm" onClick={() => setIsAddModuleModalOpen(true)}>
-              + إضافة وحدة جديدة
+              + وحدة جديدة
             </Button>
           </div>
 
@@ -385,10 +385,10 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
           {!course.modules || course.modules.length === 0 ? (
             <Card className="p-12 text-center">
               <EmptyState
-                title="المقرر لا يحتوي على أي وحدات بعد"
-                description="ابدأ بإنشاء الوحدة الأولى لتنظيم الدروس والمحاضرات للطلاب."
+                title="للحين ما فيه وحدات في المقرر"
+                description="ابدأ بأول وحدة عشان ترتب دروسك للطلاب."
                 action={{
-                  label: 'إنشاء أول وحدة',
+                  label: 'سوّ أول وحدة',
                   onClick: () => setIsAddModuleModalOpen(true),
                 }}
               />
@@ -420,12 +420,12 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                           setIsAddLessonModalOpen(true);
                         }}
                       >
-                        + إضافة درس للوحدة
+                        + درس في الوحدة
                       </Button>
                       <button
                         onClick={() => handleDeleteModule(mod.id)}
                         className="p-1.5 text-secondary hover:text-danger rounded-sm transition-colors"
-                        title="حذف الوحدة"
+                        title="احذف الوحدة"
                       >
                         <TrashIcon size={14} />
                       </button>
@@ -435,7 +435,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                   {/* Lessons List in Module */}
                   {!mod.lessons || mod.lessons.length === 0 ? (
                     <div className="py-6 text-center text-xs text-secondary border border-dashed border-border/60 rounded-md">
-                      لا توجد دروس في هذه الوحدة. اضغط على «+ إضافة درس للوحدة» لإضافة محاضرة.
+                      ما فيه دروس في هذه الوحدة. اضغط «+ درس في الوحدة» وضيف درس.
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -490,7 +490,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                                 setTargetLessonId(lesson.id);
                                 setIsAddMaterialModalOpen(true);
                               }}
-                              title="إرفاق ملفات أو روابط"
+                              title="ارفق ملفات أو روابط"
                             >
                               + مرفق
                             </Button>
@@ -509,7 +509,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                             <button
                               onClick={() => handleDeleteLesson(lesson.id)}
                               className="p-1.5 text-secondary hover:text-danger rounded-sm transition-colors"
-                              title="حذف الدرس"
+                              title="احذف الدرس"
                             >
                               <TrashIcon size={14} />
                             </button>
@@ -530,7 +530,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <StatCard
-              title="إجمالي الطلاب المسجلين"
+              title="عدد الطلاب"
               value={progressOverview?.total_students || 0}
               icon={<UsersIcon size={20} />}
               variant="default"
@@ -542,7 +542,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
               variant="lime"
             />
             <StatCard
-              title="متوسط الإنجاز العام"
+              title="متوسط الإنجاز"
               value={
                 progressOverview?.students && progressOverview.students.length > 0
                   ? `${Math.round(
@@ -558,11 +558,11 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
 
           <Card className="overflow-hidden">
             <div className="p-4 border-b border-border font-bold text-foreground text-xs">
-              سجل متابعة إنجاز الطلاب للمقرر:
+              وين وصل كل طالب:
             </div>
             {!progressOverview?.students || progressOverview.students.length === 0 ? (
               <div className="p-12 text-center text-xs text-secondary">
-                لا يوجد طلاب مسجلون في هذا المقرر حتى الآن.
+                للحين ما فيه طلاب مسجّلين في هذا المقرر.
               </div>
             ) : (
               <div tabIndex={0} className="overflow-x-auto">
@@ -603,7 +603,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                         <td className="py-3.5 px-4 text-secondary">
                           {student.last_active
                             ? formatDateTime(student.last_active)
-                            : 'لم يبدأ بعد'}
+                            : 'ما بدأ للحين'}
                         </td>
                       </tr>
                     ))}
@@ -621,7 +621,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
           <form onSubmit={handleSaveSettings} className="space-y-4 text-xs">
             <h2 className="text-sm font-bold text-fg border-b border-border pb-3 flex items-center gap-2">
               <SettingsIcon size={16} className="text-primary" />
-              <span>تعديل بيانات وإعدادات المقرر</span>
+              <span>عدّل المقرر</span>
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -643,8 +643,8 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             </div>
 
             <div>
-              <label className="text-fg font-medium mb-1 block">الوصف الأكاديمي</label>
-              <textarea aria-label="الوصف الأكاديمي"
+              <label className="text-fg font-medium mb-1 block">الوصف</label>
+              <textarea aria-label="الوصف"
                 rows={3}
                 className="w-full rounded-md border border-border bg-background p-3 text-xs text-fg focus:outline-none focus:ring-1 focus:ring-primary"
                 value={settingsForm.description}
@@ -654,7 +654,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="text-fg font-medium mb-1 block">المستوى التعليمي</label>
+                <label className="text-fg font-medium mb-1 block">المستوى</label>
                 <Select
                   options={[
                     { value: 'beginner', label: 'مبتدئ' },
@@ -671,7 +671,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                 <label className="text-fg font-medium mb-1 block">حالة النشر</label>
                 <Select
                   options={[
-                    { value: 'draft', label: 'مسودة (Draft)' },
+                    { value: 'draft', label: 'مسودة' },
                     { value: 'published', label: 'منشور للطلاب' },
                     { value: 'archived', label: 'مؤرشف' },
                   ]}
@@ -685,8 +685,8 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                 <label className="text-fg font-medium mb-1 block">نوع الوصول</label>
                 <Select
                   options={[
-                    { value: 'false', label: 'مدفوع (يتطلب باقة)' },
-                    { value: 'true', label: 'مجاني للجميع' },
+                    { value: 'false', label: 'مدفوع (يبي باقة)' },
+                    { value: 'true', label: 'مجاني للكل' },
                   ]}
                   value={String(settingsForm.is_free)}
                   onChange={(e) =>
@@ -699,7 +699,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             <div className="rounded-lg border border-border p-4 space-y-4">
               <ImageUploader
                 label="صورة المقرر"
-                hint="تظهر في قائمة المقررات وصفحة المقرر العامة. يُفضّل نسبة 16:9."
+                hint="تطلع في قائمة المقررات وصفحة المقرر العامة. الأفضل تكون بنسبة 16:9."
                 hasImage={Boolean(course.has_cover)}
                 version={coverVersion}
                 loadCurrent={() => educationApi.courseCoverBlob(id)}
@@ -722,21 +722,21 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                       await educationApi.updateCourse(id, { is_public: checked });
                       setFeedback({
                         type: 'success',
-                        text: checked ? 'المقرر أصبح ظاهراً للعامة في صفحة الأكاديمية.' : 'تم إخفاء المقرر عن الصفحة العامة.',
+                        text: checked ? 'المقرر صار ظاهر للناس في الصفحة العامة.' : 'خبّينا المقرر عن الصفحة العامة.',
                       });
                     } catch {
                       setSettingsForm((prev) => ({ ...prev, is_public: !checked }));
-                      setFeedback({ type: 'error', text: 'تعذّر تحديث حالة ظهور المقرر.' });
+                      setFeedback({ type: 'error', text: 'ما قدرنا نغيّر ظهور المقرر.' });
                     }
                   }}
-                  label="عرض المقرر في الصفحة العامة للأكاديمية"
-                  description="يظهر للزوار فقط عندما تكون حالة المقرر «منشور للطلاب»."
+                  label="طلّع المقرر في الصفحة العامة"
+                  description="ما يطلع للزوار إلا إذا كان المقرر «منشور للطلاب»."
                 />
                 <div className="flex items-center gap-2 pr-8">
                   <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
                     settingsForm.is_public ? 'bg-success/15 text-success border border-success/30' : 'bg-muted text-secondary border border-border'
                   }`}>
-                    {settingsForm.is_public ? 'ظاهر للعامة' : 'مخفي عن العامة'}
+                    {settingsForm.is_public ? 'ظاهر للناس' : 'مخفي عن الناس'}
                   </span>
                   {tenant?.slug && settingsForm.is_public && (
                     <Link
@@ -744,7 +744,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                       target="_blank"
                       className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                     >
-                      معاينة صفحة المقرر العامة <IconExternal size={12} />
+                      شوف صفحة المقرر العامة <IconExternal size={12} />
                     </Link>
                   )}
                 </div>
@@ -757,7 +757,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                 type="button"
                 onClick={handleDeleteCourse}
               >
-                حذف المقرر
+                احذف المقرر
               </Button>
 
               <Button
@@ -766,7 +766,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                 disabled={isSavingSettings}
                 isLoading={isSavingSettings}
               >
-                حفظ التعديلات
+                احفظ التعديلات
               </Button>
             </div>
           </form>
@@ -777,8 +777,8 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
       <Modal
         isOpen={isAddModuleModalOpen}
         onClose={() => setIsAddModuleModalOpen(false)}
-        title="إضافة وحدة تعليمية جديدة"
-        subtitle="الوحدات تساعد في تقسيم محتوى المنهج إلى فصول دراسية منظمة."
+        title="وحدة جديدة"
+        subtitle="الوحدات تقسّم المنهج لأجزاء مرتّبة."
         size="md"
       >
         <form onSubmit={handleCreateModule} className="space-y-4 py-2 text-xs">
@@ -786,7 +786,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             <label className="text-fg font-medium mb-1 block">عنوان الوحدة *</label>
             <Input
               required
-              placeholder="مثال: الوحدة الأولى: الحركة الدائرية"
+              placeholder="مثلاً: الوحدة الأولى: الحركة الدائرية"
               value={moduleTitle}
               onChange={(e) => setModuleTitle(e.target.value)}
             />
@@ -794,7 +794,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
           <div>
             <label className="text-fg font-medium mb-1 block">وصف الوحدة</label>
             <Input
-              placeholder="وصف مختصر لموضوعات الوحدة"
+              placeholder="وش تتكلم عنه الوحدة باختصار"
               value={moduleDesc}
               onChange={(e) => setModuleDesc(e.target.value)}
             />
@@ -804,7 +804,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
               إلغاء
             </Button>
             <Button variant="primary" type="submit" disabled={isSubmitting} isLoading={isSubmitting}>
-              إنشاء الوحدة
+              سوّ الوحدة
             </Button>
           </div>
         </form>
@@ -814,8 +814,8 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
       <Modal
         isOpen={isAddLessonModalOpen}
         onClose={() => setIsAddLessonModalOpen(false)}
-        title="إضافة درس جديد"
-        subtitle="حدد نوع المحتوى والمواصفات لإدراجه في الوحدة التعليمية."
+        title="درس جديد"
+        subtitle="حدد نوع الدرس وتفاصيله."
         size="lg"
       >
         <form onSubmit={handleCreateLesson} className="space-y-4 py-2 text-xs">
@@ -824,16 +824,16 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
               <label className="text-fg font-medium mb-1 block">عنوان الدرس *</label>
               <Input
                 required
-                placeholder="مثال: قوانين الحركة لنيوتن وتطبيقاتها"
+                placeholder="مثلاً: قوانين نيوتن للحركة وتطبيقاتها"
                 value={lessonTitle}
                 onChange={(e) => setLessonTitle(e.target.value)}
               />
             </div>
             <div>
-              <label className="text-fg font-medium mb-1 block">الوحدة التابعة</label>
+              <label className="text-fg font-medium mb-1 block">الوحدة</label>
               <Select
                 options={[
-                  { value: '', label: 'بدون وحدة محددة (مستقل)' },
+                  { value: '', label: 'بدون وحدة' },
                   ...(course.modules?.map((m) => ({ value: m.id, label: m.title })) || []),
                 ]}
                 value={targetModuleId || ''}
@@ -847,16 +847,16 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
               <label className="text-fg font-medium mb-1 block">نوع الدرس</label>
               <Select
                 options={[
-                  { value: 'video', label: 'فيديو ومحاضرة مسجلة' },
-                  { value: 'document', label: 'مستند وقراءة PDF' },
-                  { value: 'text', label: 'نص وملاحظات تدريبية' },
+                  { value: 'video', label: 'فيديو' },
+                  { value: 'document', label: 'ملف PDF' },
+                  { value: 'text', label: 'نص وملاحظات' },
                 ]}
                 value={lessonType}
                 onChange={(e) => setLessonType(e.target.value as typeof lessonType)}
               />
             </div>
             <div>
-              <label className="text-fg font-medium mb-1 block">المدة التقريبية (دقيقة)</label>
+              <label className="text-fg font-medium mb-1 block">المدة تقريباً (بالدقايق)</label>
               <Input
                 type="number"
                 min="1"
@@ -865,11 +865,11 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
               />
             </div>
             <div>
-              <label className="text-fg font-medium mb-1 block">إتاحة المعاينة المجانية</label>
+              <label className="text-fg font-medium mb-1 block">المعاينة المجانية</label>
               <Select
                 options={[
-                  { value: 'false', label: 'مقفول (يتطلب اشتراك)' },
-                  { value: 'true', label: 'متاح كمعاينة مجانية للجميع' },
+                  { value: 'false', label: 'مقفول (يبي اشتراك)' },
+                  { value: 'true', label: 'مفتوح للكل كمعاينة مجانية' },
                 ]}
                 value={String(isFreePreview)}
                 onChange={(e) => setIsFreePreview(e.target.value === 'true')}
@@ -878,10 +878,10 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
           </div>
 
           <div>
-            <label className="text-fg font-medium mb-1 block">ملاحظات الدرس أو النص التعليمي</label>
-            <textarea aria-label="ملاحظات الدرس أو النص التعليمي"
+            <label className="text-fg font-medium mb-1 block">ملاحظات الدرس أو نصه</label>
+            <textarea aria-label="ملاحظات الدرس أو نصه"
               rows={3}
-              placeholder="اكتب نبذة عن الدرس أو المحتوى النصي الكامل للطلاب..."
+              placeholder="اكتب نبذة عن الدرس أو نصه كامل للطلاب..."
               className="w-full rounded-md border border-border bg-background p-3 text-xs text-fg focus:outline-none focus:ring-1 focus:ring-primary"
               value={lessonContent}
               onChange={(e) => setLessonContent(e.target.value)}
@@ -893,7 +893,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
               إلغاء
             </Button>
             <Button variant="primary" type="submit" disabled={isSubmitting} isLoading={isSubmitting}>
-              إضافة الدرس
+              ضيف الدرس
             </Button>
           </div>
         </form>
@@ -903,8 +903,8 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
       <Modal
         isOpen={isAddMaterialModalOpen}
         onClose={() => setIsAddMaterialModalOpen(false)}
-        title="إرفاق مادة تعليمية للدرس"
-        subtitle="يمكنك رفع ملف PDF/ملخص أو إرفاق رابط خارجي يستفيد منه الطلاب."
+        title="ارفق ملف للدرس"
+        subtitle="ارفع ملف PDF أو ملخص، أو حط رابط خارجي يفيد الطلاب."
         size="md"
       >
         <form onSubmit={handleAddMaterial} className="space-y-4 py-2 text-xs">
@@ -912,7 +912,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             <label className="text-fg font-medium mb-1 block">اسم المرفق *</label>
             <Input
               required
-              placeholder="مثال: ملخص الدرس وقوانين الحركة PDF"
+              placeholder="مثلاً: ملخص الدرس وقوانين الحركة PDF"
               value={materialTitle}
               onChange={(e) => setMaterialTitle(e.target.value)}
             />
@@ -922,7 +922,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             <label className="text-fg font-medium mb-1 block">نوع المرفق</label>
             <Select
               options={[
-                { value: 'file', label: 'ملف محلي (PDF / Word / صور حتى 20MB)' },
+                { value: 'file', label: 'ملف من جهازك (PDF / Word / صور لين 20MB)' },
                 { value: 'link', label: 'رابط خارجي (Drive / Website)' },
               ]}
               value={materialKind}
@@ -932,8 +932,8 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
 
           {materialKind === 'file' ? (
             <div>
-              <label className="text-fg font-medium mb-1 block">اختر الملف</label>
-              <input aria-label="اختر الملف"
+              <label className="text-fg font-medium mb-1 block">اختار الملف</label>
+              <input aria-label="اختار الملف"
                 type="file"
                 required
                 onChange={(e) => setMaterialFile(e.target.files?.[0] || null)}
@@ -958,7 +958,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
               إلغاء
             </Button>
             <Button variant="primary" type="submit" disabled={isSubmitting} isLoading={isSubmitting}>
-              إرفاق المادة
+              ارفق
             </Button>
           </div>
         </form>

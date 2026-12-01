@@ -35,22 +35,32 @@ class StudentController extends Controller
             throw new AuthorizationException('Forbidden. You do not have permission to view student data.');
         }
 
+        $validated = $request->validate([
+            'grade_level' => 'nullable|string|max:50',
+            'status' => 'nullable|string|in:active,suspended,graduated,inactive',
+            'without_parent' => 'nullable|boolean',
+            'search' => 'nullable|string|max:120',
+            'page' => 'nullable|integer|min:1',
+            'per_page' => 'nullable|integer|min:1',
+            'include' => 'nullable|string|in:analytics',
+        ]);
+
         $query = ScopeResolver::scopeStudents(Student::with(['user', 'parents.user', 'enrollments.course']), $user, 'students.view');
 
-        if ($request->filled('grade_level')) {
-            $query->where('grade_level', $request->grade_level);
+        if (! empty($validated['grade_level'])) {
+            $query->where('grade_level', $validated['grade_level']);
         }
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        if (! empty($validated['status'])) {
+            $query->where('status', $validated['status']);
         }
 
         if ($request->boolean('without_parent')) {
             $query->doesntHave('parents');
         }
 
-        if ($request->filled('search')) {
-            $search = $request->search;
+        if (! empty($validated['search'])) {
+            $search = $validated['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('student_code', 'like', "%{$search}%")
                     ->orWhereHas('user', function ($uq) use ($search) {
@@ -63,8 +73,8 @@ class StudentController extends Controller
 
         // Progressive loading: with `page` / `per_page` the list is paged (max 100 per page) and the response keeps the
         // same `data.students` shape plus `meta.pagination`. Without them the legacy full list is returned.
-        if ($request->filled('page') || $request->filled('per_page')) {
-            $perPage = max(1, min(100, (int) $request->input('per_page', 20)));
+        if (array_key_exists('page', $validated) || array_key_exists('per_page', $validated)) {
+            $perPage = max(1, min(100, (int) ($validated['per_page'] ?? 20)));
             $page = $query->orderBy('created_at')->orderBy('id')->paginate($perPage);
             $students = $page->getCollection();
             $this->attachAnalytics($request, $user, $students);

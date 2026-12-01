@@ -26,6 +26,21 @@ export interface Tenant {
   secondary_color?: string | null;
   brand_tagline?: string | null;
   brand_settings?: Record<string, unknown> | null;
+  /** Platform console only: the tenant's registered domains and its isolated data store. */
+  domains?: TenantDomainItem[] | null;
+  database_config?: TenantDatabaseConfig | null;
+}
+
+export interface TenantDomainItem {
+  id?: string;
+  domain: string;
+  type: 'subdomain' | 'custom' | string;
+  active: boolean;
+}
+
+export interface TenantDatabaseConfig {
+  connection_identifier: string;
+  status: string;
 }
 
 export interface TenantUser {

@@ -20,7 +20,7 @@ import { RecipientsDrawer } from '../../../features/announcements/recipients-dra
 type Filter = 'all' | AnnouncementState;
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'الكل' },
-  { id: 'live', label: 'منشورة الآن' },
+  { id: 'live', label: 'منشورة الحين' },
   { id: 'scheduled', label: 'مجدولة' },
   { id: 'ended', label: 'منتهية' },
   { id: 'withdrawn', label: 'مسحوبة' },
@@ -63,11 +63,11 @@ export default function AnnouncementsPage() {
     setBusy(true);
     try {
       await announcementApi.withdraw(withdrawing.id);
-      toast.success('تم سحب الإعلان', 'لن يظهر لأي مستلم بعد الآن.');
+      toast.success('انسحب الإعلان', 'خلاص ما بيطلع لأحد.');
       setWithdrawing(null);
       void fetchList();
     } catch {
-      toast.danger('تعذّر سحب الإعلان');
+      toast.danger('ما قدرنا نسحب الإعلان');
     } finally {
       setBusy(false);
     }
@@ -78,8 +78,8 @@ export default function AnnouncementsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="الإعلانات والتعميمات"
-        description="أرسل إعلاناً لفئة محددة من الطلاب أو أولياء أمورهم، كإشعار عادي أو شريط أعلى الصفحة أو نافذة منبثقة لا تُغلق إلا بـ ×، وتابع من شاهده."
+        title="الإعلانات"
+        description="أرسل إعلان لطلاب معيّنين أو لأولياء أمورهم: تنبيه عادي، أو شريط فوق الصفحة، أو نافذة ما تتسكّر إلا بـ ×، وتابع مين شافه."
         actions={
           !composing && options ? (
             <Button onClick={() => setComposing(true)}>
@@ -95,7 +95,7 @@ export default function AnnouncementsPage() {
           onCancel={() => setComposing(false)}
           onCreated={(a) => {
             setComposing(false);
-            toast.success('تم نشر الإعلان', `وصل إلى ${a.recipients_count} شخصاً.`);
+            toast.success('انتشر الإعلان', `وصل لـ ${a.recipients_count} شخصاً.`);
             setFilter('all');
             setPage(1);
             void fetchList();
@@ -123,8 +123,8 @@ export default function AnnouncementsPage() {
       ) : load.items.length === 0 ? (
         <EmptyState
           icon={<Megaphone size={20} aria-hidden />}
-          title={filter === 'all' ? 'لم ترسل أي إعلان بعد' : 'لا توجد إعلانات هنا'}
-          description="الإعلان يصل فوراً لمن تختاره، ويمكنك سحبه في أي وقت."
+          title={filter === 'all' ? 'للحين ما أرسلت أي إعلان' : 'ما فيه إعلانات هنا'}
+          description="الإعلان يوصل على طول للي تختارهم، وتقدر تسحبه أي وقت."
           action={options && !composing ? { label: 'إعلان جديد', onClick: () => setComposing(true) } : undefined}
         />
       ) : (
@@ -143,8 +143,8 @@ export default function AnnouncementsPage() {
         onConfirm={withdraw}
         isLoading={busy}
         isDestructive
-        title="سحب الإعلان؟"
-        description={`سيختفي «${withdrawing?.title ?? ''}» من شاشات كل المستلمين فوراً. يبقى في سجلك مع إحصاءاته.`}
+        title="تسحب الإعلان؟"
+        description={`سيختفي «${withdrawing?.title ?? ''}» من شاشات الكل على طول، ويبقى في سجلك مع أرقامه.`}
         confirmText="سحب الإعلان"
       />
     </div>

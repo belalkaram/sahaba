@@ -43,7 +43,7 @@ export default function NotificationsPage() {
     <div className="space-y-6">
       <PageHeader
         title="الإشعارات"
-        description={unread ? `لديك ${formatNumber(unread)} إشعار غير مقروء.` : 'كل إشعاراتك في مكان واحد.'}
+        description={unread ? `عندك ${formatNumber(unread)} إشعار ما انقرا.` : 'كل إشعاراتك في مكان واحد.'}
         actions={
           <>
             <Link href="/notifications/preferences" className={buttonClasses('ghost', 'md')}>
@@ -59,7 +59,7 @@ export default function NotificationsPage() {
                   await load();
                 }}
               >
-                تحديد الكل كمقروء
+                حدّد الكل كمقروء
               </Button>
             )}
           </>
@@ -69,7 +69,7 @@ export default function NotificationsPage() {
       {!data ? (
         <Skeleton className="h-64 w-full" />
       ) : data.notifications.length === 0 ? (
-        <EmptyState icon={<Bell size={24} strokeWidth={1.75} aria-hidden />} title="لا توجد إشعارات" description="عند وصول إشعار جديد سيظهر هنا." />
+        <EmptyState icon={<Bell size={24} strokeWidth={1.75} aria-hidden />} title="ما فيه إشعارات" description="أول ما يوصلك إشعار جديد بيطلع هنا." />
       ) : (
         <Card padding="none">
           <ul className="divide-y divide-border-subtle">

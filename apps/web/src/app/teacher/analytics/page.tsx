@@ -94,8 +94,8 @@ export default function TeacherAnalyticsPage() {
     <div className="space-y-6 text-start">
       {/* Header */}
       <PageHeader
-        title="التحليلات ومؤشرات الأداء الأكاديمي"
-        subtitle="نماذج القراءة السريعة (Fast Read Model Snapshots) وتحليل مؤشرات النجاح ونسب المخاطر للطلبة."
+        title="تحليلات الأداء"
+        subtitle="مؤشرات نجاح كل طالب، ومين معرّض للتعثر."
         actions={
           selectedStudentId ? (
             <button
@@ -104,7 +104,7 @@ export default function TeacherAnalyticsPage() {
               className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-fg font-medium px-4 py-2 rounded-md text-xs transition-colors shadow-xs"
             >
               <RefreshCwIcon size={14} className={isRefreshing ? 'animate-spin' : ''} />
-              <span>{isRefreshing ? 'جارٍ إعادة الحساب...' : 'إعادة احتساب المؤشرات (Recompute)'}</span>
+              <span>{isRefreshing ? 'نعيد الحساب...' : 'احسب المؤشرات من جديد'}</span>
             </button>
           ) : undefined
         }
@@ -113,13 +113,13 @@ export default function TeacherAnalyticsPage() {
       {loading ? (
         <div className="py-16 text-center text-fg-muted text-sm">
           <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-          <p>جارٍ تحميل بيانات الطلاب والتحليلات...</p>
+          <p>نجيب بيانات الطلاب...</p>
         </div>
       ) : students.length === 0 ? (
         <EmptyState
           icon={<ChartColumn size={20} strokeWidth={1.75} aria-hidden />}
-          title="لا يوجد طلاب مسجلون حالياً"
-          description="لم يتم العثور على أي طلاب مقيدين في الأكاديمية لحساب مؤشرات الأداء."
+          title="ما فيه طلاب مسجّلين حالياً"
+          description="ما لقينا طلاب مسجّلين عشان نحسب مؤشراتهم."
         />
       ) : (
         <div className="space-y-6">
@@ -131,7 +131,7 @@ export default function TeacherAnalyticsPage() {
                   <UserIcon size={20} />
                 </div>
                 <div>
-                  <span className="text-xs text-fg-muted block">الطالب المحدد للتحليل:</span>
+                  <span className="text-xs text-fg-muted block">الطالب:</span>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="font-bold text-sm text-fg">
                       {selectedStudent?.user?.name || selectedStudent?.student_code || 'طالب'}
@@ -149,13 +149,13 @@ export default function TeacherAnalyticsPage() {
               <div className="flex items-center gap-2">
                 <input
                   type="text"
-                  placeholder="بحث باسم الطالب أو الكود..."
+                  placeholder="دوّر باسم الطالب أو الكود..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="px-3 py-1.5 rounded-md border border-border bg-surface-sunken text-fg text-xs focus:outline-none focus:ring-1 focus:ring-primary w-48 sm:w-56"
                 />
                 <Select className="w-full min-w-0 sm:w-72"
-                  aria-label="اختر الطالب"
+                  aria-label="اختار الطالب"
                   value={selectedStudentId}
                   onChange={(e) => setSelectedStudentId(e.target.value)}
                 >
@@ -172,11 +172,11 @@ export default function TeacherAnalyticsPage() {
           {loadingSnapshot ? (
             <div className="py-12 text-center text-fg-muted text-xs">
               <div className="inline-block animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full mb-2" />
-              <p>جارٍ جلب مؤشرات الطالب المحدّث...</p>
+              <p>نجيب مؤشرات الطالب...</p>
             </div>
           ) : !snapshot ? (
             <Card className="p-8 text-center text-xs text-fg-muted bg-surface border border-border">
-              لم يتم حساب مؤشرات تحليلية لهذا الطالب بعد. اضغط على زر «إعادة احتساب المؤشرات» لبنائها من البيانات الأولية.
+              للحين ما انحسبت مؤشرات هذا الطالب. اضغط «احسب المؤشرات من جديد» ونحسبها لك.
             </Card>
           ) : (
             <div className="space-y-6">
@@ -213,7 +213,7 @@ export default function TeacherAnalyticsPage() {
                 </Card>
 
                 <Card className="p-5 bg-surface border border-primary/30 shadow-xs">
-                  <p className="text-xs text-fg-muted">المؤشر الأكاديمي المركب</p>
+                  <p className="text-xs text-fg-muted">المؤشر العام</p>
                   <h3 className="text-2xl font-bold text-primary mt-1 font-mono">
                     {formatPercent(snapshot.overall_score)}
                   </h3>
@@ -228,7 +228,7 @@ export default function TeacherAnalyticsPage() {
               <Card className="p-6 bg-surface border border-border shadow-xs space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3">
                   <h2 className="text-sm font-bold text-fg">
-                    تقرير الأداء التحليلي للطالب: {selectedStudent?.user?.name || selectedStudent?.student_code}
+                    تقرير أداء الطالب: {selectedStudent?.user?.name || selectedStudent?.student_code}
                   </h2>
                   <span className="text-xs text-fg-muted font-mono">
                     كود: {selectedStudent?.student_code || '---'}
@@ -237,7 +237,7 @@ export default function TeacherAnalyticsPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                   <div className="p-4 rounded-md bg-surface-raised border border-border">
-                    <span className="text-fg-muted block mb-1">تاريخ آخر احتساب:</span>
+                    <span className="text-fg-muted block mb-1">آخر حساب:</span>
                     <span className="font-mono text-fg text-sm">
                       {snapshot.last_calculated_at
                         ? formatDate(snapshot.last_calculated_at)
@@ -245,7 +245,7 @@ export default function TeacherAnalyticsPage() {
                     </span>
                   </div>
                   <div className="p-4 rounded-md bg-surface-raised border border-border">
-                    <span className="text-fg-muted block mb-1">تصنيف الأداء والمخاطر:</span>
+                    <span className="text-fg-muted block mb-1">مستوى الأداء:</span>
                     <Badge
                       variant={
                         (snapshot.overall_score ?? 0) >= 75
@@ -256,10 +256,10 @@ export default function TeacherAnalyticsPage() {
                       }
                     >
                       {(snapshot.overall_score ?? 0) >= 75
-                        ? 'مستوى ممتاز (Low Risk)'
+                        ? 'ممتاز'
                         : (snapshot.overall_score ?? 0) >= 50
-                        ? 'مستوى متوسط (Moderate)'
-                        : 'معرض للتعثر (At Risk)'}
+                        ? 'متوسط'
+                        : 'معرّض للتعثر'}
                     </Badge>
                   </div>
                   <div className="p-4 rounded-md bg-surface-raised border border-border">

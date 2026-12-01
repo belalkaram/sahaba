@@ -13,26 +13,26 @@ import {
 export const QuickActionsCard: React.FC = () => {
   const actions = [
     {
-      title: 'تسجيل الحضور السريع',
-      description: 'مسح باركود بطاقات الطلاب الديناميكي',
+      title: 'حضّر بسرعة',
+      description: 'امسح أكواد بطاقات الطلاب',
       href: '/teacher/attendance',
       icon: <QrCodeIcon size={20} className="text-primary" />,
     },
     {
-      title: 'إضافة مقرر أو درس',
-      description: 'رفع الفيديوهات وتنسيق المناهج',
+      title: 'ضيف مقرر أو درس',
+      description: 'ارفع الفيديوهات ورتّب المحتوى',
       href: '/teacher/courses',
       icon: <BookOpenIcon size={20} className="text-info" />,
     },
     {
-      title: 'جدول الحصص المباشرة',
-      description: 'متابعة وتجهيز الفصول الافتراضية',
+      title: 'الحصص المباشرة',
+      description: 'جهّز حصصك الأونلاين',
       href: '/teacher/meetings',
       icon: <CalendarIcon size={20} className="text-success" />,
     },
     {
-      title: 'مراجعة الحوالات البنكية',
-      description: 'اعتماد سداد الطلاب وتفعيل الاشتراكات',
+      title: 'راجع التحويلات',
+      description: 'اعتمد دفع الطلاب وفعّل اشتراكاتهم',
       href: '/teacher/payments',
       icon: <FileTextIcon size={20} className="text-warning" />,
     },
@@ -41,7 +41,7 @@ export const QuickActionsCard: React.FC = () => {
   return (
     <Card className="p-5 space-y-4">
       <h3 className="text-sm font-bold text-fg pb-3 border-b border-border">
-        روابط الوصول السريع
+        اختصارات
       </h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {actions.map((act) => (

@@ -39,9 +39,9 @@ export function ExamOverviewCard({ exam, canEdit, canGrade, onPublishGrades }: E
           <div className="flex flex-wrap items-center gap-2">
             {exam.course && <span className="font-mono text-xs font-bold text-primary">{exam.course.code}</span>}
             <Badge variant={status.variant}>{status.label}</Badge>
-            {exam.is_open && <Badge variant="info">متاح الآن</Badge>}
+            {exam.is_open && <Badge variant="info">مفتوح الحين</Badge>}
             {exam.allow_split_sessions && <Badge variant="neutral">على جلسات</Badge>}
-            {stats.graded > 0 && <Badge variant={exam.is_grades_published ? 'success' : 'warning'}>{exam.is_grades_published ? 'الدرجات منشورة' : 'الدرجات غير منشورة'}</Badge>}
+            {stats.graded > 0 && <Badge variant={exam.is_grades_published ? 'success' : 'warning'}>{exam.is_grades_published ? 'الدرجات منشورة' : 'الدرجات مو منشورة'}</Badge>}
           </div>
           <h3 className="text-base font-bold text-fg">{exam.title}</h3>
           <p className="text-xs text-fg-muted">
@@ -57,12 +57,12 @@ export function ExamOverviewCard({ exam, canEdit, canGrade, onPublishGrades }: E
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {canGrade && stats.pending_grading > 0 && (
             <Link href={`/teacher/grading?exam=${exam.id}`} className={buttonClasses('primary', 'sm')}>
-              تصحيح {formatNumber(stats.pending_grading)}
+              صحّح {formatNumber(stats.pending_grading)}
             </Link>
           )}
           {canPublishGrades && (
             <button type="button" onClick={() => onPublishGrades(exam)} className={buttonClasses('secondary', 'sm')}>
-              نشر الدرجات
+              انشر الدرجات
             </button>
           )}
           {canEdit && (
@@ -76,7 +76,7 @@ export function ExamOverviewCard({ exam, canEdit, canGrade, onPublishGrades }: E
       {exam.questions_count === 0 && exam.status === 'draft' && (
         <p className="flex items-center gap-1.5 text-xs font-medium text-warning">
           <AlertTriangle size={14} strokeWidth={1.75} aria-hidden />
-          أضف سؤالًا واحدًا على الأقل حتى تتمكن من النشر.
+          ضيف سؤال واحد على الأقل عشان تقدر تنشره.
         </p>
       )}
 
@@ -84,24 +84,24 @@ export function ExamOverviewCard({ exam, canEdit, canGrade, onPublishGrades }: E
         total={stats.enrolled}
         segments={[
           { label: 'سلّموا', value: stats.completed, className: 'bg-success' },
-          { label: 'يحلون الآن', value: stats.in_progress, className: 'bg-info' },
-          { label: 'لم يدخلوا', value: stats.not_started, className: 'bg-border' },
+          { label: 'يحلّون الحين', value: stats.in_progress, className: 'bg-info' },
+          { label: 'ما دخلوا', value: stats.not_started, className: 'bg-border' },
         ]}
       />
 
       <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-        <StatCell label="المسجلون" value={stats.enrolled} />
+        <StatCell label="المسجلين" value={stats.enrolled} />
         <StatCell label="دخلوا" value={stats.started} />
-        <StatCell label="لم يدخلوا" value={stats.not_started} />
-        <StatCell label="يحلون الآن" value={stats.in_progress} tone={stats.in_progress > 0 ? 'info' : 'neutral'} />
+        <StatCell label="ما دخلوا" value={stats.not_started} />
+        <StatCell label="يحلّون الحين" value={stats.in_progress} tone={stats.in_progress > 0 ? 'info' : 'neutral'} />
         <StatCell label="سلّموا" value={stats.completed} tone={stats.completed > 0 ? 'success' : 'neutral'} />
-        <StatCell label="انتهى وقتهم" value={stats.timed_out} tone={stats.timed_out > 0 ? 'warning' : 'neutral'} hint="بدأوا ولم يسلّموا حتى انتهى الوقت" />
-        <StatCell label="بانتظار التصحيح" value={stats.pending_grading} tone={stats.pending_grading > 0 ? 'warning' : 'neutral'} />
-        <StatCell label="تم تصحيحهم" value={stats.graded} hint="عدد المحاولات المصححة" />
+        <StatCell label="خلص وقتهم" value={stats.timed_out} tone={stats.timed_out > 0 ? 'warning' : 'neutral'} hint="بدأوا وما سلّموا لين خلص الوقت" />
+        <StatCell label="ينتظر التصحيح" value={stats.pending_grading} tone={stats.pending_grading > 0 ? 'warning' : 'neutral'} />
+        <StatCell label="اتصحّحوا" value={stats.graded} hint="عدد المحاولات المصحّحة" />
         <StatCell label="المتوسط" value={hasScores ? percent(stats.average_score) : '—'} hint="أفضل محاولة لكل طالب" />
         <StatCell label="أعلى / أقل" value={hasScores ? `${formatNumber(stats.highest_score ?? 0, 1)} / ${formatNumber(stats.lowest_score ?? 0, 1)}` : '—'} />
-        <StatCell label="نجحوا / رسبوا" value={exam.passing_score !== null && hasScores ? `${formatNumber(stats.passed)} / ${formatNumber(stats.failed)}` : '—'} hint={exam.passing_score === null ? 'لم تُحدَّد درجة نجاح لهذا الاختبار' : undefined} />
-        <StatCell label="مخالفات" value={stats.violators} tone={stats.violators > 0 ? 'danger' : 'neutral'} hint="طلاب سُجلت عليهم مخالفات أثناء الاختبار" />
+        <StatCell label="نجحوا / رسبوا" value={exam.passing_score !== null && hasScores ? `${formatNumber(stats.passed)} / ${formatNumber(stats.failed)}` : '—'} hint={exam.passing_score === null ? 'ما انحددت درجة نجاح لهذا الاختبار' : undefined} />
+        <StatCell label="مخالفات" value={stats.violators} tone={stats.violators > 0 ? 'danger' : 'neutral'} hint="طلاب اتسجلت عليهم مخالفات وقت الاختبار" />
       </dl>
     </Card>
   );

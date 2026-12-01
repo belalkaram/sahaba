@@ -38,7 +38,7 @@ export function RequestCard({ item, busy, onApprove, onReject }: { item: Registr
 
       {item.duplicate_count > 0 && (
         <p className="flex items-center gap-2 rounded-md border border-warning/30 bg-warning-subtle px-3 py-2 text-sm text-warning-subtle-fg">
-          <TriangleAlert size={16} aria-hidden /> يوجد {formatNumber(item.duplicate_count)} طلب آخر بنفس رقم الهوية.
+          <TriangleAlert size={16} aria-hidden /> فيه {formatNumber(item.duplicate_count)} طلب ثاني بنفس رقم الهوية.
         </p>
       )}
 
@@ -56,16 +56,16 @@ export function RequestCard({ item, busy, onApprove, onReject }: { item: Registr
 
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
         <p className="text-xs text-fg-muted">
-          {item.created_at ? `قُدِّم ${formatDateTime(item.created_at)}` : ''}
+          {item.created_at ? `تقدّم ${formatDateTime(item.created_at)}` : ''}
           {item.decision_note ? ` — ملاحظة: ${item.decision_note}` : ''}
         </p>
         {item.status === 'pending' && (
           <div className="flex gap-2">
             <button type="button" onClick={onReject} disabled={busy} className="rounded-md border border-danger/30 px-4 py-2 text-sm font-semibold text-danger hover:bg-danger-subtle disabled:opacity-50">
-              رفض
+              ارفض
             </button>
             <button type="button" onClick={onApprove} disabled={busy} className="rounded-md bg-primary px-5 py-2 text-sm font-semibold text-primary-fg hover:bg-primary-hover disabled:opacity-50">
-              قبول وإنشاء الحساب
+              اقبل وافتح الحساب
             </button>
           </div>
         )}

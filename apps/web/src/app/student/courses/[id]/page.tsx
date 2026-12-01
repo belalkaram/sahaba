@@ -39,7 +39,7 @@ export default function StudentCourseDetailPage() {
       setCourse(data);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string; error_code?: string } } };
-      setError(e.response?.data?.message || 'تعذر تحميل بيانات المقرر الدراسي.');
+      setError(e.response?.data?.message || 'ما قدرنا نحمّل بيانات المقرر.');
     } finally {
       setLoading(false);
     }
@@ -114,7 +114,7 @@ export default function StudentCourseDetailPage() {
     return (
       <div className="py-24 text-center text-fg-muted text-sm">
         <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-        <p>جارٍ تحميل تفاصيل المقرر والوحدات التعليمية...</p>
+        <p>نجيب تفاصيل المقرر...</p>
       </div>
     );
   }
@@ -125,14 +125,14 @@ export default function StudentCourseDetailPage() {
         <div className="w-12 h-12 rounded-full bg-danger/10 text-danger flex items-center justify-center mx-auto mb-4 font-bold text-lg">
           !
         </div>
-        <h3 className="text-base font-bold text-fg">تعذر فتح المقرر الدراسي</h3>
-        <p className="text-xs text-fg-muted mt-1.5">{error || 'المقرر المطلوب غير موجود.'}</p>
+        <h3 className="text-base font-bold text-fg">ما قدرنا نفتح المقرر</h3>
+        <p className="text-xs text-fg-muted mt-1.5">{error || 'المقرر هذا مو موجود.'}</p>
         <Link
           href="/student/courses"
           className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors"
         >
           <IconBack size={14} />
-          العودة للمقررات
+          ارجع للمقررات
         </Link>
       </div>
     );
@@ -161,7 +161,7 @@ export default function StudentCourseDetailPage() {
         </span>
       ) : (
         <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-warning-subtle text-warning border border-warning/20">
-          يتطلب باقة اشتراك
+          يبي له باقة اشتراك
         </span>
       )}
     </div>
@@ -169,7 +169,7 @@ export default function StudentCourseDetailPage() {
 
   const sideSummary = (
     <div className="space-y-4">
-      <h3 className="text-xs font-bold uppercase tracking-wider text-fg-muted">موجز التقدم</h3>
+      <h3 className="text-xs font-bold uppercase tracking-wider text-fg-muted">وين وصلت</h3>
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs font-medium text-fg-muted">
           <span>نسبة الإنجاز</span>
@@ -189,7 +189,7 @@ export default function StudentCourseDetailPage() {
             className="w-full inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-semibold px-4 py-2.5 rounded-md text-xs transition-colors shadow-xs"
           >
             <PlayIcon size={14} />
-            {completedLessons > 0 ? 'متابعة الدرس التالي' : 'ابدأ الدرس الأول'}
+            {completedLessons > 0 ? 'كمّل الدرس الجاي' : 'ابدأ الدرس الأول'}
           </Link>
         ) : !isCourseAllowed ? (
           <Link
@@ -352,14 +352,14 @@ export default function StudentCourseDetailPage() {
                                   href={`/student/courses/${course.id}/lessons/${lesson.id}`}
                                   className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary-subtle text-primary hover:bg-primary hover:text-primary-fg transition-all"
                                   onClick={(e) => e.stopPropagation()}
-                                  title="بدء الدرس"
+                                  title="ابدأ الدرس"
                                 >
                                   <PlayIcon size={14} />
                                 </Link>
                               ) : (
                                 <div className="flex items-center gap-1 text-xs font-semibold text-warning bg-warning-subtle px-2.5 py-1 rounded-full border border-warning/20">
                                   <LockIcon size={12} />
-                                  يتطلب باقة
+                                  يبي باقة
                                 </div>
                               )}
                             </div>

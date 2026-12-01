@@ -28,7 +28,16 @@ class UserController extends Controller
             throw new AuthorizationException('Forbidden. You do not have permission to view users.');
         }
 
-        $filters = $request->only(['persona', 'role', 'status', 'branch_id', 'search', 'page', 'per_page']);
+        $filters = $request->validate([
+            'persona' => 'nullable|string|in:staff,student,parent',
+            'role' => 'nullable|string|max:100',
+            'status' => 'nullable|string|in:active,suspended,pending,inactive',
+            'branch_id' => 'nullable|uuid',
+            'search' => 'nullable|string|max:120',
+            'page' => 'nullable|integer|min:1',
+            'per_page' => 'nullable|integer|min:1|max:100',
+        ]);
+
         $users = $this->userService->listUsers($filters, $user);
 
         return ApiResponse::paginated($users);

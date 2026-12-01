@@ -20,10 +20,10 @@ import { SmartphoneIcon, ShieldIcon, CheckCircleIcon } from '../../../components
 import { X } from 'lucide-react';
 import { formatDate } from '../../../lib/format';
 const REPLACEMENT_PRESETS = [
-  'شراء جهاز جديد وتغيير الجهاز السابق',
-  'عطل أو كسر في شاشة الجهاز الحالي',
-  'تحديث نظام التشغيل وتغير البصمة الرقمية للجهاز',
-  'فقدان أو سرقة الجهاز',
+  'اشتريت جهاز جديد',
+  'جهازي خربان أو شاشته مكسورة',
+  'حدّثت نظام التشغيل وتغيّرت بصمة الجهاز',
+  'جهازي ضاع أو انسرق',
 ];
 
 export default function StudentProfilePage() {
@@ -81,13 +81,13 @@ export default function StudentProfilePage() {
       });
       setFeedback({
         type: 'success',
-        text: 'تم تقديم طلب استبدال الجهاز إلى إدارة المؤسسة بنجاح وسيتم إشعارك فور الاعتماد.',
+        text: 'وصل طلب تغيير الجهاز للإدارة، وبيوصلك تنبيه أول ما ينعتمد.',
       });
       setIsRequestModalOpen(false);
     } catch (err: unknown) {
       setFeedback({
         type: 'error',
-        text: err instanceof Error ? err.message : 'حدث خطأ أثناء تقديم الطلب. يرجى المحاولة لاحقاً.',
+        text: err instanceof Error ? err.message : 'صار خطأ وأنت ترسل الطلب. جرّب مرة ثانية بعد شوي.',
       });
     } finally {
       setIsSubmitting(false);
@@ -101,11 +101,11 @@ export default function StudentProfilePage() {
   return (
     <div className="space-y-6 text-start max-w-5xl mx-auto">
       <PageHeader
-        title="الملف الشخصي وإدارة الأجهزة المقترنة"
-        description="بيانات الطالب الأكاديمية وحالة اقتران الجهاز الرقمي المرخص للدخول للمنصة."
+        title="ملفي وجهازي"
+        description="بياناتك، والجهاز اللي حسابك مربوط فيه."
         breadcrumbs={[
           { label: 'الرئيسية', href: '/student/dashboard' },
-          { label: 'الملف الشخصي والأجهزة' },
+          { label: 'ملفي وجهازي' },
         ]}
       />
 
@@ -146,16 +146,16 @@ export default function StudentProfilePage() {
               <div className="flex justify-between items-center py-1">
                 <span className="text-fg-muted">البريد الإلكتروني:</span>
                 <span className="font-mono text-fg text-xs truncate max-w-[150px]">
-                  {user?.email || 'غير مسجل'}
+                  {user?.email || 'مو مسجّل'}
                 </span>
               </div>
               <div className="flex justify-between items-center py-1">
                 <span className="text-fg-muted">رقم الهاتف:</span>
-                <span className="font-mono text-fg text-xs">{user?.phone || 'غير مسجل'}</span>
+                <span className="font-mono text-fg text-xs">{user?.phone || 'مو مسجّل'}</span>
               </div>
               <div className="flex justify-between items-center py-1">
                 <span className="text-fg-muted">حالة الحساب:</span>
-                <Badge variant="success">نشط وموثق</Badge>
+                <Badge variant="success">نشط</Badge>
               </div>
             </div>
           </Card>
@@ -167,11 +167,11 @@ export default function StudentProfilePage() {
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
                 <SmartphoneIcon size={20} className="text-primary" />
-                <h3 className="text-sm font-bold text-fg">الجهاز المرخص للدخول</h3>
+                <h3 className="text-sm font-bold text-fg">جهازك المربوط</h3>
               </div>
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-success bg-success-subtle px-2.5 py-0.5 rounded-full border border-success/30">
                 <ShieldIcon size={12} />
-                حماية الجهاز الواحد (Single Device)
+                حماية الجهاز الواحد
               </span>
             </div>
 
@@ -185,28 +185,28 @@ export default function StudentProfilePage() {
                 <div className="p-4 rounded-md border border-border bg-surface-sunken space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                      <span className="text-xs text-fg-muted block">الجهاز المقترن حالياً:</span>
+                      <span className="text-xs text-fg-muted block">الجهاز المربوط الحين:</span>
                       <h4 className="text-sm font-bold text-fg mt-0.5">
-                        {activeBinding?.device_name || 'بانتظار تسجيل الدخول الأول من الجهاز'}
+                        {activeBinding?.device_name || 'ينتظر أول تسجيل دخول من الجهاز'}
                       </h4>
                     </div>
                     <Badge variant={activeBinding ? 'success' : 'warning'}>
-                      {activeBinding ? 'مقترن ومحمي' : 'غير مقترن بعد'}
+                      {activeBinding ? 'مربوط ومحمي' : 'مو مربوط للحين'}
                     </Badge>
                   </div>
 
                   {activeBinding && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-border text-xs">
                       <div>
-                        <span className="text-fg-muted">تاريخ الاقتران:</span>{' '}
+                        <span className="text-fg-muted">تاريخ الربط:</span>{' '}
                         <span className="font-mono text-fg">
                           {activeBinding.bound_at
                             ? formatDate(activeBinding.bound_at)
-                            : 'الآن'}
+                            : 'الحين'}
                         </span>
                       </div>
                       <div>
-                        <span className="text-fg-muted">بصمة الجهاز الرقمية:</span>{' '}
+                        <span className="text-fg-muted">بصمة الجهاز:</span>{' '}
                         <span className="font-mono text-primary truncate">
                           {activeBinding.device_fingerprint?.slice(0, 16)}...
                         </span>
@@ -218,11 +218,10 @@ export default function StudentProfilePage() {
                 <div className="p-4 rounded-md border border-primary/20 bg-primary-subtle text-primary-subtle-fg space-y-1.5 text-xs">
                   <h5 className="font-bold flex items-center gap-1.5">
                     <CheckCircleIcon size={14} />
-                    سياسة حماية المحتوى والامتحانات
+                    ليش جهاز واحد بس؟
                   </h5>
                   <p className="leading-relaxed">
-                    لحماية خصوصية حسابك والمحتوى التعليمي، يسمح النظام بتشغيل الحساب من جهاز واحد فقط.
-                    في حال قمت بتغيير هاتفك أو جهازك اللوحي، يمكنك تقديم طلب فوري للإدارة لفك الارتباط.
+                    عشان نحمي حسابك والمحتوى التعليمي، حسابك يشتغل على جهاز واحد بس. إذا غيّرت جوالك أو الآيباد، أرسل طلب للإدارة وهي تفك الربط.
                   </p>
                 </div>
 
@@ -231,13 +230,13 @@ export default function StudentProfilePage() {
                     variant="primary"
                     onClick={() => handleOpenRequest(activeCred.id)}
                   >
-                    تقديم طلب استبدال الجهاز المقترن
+                    اطلب تغيير الجهاز
                   </Button>
                 </div>
               </div>
             ) : (
               <div className="text-center py-8 text-fg-muted text-xs">
-                لا يوجد كود ترخيص نشط لهذا الحساب حالياً.
+                ما فيه كود دخول نشط لحسابك حالياً.
               </div>
             )}
           </Card>
@@ -248,21 +247,21 @@ export default function StudentProfilePage() {
       <Modal
         isOpen={isRequestModalOpen}
         onClose={() => !isSubmitting && setIsRequestModalOpen(false)}
-        title="طلب استبدال الجهاز المقترن"
-        subtitle="يرجى كتابة سبب طلب تغيير الجهاز ليتم اعتماده من إدارة المركز التعليمي."
+        title="طلب تغيير الجهاز"
+        subtitle="اكتب لنا سبب تغيير الجهاز عشان تعتمده الإدارة."
         size="md"
       >
         <form onSubmit={handleSubmitRequest} className="space-y-4 py-2 text-xs text-start">
           <Input
-            label="اسم ونوع الجهاز الجديد (اختياري)"
-            placeholder="مثال: iPad 10th Gen أو سامسونج جالكسي"
+            label="وش جهازك الجديد؟ (اختياري)"
+            placeholder="مثلاً: آيباد ١٠ أو سامسونج جالكسي"
             value={newDeviceName}
             onChange={(e) => setNewDeviceName(e.target.value)}
           />
 
           <div>
             <label className="text-xs font-semibold text-fg block mb-2">
-              الأسباب الشائعة (اضغط للاختيار السريع):
+              أسباب شائعة (اضغط واختار):
             </label>
             <div className="flex flex-wrap gap-1.5 mb-2">
               {REPLACEMENT_PRESETS.map((p) => (
@@ -284,7 +283,7 @@ export default function StudentProfilePage() {
               required
               rows={3}
               className="w-full rounded-sm border border-border bg-surface px-3 py-2 text-xs text-fg placeholder:text-fg-subtle focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary resize-none"
-              placeholder="اكتب سبب طلب استبدال الجهاز بالتفصيل..."
+              placeholder="اكتب السبب بالتفصيل..."
               value={replaceReason}
               onChange={(e) => setReplaceReason(e.target.value)}
             />
@@ -305,7 +304,7 @@ export default function StudentProfilePage() {
               isLoading={isSubmitting}
               disabled={!replaceReason.trim()}
             >
-              إرسال الطلب للإدارة
+              أرسل الطلب للإدارة
             </Button>
           </div>
         </form>

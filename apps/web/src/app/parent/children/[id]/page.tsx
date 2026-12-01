@@ -48,7 +48,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
         ]);
 
         if (!studentData) {
-          setError('تعذر العثور على سجل الطالب المطلوب.');
+          setError('ما لقينا ملف هذا الطالب.');
           return;
         }
 
@@ -57,7 +57,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
         setGrades(gradesData);
         setCourses(coursesList);
       } catch {
-        setError('حدث خطأ أثناء تحميل السجل الأكاديمي للابن.');
+        setError('صار خطأ وإحنا نحمّل ملف الطالب.');
       } finally {
         setLoading(false);
       }
@@ -70,7 +70,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
     return (
       <div className="py-24 text-center text-fg-muted text-xs">
         <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-        <p>جارٍ تحميل الملف الأكاديمي الشامل للابن...</p>
+        <p>نجيب ملف الطالب...</p>
       </div>
     );
   }
@@ -80,14 +80,14 @@ export default function ParentChildDetailPage({ params }: PageProps) {
       <Card className="p-12 text-center bg-surface border border-border">
         <EmptyState
           icon={<TriangleAlert size={20} strokeWidth={1.75} aria-hidden />}
-          title="تعذر تحميل ملف الطالب"
-          description={error || 'الملف الأكاديمي غير متوفر حالياً.'}
+          title="ما قدرنا نحمّل ملف الطالب"
+          description={error || 'الملف مو متوفر حالياً.'}
           action={
             <Link
               href="/parent/children"
               className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-semibold"
             >
-              العودة لقائمة الأبناء
+              ارجع لعيالي
             </Link>
           }
         />
@@ -150,7 +150,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
               onClick={() => window.print()}
               className="px-3.5 py-1.5 rounded-md border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-raised transition-colors flex items-center gap-1.5"
             >
-              <span><Printer size={16} strokeWidth={1.75} aria-hidden /> طباعة الشهادة / تقرير المتابعة</span>
+              <span><Printer size={16} strokeWidth={1.75} aria-hidden /> اطبع التقرير</span>
             </button>
             <Link
               href="/parent/children"
@@ -180,7 +180,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
               <div className="space-y-3.5">
                 <div>
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-fg-muted">المعدل التراكمي الموزون</span>
+                    <span className="text-fg-muted">المعدل التراكمي</span>
                     <span className="font-mono font-bold text-fg">{formatPercent(overallScore)}</span>
                   </div>
                   <ProgressBar
@@ -191,7 +191,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
 
                 <div>
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-fg-muted">نسبة الحضور المعتمدة</span>
+                    <span className="text-fg-muted">نسبة الحضور</span>
                     <span className="font-mono font-bold text-fg">{formatPercent(attendanceRate)}</span>
                   </div>
                   <ProgressBar
@@ -221,7 +221,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
             <Card className="p-4 bg-surface border border-border shadow-xs text-xs space-y-2">
               <h5 className="font-bold text-fg">إشعار ولي الأمر:</h5>
               <p className="text-fg-muted leading-relaxed">
-                تُحدَّث مؤشرات الأداء فور رصد درجات الاختبارات أو تسجيل الحضور في القاعات من خلال المعلمين المعتمدين.
+                المؤشرات تتحدّث أول ما يرصد المعلمين الدرجات أو يسجّلون الحضور.
               </p>
             </Card>
           </div>
@@ -233,7 +233,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
             <Card className="p-6 bg-surface border border-border shadow-xs space-y-4">
               <h3 className="text-sm font-bold text-fg border-b border-border pb-3 flex items-center gap-2">
                 <UserIcon size={16} className="text-primary" />
-                <span>البيانات الأكاديمية والشخصية للابن</span>
+                <span>بيانات الطالب</span>
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -243,7 +243,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
                 </div>
 
                 <div className="p-3 rounded-md bg-surface-sunken border border-border">
-                  <span className="text-fg-muted block text-xs">الرقم الأكاديمي (Student Code):</span>
+                  <span className="text-fg-muted block text-xs">كود الطالب:</span>
                   <strong className="text-fg mt-0.5 block font-mono font-semibold">{student.student_code}</strong>
                 </div>
 
@@ -255,7 +255,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
                 <div className="p-3 rounded-md bg-surface-sunken border border-border">
                   <span className="text-fg-muted block text-xs">تاريخ التسجيل بالأكاديمية:</span>
                   <strong className="text-fg mt-0.5 block font-semibold">
-                    {student.created_at ? formatDate(student.created_at) : 'مسجل بالمنظومة'}
+                    {student.created_at ? formatDate(student.created_at) : 'مسجّل'}
                   </strong>
                 </div>
               </div>
@@ -286,10 +286,10 @@ export default function ParentChildDetailPage({ params }: PageProps) {
               <div>
                 <h3 className="text-sm font-bold text-fg flex items-center gap-2">
                   <FileTextIcon size={16} className="text-primary" />
-                  <span>كشف الدرجات الأكاديمية والتقييمات المعتمدة</span>
+                  <span>كشف الدرجات</span>
                 </h3>
                 <p className="text-xs text-fg-muted mt-0.5">
-                  جميع درجات الاختبارات التحريرية والواجبات المنزلية وملاحظات المعلم.
+                  كل درجات الاختبارات والواجبات، وملاحظات المعلم.
                 </p>
               </div>
               <Badge variant="neutral">{formatNumber(grades.length)} تقييم</Badge>
@@ -298,8 +298,8 @@ export default function ParentChildDetailPage({ params }: PageProps) {
             {grades.length === 0 ? (
               <EmptyState
                 icon={<ChartColumn size={20} strokeWidth={1.75} aria-hidden />}
-                title="لا توجد درجات مرصودة"
-                description="لم يتم رصد أو اعتماد أي درجات للطالب حتى الآن."
+                title="ما فيه درجات مرصودة"
+                description="للحين ما انرصدت له درجات."
               />
             ) : (
               <div tabIndex={0} className="overflow-x-auto">
@@ -361,7 +361,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
                   <span>سجل الحضور والغياب في الجلسات</span>
                 </h3>
                 <p className="text-xs text-fg-muted mt-0.5">
-                  نسبة الحضور المسجّلة في الحصص الحضورية.
+                  نسبة حضوره في الحصص.
                 </p>
               </div>
               <Badge variant={attendanceRate === null || minAttendance === null ? 'neutral' : attendanceRate >= minAttendance ? 'success' : 'danger'}>
@@ -373,20 +373,20 @@ export default function ParentChildDetailPage({ params }: PageProps) {
               <div className="p-4 rounded-md bg-surface-sunken border border-border space-y-2">
                 <span className="text-xs text-fg-muted">حالة الانتظام:</span>
                 <div className="text-base font-bold text-fg">
-                  {attendanceRate === null ? 'لم يُسجَّل حضور بعد' : minAttendance === null ? `نسبة الحضور ${formatPercent(attendanceRate)}` : attendanceRate >= minAttendance ? 'يحقق شرط الحضور لدخول الاختبارات' : 'أقل من شرط الحضور لدخول الاختبارات'}
+                  {attendanceRate === null ? 'ما انسجّل حضور للحين' : minAttendance === null ? `نسبة الحضور ${formatPercent(attendanceRate)}` : attendanceRate >= minAttendance ? 'حضوره يكفي لدخول الاختبارات' : 'أقل من نسبة الحضور المطلوبة لدخول الاختبارات'}
                 </div>
                 <p className="text-xs text-fg-muted leading-relaxed">
-                  {minAttendance === null ? 'لم تحدد الأكاديمية حداً أدنى للحضور لدخول الاختبارات.' : `تشترط الأكاديمية نسبة حضور لا تقل عن ${formatPercent(minAttendance)} لدخول الاختبارات.`}
+                  {minAttendance === null ? 'الأكاديمية ما حددت نسبة حضور أدنى لدخول الاختبارات.' : `الأكاديمية تطلب نسبة حضور ما تقل عن ${formatPercent(minAttendance)} لدخول الاختبارات.`}
                 </p>
               </div>
 
               <div className="p-4 rounded-md bg-surface-sunken border border-border space-y-2">
-                <span className="text-xs text-fg-muted">آلية تسجيل الحضور:</span>
+                <span className="text-xs text-fg-muted">كيف ينسجّل الحضور:</span>
                 <div className="text-base font-bold text-fg">
                   بطاقة الطالب الرقمية (QR)
                 </div>
                 <p className="text-xs text-fg-muted leading-relaxed">
-                  يمسح المعلم أو المساعد بطاقة الطالب الرقمية في الحصة، فيُسجَّل الحضور فوراً.
+                  المعلم أو المساعد يمسح بطاقة الطالب في الحصة، وينسجّل حضوره على طول.
                 </p>
               </div>
             </div>
@@ -403,7 +403,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
                   <span>المقررات الدراسية ونسب الإنجاز</span>
                 </h3>
                 <p className="text-xs text-fg-muted mt-0.5">
-                  متابعة تقدم الطالب في وحدات ودروس المنهج الدراسي.
+                  وين وصل الطالب في دروس كل مقرر.
                 </p>
               </div>
               <Badge variant="neutral">{formatNumber(studentEnrollments.length)} مقررات</Badge>
@@ -412,8 +412,8 @@ export default function ParentChildDetailPage({ params }: PageProps) {
             {enrolledCoursesWithDetails.length === 0 ? (
               <EmptyState
                 icon={<BookOpen size={20} strokeWidth={1.75} aria-hidden />}
-                title="لا توجد مقررات ملتحق بها"
-                description="لم يتم تسجيل الطالب في أي مقرر دراسي حتى الآن."
+                title="ما فيه مقررات مسجّل فيها"
+                description="للحين ما انسجّل الطالب في أي مقرر."
               />
             ) : (
               <div className="space-y-3">
@@ -457,15 +457,15 @@ export default function ParentChildDetailPage({ params }: PageProps) {
                 <span>معلمو المقررات المسجلة</span>
               </h3>
               <p className="text-xs text-fg-muted mt-0.5">
-                قائمة المعلمين المعتمدين المشرفين على تدريس المقررات الدراسية للابن.
+                المعلمين اللي يدرّسون ولدك أو بنتك.
               </p>
             </div>
 
             {enrolledCoursesWithDetails.length === 0 ? (
               <EmptyState
                 icon={<Presentation size={20} strokeWidth={1.75} aria-hidden />}
-                title="لا يوجد معلمون مسجلون"
-                description="لا توجد بيانات للمعلمين حالياً نظراً لعدم تسجيل مقررات دراسية."
+                title="ما فيه معلمين"
+                description="ما فيه معلمين للحين لأن الطالب ما سجّل في مقررات."
               />
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -479,7 +479,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
                       <Badge variant="neutral">{course?.code || 'COURSE'}</Badge>
                     </div>
                     <div className="text-xs text-fg-muted space-y-1">
-                      <div>المسؤول الأكاديمي: <strong className="text-fg">هيئة التدريس بالأكاديمية</strong></div>
+                      <div>المسؤول الأكاديمي: <strong className="text-fg">معلمين الأكاديمية</strong></div>
                       <div>نظام المتابعة: <strong className="text-fg">تقييم مستمر واختبارات دورية</strong></div>
                     </div>
                   </div>
@@ -524,7 +524,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
 
             {/* Scores Table */}
             <div className="space-y-2">
-              <h4 className="font-bold text-xs text-fg">ملخص النتائج المعتمدة:</h4>
+              <h4 className="font-bold text-xs text-fg">ملخص النتايج:</h4>
               <table className="w-full text-start text-xs border border-border rounded-md overflow-hidden">
                 <thead className="bg-surface-sunken text-fg-muted">
                   <tr>
@@ -562,7 +562,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
                 className="px-5 py-2.5 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors shadow-xs"
               >
                 
- <Printer size={16} strokeWidth={1.75} aria-hidden /> طباعة هذا التقرير الآن
+ <Printer size={16} strokeWidth={1.75} aria-hidden /> اطبع التقرير الحين
  </button>
             </div>
           </Card>

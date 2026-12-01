@@ -8,6 +8,7 @@ use App\Support\ApiResponse;
 use App\Tenancy\TenantProvisioningService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -140,9 +141,15 @@ class SchoolRegistrationController extends Controller
         } catch (ValidationException $ve) {
             throw $ve;
         } catch (Throwable $e) {
+            Log::error('School self-registration failed', [
+                'slug' => $slug,
+                'exception' => $e::class,
+                'message' => $e->getMessage(),
+            ]);
+
             return ApiResponse::error(
                 'REGISTRATION_FAILED',
-                'تعذر إتمام تسجيل المؤسسة التعليمية: '.$e->getMessage(),
+                'تعذر إتمام تسجيل المؤسسة التعليمية. يرجى المحاولة لاحقاً.',
                 Response::HTTP_INTERNAL_SERVER_ERROR
             );
         }

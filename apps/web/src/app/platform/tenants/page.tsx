@@ -149,7 +149,8 @@ export default function PlatformTenantsPage() {
       return (
         t.name.toLowerCase().includes(q) ||
         t.slug.toLowerCase().includes(q) ||
-        (t.type && t.type.toLowerCase().includes(q))
+        (t.type && t.type.toLowerCase().includes(q)) ||
+        (t.domains ?? []).some((d) => d.domain.toLowerCase().includes(q))
       );
     });
   }, [tenants, searchQuery]);
@@ -191,7 +192,8 @@ export default function PlatformTenantsPage() {
           tenants={filteredTenants}
           onToggleStatus={toggleTenantStatus}
           onCopyLoginUrl={(slug) => {
-            navigator.clipboard?.writeText(`http://${slug}.localhost:3000/login`);
+            // Tenants sign in on the platform's own origin; the academy code travels in ?tenant=.
+            navigator.clipboard?.writeText(`${window.location.origin}/login?tenant=${encodeURIComponent(slug)}`);
             alert(`تم نسخ رابط تسجيل دخول المستأجر (${slug})`);
           }}
           onOpenSupportModal={setSupportTenant}

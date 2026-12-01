@@ -26,23 +26,23 @@ export const TeacherKpiGrid: React.FC<TeacherKpiGridProps> = ({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <StatCard
-        title="إجمالي الطلاب"
+        title="عدد الطلاب"
         value={studentsCount}
-        subtitle="مسجلين في المجموعات"
+        subtitle="في مجموعاتك"
         icon={<UsersIcon size={20} />}
         variant="default"
       />
       <StatCard
         title="المقررات النشطة"
         value={coursesCount}
-        subtitle="مقررات دراسية قيد التدريس"
+        subtitle="تدرّسها الحين"
         icon={<BookOpenIcon size={20} />}
         variant="lime"
       />
       <StatCard
-        title="طلبات دفع معلقة"
+        title="طلبات دفع تنتظر"
         value={pendingPaymentsCount}
-        subtitle="حوالات تتطلب التحقق"
+        subtitle="تحويلات تبي مراجعة"
         icon={<FileTextIcon size={20} />}
         variant="amber"
         action={
@@ -54,9 +54,9 @@ export const TeacherKpiGrid: React.FC<TeacherKpiGridProps> = ({
         }
       />
       <StatCard
-        title="واجبات بحاجة للتصحيح"
+        title="واجبات تبي تصحيح"
         value={pendingGradingCount}
-        subtitle="تسليمات الطلاب المعلقة"
+        subtitle="تسليمات تنتظرك"
         icon={<CheckCircleIcon size={20} />}
         variant="emerald"
         action={

@@ -73,7 +73,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
         setEntitlements(ents);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'فشل تحميل بيانات المستخدم');
+      setError(err instanceof Error ? err.message : 'ما قدرنا نحمّل بيانات المستخدم');
     } finally {
       setLoading(false);
     }
@@ -94,7 +94,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
       const ents = await billingApi.getStudentEntitlements(user.student.id);
       setEntitlements(ents);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل منح الصلاحية');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نعطي الصلاحية');
     } finally {
       setIsSubmittingBilling(false);
     }
@@ -113,7 +113,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
         setEntitlements(ents);
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل إلغاء الصلاحية');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نلغي الصلاحية');
     } finally {
       setIsSubmittingBilling(false);
     }
@@ -130,7 +130,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
       const res = await adminApi.resetPassword(id);
       setTempPassword(res.temporary_password);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل إعادة تعيين كلمة المرور');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نغيّر كلمة المرور');
     } finally {
       setIsResettingPassword(false);
     }
@@ -152,7 +152,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
       setEffectivePermissions(permRes.effective_permissions);
       setTimeout(() => setRoleSaveSuccess(false), 3000);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل حفظ الأدوار');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نحفظ الأدوار');
     } finally {
       setSavingRoles(false);
     }
@@ -161,7 +161,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
   if (loading) {
     return (
       <div className="py-12">
-        <DataState state="loading" message="جارٍ تحميل ملف المستخدم والصلاحيات..." />
+        <DataState state="loading" message="نجيب ملف المستخدم..." />
       </div>
     );
   }
@@ -169,14 +169,14 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
   if (error || !user) {
     return (
       <div className="py-12">
-        <DataState state="error" message={error || 'المستخدم غير موجود'} onRetry={loadUserData} />
+        <DataState state="error" message={error || 'المستخدم مو موجود'} onRetry={loadUserData} />
       </div>
     );
   }
 
   const personaArabic: Record<string, string> = {
     student: 'طالب',
-    staff: 'كادر تعليمي / إداري',
+    staff: 'معلم أو إداري',
     parent: 'ولي أمر',
   };
 
@@ -187,7 +187,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
         <div className="flex items-center gap-2 mb-2">
           <Link href="/admin/users" className="text-xs text-secondary hover:text-fg">
             
- <IconBack size={16} /> العودة لقائمة المستخدمين
+ <IconBack size={16} /> ارجع للمستخدمين
  </Link>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -206,7 +206,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                 </span>
               </div>
               <p className="text-xs text-secondary mt-1 font-mono">
-                معرف النظام: {user.id} • تاريخ التسجيل: {formatDate(user.created_at)}
+                رقم الحساب: {user.id} • تاريخ التسجيل: {formatDate(user.created_at)}
               </p>
             </div>
           </div>
@@ -217,7 +217,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
               disabled={isResettingPassword}
               className="px-3 py-2 bg-warning/10 border border-warning/20 hover:bg-warning/20 text-warning rounded-md text-xs font-semibold transition-colors disabled:opacity-50"
             >
-              {isResettingPassword ? 'جارٍ التوليد...' : <><KeyRound size={16} strokeWidth={1.75} aria-hidden /> إعادة تعيين كلمة المرور</>}
+              {isResettingPassword ? 'نطلّعها...' : <><KeyRound size={16} strokeWidth={1.75} aria-hidden /> كلمة مرور جديدة</>}
             </button>
           </div>
         </div>
@@ -229,7 +229,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-warning">
               
- <KeyRound size={16} strokeWidth={1.75} aria-hidden /> تم توليد كلمة مرور مؤقتة صالحة للاستخدام:
+ <KeyRound size={16} strokeWidth={1.75} aria-hidden /> هذي كلمة مرور مؤقتة تقدر تستخدمها:
  </span>
             <button onClick={() => setTempPassword(null)} className="text-xs text-secondary hover:text-fg">
               
@@ -241,7 +241,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
             <button
               onClick={() => {
                 navigator.clipboard?.writeText(tempPassword);
-                alert('تم نسخ كلمة المرور إلى الحافظة.');
+                alert('انتسخت كلمة المرور.');
               }}
               className="text-xs px-2.5 py-1 bg-card border border-border rounded-xs text-secondary hover:text-fg"
             >
@@ -259,20 +259,20 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
           <Card className="p-5 space-y-4">
             <h2 className="text-sm font-bold text-fg border-b border-border pb-2 flex items-center gap-2">
               <UsersIcon size={16} className="text-primary" />
-              البيانات الشخصية والاتصال
+              البيانات والتواصل
             </h2>
 
             <div className="space-y-2.5 text-xs">
               <div>
                 <span className="text-secondary block">البريد الإلكتروني:</span>
-                <span className="text-fg font-mono">{user.email || 'غير مسجل'}</span>
+                <span className="text-fg font-mono">{user.email || 'مو مسجّل'}</span>
               </div>
               <div>
                 <span className="text-secondary block">رقم الهاتف:</span>
-                <span className="text-fg font-mono" dir="ltr">{user.phone || 'غير مسجل'}</span>
+                <span className="text-fg font-mono" dir="ltr">{user.phone || 'مو مسجّل'}</span>
               </div>
               <div>
-                <span className="text-secondary block">الفرع المنتسب:</span>
+                <span className="text-secondary block">الفرع:</span>
                 <span className="text-fg font-medium">
                   {user.branch?.name ? `${user.branch.name} (${user.branch.code})` : 'الفرع الرئيسي'}
                 </span>
@@ -293,14 +293,14 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
               )}
               {user.persona === 'staff' && user.staff && (
                 <div className="pt-2 border-t border-border">
-                  <span className="text-secondary block">التصنيف الوظيفي:</span>
+                  <span className="text-secondary block">الوظيفة:</span>
                   <span className="text-warning font-medium">{user.staff.staff_type}</span>
                 </div>
               )}
               {user.persona === 'parent' && user.parent && (
                 <div className="pt-2 border-t border-border">
-                  <span className="text-secondary block">الرقم القومي:</span>
-                  <span className="text-fg font-mono">{user.parent.national_id || 'غير مسجل'}</span>
+                  <span className="text-secondary block">رقم الهوية:</span>
+                  <span className="text-fg font-mono">{user.parent.national_id || 'مو مسجّل'}</span>
                 </div>
               )}
             </div>
@@ -310,7 +310,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
           {user.persona === 'student' && user.parents && user.parents.length > 0 && (
             <Card className="p-5 space-y-3">
               <h2 className="text-sm font-bold text-fg border-b border-border pb-2">
-                أولياء الأمور المرتبطون
+                أولياء الأمور المربوطين
               </h2>
               <div className="space-y-2">
                 {user.parents.map((p) => (
@@ -326,7 +326,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
           {user.persona === 'parent' && user.children && user.children.length > 0 && (
             <Card className="p-5 space-y-3">
               <h2 className="text-sm font-bold text-fg border-b border-border pb-2">
-                الأبناء المرتبطون بهذا الحساب
+                العيال المربوطين بهذا الحساب
               </h2>
               <div className="space-y-2">
                 {user.children.map((c) => (
@@ -353,10 +353,10 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
               <div>
                 <h2 className="text-sm font-bold text-fg flex items-center gap-2">
                   <ShieldIcon size={16} className="text-warning" />
-                  الأدوار المسندة للمستخدم (Roles Assignment)
+                  أدوار المستخدم
                 </h2>
                 <p className="text-xs text-secondary mt-0.5">
-                  تعيين الأدوار يمنح المستخدم حزمة من الصلاحيات التلقائية في النظام.
+                  كل دور يعطي المستخدم مجموعة صلاحيات جاهزة.
                 </p>
               </div>
               <button
@@ -364,14 +364,14 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                 disabled={savingRoles}
                 className="px-4 py-2 bg-primary hover:bg-primary-hover text-primary-fg rounded-md text-xs font-semibold shadow-md transition-all disabled:opacity-50"
               >
-                {savingRoles ? 'جارٍ الحفظ...' : 'حفظ الأدوار'}
+                {savingRoles ? 'نحفظ...' : 'احفظ الأدوار'}
               </button>
             </div>
 
             {roleSaveSuccess && (
               <div className="p-2.5 rounded-sm bg-primary/10 border border-primary/20 text-primary text-xs flex items-center gap-2">
                 <CheckCircleIcon size={14} />
-                <span>تم تحديث أدوار المستخدم بنجاح!</span>
+                <span>تحدّثت أدوار المستخدم!</span>
               </div>
             )}
 
@@ -407,16 +407,16 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
             <div>
               <h2 className="text-sm font-bold text-fg flex items-center gap-2">
                 <ShieldIcon size={16} className="text-primary" />
-                الصلاحيات الفعلية المحسوبة (Effective Permissions)
+                صلاحياته الفعلية
               </h2>
               <p className="text-xs text-secondary mt-0.5">
-                تجميع لكافة الصلاحيات الممنوحة لهذا المستخدم عبر جميع أدواره (Master §11).
+                كل الصلاحيات اللي عنده من كل أدواره.
               </p>
             </div>
 
             {effectivePermissions.length === 0 ? (
               <p className="text-xs text-secondary py-4 text-center">
-                لا توجد صلاحيات مسندة لهذا المستخدم حالياً.
+                ما عنده صلاحيات حالياً.
               </p>
             ) : (
               <div className="flex flex-wrap gap-1.5 max-h-72 overflow-y-auto p-1">
@@ -439,10 +439,10 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                 <div>
                   <h2 className="text-sm font-bold text-fg flex items-center gap-2">
                     <CreditCardIcon size={16} className="text-turquoise" />
-                    الاشتراكات وصلاحيات الوصول الأكاديمية (Entitlements)
+                    الاشتراكات والوصول
                   </h2>
                   <p className="text-xs text-secondary mt-0.5">
-                    إدارة الباقات المفعلة وحقوق الوصول للمقررات مع تدقيق كامل لمنح وإلغاء الصلاحيات.
+                    باقاته المفعّلة، ووش يقدر يدخل من مقررات، وكل منح أو إلغاء يتسجّل.
                   </p>
                 </div>
                 <Button
@@ -450,15 +450,15 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                   size="sm"
                   onClick={() => setIsGrantModalOpen(true)}
                 >
-                  + منح صلاحية يدوية
+                  + أعطه صلاحية يدوي
                 </Button>
               </div>
 
               {/* Subscriptions */}
               <div className="space-y-2">
-                <div className="text-xs font-bold text-fg">الباقات والاشتراكات السارية:</div>
+                <div className="text-xs font-bold text-fg">الباقات السارية:</div>
                 {subscriptions.length === 0 ? (
-                  <p className="text-xs text-secondary py-2">لا توجد باقات اشتراك مفعلة لهذا الطالب.</p>
+                  <p className="text-xs text-secondary py-2">ما عنده باقات مفعّلة.</p>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {subscriptions.map((sub) => (
@@ -486,9 +486,9 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
 
               {/* Entitlements Table */}
               <div className="space-y-2 pt-2 border-t border-border">
-                <div className="text-xs font-bold text-fg">صلاحيات الوصول الفردية (Entitlements):</div>
+                <div className="text-xs font-bold text-fg">صلاحيات فردية:</div>
                 {entitlements.length === 0 ? (
-                  <p className="text-xs text-secondary py-2">لا توجد صلاحيات فردية مسندة لهذا الطالب.</p>
+                  <p className="text-xs text-secondary py-2">ما عنده صلاحيات فردية.</p>
                 ) : (
                   <div tabIndex={0} className="overflow-x-auto">
                     <table className="w-full text-start text-xs">
@@ -507,7 +507,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                               {ent.entitlement_key}
                             </td>
                             <td className="py-2.5 px-3 text-secondary text-sm">
-                              {ent.reason || 'تفعيل تلقائي عبر اشتراك باقة'}
+                              {ent.reason || 'تفعّلت من باقة'}
                             </td>
                             <td className="py-2.5 px-3 text-secondary font-mono text-sm">
                               {ent.expires_at ? formatDate(ent.expires_at) : 'دائم'}
@@ -519,9 +519,9 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                                   setRevokeReason('');
                                 }}
                                 className="text-danger hover:text-danger text-xs font-medium"
-                                title="إلغاء الصلاحية"
+                                title="ألغِ الصلاحية"
                               >
-                                إلغاء الصلاحية
+                                ألغِ الصلاحية
                               </button>
                             </td>
                           </tr>
@@ -542,18 +542,18 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
         onClose={() => {
           if (!isSubmittingBilling) setIsGrantModalOpen(false);
         }}
-        title="منح صلاحية أكاديمية يدوياً للطالب"
-        subtitle="يتم تسجيل سبب المنح وهوية المشرف في سجل تدقيق العمليات (Audit Log)."
+        title="أعطِ الطالب صلاحية يدوي"
+        subtitle="السبب واسم اللي أعطاها ينسجّلون في سجل التدقيق."
         size="md"
       >
         <form onSubmit={handleGrantEntitlement} className="space-y-4 py-2 text-xs">
           <div>
             <label className="text-fg font-medium mb-1 block">
-              مفتاح الصلاحية (Entitlement Key) *
+              الصلاحية *
             </label>
             <Input
               required
-              placeholder="مثال: ONLINE_ACCESS أو all_courses أو course:UUID"
+              placeholder="مثلاً: ONLINE_ACCESS أو all_courses أو course:UUID"
               value={grantForm.entitlement_key}
               onChange={(e) => setGrantForm({ ...grantForm, entitlement_key: e.target.value })}
             />
@@ -583,11 +583,11 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
 
           <div>
             <label className="text-fg font-medium mb-1 block">
-              سبب المنح (إلزامي للتدقيق والرقابة) *
+              السبب (لازم للسجل) *
             </label>
             <Input
               required
-              placeholder="مثال: منحة دراسية للمتفوقين / تعويض عن عطل تقني / سداد يدوي"
+              placeholder="مثلاً: منحة للمتفوقين / تعويض عن عطل / دفع يدوي"
               value={grantForm.reason}
               onChange={(e) => setGrantForm({ ...grantForm, reason: e.target.value })}
             />
@@ -608,7 +608,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
               disabled={isSubmittingBilling}
               isLoading={isSubmittingBilling}
             >
-              تأكيد ومنح الصلاحية
+              أكّد وأعطه الصلاحية
             </Button>
           </div>
         </form>
@@ -620,23 +620,23 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
         onClose={() => {
           if (!isSubmittingBilling) setRevokeTarget(null);
         }}
-        title="إلغاء صلاحية أكاديمية"
-        subtitle="سيتم إلغاء وصول الطالب فوراً وإدراج سبب الإلغاء بسجل التدقيق."
+        title="إلغاء صلاحية"
+        subtitle="الطالب بينقطع وصوله على طول، والسبب ينسجّل في سجل التدقيق."
         size="sm"
       >
         <form onSubmit={handleRevokeEntitlement} className="space-y-4 py-2 text-xs">
           <p className="text-secondary">
-            هل أنت متأكد من إلغاء صلاحية{' '}
+            متأكد تبي تلغي صلاحية{' '}
             <span className="font-mono text-turquoise font-bold">{revokeTarget?.entitlement_key}</span>؟
           </p>
 
           <div>
             <label className="text-fg font-medium mb-1 block">
-              سبب الإلغاء (إلزامي للرقابة) *
+              سبب الإلغاء (لازم) *
             </label>
             <Input
               required
-              placeholder="مثال: انتهاء فترة المنحة / إلغاء اشتراك بطلب ولي الأمر"
+              placeholder="مثلاً: خلصت المنحة / ولي الأمر طلب الإلغاء"
               value={revokeReason}
               onChange={(e) => setRevokeReason(e.target.value)}
             />
@@ -657,7 +657,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
               disabled={isSubmittingBilling}
               isLoading={isSubmittingBilling}
             >
-              تأكيد الإلغاء
+              أكّد الإلغاء
             </Button>
           </div>
         </form>

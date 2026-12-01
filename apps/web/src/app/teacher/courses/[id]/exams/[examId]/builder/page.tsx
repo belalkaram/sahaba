@@ -103,7 +103,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
       setClosesAt(ex.closes_at ? ex.closes_at.slice(0, 16) : '');
       setSplitSessions(Boolean(ex.allow_split_sessions));
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err.response?.data?.message || 'فشل في تحميل بيانات الامتحان.' });
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'ما قدرنا نحمّل الاختبار.' });
     } finally {
       setLoading(false);
     }
@@ -132,10 +132,10 @@ export default function ExamBuilderPage({ params }: PageProps) {
         allow_split_sessions: splitSessions,
       });
       setExam(updated);
-      setFeedback({ type: 'success', text: 'تم حفظ إعدادات الامتحان بنجاح.' });
+      setFeedback({ type: 'success', text: 'انحفظت إعدادات الاختبار.' });
       setTimeout(() => setFeedback(null), 3000);
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err.response?.data?.message || 'فشل حفظ الإعدادات.' });
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'ما قدرنا نحفظ الإعدادات.' });
     } finally {
       setSavingSettings(false);
     }
@@ -146,9 +146,9 @@ export default function ExamBuilderPage({ params }: PageProps) {
     try {
       const updated = await assessmentApi.publishExam(courseId, examId);
       setExam(updated);
-      setFeedback({ type: 'success', text: 'تم نشر الامتحان بنجاح! يمكن للطلاب الآن أداء الامتحان.' });
+      setFeedback({ type: 'success', text: 'انتشر الاختبار! الطلاب يقدرون يحلّونه الحين.' });
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err.response?.data?.message || 'لا يمكن نشر الامتحان. تأكد من وجود سؤال واحد على الأقل وإجمالي درجات أكبر من صفر.' });
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'ما ينفع ننشر الاختبار. لازم يكون فيه سؤال واحد على الأقل، ومجموع الدرجات أكبر من صفر.' });
     }
   };
 
@@ -156,9 +156,9 @@ export default function ExamBuilderPage({ params }: PageProps) {
     try {
       const updated = await assessmentApi.closeExam(courseId, examId);
       setExam(updated);
-      setFeedback({ type: 'success', text: 'تم إغلاق الامتحان ومنع المحاولات الجديدة.' });
+      setFeedback({ type: 'success', text: 'انقفل الاختبار، وما فيه محاولات جديدة.' });
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err.response?.data?.message || 'فشل إغلاق الامتحان.' });
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'ما قدرنا نقفل الاختبار.' });
     }
   };
 
@@ -233,7 +233,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
         try {
           await applyMediaChanges(courseId, 'exams', examId, savedId, qMedia);
         } catch {
-          alert('حُفظ السؤال لكن تعذّر رفع الصورة. افتح السؤال وأعد المحاولة (JPG/PNG/WebP حتى 3 ميجابايت).');
+          alert('انحفظ السؤال بس الصورة ما ارتفعت. افتح السؤال وجرّب مرة ثانية (JPG/PNG/WebP لين ٣ ميجابايت).');
         }
         setQuestions(await assessmentApi.getExamQuestions(courseId, examId, true).catch(() => questions));
       }
@@ -244,19 +244,19 @@ export default function ExamBuilderPage({ params }: PageProps) {
 
       setIsQuestionModalOpen(false);
     } catch (err: any) {
-      alert(err.response?.data?.message || 'فشل حفظ السؤال.');
+      alert(err.response?.data?.message || 'ما قدرنا نحفظ السؤال.');
     }
   };
 
   const handleDeleteQuestion = async (qId: string) => {
-    if (!confirm('هل أنت متأكد من حذف هذا السؤال؟')) return;
+    if (!confirm('متأكد تبي تحذف السؤال؟')) return;
     try {
       await assessmentApi.deleteExamQuestion(courseId, examId, qId);
       setQuestions((prev) => prev.filter((item) => item.id !== qId));
       const exRes = await assessmentApi.getExam(courseId, examId);
       setExam(exRes.exam);
     } catch (err: any) {
-      alert(err.response?.data?.message || 'فشل حذف السؤال.');
+      alert(err.response?.data?.message || 'ما قدرنا نحذف السؤال.');
     }
   };
 
@@ -306,9 +306,9 @@ export default function ExamBuilderPage({ params }: PageProps) {
       await assessmentApi.importBankQuestionsToExam(courseId, examId, selectedBankId, selectedBankQIds);
       await loadData();
       setIsBankModalOpen(false);
-      setFeedback({ type: 'success', text: `تم استيراد ${selectedBankQIds.length} سؤال بنجاح من بنك الأسئلة!` });
+      setFeedback({ type: 'success', text: `استوردنا ${selectedBankQIds.length} سؤال من بنك الأسئلة!` });
     } catch (err: any) {
-      alert(err.response?.data?.message || 'فشل استيراد الأسئلة من البنك.');
+      alert(err.response?.data?.message || 'ما قدرنا نستورد الأسئلة من البنك.');
     } finally {
       setImportingFromBank(false);
     }
@@ -325,9 +325,9 @@ export default function ExamBuilderPage({ params }: PageProps) {
   if (!exam) {
     return (
       <div className="p-8 text-center space-y-4">
-        <p className="text-secondary">الامتحان غير موجود أو تم حذفه.</p>
+        <p className="text-secondary">الاختبار هذا مو موجود أو انحذف.</p>
         <Link href={`/teacher/courses/${courseId}`} className="text-primary hover:underline font-bold">
-          العودة للمقرر
+          ارجع للمقرر
         </Link>
       </div>
     );
@@ -349,7 +349,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
               {course?.title || 'المقرر'}
             </Link>
             <span>/</span>
-            <span className="text-foreground font-semibold">منشئ الامتحانات (Exam Builder)</span>
+            <span className="text-foreground font-semibold">بناء الاختبار</span>
           </div>
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-black text-foreground">{exam.title}</h1>
@@ -370,7 +370,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                 ? 'مغلق'
                 : exam.status === 'archived'
                 ? 'مؤرشف'
-                : 'مسودة (Draft)'}
+                : 'مسودة'}
             </Badge>
           </div>
         </div>
@@ -383,7 +383,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
               isPreviewMode ? 'bg-primary text-primary-fg border-primary' : 'bg-surface text-secondary border-border hover:bg-background'
             }`}
           >
-            {isPreviewMode ? 'الخروج من المعاينة' : 'معاينة كطالب'}
+            {isPreviewMode ? 'اطلع من المعاينة' : 'شوفه كأنك طالب'}
           </button>
 
           {exam.status !== 'published' ? (
@@ -397,14 +397,14 @@ export default function ExamBuilderPage({ params }: PageProps) {
               }`}
             >
               <CheckCircleIcon className="w-4 h-4" />
-              نشر الامتحان للطلاب
+              انشر الاختبار للطلاب
             </button>
           ) : (
             <button
               onClick={handleCloseExam}
               className="px-4 py-1.5 rounded-md text-xs font-bold bg-warning hover:bg-warning/90 text-warning-fg transition-all shadow-sm"
             >
-              إغلاق الامتحان
+              اقفل الاختبار
             </button>
           )}
 
@@ -435,12 +435,12 @@ export default function ExamBuilderPage({ params }: PageProps) {
             <div className="flex items-center gap-3">
               <ShieldIcon className="w-6 h-6 shrink-0" />
               <div>
-                <p className="font-bold text-sm">وضع معاينة الطالب التجريبي (Student Preview Mode)</p>
-                <p className="text-xs opacity-90">هكذا يظهر الامتحان للطالب مع المؤقت الزمني وترتيب الأسئلة.</p>
+                <p className="font-bold text-sm">معاينة الطالب</p>
+                <p className="text-xs opacity-90">كذا يشوف الطالب الاختبار، مع المؤقت وترتيب الأسئلة.</p>
               </div>
             </div>
             <button onClick={() => setIsPreviewMode(false)} className="text-xs font-bold underline">
-              الرجوع للتعديل
+              ارجع للتعديل
             </button>
           </div>
 
@@ -483,11 +483,11 @@ export default function ExamBuilderPage({ params }: PageProps) {
                     <div className="flex gap-4 pt-2">
                       <label className="flex-1 flex items-center justify-center gap-2 p-3 rounded-md border border-border hover:bg-background cursor-pointer font-bold text-sm">
                         <input type="radio" name={`preview_${q.id}`} />
-                        <span>صح (True)</span>
+                        <span>صح</span>
                       </label>
                       <label className="flex-1 flex items-center justify-center gap-2 p-3 rounded-md border border-border hover:bg-background cursor-pointer font-bold text-sm">
                         <input type="radio" name={`preview_${q.id}`} />
-                        <span>خطأ (False)</span>
+                        <span>خطأ</span>
                       </label>
                     </div>
                   )}
@@ -509,7 +509,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                     <div className="pt-2">
                       <textarea
                         rows={4}
-                        placeholder="اكتب إجابتك المقالية بالتفصيل هنا..."
+                        placeholder="اكتب إجابتك بالتفصيل هنا..."
                         className="w-full p-3 rounded-lg border border-border bg-background text-sm"
                         disabled
                       ></textarea>
@@ -524,7 +524,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
               <Card className="p-5 space-y-4">
                 <div className="flex items-center gap-2 text-primary font-bold text-sm">
                   <ClockIcon className="w-5 h-5" />
-                  <span>الوقت المتبقي: {durationMinutes}:00</span>
+                  <span>الوقت الباقي: {durationMinutes}:00</span>
                 </div>
                 <div className="border-t border-border pt-3">
                   <p className="text-xs text-secondary mb-2">خريطة الأسئلة:</p>
@@ -547,8 +547,8 @@ export default function ExamBuilderPage({ params }: PageProps) {
           <div className="lg:col-span-2 space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-foreground">أسئلة الامتحان ({formatNumber(questions.length)})</h2>
-                <p className="text-xs text-secondary">إجمالي الدرجات: {questions.reduce((sum, q) => sum + Number(q.points), 0)} درجة</p>
+                <h2 className="text-lg font-bold text-foreground">أسئلة الاختبار ({formatNumber(questions.length)})</h2>
+                <p className="text-xs text-secondary">مجموع الدرجات: {questions.reduce((sum, q) => sum + Number(q.points), 0)} درجة</p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -564,7 +564,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                   className="px-3.5 py-1.5 rounded-md text-xs font-bold bg-primary text-primary-fg hover:bg-primary/90 flex items-center gap-1.5 transition-colors shadow-sm"
                 >
                   <PlusIcon className="w-4 h-4" />
-                  إضافة سؤال جديد
+                  سؤال جديد
                 </button>
               </div>
             </div>
@@ -576,9 +576,9 @@ export default function ExamBuilderPage({ params }: PageProps) {
                   <FileTextIcon className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-foreground text-sm">لم يتم إضافة أسئلة بعد</h3>
+                  <h3 className="font-bold text-foreground text-sm">للحين ما فيه أسئلة</h3>
                   <p className="text-xs text-secondary mt-1">
-                    أضف أسئلة جديدة أو استورد مجموعة من بنك الأسئلة الخاص بالمقرر للبدء.
+                    ضيف أسئلة جديدة أو استورد من بنك أسئلة المقرر وابدأ.
                   </p>
                 </div>
                 <div className="flex items-center justify-center gap-3">
@@ -586,7 +586,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                     onClick={handleOpenAddQuestion}
                     className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold"
                   >
-                    إضافة أول سؤال
+                    ضيف أول سؤال
                   </button>
                   <button
                     onClick={handleOpenBankModal}
@@ -618,7 +618,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                               : 'سؤال مقالي'}
                           </Badge>
                           <span className="text-xs font-bold text-secondary">{q.points} درجات</span>
-                          {q.bank_id && <Badge variant="info">مستورد من البنك</Badge>}
+                          {q.bank_id && <Badge variant="info">من البنك</Badge>}
                         </div>
                         <p className="font-bold text-foreground text-sm leading-relaxed">{q.question_text}</p>
                         {q.correct_answer && (
@@ -628,7 +628,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                         )}
                         {q.acceptable_answers && q.acceptable_answers.length > 0 && (
                           <p className="text-xs text-secondary">
-                            بدائل الإجابة: {q.acceptable_answers.join(', ')}
+                            إجابات ثانية مقبولة: {q.acceptable_answers.join(', ')}
                           </p>
                         )}
                       </div>
@@ -639,7 +639,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                         onClick={() => handleMoveQuestion(idx, 'up')}
                         disabled={idx === 0}
                         className="p-1.5 rounded-sm text-secondary hover:text-foreground disabled:opacity-30"
-                        title="تحريك لأعلى"
+                        title="طلّعه فوق"
                       >
                         
  <ChevronUp size={16} strokeWidth={1.75} aria-hidden />
@@ -648,7 +648,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                         onClick={() => handleMoveQuestion(idx, 'down')}
                         disabled={idx === questions.length - 1}
                         className="p-1.5 rounded-sm text-secondary hover:text-foreground disabled:opacity-30"
-                        title="تحريك لأسفل"
+                        title="نزّله تحت"
                       >
                         
  <ChevronDown size={16} strokeWidth={1.75} aria-hidden />
@@ -678,13 +678,13 @@ export default function ExamBuilderPage({ params }: PageProps) {
           <div className="space-y-6">
             <Card className="p-5 space-y-4">
               <h3 className="font-bold text-foreground text-sm border-b border-border pb-2">
-                إعدادات وسياسة الامتحان
+                إعدادات الاختبار
               </h3>
 
               <form onSubmit={handleSaveSettings} className="space-y-4 text-xs">
                 <div>
-                  <label className="block font-bold text-secondary mb-1">عنوان الامتحان</label>
-                  <input aria-label="عنوان الامتحان"
+                  <label className="block font-bold text-secondary mb-1">عنوان الاختبار</label>
+                  <input aria-label="عنوان الاختبار"
                     type="text"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
@@ -694,8 +694,8 @@ export default function ExamBuilderPage({ params }: PageProps) {
                 </div>
 
                 <div>
-                  <label className="block font-bold text-secondary mb-1">التعليمات والوصف</label>
-                  <textarea aria-label="التعليمات والوصف"
+                  <label className="block font-bold text-secondary mb-1">التعليمات</label>
+                  <textarea aria-label="التعليمات"
                     rows={2}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -705,8 +705,8 @@ export default function ExamBuilderPage({ params }: PageProps) {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-bold text-secondary mb-1">المدة (بالدقائق)</label>
-                    <input aria-label="المدة (بالدقائق)"
+                    <label className="block font-bold text-secondary mb-1">المدة (بالدقايق)</label>
+                    <input aria-label="المدة (بالدقايق)"
                       type="number"
                       min={1}
                       value={durationMinutes}
@@ -715,8 +715,8 @@ export default function ExamBuilderPage({ params }: PageProps) {
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-secondary mb-1">أقصى محاولات</label>
-                    <input aria-label="أقصى محاولات"
+                    <label className="block font-bold text-secondary mb-1">أقصى عدد محاولات</label>
+                    <input aria-label="أقصى عدد محاولات"
                       type="number"
                       min={1}
                       max={10}
@@ -728,14 +728,14 @@ export default function ExamBuilderPage({ params }: PageProps) {
                 </div>
 
                 <div>
-                  <label className="block font-bold text-secondary mb-1">درجة النجاح الأدنى (اختياري)</label>
-                  <input aria-label="درجة النجاح الأدنى (اختياري)"
+                  <label className="block font-bold text-secondary mb-1">درجة النجاح (اختياري)</label>
+                  <input aria-label="درجة النجاح (اختياري)"
                     type="number"
                     min={0}
                     value={passingScore}
                     onChange={(e) => setPassingScore(e.target.value === '' ? '' : Number(e.target.value))}
                     className="w-full px-3 py-2 rounded-md border border-border bg-background"
-                    placeholder="مثال: 50"
+                    placeholder="مثلاً: 50"
                   />
                 </div>
 
@@ -747,7 +747,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                       onChange={(e) => setShuffleQuestions(e.target.checked)}
                       className="rounded-xs text-primary"
                     />
-                    <span>خلط ترتيب الأسئلة لكل طالب</span>
+                    <span>لخبط ترتيب الأسئلة لكل طالب</span>
                   </label>
 
                   <label className="flex items-center gap-2 cursor-pointer font-medium">
@@ -757,34 +757,34 @@ export default function ExamBuilderPage({ params }: PageProps) {
                       onChange={(e) => setShuffleOptions(e.target.checked)}
                       className="rounded-xs text-primary"
                     />
-                    <span>خلط خيارات الإجابة</span>
+                    <span>لخبط ترتيب الخيارات</span>
                   </label>
                 </div>
 
                 <div className="border-t border-border pt-3">
-                  <label className="block font-bold text-secondary mb-1">عرض النتائج والإجابات للطلاب</label>
-                  <Select className="w-full" aria-label="عرض النتائج والإجابات للطلاب"
+                  <label className="block font-bold text-secondary mb-1">متى يشوف الطلاب نتايجهم؟</label>
+                  <Select className="w-full" aria-label="متى يشوف الطلاب نتايجهم؟"
                     value={showResults}
                     onChange={(e: any) => setShowResults(e.target.value)}
                    
                   >
-                    <option className="bg-surface text-fg py-1.5" value="after_publish">فقط بعد اعتماد ونشر الدرجات من المعلم</option>
-                    <option className="bg-surface text-fg py-1.5" value="after_submit">مباشرة فور تسليم الامتحان</option>
-                    <option className="bg-surface text-fg py-1.5" value="never">حجب التفاصيل (إظهار المجموع فقط)</option>
+                    <option className="bg-surface text-fg py-1.5" value="after_publish">بعد ما تنشر الدرجات</option>
+                    <option className="bg-surface text-fg py-1.5" value="after_submit">على طول بعد التسليم</option>
+                    <option className="bg-surface text-fg py-1.5" value="never">المجموع بس، بدون تفاصيل</option>
                   </Select>
                 </div>
 
                 <div className="border-t border-border pt-3 grid grid-cols-1 gap-2">
                   <div>
-                    <label className="block font-bold text-secondary mb-1">تاريخ ووقت الفتح (اختياري)</label>
-                    <DatePicker withTime aria-label="تاريخ ووقت الفتح (اختياري)"
+                    <label className="block font-bold text-secondary mb-1">متى يفتح (اختياري)</label>
+                    <DatePicker withTime aria-label="متى يفتح (اختياري)"
                      
                       value={opensAt}
                       onChange={(e) => setOpensAt(e.target.value)} />
                   </div>
                   <div>
-                    <label className="block font-bold text-secondary mb-1">تاريخ ووقت الإغلاق النهائي</label>
-                    <DatePicker withTime aria-label="تاريخ ووقت الإغلاق النهائي"
+                    <label className="block font-bold text-secondary mb-1">متى يقفل</label>
+                    <DatePicker withTime aria-label="متى يقفل"
                      
                       value={closesAt}
                       onChange={(e) => setClosesAt(e.target.value)} />
@@ -794,11 +794,11 @@ export default function ExamBuilderPage({ params }: PageProps) {
                 <div className="border-t border-border pt-3 space-y-1.5">
                   <label className="flex items-start gap-2 font-bold text-secondary">
                     <input type="checkbox" checked={splitSessions} onChange={(e) => setSplitSessions(e.target.checked)} className="mt-0.5" />
-                    <span>السماح بحل الامتحان على أكثر من جلسة</span>
+                    <span>يقدر يحلّه على أكثر من جلسة</span>
                   </label>
                   <p className="text-fg-muted leading-relaxed">
-                    يستطيع الطالب أن يوزّع مدة الامتحان ({formatNumber(Number(durationMinutes))} دقيقة) على عدة جلسات داخل فترة الفتح والإغلاق أعلاه، ويُحتسب فقط الوقت الذي تكون فيه صفحة الامتحان مفتوحة.
-                    {splitSessions && !(opensAt && closesAt) && <strong className="block text-warning">حدّد وقت الفتح والإغلاق لتتضح الفترة للطلاب.</strong>}
+                    الطالب يقدر يوزّع مدة الاختبار ({formatNumber(Number(durationMinutes))} دقيقة) على كذا جلسة بين وقت الفتح والقفل، وما ينحسب إلا الوقت اللي تكون فيه صفحة الاختبار مفتوحة.
+                    {splitSessions && !(opensAt && closesAt) && <strong className="block text-warning">حدد وقت الفتح والقفل عشان تكون الفترة واضحة للطلاب.</strong>}
                   </p>
                 </div>
 
@@ -807,30 +807,30 @@ export default function ExamBuilderPage({ params }: PageProps) {
                   disabled={savingSettings}
                   className="w-full py-2.5 rounded-md bg-primary text-primary-fg font-bold text-xs hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
                 >
-                  {savingSettings ? 'جارٍ الحفظ...' : 'حفظ إعدادات الامتحان'}
+                  {savingSettings ? 'نحفظ...' : 'احفظ الإعدادات'}
                 </button>
               </form>
             </Card>
 
             {/* Publishing Readiness Checklist */}
             <Card className="p-4 space-y-2 text-xs">
-              <h4 className="font-bold text-foreground">جاهزية النشر:</h4>
+              <h4 className="font-bold text-foreground">جاهز للنشر؟</h4>
               <ul className="space-y-1.5 text-secondary">
                 <li className="flex items-center gap-2">
                   <span className={questions.length >= 1 ? 'text-primary font-bold' : 'text-danger font-bold'}>
                     {questions.length >= 1 ? <Check size={16} strokeWidth={1.75} aria-hidden /> : <X size={16} strokeWidth={1.75} aria-hidden />}
                   </span>
-                  <span>يحتوي على سؤال واحد على الأقل ({formatNumber(questions.length)})</span>
+                  <span>فيه سؤال واحد على الأقل ({formatNumber(questions.length)})</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className={canPublish ? 'text-primary font-bold' : 'text-danger font-bold'}>
                     {canPublish ? <Check size={16} strokeWidth={1.75} aria-hidden /> : <X size={16} strokeWidth={1.75} aria-hidden />}
                   </span>
-                  <span>إجمالي الدرجات أكبر من صفر</span>
+                  <span>مجموع الدرجات أكبر من صفر</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-primary font-bold"><Check size={16} strokeWidth={1.75} aria-hidden /></span>
-                  <span>مؤقت الامتحان محدد ({durationMinutes} دقيقة)</span>
+                  <span>مدة الاختبار محددة ({durationMinutes} دقيقة)</span>
                 </li>
               </ul>
             </Card>
@@ -845,7 +845,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <Card className="w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
             <h3 className="text-base font-black text-foreground">
-              {editingQuestion ? 'تعديل السؤال' : 'إضافة سؤال جديد'}
+              {editingQuestion ? 'تعديل السؤال' : 'سؤال جديد'}
             </h3>
 
             <form onSubmit={handleSaveQuestion} className="space-y-4 text-xs">
@@ -857,16 +857,16 @@ export default function ExamBuilderPage({ params }: PageProps) {
                     onChange={(e: any) => setQType(e.target.value)}
                    
                   >
-                    <option className="bg-surface text-fg py-1.5" value="multiple_choice">اختيار من متعدد (إجابة واحدة)</option>
+                    <option className="bg-surface text-fg py-1.5" value="multiple_choice">اختيار من متعدد (إجابة وحدة)</option>
                     <option className="bg-surface text-fg py-1.5" value="multiple_select">اختيار متعدد الإجابات</option>
                     <option className="bg-surface text-fg py-1.5" value="true_false">صح أو خطأ</option>
-                    <option className="bg-surface text-fg py-1.5" value="short_answer">إجابة قصيرة (تصحيح آلي)</option>
-                    <option className="bg-surface text-fg py-1.5" value="essay">سؤال مقالي (تصحيح يدوي)</option>
+                    <option className="bg-surface text-fg py-1.5" value="short_answer">إجابة قصيرة (تصحيح تلقائي)</option>
+                    <option className="bg-surface text-fg py-1.5" value="essay">سؤال مقالي (تصححه أنت)</option>
                   </Select>
                 </div>
                 <div>
-                  <label className="block font-bold text-secondary mb-1">الدرجة المخصصة</label>
-                  <input aria-label="الدرجة المخصصة"
+                  <label className="block font-bold text-secondary mb-1">الدرجة</label>
+                  <input aria-label="الدرجة"
                     type="number"
                     min={1}
                     value={qPoints}
@@ -884,7 +884,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                   value={qText}
                   onChange={(e) => setQText(e.target.value)}
                   required
-                  placeholder="اكتب صيغة السؤال هنا..."
+                  placeholder="اكتب السؤال هنا..."
                   className="w-full p-3 rounded-md border border-border bg-background text-sm"
                 ></textarea>
               </div>
@@ -899,7 +899,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                       onClick={() => setQOptions([...qOptions, `الخيار ${qOptions.length + 1}`])}
                       className="text-primary hover:underline text-xs font-bold"
                     >
-                      + إضافة خيار
+                      + خيار
                     </button>
                   </div>
                   {qOptions.map((opt, oIdx) => (
@@ -910,7 +910,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                         checked={qCorrectAnswer === opt}
                         onChange={() => setQCorrectAnswer(opt)}
                         className="text-primary"
-                        title="تحديد كإجابة صحيحة"
+                        title="هذي الإجابة الصحيحة"
                       />
                       <input
                         type="text"
@@ -935,7 +935,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                       )}
                     </div>
                   ))}
-                  <p className="text-xs text-secondary">حدد الدائرة بجانب الخيار الذي يمثل الإجابة الصحيحة.</p>
+                  <p className="text-xs text-secondary">اختار الدائرة جنب الإجابة الصحيحة.</p>
                 </div>
               )}
 
@@ -952,7 +952,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                         checked={qCorrectAnswer === 'true'}
                         onChange={() => setQCorrectAnswer('true')}
                       />
-                      <span>صح (True)</span>
+                      <span>صح</span>
                     </label>
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
@@ -962,7 +962,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                         checked={qCorrectAnswer === 'false'}
                         onChange={() => setQCorrectAnswer('false')}
                       />
-                      <span>خطأ (False)</span>
+                      <span>خطأ</span>
                     </label>
                   </div>
                 </div>
@@ -972,27 +972,27 @@ export default function ExamBuilderPage({ params }: PageProps) {
               {qType === 'short_answer' && (
                 <div className="border-t border-border pt-3 space-y-3">
                   <div>
-                    <label className="block font-bold text-secondary mb-1">الإجابة النموذجية النموذجية</label>
-                    <input aria-label="الإجابة النموذجية النموذجية"
+                    <label className="block font-bold text-secondary mb-1">الإجابة الصحيحة</label>
+                    <input aria-label="الإجابة الصحيحة"
                       type="text"
                       value={qCorrectAnswer}
                       onChange={(e) => setQCorrectAnswer(e.target.value)}
                       required
-                      placeholder="مثال: القاهرة"
+                      placeholder="مثلاً: الرياض"
                       className="w-full px-3 py-2 rounded-md border border-border bg-background font-bold text-primary"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-secondary mb-1">بدائل مقبولة أخرى (مفصولة بفاصلة)</label>
-                    <input aria-label="بدائل مقبولة أخرى (مفصولة بفاصلة)"
+                    <label className="block font-bold text-secondary mb-1">إجابات ثانية مقبولة (افصلها بفاصلة)</label>
+                    <input aria-label="إجابات ثانية مقبولة (افصلها بفاصلة)"
                       type="text"
                       value={qAcceptableAnswers}
                       onChange={(e) => setQAcceptableAnswers(e.target.value)}
-                      placeholder="مثال: مدينه القاهره, مدينه مصر"
+                      placeholder="مثلاً: مدينة الرياض, الرياض العاصمة"
                       className="w-full px-3 py-2 rounded-md border border-border bg-background"
                     />
                     <p className="text-xs text-secondary mt-1">
-                      النظام يتجاهل المسافات الزائدة وحالة الأحرف تلقائياً أثناء التصحيح.
+                      التصحيح ما يهتم بالمسافات الزايدة ولا حالة الحروف.
                     </p>
                   </div>
                 </div>
@@ -1000,23 +1000,23 @@ export default function ExamBuilderPage({ params }: PageProps) {
 
               {/* Explanation Field */}
               <div className="border-t border-border pt-3">
-                <label className="block font-bold text-secondary mb-1">تفسير الإجابة للطلاب (يظهر بعد نشر النتائج)</label>
-                <textarea aria-label="تفسير الإجابة للطلاب (يظهر بعد نشر النتائج)"
+                <label className="block font-bold text-secondary mb-1">شرح الإجابة للطلاب (يطلع بعد نشر النتايج)</label>
+                <textarea aria-label="شرح الإجابة للطلاب (يطلع بعد نشر النتايج)"
                   rows={2}
                   value={qExplanation}
                   onChange={(e) => setQExplanation(e.target.value)}
-                  placeholder="اكتب التوضيح الأكاديمي للحل هنا..."
+                  placeholder="اكتب شرح الحل هنا..."
                   className="w-full p-2.5 rounded-md border border-border bg-background"
                 ></textarea>
               </div>
 
               <div className="border-t border-border pt-3">
-                <label className="block font-bold text-secondary mb-1">الحل النموذجي (يظهر للطالب فقط عندما تتيحه له)</label>
+                <label className="block font-bold text-secondary mb-1">الحل النموذجي (ما يشوفه الطالب إلا إذا سمحت له)</label>
                 <textarea aria-label="الحل النموذجي"
                   rows={3}
                   value={qModelAnswer}
                   onChange={(e) => setQModelAnswer(e.target.value)}
-                  placeholder="اكتب الإجابة النموذجية أو خطوات الحل..."
+                  placeholder="اكتب الحل أو خطواته..."
                   className="w-full p-2.5 rounded-md border border-border bg-background"
                 ></textarea>
               </div>
@@ -1040,7 +1040,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                   type="submit"
                   className="px-5 py-2 rounded-md bg-primary text-primary-fg font-bold hover:bg-primary/90"
                 >
-                  حفظ السؤال
+                  احفظ السؤال
                 </button>
               </div>
             </form>
@@ -1052,11 +1052,11 @@ export default function ExamBuilderPage({ params }: PageProps) {
       {isBankModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
-            <h3 className="text-base font-black text-foreground">استيراد أسئلة من بنك الأسئلة</h3>
+            <h3 className="text-base font-black text-foreground">استورد من بنك الأسئلة</h3>
 
             {questionBanks.length === 0 ? (
               <div className="p-8 text-center text-secondary space-y-3">
-                <p>لا توجد بنوك أسئلة منشأة لهذا المقرر حتى الآن.</p>
+                <p>للحين ما فيه بنوك أسئلة لهذا المقرر.</p>
                 <button
                   onClick={() => setIsBankModalOpen(false)}
                   className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold"
@@ -1067,8 +1067,8 @@ export default function ExamBuilderPage({ params }: PageProps) {
             ) : (
               <div className="space-y-4 text-xs">
                 <div>
-                  <label className="block font-bold text-secondary mb-1">اختر بنك الأسئلة:</label>
-                  <Select className="w-full" aria-label="اختر بنك الأسئلة:"
+                  <label className="block font-bold text-secondary mb-1">اختار بنك الأسئلة:</label>
+                  <Select className="w-full" aria-label="اختار بنك الأسئلة:"
                     value={selectedBankId}
                     onChange={(e) => {
                       setSelectedBankId(e.target.value);
@@ -1086,7 +1086,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
 
                 <div className="space-y-2 border-t border-border pt-3">
                   <div className="flex items-center justify-between font-bold">
-                    <span>الأسئلة المتوفرة بالبنك ({formatNumber(bankQuestions.length)}):</span>
+                    <span>أسئلة البنك ({formatNumber(bankQuestions.length)}):</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -1098,7 +1098,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                       }}
                       className="text-primary hover:underline"
                     >
-                      {selectedBankQIds.length === bankQuestions.length ? 'إلغاء تحديد الكل' : 'تحديد الكل'}
+                      {selectedBankQIds.length === bankQuestions.length ? 'شيل التحديد' : 'حدد الكل'}
                     </button>
                   </div>
 
@@ -1147,7 +1147,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                     disabled={importingFromBank || selectedBankQIds.length === 0}
                     className="px-5 py-2 rounded-md bg-primary text-primary-fg font-bold hover:bg-primary/90 disabled:opacity-50"
                   >
-                    {importingFromBank ? 'جارٍ الاستيراد...' : `استيراد (${selectedBankQIds.length}) سؤال إلى الامتحان`}
+                    {importingFromBank ? 'نستورد...' : `استيراد (${selectedBankQIds.length}) سؤال للاختبار`}
                   </button>
                 </div>
               </div>

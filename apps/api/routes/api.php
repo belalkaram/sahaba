@@ -196,7 +196,7 @@ Route::get('/integrations/google/callback', [GoogleIntegrationController::class,
     ->name('api.integrations.google.callback');
 
 // Tenant-scoped endpoints (protected by TenantResolutionMiddleware)
-Route::middleware(['tenant', 'throttle:api'])->group(function () {
+Route::middleware(['tenant'])->group(function () {
     Route::get('/tenant/current', TenantCurrentController::class)->name('api.tenant.current');
 
     // Public academy landing data (opt-in content only)
@@ -715,11 +715,15 @@ Route::middleware(['tenant', 'throttle:api'])->group(function () {
                 ->name('api.exams.publish_grades');
 
             // Question Banks (R6-3)
-            Route::get('/courses/{courseId}/question-banks', [QuestionBankController::class, 'index'])->name('api.question_banks.index');
+            Route::get('/courses/{courseId}/question-banks', [QuestionBankController::class, 'index'])
+                ->middleware('tenant.can:exams.create')
+                ->name('api.question_banks.index');
             Route::post('/courses/{courseId}/question-banks', [QuestionBankController::class, 'store'])
                 ->middleware('tenant.can:exams.create')
                 ->name('api.question_banks.store');
-            Route::get('/courses/{courseId}/question-banks/{bankId}', [QuestionBankController::class, 'show'])->name('api.question_banks.show');
+            Route::get('/courses/{courseId}/question-banks/{bankId}', [QuestionBankController::class, 'show'])
+                ->middleware('tenant.can:exams.create')
+                ->name('api.question_banks.show');
             Route::put('/courses/{courseId}/question-banks/{bankId}', [QuestionBankController::class, 'update'])
                 ->middleware('tenant.can:exams.create')
                 ->name('api.question_banks.update');

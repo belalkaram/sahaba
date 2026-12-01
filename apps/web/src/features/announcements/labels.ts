@@ -1,14 +1,14 @@
 import type { AnnouncementDisplay, AnnouncementFrequency, AnnouncementState, AnnouncementTarget, AnnouncementTone } from '../../lib/announcement-api';
 
 export const DISPLAY_COPY: Record<AnnouncementDisplay, { label: string; hint: string }> = {
-  bell: { label: 'إشعار عادي', hint: 'يظهر في جرس الإشعارات أعلى الصفحة، ويقرؤه الشخص متى فتح الجرس.' },
-  banner: { label: 'شريط أعلى الصفحة', hint: 'شريط ملوّن فوق محتوى كل صفحة، يبقى ظاهراً حتى يغلقه بـ ×.' },
-  modal: { label: 'نافذة منبثقة', hint: 'تظهر فوق الشاشة فور الدخول وتمنع الاستخدام حتى يضغط × — أضمن طريقة لقراءتها.' },
+  bell: { label: 'إشعار عادي', hint: 'يطلع في جرس التنبيهات فوق، ويقراه الشخص متى ما فتح الجرس.' },
+  banner: { label: 'شريط أعلى الصفحة', hint: 'شريط ملوّن فوق كل صفحة، يبقى لين يسكّره بـ ×.' },
+  modal: { label: 'نافذة منبثقة', hint: 'تطلع فوق الشاشة أول ما يدخل، وما يقدر يكمّل لين يضغط × — أضمن طريقة إنه يقراها.' },
 };
 
 export const FREQUENCY_COPY: Record<AnnouncementFrequency, { label: string; hint: string }> = {
-  once: { label: 'مرة واحدة', hint: 'بعد أن يغلقه الشخص لا يظهر له مرة أخرى.' },
-  persistent: { label: 'ثابت مع كل دخول', hint: 'يعود في كل مرة يسجّل فيها الدخول حتى ينتهي أو تسحبه.' },
+  once: { label: 'مرة وحدة', hint: 'إذا سكّره ما يطلع له مرة ثانية.' },
+  persistent: { label: 'يطلع مع كل دخول', hint: 'يرجع يطلع كل ما سجّل دخول، لين يخلص وقته أو تسحبه.' },
 };
 
 export const TONE_COPY: Record<AnnouncementTone, string> = {
@@ -27,7 +27,7 @@ export const TARGET_COPY: Record<AnnouncementTarget, string> = {
 };
 
 export const STATE_COPY: Record<AnnouncementState, { label: string; variant: 'success' | 'info' | 'neutral' | 'danger' }> = {
-  live: { label: 'منشور الآن', variant: 'success' },
+  live: { label: 'منشور الحين', variant: 'success' },
   scheduled: { label: 'مجدول', variant: 'info' },
   ended: { label: 'انتهى', variant: 'neutral' },
   withdrawn: { label: 'مسحوب', variant: 'danger' },

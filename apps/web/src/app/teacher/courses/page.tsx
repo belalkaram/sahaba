@@ -34,7 +34,7 @@ export default function TeacherCoursesPage() {
       setCourses(data);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'تعذر تحميل قائمة المقررات الدراسية.');
+      setError(e.response?.data?.message || 'ما قدرنا نحمّل المقررات.');
     } finally {
       setLoading(false);
     }
@@ -65,7 +65,7 @@ export default function TeacherCoursesPage() {
       await loadCourses();
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'حدث خطأ أثناء إنشاء المقرر.');
+      alert(e.response?.data?.message || 'صار خطأ وإحنا نسوّي المقرر.');
     } finally {
       setSubmitting(false);
     }
@@ -119,10 +119,10 @@ export default function TeacherCoursesPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight flex items-center gap-2">
             <BookOpenIcon size={24} className="text-primary" />
-            إدارة المقررات والمحتوى التعليمي
+            مقرراتي
           </h1>
           <p className="text-sm text-secondary mt-1">
-            أنشئ مقرراتك، نظّم المحاضرات والوحدات التدريبية عبر Course Builder، وتابع نسب إنجاز الطلاب.
+            سوّ مقرراتك، رتّب دروسها ووحداتها، وتابع وين وصل طلابك.
           </p>
         </div>
         <button
@@ -130,7 +130,7 @@ export default function TeacherCoursesPage() {
           className="inline-flex items-center gap-2 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-4 py-2.5 rounded-lg text-xs transition-opacity shadow-md shadow-primary/20 shrink-0"
         >
           <PlusIcon size={16} />
-          إنشاء مقرر دراسي جديد
+          مقرر جديد
         </button>
       </div>
 
@@ -140,7 +140,7 @@ export default function TeacherCoursesPage() {
           <SearchIcon size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
           <input
             type="text"
-            placeholder="بحث بالاسم أو الكود..."
+            placeholder="دوّر بالاسم أو الكود..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-background border border-border rounded-lg ps-9 pe-3 py-2 text-xs text-foreground placeholder:text-secondary/60 focus:outline-none focus:ring-1 focus:ring-primary transition-all"
@@ -182,7 +182,7 @@ export default function TeacherCoursesPage() {
       {loading && (
         <div className="py-20 text-center text-secondary text-sm">
           <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-          <p>جارٍ تحميل المقررات التعليمية...</p>
+          <p>نجيب المقررات...</p>
         </div>
       )}
 
@@ -190,11 +190,11 @@ export default function TeacherCoursesPage() {
       {!loading && !error && filteredCourses.length === 0 && (
         <div className="p-12 text-center rounded-2xl bg-card border border-border">
           <BookOpenIcon size={40} className="mx-auto text-secondary/40 mb-3" />
-          <h3 className="text-base font-bold text-foreground">لا توجد مقررات دراسية</h3>
+          <h3 className="text-base font-bold text-foreground">ما فيه مقررات</h3>
           <p className="text-xs text-secondary mt-1">
             {searchQuery || statusFilter !== 'all'
-              ? 'لا توجد نتائج تطابق معايير البحث الحالية.'
-              : 'ابدأ الآن بإنشاء مقررك الأول وإضافة الوحدات والدروس.'}
+              ? 'ما فيه نتايج تطابق بحثك.'
+              : 'ابدأ الحين وسوّ أول مقرر لك، وضيف وحداته ودروسه.'}
           </p>
           {(!searchQuery && statusFilter === 'all') && (
             <button
@@ -202,7 +202,7 @@ export default function TeacherCoursesPage() {
               className="mt-4 inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-4 py-2 rounded-lg text-xs hover:opacity-90"
             >
               <PlusIcon size={14} />
-              إضافة مقرر جديد
+              ضيف مقرر
             </button>
           )}
         </div>
@@ -254,7 +254,7 @@ export default function TeacherCoursesPage() {
                     {course.title}
                   </h3>
                   <p className="text-xs text-secondary mt-1.5 line-clamp-2 leading-relaxed h-8">
-                    {course.description || 'لا يوجد وصف مضاف لهذا المقرر بعد.'}
+                    {course.description || 'للحين ما فيه وصف لهذا المقرر.'}
                   </p>
 
                   {/* Meta stats */}
@@ -286,12 +286,12 @@ export default function TeacherCoursesPage() {
                     className="flex-1 inline-flex items-center justify-center gap-1.5 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-3 py-2 rounded-lg text-xs transition-opacity shadow-sm"
                   >
                     <EditIcon size={14} />
-                    إدارة المحتوى (Course Builder)
+                    رتّب المحتوى
                   </Link>
 
                   <button
                     onClick={() => handleTogglePublish(course)}
-                    title={isPublished ? 'إلغاء النشر وتحويل إلى مسودة' : 'نشر المقرر للطلبة'}
+                    title={isPublished ? 'وقّف النشر ورجّعه مسودة' : 'انشر المقرر للطلاب'}
                     className={`px-3 py-2 rounded-[14px] text-xs font-semibold border transition-colors ${
                       isPublished
                         ? 'border-border text-secondary hover:text-foreground hover:bg-background'
@@ -314,7 +314,7 @@ export default function TeacherCoursesPage() {
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 <BookOpenIcon size={18} className="text-primary" />
-                إنشاء مقرر دراسي جديد
+                مقرر جديد
               </h2>
               <button
                 onClick={() => setIsCreating(false)}
@@ -333,7 +333,7 @@ export default function TeacherCoursesPage() {
                 <input
                   type="text"
                   required
-                  placeholder="مثال: فيزياء الميكانيكا والحركة"
+                  placeholder="مثلاً: فيزياء الميكانيكا والحركة"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-3.5 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
@@ -345,7 +345,7 @@ export default function TeacherCoursesPage() {
                   <label className="block text-xs font-semibold text-secondary mb-1">كود المقرر</label>
                   <input aria-label="كود المقرر"
                     type="text"
-                    placeholder="مثال: PHYS-101"
+                    placeholder="مثلاً: PHYS-101"
                     value={newCode}
                     onChange={(e) => setNewCode(e.target.value)}
                     className="w-full bg-background border border-border rounded-lg px-3.5 py-2 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
@@ -365,10 +365,10 @@ export default function TeacherCoursesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-secondary mb-1">وصف المقرر ومحاوره</label>
-                <textarea aria-label="وصف المقرر ومحاوره"
+                <label className="block text-xs font-semibold text-secondary mb-1">وصف المقرر</label>
+                <textarea aria-label="وصف المقرر"
                   rows={3}
-                  placeholder="شرح موجز لمحتوى المقرر وأهدافه التعليمية..."
+                  placeholder="باختصار: وش يتعلّم الطالب في هذا المقرر..."
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-3.5 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
@@ -377,9 +377,9 @@ export default function TeacherCoursesPage() {
 
               <div className="p-3 rounded-lg bg-background border border-border flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold text-foreground block">مقرر مجاني (متاح للجميع)</span>
+                  <span className="text-xs font-bold text-foreground block">مقرر مجاني (للكل)</span>
                   <span className="text-xs text-secondary">
-                    إذا تم التفعيل، يمكن لأي طالب مسجل الوصول للمحتوى بدون باقة اشتراك.
+                    إذا فعّلته، أي طالب مسجّل يقدر يدخل المحتوى بدون باقة.
                   </span>
                 </div>
                 <input
@@ -403,7 +403,7 @@ export default function TeacherCoursesPage() {
                   disabled={submitting}
                   className="px-5 py-2 rounded-lg bg-primary hover:opacity-90 text-primary-foreground font-semibold text-xs transition-opacity shadow-sm disabled:opacity-50"
                 >
-                  {submitting ? 'جارٍ الإنشاء...' : 'حفظ وإنشاء'}
+                  {submitting ? 'نسوّيه...' : 'احفظ'}
                 </button>
               </div>
             </form>

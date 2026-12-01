@@ -85,8 +85,8 @@ export default function ParentDashboardPage() {
     <div className="space-y-6 text-start">
       {/* Top Welcome Header */}
       <PageHeader
-        title={`مرحباً بك، ${parentName}`}
-        description="متابعة فورية للمسار التعليمي، سجل الحضور، وتقييمات الاختبارات والواجبات لأبنائك في الأكاديمية."
+        title={`يا هلا، ${parentName}`}
+        description="تابع عيالك أول بأول: حضورهم، ودرجاتهم في الاختبارات والواجبات."
         actions={
           activeChild && (
             <Link
@@ -94,7 +94,7 @@ export default function ParentDashboardPage() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors shadow-xs"
             >
               <UserIcon size={14} />
-              <span>الملف الأكاديمي الشامل للابن</span>
+              <span>ملف الطالب كامل</span>
             </Link>
           )
         }
@@ -103,14 +103,14 @@ export default function ParentDashboardPage() {
       {loading ? (
         <div className="py-20 text-center text-fg-muted text-xs">
           <div className="inline-block animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full mb-3" />
-          <p>جارٍ تحميل بيانات الطلاب المرتبطين بحسابك...</p>
+          <p>نجيب بيانات عيالك...</p>
         </div>
       ) : children.length === 0 ? (
         <Card className="p-12 text-center bg-surface border border-border">
           <EmptyState
             icon={<Users size={20} strokeWidth={1.75} aria-hidden />}
-            title="لا يوجد طلاب مسجلون"
-            description="لم يتم ربط أي طالب بحساب ولي الأمر بعد. يرجى التواصل مع إدارة المدرسة أو المركز لربط رقم الهوية."
+            title="ما فيه طلاب مربوطين بحسابك"
+            description="للحين ما انربط أي طالب بحسابك. كلّم إدارة المدرسة أو المركز عشان يربطونه برقم الهوية."
           />
         </Card>
       ) : (
@@ -118,7 +118,7 @@ export default function ParentDashboardPage() {
           {/* Child Selector Tabs (when multiple children) */}
           {children.length > 1 && (
             <div tabIndex={0} className="flex items-center gap-2 p-1.5 rounded-lg bg-surface-sunken border border-border max-w-full overflow-x-auto">
-              <span className="text-xs font-semibold text-fg-muted px-3 shrink-0">اختر الابن / الابنة:</span>
+              <span className="text-xs font-semibold text-fg-muted px-3 shrink-0">اختار ولدك أو بنتك:</span>
               <div className="flex items-center gap-1.5">
                 {children.map((ch) => {
                   const isSelected = ch.id === selectedChildId;
@@ -187,8 +187,8 @@ export default function ParentDashboardPage() {
             <div className="p-4 rounded-lg bg-danger-subtle text-danger-subtle-fg border border-danger/30 flex items-start gap-3 text-xs leading-relaxed">
               <AlertCircleIcon size={18} className="text-danger shrink-0 mt-0.5" />
               <div>
-                <strong className="font-bold block text-danger">تنبيه انخفاض نسبة الحضور الأكاديمي:</strong>
-                نسبة حضور الطالب الحالية {formatPercent(attendanceRate)}، والأكاديمية تشترط {formatPercent(minAttendance)} على الأقل لدخول الاختبارات. يرجى حث الطالب على الانتظام في الحصص.
+                <strong className="font-bold block text-danger">انتبه، نسبة الحضور نازلة:</strong>
+                نسبة حضوره الحين {formatPercent(attendanceRate)}، والأكاديمية تشترط {formatPercent(minAttendance)} على الأقل لدخول الاختبارات. شجّعه يلتزم بالحصص.
               </div>
             </div>
           )}
@@ -196,30 +196,30 @@ export default function ParentDashboardPage() {
           {/* KPI Cards Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <StatCard
-              title="التقييم الأكاديمي العام"
+              title="التقييم العام"
               value={pctValue(snapshot?.overall_score)}
-              subtitle="المعدل التراكمي الموزون"
+              subtitle="المعدل التراكمي"
               icon={<AwardIcon size={18} />}
               variant="default"
             />
             <StatCard
-              title="نسبة الحضور المعتمدة"
+              title="نسبة الحضور"
               value={pctValue(snapshot?.attendance_rate)}
               subtitle="نسبة الحضور في الجلسات"
               icon={<CalendarIcon size={18} />}
               variant={isAttendanceLow ? 'amber' : 'emerald'}
             />
             <StatCard
-              title="إنجاز التكليفات والواجبات"
+              title="إنجاز الواجبات"
               value={pctValue(snapshot?.assignment_completion_rate)}
-              subtitle="نسبة تسليم الواجبات المقررة"
+              subtitle="نسبة تسليم الواجبات"
               icon={<CheckCircleIcon size={18} />}
               variant="default"
             />
             <StatCard
               title="متوسط درجات الاختبارات"
               value={pctValue(snapshot?.exam_average)}
-              subtitle="متوسط نتائج الاختبارات الدورية"
+              subtitle="متوسط درجات الاختبارات"
               icon={<BookOpenIcon size={18} />}
               variant="purple"
             />
@@ -234,10 +234,10 @@ export default function ParentDashboardPage() {
                   <div>
                     <h3 className="text-sm font-bold text-fg flex items-center gap-2">
                       <FileTextIcon size={16} className="text-primary" />
-                      <span>آخر التقييمات والدرجات المرصودة</span>
+                      <span>آخر الدرجات</span>
                     </h3>
                     <p className="text-xs text-fg-muted mt-0.5">
-                      النتائج المعتمدة من المعلمين في الاختبارات والواجبات الدراسية.
+                      النتايج اللي رصدها المعلمين في الاختبارات والواجبات.
                     </p>
                   </div>
                   {activeChild && (
@@ -245,16 +245,16 @@ export default function ParentDashboardPage() {
                       href={`/parent/children/${activeChild.id}?tab=grades`}
                       className="text-xs text-primary font-semibold hover:underline"
                     >
-                      عرض السجل الكامل
+                      شوف السجل كامل
                     </Link>
                   )}
                 </div>
 
                 {loadingMetrics ? (
-                  <div className="py-10 text-center text-xs text-fg-muted">جارٍ تحميل التقييمات...</div>
+                  <div className="py-10 text-center text-xs text-fg-muted">نجيب الدرجات...</div>
                 ) : recentGrades.length === 0 ? (
                   <div className="py-8 text-center text-xs text-fg-muted">
-                    لا توجد درجات معتمدة مرصودة للطالب في الوقت الحالي.
+                    للحين ما فيه درجات مرصودة للطالب.
                   </div>
                 ) : (
                   <div className="divide-y divide-border/60">
@@ -306,12 +306,12 @@ export default function ParentDashboardPage() {
               <Card className="p-5 bg-surface border border-border shadow-xs space-y-4">
                 <h3 className="text-sm font-bold text-fg border-b border-border pb-3 flex items-center gap-2">
                   <ShieldIcon size={16} className="text-primary" />
-                  <span>حالة الاشتراك والالتحاق</span>
+                  <span>الاشتراك والتسجيل</span>
                 </h3>
 
                 <div className="space-y-3 text-xs">
                   <div className="flex items-center justify-between p-3 rounded-md bg-surface-sunken border border-border">
-                    <span className="text-fg-muted">الاشتراك بالأكاديمية:</span>
+                    <span className="text-fg-muted">الاشتراك:</span>
                     <Badge variant={hasActiveSub ? 'success' : 'neutral'}>
                       {hasActiveSub ? 'اشتراك نشط' : 'حساب أساسي'}
                     </Badge>
@@ -319,7 +319,7 @@ export default function ParentDashboardPage() {
 
                   <div className="p-3 rounded-md bg-surface-sunken border border-border space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-fg-muted">المقررات المنضم إليها:</span>
+                      <span className="text-fg-muted">المقررات المسجّل فيها:</span>
                       <strong className="font-mono text-fg">{snapshot?.total_courses ?? 0} مقررات</strong>
                     </div>
                     <div className="flex items-center justify-between">
@@ -334,7 +334,7 @@ export default function ParentDashboardPage() {
                         href={`/parent/children/${activeChild.id}`}
                         className="w-full flex items-center justify-center gap-2 py-2.5 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors shadow-xs"
                       >
-                        <span>فتح التقرير الأكاديمي المفصل</span>
+                        <span>افتح التقرير المفصّل</span>
                         <IconNext size={13}  />
                       </Link>
                     </div>
@@ -344,9 +344,9 @@ export default function ParentDashboardPage() {
 
               {/* Quick Contact Card */}
               <Card className="p-5 bg-surface border border-border shadow-xs text-xs space-y-2">
-                <h4 className="font-bold text-fg">دعم أولياء الأمور:</h4>
+                <h4 className="font-bold text-fg">تحتاج مساعدة؟</h4>
                 <p className="text-fg-muted leading-relaxed">
-                  إذا كان لديك استفسار يخص الحضور أو الدرجات، يمكنك مراجعة المعلم مباشرة عبر تبويب &quot;المعلمون&quot; في ملف الطالب الأكاديمي.
+                  عندك سؤال عن الحضور أو الدرجات؟ كلّم المعلم مباشرة من قسم &quot;المعلمين&quot; في ملف الطالب.
                 </p>
               </Card>
             </div>

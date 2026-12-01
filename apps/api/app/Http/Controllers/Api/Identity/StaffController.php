@@ -30,14 +30,19 @@ class StaffController extends Controller
             throw new AuthorizationException('Forbidden. You do not have permission to view staff.');
         }
 
+        $validated = $request->validate([
+            'staff_type' => 'nullable|string|in:teacher,assistant,admin,finance,receptionist',
+            'branch_id' => 'nullable|uuid',
+        ]);
+
         $query = Staff::with(['user.roles', 'branches', 'assignments']);
 
-        if ($request->filled('staff_type')) {
-            $query->where('staff_type', $request->staff_type);
+        if (! empty($validated['staff_type'])) {
+            $query->where('staff_type', $validated['staff_type']);
         }
 
-        if ($request->filled('branch_id')) {
-            $branchId = $request->branch_id;
+        if (! empty($validated['branch_id'])) {
+            $branchId = $validated['branch_id'];
             $query->whereHas('branches', function ($q) use ($branchId) {
                 $q->where('branches.id', $branchId);
             });

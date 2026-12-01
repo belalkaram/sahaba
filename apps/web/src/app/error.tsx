@@ -24,7 +24,7 @@ export default function ErrorBoundary({ error, reset }: { error: Error & { diges
         </div>
         <div className="space-y-2">
           <h1 className="text-xl font-bold text-fg">حدث خطأ أثناء تحميل الصفحة</h1>
-          <p className="text-sm leading-relaxed text-fg-muted">يمكنك إعادة المحاولة، أو العودة إلى الصفحة الرئيسية.</p>
+          <p className="text-sm leading-relaxed text-fg-muted">تقدر تجرّب مرة ثانية، أو ترجع للرئيسية.</p>
         </div>
         {error?.digest && (
           <p className="text-xs text-fg-subtle">

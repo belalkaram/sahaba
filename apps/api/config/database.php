@@ -121,7 +121,7 @@ return [
         // On Neon, point DB_TENANT_URL at the DIRECT (non-pooled) endpoint: search_path is a
         // session setting and is not reliable behind a transaction-mode pooler.
         'tenant' => [
-            'driver' => env('DB_TENANT_DRIVER', env('DB_CONNECTION', 'sqlite')),
+            'driver' => env('DB_TENANT_DRIVER', env('DB_CONNECTION', 'pgsql')),
             'url' => env('DB_TENANT_URL', env('DB_URL')),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
@@ -136,7 +136,7 @@ return [
             'application_name' => env('DB_APP_NAME', 'lms').'-tenant',
             // Persistent connections are a Postgres-only optimisation (a persistent sqlite handle would keep a
             // deleted/recreated tenant file open across tests and requests).
-            'options' => (env('DB_PERSISTENT', false) && env('DB_TENANT_DRIVER', env('DB_CONNECTION', 'sqlite')) === 'pgsql')
+            'options' => (env('DB_PERSISTENT', false) && env('DB_TENANT_DRIVER', env('DB_CONNECTION', 'pgsql')) === 'pgsql')
                 ? [PDO::ATTR_PERSISTENT => true]
                 : [],
             'foreign_key_constraints' => true,

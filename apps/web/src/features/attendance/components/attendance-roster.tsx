@@ -24,8 +24,8 @@ export const AttendanceRoster: React.FC<AttendanceRosterProps> = ({
   if (!session) {
     return (
       <EmptyState
-        title="اختر جلسة لعرض كشف الحضور"
-        description="يرجى اختيار إحدى الجلسات المجدولة لرصد الحضور والغياب للطلاب."
+        title="اختار حصة عشان تشوف كشف الحضور"
+        description="اختار وحدة من الحصص المجدولة عشان ترصد حضور وغياب الطلاب."
         icon={<CalendarDays size={20} strokeWidth={1.75} aria-hidden />}
       />
     );
@@ -34,8 +34,8 @@ export const AttendanceRoster: React.FC<AttendanceRosterProps> = ({
   if (students.length === 0) {
     return (
       <EmptyState
-        title="لا يوجد طلاب مسجلين"
-        description="لم يتم تسجيل أي طلاب في هذا الفصل الدراسي بعد."
+        title="ما فيه طلاب مسجلين"
+        description="للحين ما انضاف أي طالب في هذه الشعبة."
         icon={<Users size={20} strokeWidth={1.75} aria-hidden />}
       />
     );

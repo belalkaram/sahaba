@@ -96,7 +96,7 @@ export function QuestionView({
 
       {q.question_type === 'multiple_select' && (
         <div className="space-y-2.5" role="group" aria-label="الخيارات">
-          <p className="text-sm text-fg-muted">يمكنك تحديد أكثر من إجابة.</p>
+          <p className="text-sm text-fg-muted">تقدر تختار أكثر من إجابة.</p>
           {q.options?.map((opt) => {
             const current = answer?.selected_options ?? [];
             const selected = current.includes(opt);
@@ -166,7 +166,7 @@ export function QuestionView({
 
       {(q.question_type === 'short_answer' || q.question_type === 'essay') && (
         <p role="status" className={cn('text-sm', noPaste.hint ? 'font-semibold text-danger' : 'text-fg-subtle')}>
-          {noPaste.hint ? 'اللصق والنسخ غير مسموحين هنا — اكتب إجابتك بنفسك داخل الصفحة.' : 'اكتب إجابتك بنفسك؛ اللصق من خارج الصفحة غير متاح.'}
+          {noPaste.hint ? 'النسخ واللصق ممنوع هنا — اكتب إجابتك بنفسك.' : 'اكتب إجابتك بنفسك؛ اللصق من برا ممنوع.'}
         </p>
       )}
     </div>

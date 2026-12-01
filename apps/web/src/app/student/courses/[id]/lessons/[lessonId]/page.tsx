@@ -142,7 +142,7 @@ export default function StudentLessonPlayerPage() {
         // Check if access allowed
         const isAllowed = foundLesson.access?.allowed ?? (foundLesson.is_free_preview || outline.is_free);
         if (!isAllowed) {
-          setError('هذا المحتوى يتطلب باقة اشتراك سارية. يرجى الاشتراك للوصول إلى الدرس.');
+          setError('هذا الدرس يبي له باقة اشتراك سارية. اشترك عشان تقدر تدخله.');
           setLoading(false);
           return;
         }
@@ -175,7 +175,7 @@ export default function StudentLessonPlayerPage() {
       } catch (err: unknown) {
         if (!mounted) return;
         const e = err as { response?: { data?: { message?: string; error_code?: string } } };
-        setError(e.response?.data?.message || 'تعذر تحميل بيانات المحاضرة.');
+        setError(e.response?.data?.message || 'ما قدرنا نحمّل الدرس.');
       } finally {
         if (mounted) setLoading(false);
       }
@@ -251,7 +251,7 @@ export default function StudentLessonPlayerPage() {
       setIsCompleted(true);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'تعذر تسجيل اكتمال الدرس.');
+      alert(e.response?.data?.message || 'ما قدرنا نسجّل إنك خلّصت الدرس.');
     } finally {
       setCompleting(false);
     }
@@ -284,7 +284,7 @@ export default function StudentLessonPlayerPage() {
     return (
       <div className="py-28 text-center text-fg-muted text-sm">
         <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-        <p>جارٍ تجهيز مشغل المحتوى والمحاضرة...</p>
+        <p>نجهّز لك الدرس...</p>
       </div>
     );
   }
@@ -295,22 +295,22 @@ export default function StudentLessonPlayerPage() {
         <div className="w-12 h-12 rounded-full bg-warning-subtle text-warning flex items-center justify-center mx-auto font-bold text-lg">
           <LockIcon size={20} />
         </div>
-        <h3 className="text-base font-bold text-fg">محتوى غير متاح</h3>
+        <h3 className="text-base font-bold text-fg">المحتوى مو متاح</h3>
         <p className="text-xs text-fg-muted leading-relaxed">
-          {error || 'عذراً، لا تمتلك صلاحية الوصول لهذه المحاضرة.'}
+          {error || 'المعذرة، ما عندك صلاحية تدخل هذا الدرس.'}
         </p>
         <div className="flex items-center justify-center gap-3 pt-2">
           <Link
             href={`/student/courses/${courseId}`}
             className="px-4 py-2 rounded-md border border-border text-xs text-fg-muted hover:text-fg hover:bg-surface-raised transition-colors"
           >
-            نظرة عامة على المقرر
+            نظرة على المقرر
           </Link>
           <Link
             href="/student/plans"
             className="px-5 py-2 rounded-md bg-primary text-primary-fg font-semibold text-xs hover:bg-primary-hover transition-colors shadow-xs"
           >
-            عرض باقات الاشتراك
+            شوف الباقات
           </Link>
         </div>
       </div>
@@ -352,7 +352,7 @@ export default function StudentLessonPlayerPage() {
                 savedAt: new Date().toISOString(),
               })
             }
-            title={isSaved(lesson.id) ? 'إزالة من قائمة الفيديوهات المحفوظة' : 'حفظ الفيديو للمشاهدة لاحقاً'}
+            title={isSaved(lesson.id) ? 'شيله من المحفوظات' : 'احفظه وشوفه بعدين'}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-semibold transition-colors ${
               isSaved(lesson.id)
                 ? 'bg-warning-subtle text-warning border-warning/30'
@@ -367,18 +367,18 @@ export default function StudentLessonPlayerPage() {
             ) : (
               <>
                 <BookmarkIcon size={14} />
-                <span>حفظ الفيديو</span>
+                <span>احفظ الفيديو</span>
               </>
             )}
           </button>
           {isCompleted ? (
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success bg-success-subtle px-3 py-1.5 rounded-full border border-success/20">
               <CheckCircleIcon size={14} />
-              تم إكمال الدرس
+              خلّصت الدرس
             </span>
           ) : (
             <span className="text-xs font-medium text-fg-muted bg-surface-raised px-3 py-1.5 rounded-full border border-border">
-              قيد المتابعة ({formatPercent(progress?.percent || 0)})
+              شغّال عليها ({formatPercent(progress?.percent || 0)})
             </span>
           )}
 
@@ -386,7 +386,7 @@ export default function StudentLessonPlayerPage() {
             onClick={() => setSidebarOpen((v) => !v)}
             className="px-3 py-1.5 rounded-md border border-border text-xs font-medium text-fg-muted hover:text-fg hover:bg-surface-raised transition-colors"
           >
-            {sidebarOpen ? 'إخفاء المنهج' : 'عرض المنهج'}
+            {sidebarOpen ? 'خبّ المنهج' : 'طلّع المنهج'}
           </button>
         </div>
       </div>
@@ -423,7 +423,7 @@ export default function StudentLessonPlayerPage() {
                 ) : (
                   <div className="text-center p-8 text-fg-muted text-xs space-y-2">
                     <VideoIcon size={36} className="mx-auto text-fg-muted/40" />
-                    <p>لم يتم إرفاق ملف فيديو صالح لهذا الدرس حتى الآن.</p>
+                    <p>للحين ما انرفع فيديو لهذا الدرس.</p>
                   </div>
                 )}
 
@@ -452,7 +452,7 @@ export default function StudentLessonPlayerPage() {
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary text-primary-fg font-semibold text-xs hover:bg-primary-hover shadow-xs disabled:opacity-50 transition-colors"
                     >
                       <CheckCircleIcon size={14} />
-                      {completing ? 'جارٍ الحفظ...' : 'تحديد كمكتمل'}
+                      {completing ? 'نحفظ...' : 'خلّصته'}
                     </button>
                   )}
                 </div>
@@ -463,7 +463,7 @@ export default function StudentLessonPlayerPage() {
                     {lesson.content}
                   </div>
                 ) : (
-                  <p className="text-xs text-fg-muted">لا يوجد محتوى نصي مضاف لهذا الدرس.</p>
+                  <p className="text-xs text-fg-muted">ما فيه محتوى مكتوب لهذا الدرس.</p>
                 )}
               </div>
             )}
@@ -490,7 +490,7 @@ export default function StudentLessonPlayerPage() {
                   }`}
                 >
                   <DownloadIcon size={13} />
-                  الملحقات والمذكرات ({lesson.materials?.length || 0})
+                  الملفات والمذكرات ({lesson.materials?.length || 0})
                 </button>
               </div>
 
@@ -498,7 +498,7 @@ export default function StudentLessonPlayerPage() {
                 <div className="space-y-3">
                   <h3 className="text-sm font-bold text-fg">{lesson.title}</h3>
                   <p className="text-xs text-fg-muted leading-relaxed">
-                    {lesson.description || 'تابع مشاهدة الشرح واستفد من الملحقات المرفقة لتحقيق أقصى استفادة.'}
+                    {lesson.description || 'كمّل الشرح، واستفد من الملفات المرفقة عشان تطلع بأكبر فايدة.'}
                   </p>
                   {lesson.duration_seconds && (
                     <div className="flex items-center gap-1.5 text-xs text-fg-muted">
@@ -512,7 +512,7 @@ export default function StudentLessonPlayerPage() {
                 <div className="space-y-2">
                   {(!lesson.materials || lesson.materials.length === 0) ? (
                     <div className="text-center py-6 text-xs text-fg-muted">
-                      لا توجد ملحقات أو ملفات مرفقة لهذا الدرس.
+                      ما فيه ملفات مرفقة لهذا الدرس.
                     </div>
                   ) : (
                     lesson.materials.map((mat) => (
@@ -577,7 +577,7 @@ export default function StudentLessonPlayerPage() {
                 href={`/student/courses/${courseId}`}
                 className="px-4 py-2 rounded-md bg-success text-success-fg font-semibold text-xs hover:bg-success-hover shadow-xs transition-colors"
               >
-                إنهاء المقرر والعودة
+                خلّصت المقرر، ارجع
               </Link>
             )}
           </div>

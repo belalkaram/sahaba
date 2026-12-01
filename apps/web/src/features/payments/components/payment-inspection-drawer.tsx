@@ -32,12 +32,12 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'approved':
-        return <Badge variant="success">معتمدة ومفعلة</Badge>;
+        return <Badge variant="success">انعتمدت وتفعّلت</Badge>;
       case 'rejected':
         return <Badge variant="danger">مرفوضة</Badge>;
       case 'pending':
       default:
-        return <Badge variant="warning">قيد المراجعة</Badge>;
+        return <Badge variant="warning">تحت المراجعة</Badge>;
     }
   };
 
@@ -45,7 +45,7 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
     <Drawer
       isOpen={isOpen}
       onClose={onClose}
-      title="تفاصيل المعاملة البنكية والتحقق"
+      title="تفاصيل التحويل"
       subtitle={`معاملة رقم #${payment.id.slice(0, 12)} — ${payment.package?.name ?? 'باقة الاشتراك'}`}
       width="lg"
     >
@@ -53,11 +53,11 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
         {/* Status & Highlights */}
         <div className="p-4 rounded-md border border-border bg-surface-raised flex items-center justify-between">
           <div>
-            <div className="text-xs text-fg-muted">حالة السداد الحالية</div>
+            <div className="text-xs text-fg-muted">حالة الدفع</div>
             <div className="mt-1">{getStatusBadge(payment.status)}</div>
           </div>
           <div className="text-end">
-            <div className="text-xs text-fg-muted">المبلغ المطلوب تدقيقه</div>
+            <div className="text-xs text-fg-muted">المبلغ</div>
             <div className="text-xl font-bold text-primary font-mono mt-0.5">
               {payment.amount} {payment.currency || 'ر.س'}
             </div>
@@ -74,16 +74,16 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
               {payment.student?.user?.name || 'طالب مسجل'}
             </div>
             <div className="text-xs text-fg-muted">
-              البريد: {payment.student?.user?.email || 'غير مسجل'}
+              البريد: {payment.student?.user?.email || 'مو مسجّل'}
             </div>
             <div className="text-xs text-fg-muted">
-              الهاتف: {payment.student?.user?.phone || payment.sender_phone || 'غير مسجل'}
+              الهاتف: {payment.student?.user?.phone || payment.sender_phone || 'مو مسجّل'}
             </div>
           </div>
 
           <div className="p-4 rounded-md border border-border bg-surface space-y-2">
             <h4 className="text-xs font-bold text-fg-muted uppercase tracking-wider">
-              تفاصيل الباقة والمحتوى
+              تفاصيل الباقة
             </h4>
             <div className="text-sm font-semibold text-fg">
               {payment.package?.name || 'باقة اشتراك شهري'}
@@ -92,7 +92,7 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
               كود الباقة: {payment.package?.code || 'PKG-BASIC'}
             </div>
             <div className="text-xs text-primary">
-              الاشتراك يمنح صلاحية الوصول لجميع الدروس والامتحانات المشمولة
+              الاشتراك يفتح كل الدروس والاختبارات اللي في الباقة
             </div>
           </div>
         </div>
@@ -100,26 +100,26 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
         {/* Transfer & Proof Information */}
         <div className="p-4 rounded-md border border-border bg-surface space-y-3">
           <h4 className="text-xs font-bold text-fg-muted uppercase tracking-wider">
-            بيانات إيصال التحويل البنكي
+            بيانات الإيصال
           </h4>
 
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-fg-muted">وسيلة التحويل:</span>{' '}
+              <span className="text-fg-muted">طريقة التحويل:</span>{' '}
               <span className="text-fg font-medium">
                 {getMethodLabel(payment.payment_method)}
               </span>
             </div>
             <div>
-              <span className="text-fg-muted">رقم المرجع البنكي:</span>{' '}
+              <span className="text-fg-muted">الرقم المرجعي:</span>{' '}
               <span className="text-fg font-mono font-medium">
-                {payment.reference_code || 'غير متوفر'}
+                {payment.reference_code || 'مو متوفر'}
               </span>
             </div>
             <div>
-              <span className="text-fg-muted">رقم هاتف المحول:</span>{' '}
+              <span className="text-fg-muted">جوال اللي حوّل:</span>{' '}
               <span className="text-fg font-mono">
-                {payment.sender_phone || 'غير مسجل'}
+                {payment.sender_phone || 'مو مسجّل'}
               </span>
             </div>
             <div>
@@ -127,14 +127,14 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
               <span className="text-fg">
                 {payment.submitted_at
                   ? formatDateTime(payment.submitted_at)
-                  : 'منذ قليل'}
+                  : 'قبل شوي'}
               </span>
             </div>
           </div>
 
           {/* Receipt Preview Box */}
           <div className="mt-4 pt-3 border-t border-border">
-            <div className="text-xs text-fg-muted mb-2">مستند الإيصال المرفق:</div>
+            <div className="text-xs text-fg-muted mb-2">الإيصال المرفق:</div>
             {payment.proof_path ? (
               <div className="rounded-sm overflow-hidden border border-border bg-surface-sunken p-2">
                 <img
@@ -149,7 +149,7 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
                     rel="noreferrer"
                     className="text-xs text-primary hover:underline"
                   >
-                    فتح الإيصال في نافذة جديدة
+                    افتح الإيصال في نافذة جديدة
                   </a>
                 </div>
               </div>
@@ -165,7 +165,7 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
               <div className="p-6 rounded-sm border border-dashed border-border bg-surface-sunken text-center">
                 <FileTextIcon size={32} className="text-fg-subtle mx-auto mb-2" />
                 <p className="text-xs text-fg-muted">
-                  لم يقم الطالب بإرفاق صورة ضوئية للإيصال (تم الاعتماد على الرقم المرجعي البنكي).
+                  الطالب ما رفع صورة للإيصال (الاعتماد على الرقم المرجعي).
                 </p>
               </div>
             )}
@@ -175,11 +175,11 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
         {/* Rejection Note */}
         {payment.status === 'rejected' && payment.rejection_reason && (
           <div className="p-4 rounded-md border border-danger/30 bg-danger-subtle/30 space-y-1">
-            <div className="text-xs font-bold text-danger">سبب الرفض المسجل:</div>
+            <div className="text-xs font-bold text-danger">سبب الرفض:</div>
             <div className="text-xs text-fg">{payment.rejection_reason}</div>
             {payment.reviewed_at && (
               <div className="text-xs text-fg-muted mt-1">
-                تم الرفض في: {formatDateTime(payment.reviewed_at)}
+                انرفض في: {formatDateTime(payment.reviewed_at)}
               </div>
             )}
           </div>
@@ -190,7 +190,7 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
           <div className="p-4 rounded-md border border-success/30 bg-success-subtle/30 space-y-1">
             <div className="text-xs font-bold text-success">بيانات الاعتماد:</div>
             <div className="text-xs text-fg">
-              تم اعتماد التحويل وتفعيل الاشتراك بواسطة: {payment.reviewer.name || 'المعلم'}
+              اعتمد التحويل وفعّل الاشتراك: {payment.reviewer.name || 'المعلم'}
             </div>
           </div>
         )}
@@ -198,7 +198,7 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
         {/* Action Buttons in Drawer */}
         {payment.status === 'pending' && readOnly && (
           <div className="p-3 rounded-md border border-warning/30 bg-warning-subtle text-xs text-warning">
-            مراجعة واعتماد طلبات السداد تخضع لرقابة إدارة المنصة المركزية (OD-27). يمكنك متابعة حالة السداد هنا للقراءة فقط.
+            مراجعة واعتماد الدفعات عند إدارة المنصة. هنا تتابع حالتها للاطلاع بس.
           </div>
         )}
         {payment.status === 'pending' && !readOnly && onApprove && onReject && (
@@ -208,14 +208,14 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
               className="flex-1"
               onClick={() => onApprove(payment)}
             >
-              اعتماد وتفعيل الاشتراك
+              اعتمد وفعّل الاشتراك
             </Button>
             <Button
               variant="danger"
               className="flex-1"
               onClick={() => onReject(payment)}
             >
-              رفض الحوالة
+              ارفض التحويل
             </Button>
           </div>
         )}

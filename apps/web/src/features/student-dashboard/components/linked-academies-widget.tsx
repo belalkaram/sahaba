@@ -36,7 +36,7 @@ export const LinkedAcademiesWidget: React.FC<LinkedAcademiesWidgetProps> = ({
  <School size={16} strokeWidth={1.75} aria-hidden />
  </span>
         <span className="text-xs font-bold text-fg">
-          الأكاديميات المرتبطة بحسابك ({formatNumber(academies.length)}):
+          أكاديمياتك ({formatNumber(academies.length)}):
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-2">

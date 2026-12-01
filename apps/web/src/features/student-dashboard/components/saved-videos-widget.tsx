@@ -56,12 +56,12 @@ export const SavedVideosWidget: React.FC<SavedVideosWidgetProps> = ({ userId, co
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-fg">الفيديوهات المحفوظة</h2>
+              <h2 className="text-base font-bold text-fg">فيديوهاتي المحفوظة</h2>
               <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold bg-warning-subtle text-warning">
                 {savedVideos.length}
               </span>
             </div>
-            <p className="text-xs text-fg-muted mt-0.5">دروسك المفضلة للرجوع إليها والمشاهدة السريعة لاحقاً</p>
+            <p className="text-xs text-fg-muted mt-0.5">دروسك المفضّلة، ترجع لها وقت ما تبي</p>
           </div>
         </div>
       </div>
@@ -82,7 +82,7 @@ export const SavedVideosWidget: React.FC<SavedVideosWidgetProps> = ({ userId, co
                   <button
                     type="button"
                     onClick={() => removeVideo(item.lessonId)}
-                    title="إزالة من المحفوظات"
+                    title="شيله من المحفوظات"
                     className="text-fg-muted hover:text-danger p-1 rounded hover:bg-surface transition-colors"
                   >
                     <TrashIcon size={14} />
@@ -119,14 +119,14 @@ export const SavedVideosWidget: React.FC<SavedVideosWidgetProps> = ({ userId, co
           <div className="w-10 h-10 mx-auto rounded-full bg-warning-subtle text-warning flex items-center justify-center mb-2.5">
             <BookmarkIcon size={20} />
           </div>
-          <h3 className="text-sm font-bold text-fg">لا توجد فيديوهات محفوظة بعد</h3>
+          <h3 className="text-sm font-bold text-fg">للحين ما حفظت فيديوهات</h3>
           <p className="text-xs text-fg-muted mt-1 max-w-md mx-auto">
-            يمكنك حفظ أي درس فيديو للمشاهدة لاحقاً بالضغط على زر الحفظ، أو يمكنك البدء بحفظ أحد دروسك المتاحة أدناه:
+            احفظ أي درس فيديو وشوفه بعدين من زر الحفظ، أو ابدأ بواحد من دروسك تحت:
           </p>
 
           {availableLessons.length > 0 && (
             <div className="mt-4 pt-4 border-t border-border/50 max-w-xl mx-auto">
-              <p className="text-xs font-semibold text-fg mb-2.5 text-start">دروس مقترحة من مقرراتك الحالية:</p>
+              <p className="text-xs font-semibold text-fg mb-2.5 text-start">دروس نقترحها لك من مقرراتك:</p>
               <div className="space-y-2">
                 {availableLessons.slice(0, 3).map((lesson) => {
                   const saved = isSaved(lesson.lessonId);
@@ -152,12 +152,12 @@ export const SavedVideosWidget: React.FC<SavedVideosWidgetProps> = ({ userId, co
                         {saved ? (
                           <>
                             <BookmarkCheckIcon size={13} />
-                            <span>تم الحفظ</span>
+                            <span>انحفظ</span>
                           </>
                         ) : (
                           <>
                             <BookmarkIcon size={13} />
-                            <span>حفظ الفيديو</span>
+                            <span>احفظ الفيديو</span>
                           </>
                         )}
                       </button>

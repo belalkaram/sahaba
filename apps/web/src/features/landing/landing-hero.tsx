@@ -108,7 +108,7 @@ function HeroPreview() {
         className="-start-2 top-14 sm:-start-8"
         tone="bg-success-subtle text-success"
         icon={<CalendarCheck size={18} aria-hidden />}
-        title="تسجّل حضورك ✓"
+        title="تسجّل حضورك"
         subtitle="حصة الفيزياء — ٤:٣٠ م"
         delay="0.55s"
       />

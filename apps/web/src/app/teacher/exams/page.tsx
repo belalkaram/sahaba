@@ -24,17 +24,17 @@ const STATUS_OPTIONS = [
 ];
 const NEEDS_OPTIONS = [
   { value: 'pending_grading', label: 'بانتظار التصحيح' },
-  { value: 'in_progress', label: 'طلاب يحلون الآن' },
-  { value: 'open_now', label: 'متاح الآن' },
-  { value: 'no_participation', label: 'منشور ولم يدخله أحد' },
+  { value: 'in_progress', label: 'فيه طلاب يحلّون الحين' },
+  { value: 'open_now', label: 'متاح الحين' },
+  { value: 'no_participation', label: 'منشور ومحد دخله' },
   { value: 'grades_unpublished', label: 'درجات غير منشورة' },
   { value: 'violations', label: 'فيه مخالفات' },
 ];
 const SORT_OPTIONS = [
-  { value: '', label: 'الأحدث أولًا' },
-  { value: 'oldest', label: 'الأقدم أولًا' },
-  { value: 'pending', label: 'الأكثر انتظارًا للتصحيح' },
-  { value: 'participation', label: 'الأكثر تسليمًا' },
+  { value: '', label: 'الأجدد أول' },
+  { value: 'oldest', label: 'الأقدم أول' },
+  { value: 'pending', label: 'الأكثر انتظار للتصحيح' },
+  { value: 'participation', label: 'الأكثر تسليم' },
   { value: 'title', label: 'حسب العنوان' },
 ];
 
@@ -64,10 +64,10 @@ export default function TeacherExamsPage() {
     try {
       setIsPublishing(true);
       await assessmentApi.bulkPublishGrades({ exam_ids: [publishing.id] });
-      setMessage({ type: 'success', text: `تم نشر درجات «${publishing.title}» للطلاب.` });
+      setMessage({ type: 'success', text: `انتشرت درجات «${publishing.title}» للطلاب.` });
       list.retry();
     } catch (err) {
-      setMessage({ type: 'error', text: describeCreateError(err, 'تعذّر نشر الدرجات.') });
+      setMessage({ type: 'error', text: describeCreateError(err, 'ما قدرنا ننشر الدرجات.') });
     } finally {
       setIsPublishing(false);
       setPublishing(null);
@@ -78,14 +78,14 @@ export default function TeacherExamsPage() {
     <div className="space-y-5 text-start">
       <PageHeader
         title="الاختبارات"
-        subtitle="تابع من هنا كل اختبار: من دخل، ومن سلّم، ومن ينتظر التصحيح، والنتائج."
+        subtitle="من هنا تتابع كل اختبار: مين دخل، ومين سلّم، ومين ينتظر التصحيح، والنتايج."
         actions={
           canCreate ? (
             <Button onClick={() => setIsCreating((v) => !v)}>
               {isCreating ? 'إلغاء' : (
                 <span className="inline-flex items-center gap-2">
                   <PlusIcon size={14} />
-                  إنشاء اختبار جديد
+                  سوّ اختبار جديد
                 </span>
               )}
             </Button>
@@ -102,7 +102,7 @@ export default function TeacherExamsPage() {
       )}
 
       {isCreating && !list.loading && courses.length === 0 && (
-        <DataState state="empty" message="لا يوجد لديك مقرر بعد، والاختبار لازم يتبع مقررًا. أنشئ مقررًا أولًا من صفحة المقررات." />
+        <DataState state="empty" message="للحين ما عندك مقرر، والاختبار لازم يكون تابع لمقرر. سوّ مقرر أول من صفحة المقررات." />
       )}
       {isCreating && courses.length > 0 && <CreateExamForm courses={courses} defaultCourseId={filters.course_id || courses[0].id} onCancel={() => setIsCreating(false)} />}
 
@@ -110,7 +110,7 @@ export default function TeacherExamsPage() {
         <KpiFilterButton label="كل الاختبارات" value={summary?.total ?? null} />
         <KpiFilterButton label="منشورة" value={summary?.published ?? null} tone="success" active={filters.status === 'published'} onClick={() => toggleStatus('published')} />
         <KpiFilterButton label="مسودات" value={summary?.draft ?? null} active={filters.status === 'draft'} onClick={() => toggleStatus('draft')} />
-        <KpiFilterButton label="طلاب يحلون الآن" value={summary?.in_progress ?? null} tone="info" active={filters.needs === 'in_progress'} onClick={() => toggleNeeds('in_progress')} />
+        <KpiFilterButton label="فيه طلاب يحلّون الحين" value={summary?.in_progress ?? null} tone="info" active={filters.needs === 'in_progress'} onClick={() => toggleNeeds('in_progress')} />
         <KpiFilterButton label="بانتظار التصحيح" value={summary?.pending_grading ?? null} tone={summary?.pending_grading ? 'warning' : 'neutral'} active={filters.needs === 'pending_grading'} onClick={() => toggleNeeds('pending_grading')} />
         <KpiFilterButton label="متوسط الدرجات" value={summary?.average_percent != null ? `${formatNumber(summary.average_percent, 1)}٪` : '—'} />
       </section>
@@ -123,7 +123,7 @@ export default function TeacherExamsPage() {
         needsOptions={NEEDS_OPTIONS}
         sortOptions={SORT_OPTIONS}
         dateHint="موعد الفتح أو تاريخ الإنشاء"
-        searchPlaceholder="ابحث باسم الاختبار أو المقرر..."
+        searchPlaceholder="دوّر باسم الاختبار أو المقرر..."
       />
 
       {list.error === 'forbidden' ? (
@@ -133,7 +133,7 @@ export default function TeacherExamsPage() {
       ) : list.loading ? (
         <DataState state="loading" />
       ) : list.items.length === 0 ? (
-        <DataState state="empty" message={Object.values(filters).some(Boolean) ? 'لا توجد اختبارات تطابق هذه الفلاتر.' : 'لم يتم إنشاء أي اختبار بعد.'} />
+        <DataState state="empty" message={Object.values(filters).some(Boolean) ? 'ما فيه اختبارات تطابق الفلاتر.' : 'للحين ما سوّيت أي اختبار.'} />
       ) : (
         <div className="space-y-4">
           <p className="text-xs text-fg-muted">{formatNumber(list.total)} اختبار</p>
@@ -143,7 +143,7 @@ export default function TeacherExamsPage() {
           {list.hasMore && (
             <div className="flex justify-center">
               <Button variant="secondary" onClick={list.loadMore} disabled={list.loadingMore}>
-                {list.loadingMore ? 'جارٍ التحميل...' : 'عرض المزيد'}
+                {list.loadingMore ? 'لحظات...' : 'شوف أكثر'}
               </Button>
             </div>
           )}
@@ -154,8 +154,8 @@ export default function TeacherExamsPage() {
         isOpen={publishing !== null}
         onClose={() => setPublishing(null)}
         onConfirm={publishGrades}
-        title="نشر الدرجات للطلاب"
-        description={`ستظهر درجات «${publishing?.title ?? ''}» للطلاب ويصلهم إشعار بذلك.`}
+        title="انشر الدرجات للطلاب"
+        description={`بتطلع درجات «${publishing?.title ?? ''}» للطلاب ويوصلهم تنبيه.`}
         confirmText="نشر الدرجات"
         isDestructive={false}
         isLoading={isPublishing}

@@ -29,7 +29,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({ data
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-primary-subtle text-primary text-xs font-bold border border-primary/20">
               <PlayIcon size={12} className="text-primary" />
-              متابعة التعلم
+              كمّل من حيث وقفت
             </span>
             {data.courseCode && (
               <span className="text-xs text-fg-muted font-mono">{data.courseCode}</span>
@@ -54,7 +54,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({ data
           <Link href="/student/courses">
             <button className="flex items-center gap-2 rounded-md bg-primary text-primary-fg px-6 py-3 font-semibold text-xs hover:bg-primary-hover transition-colors">
               <PlayIcon size={16} />
-              استئناف المشاهدة الآن
+              كمّل المشاهدة
             </button>
           </Link>
         </div>

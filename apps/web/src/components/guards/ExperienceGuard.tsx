@@ -66,8 +66,8 @@ export const ExperienceGuard: React.FC<ExperienceGuardProps> = ({ allow, childre
     return (
       <div className="flex min-h-screen items-center justify-center bg-surface-sunken p-6">
         <ErrorState
-          title="تعذّر تحميل جلستك"
-          description="قد يكون الاتصال غير مستقر أو الخادم مشغولاً. لم يتم تسجيل خروجك."
+          title="ما قدرنا نحمّل جلستك"
+          description="يمكن النت ضعيف أو الخادم مشغول. لا تشيل هم، ما طلّعناك من حسابك."
           onRetry={retrySession}
         />
       </div>
@@ -80,7 +80,7 @@ export const ExperienceGuard: React.FC<ExperienceGuardProps> = ({ allow, childre
         <Forbidden
           className="min-h-screen"
           title="يلزم تسجيل الدخول"
-          description="انتهت جلستك أو لم تسجّل الدخول بعد. سجّل الدخول للمتابعة."
+          description="جلستك خلصت أو ما سجّلت دخولك للحين. سجّل دخولك وكمّل."
           homeHref="/login"
           homeLabel="تسجيل الدخول"
         />
@@ -96,7 +96,7 @@ export const ExperienceGuard: React.FC<ExperienceGuardProps> = ({ allow, childre
           className="min-h-screen"
           description={`هذه الصفحة مخصّصة لـ${allowed.map((e) => experienceNames[e]).join(' أو ')}. حسابك الحالي: ${experienceNames[experience]}.`}
           homeHref={homePathFor(experience)}
-          homeLabel="العودة إلى لوحتي"
+          homeLabel="ارجع للوحتي"
         />
       </div>
     );

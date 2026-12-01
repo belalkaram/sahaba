@@ -36,7 +36,7 @@ export default function StudentExamResultsPage({ params }: PageProps) {
           const exData = await assessmentApi.getExam(courseId, examId);
           const lastAttempt = exData.student_attempts?.[0];
           if (!lastAttempt) {
-            setError('لم يتم العثور على محاولات سابقة لهذا الامتحان.');
+            setError('ما لقينا لك محاولات في هذا الاختبار.');
             return;
           }
           const res = await assessmentApi.getExamResults(courseId, examId, lastAttempt.id);
@@ -46,7 +46,7 @@ export default function StudentExamResultsPage({ params }: PageProps) {
           setResultData(res);
         }
       } catch (err: any) {
-        setError(err.response?.data?.message || 'تعذر تحميل نتيجة الامتحان.');
+        setError(err.response?.data?.message || 'ما قدرنا نحمّل نتيجتك.');
       } finally {
         setLoading(false);
       }
@@ -59,7 +59,7 @@ export default function StudentExamResultsPage({ params }: PageProps) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-4">
         <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-        <p className="text-xs text-secondary font-bold">جارٍ استخراج وتجميع نتيجة الامتحان...</p>
+        <p className="text-xs text-secondary font-bold">نجهّز نتيجتك...</p>
       </div>
     );
   }
@@ -71,12 +71,12 @@ export default function StudentExamResultsPage({ params }: PageProps) {
           <AlertCircleIcon className="w-6 h-6" />
         </div>
         <h2 className="font-bold text-foreground text-base">مراجعة النتيجة</h2>
-        <p className="text-xs text-secondary leading-relaxed">{error || 'لا يمكن عرض النتيجة حالياً.'}</p>
+        <p className="text-xs text-secondary leading-relaxed">{error || 'النتيجة مو متاحة حالياً.'}</p>
         <Link
           href={`/student/courses/${courseId}`}
           className="inline-block px-5 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors"
         >
-          العودة للمقرر
+          ارجع للمقرر
         </Link>
       </div>
     );
@@ -98,16 +98,16 @@ export default function StudentExamResultsPage({ params }: PageProps) {
               المقرر
             </Link>
             <span>/</span>
-            <span className="text-foreground font-semibold">نتيجة الامتحان</span>
+            <span className="text-foreground font-semibold">نتيجة الاختبار</span>
           </div>
-          <h1 className="text-2xl font-black text-foreground">ملخص نتيجة الامتحان</h1>
+          <h1 className="text-2xl font-black text-foreground">نتيجتك في الاختبار</h1>
         </div>
 
         <Link
           href={`/student/courses/${courseId}`}
           className="px-4 py-2 rounded-md border border-border text-xs font-bold hover:bg-background transition-colors"
         >
-          العودة للمقرر
+          ارجع للمقرر
         </Link>
       </div>
 
@@ -123,7 +123,7 @@ export default function StudentExamResultsPage({ params }: PageProps) {
 
         <div>
           <Badge variant={isPassed ? 'success' : 'danger'}>
-            {isPassed ? 'ناجح (Passed)' : 'دون درجة النجاح'}
+            {isPassed ? 'ناجح' : 'ما وصلت لدرجة النجاح'}
           </Badge>
           <div className="text-4xl font-black text-foreground mt-2">
             {score} <span className="text-lg text-secondary font-normal">/ {total}</span>
@@ -188,20 +188,20 @@ export default function StudentExamResultsPage({ params }: PageProps) {
                     <div className="p-3 rounded-md bg-background border border-border">
                       <span className="font-bold text-secondary">إجابتك: </span>
                       <span className={isCorrect ? 'text-primary font-semibold' : 'text-danger font-semibold'}>
-                        {ans.student_answer || 'لم تقم بالإجابة'}
+                        {ans.student_answer || 'ما جاوبت'}
                       </span>
                     </div>
 
                     {!isCorrect && ans.correct_answer && (
                       <div className="p-3 rounded-md bg-primary-subtle dark:bg-primary/20 text-primary dark:text-primary border border-primary/30 dark:border-primary/40 font-medium">
-                        <span className="font-bold">الإجابة النموذجية الصحيحة: </span>
+                        <span className="font-bold">الإجابة الصحيحة: </span>
                         <span>{ans.correct_answer}</span>
                       </div>
                     )}
 
                     {ans.explanation && (
                       <div className="p-3 rounded-md bg-surface text-secondary border border-border leading-relaxed">
-                        <span className="font-bold text-foreground">التفسير الأكاديمي: </span>
+                        <span className="font-bold text-foreground">الشرح: </span>
                         <span>{ans.explanation}</span>
                       </div>
                     )}

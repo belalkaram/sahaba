@@ -404,7 +404,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
               className="hidden h-10 w-full max-w-md items-center gap-2.5 rounded-full border border-border bg-surface-raised px-4 text-sm text-fg-subtle transition-colors hover:border-primary/40 md:flex"
             >
               <Search size={16} strokeWidth={1.75} aria-hidden />
-              <span className="flex-1 text-start">انتقال سريع إلى صفحة…</span>
+              <span className="flex-1 text-start">روح لأي صفحة بسرعة…</span>
               <kbd className="ltr-isolate rounded-xs border border-border bg-surface px-1.5 font-sans text-xs text-fg-subtle">Ctrl K</kbd>
             </button>
 
@@ -434,9 +434,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
             <div className="mx-auto w-full max-w-[var(--content-max)] space-y-6">
               {partialFailure && (
                 <div role="alert" className="flex items-center justify-between gap-3 rounded-md border border-warning/30 bg-warning-subtle px-4 py-3 text-sm text-warning-subtle-fg">
-                  <span>تعذّر تحميل جزء من بيانات هذه الصفحة، وقد تظهر بعض الأقسام فارغة.</span>
+                  <span>ما قدرنا نحمّل جزء من بيانات الصفحة، فممكن بعض الأقسام تطلع فاضية.</span>
                   <button type="button" onClick={() => window.location.reload()} className="shrink-0 font-semibold underline">
-                    إعادة المحاولة
+                    جرّب مرة ثانية
                   </button>
                 </div>
               )}
@@ -584,7 +584,7 @@ function UserMenu({
               className="mt-1 flex items-center gap-2.5 rounded-sm px-3 py-2 text-sm text-fg hover:bg-surface-muted"
             >
               <UserRound size={16} strokeWidth={1.75} aria-hidden />
-              الملف الشخصي والأجهزة
+              ملفي وجهازي
             </Link>
           )}
           <button

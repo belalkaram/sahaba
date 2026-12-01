@@ -83,16 +83,18 @@ class TenantProvisioningService
                 'status' => 'ready',
             ]);
 
+            $defaultDomain = TenantSubdomain::for($slug);
+
             TenantDomain::create([
                 'tenant_id' => $tenant->id,
-                'domain' => $slug.'.localhost',
+                'domain' => $defaultDomain,
                 'type' => 'subdomain',
                 'active' => true,
             ]);
 
             if (! empty($data['domain'])) {
                 $customDomain = strtolower(trim($data['domain']));
-                if ($customDomain !== $slug.'.localhost') {
+                if ($customDomain !== $defaultDomain) {
                     TenantDomain::create([
                         'tenant_id' => $tenant->id,
                         'domain' => $customDomain,

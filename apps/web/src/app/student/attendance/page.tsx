@@ -38,7 +38,7 @@ export default function StudentAttendancePage() {
         setData(res);
       } catch (err: unknown) {
         const e = err as { response?: { data?: { message?: string } } };
-        setError(e.response?.data?.message || 'تعذر تحميل سجل الحضور.');
+        setError(e.response?.data?.message || 'ما قدرنا نحمّل سجل حضورك.');
       } finally {
         setLoading(false);
       }
@@ -107,8 +107,8 @@ export default function StudentAttendancePage() {
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="سجل الحضور والغياب الأكاديمي"
-        description="متابعة دقيقة لحضورك في المجموعات والحصص الحضورية، وطرق التسجيل، ونسبة الانضباط العام."
+        title="حضوري وغيابي"
+        description="تابع حضورك في كل مجموعة وحصة، وكيف تسجّل حضورك، ونسبة انضباطك."
         breadcrumbs={[
           { label: 'الرئيسية', href: '/student/dashboard' },
           { label: 'سجل الحضور' },
@@ -122,7 +122,7 @@ export default function StudentAttendancePage() {
           <Link href="/student/card">
             <Button variant="primary" className="flex items-center gap-2">
               <QrCodeIcon size={16} />
-              <span>فتح بطاقة الطالب (QR)</span>
+              <span>افتح بطاقتي (QR)</span>
             </Button>
           </Link>
         }
@@ -141,7 +141,7 @@ export default function StudentAttendancePage() {
           {/* Summary Stat Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <StatCard
-              title="نسبة الانضباط"
+              title="نسبة انضباطك"
               value={`${summary.attendance_rate}%`}
               variant="emerald"
             />
@@ -174,14 +174,14 @@ export default function StudentAttendancePage() {
 
           {/* Week Calendar Visualization */}
           <div className="space-y-2">
-            <h3 className="text-sm font-bold text-fg">جدول الحصص هذا الأسبوع</h3>
+            <h3 className="text-sm font-bold text-fg">حصص هذا الأسبوع</h3>
             <CalendarWeek events={calendarEvents} />
           </div>
 
           {/* Classes Breakdown */}
           {data?.classes && data.classes.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-fg">نسبة الحضور حسب المجموعات والفصول</h3>
+              <h3 className="text-sm font-bold text-fg">حضورك في كل مجموعة</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {data.classes.map((c) => (
                   <Card key={c.class_id} className="p-4 space-y-2.5">
@@ -209,7 +209,7 @@ export default function StudentAttendancePage() {
           {/* Detailed Records Table */}
           <Card className="p-4 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <h3 className="text-sm font-bold text-fg">السجل التفصيلي للجلسات</h3>
+              <h3 className="text-sm font-bold text-fg">تفاصيل كل حصة</h3>
               <Tabs
                 tabs={[
                   { id: 'all', label: 'الكل' },
@@ -225,8 +225,8 @@ export default function StudentAttendancePage() {
 
             {filteredRecords.length === 0 ? (
               <EmptyState
-                title="لا توجد سجلات مطابقة"
-                description="لم يتم العثور على أي جلسات حضور تطابق معيار التصفية المحدد."
+                title="ما فيه سجلات تطابق"
+                description="ما لقينا حصص تطابق الفلتر اللي اخترته."
                 icon={<CalendarDays size={20} strokeWidth={1.75} aria-hidden />}
               />
             ) : (
@@ -251,9 +251,9 @@ export default function StudentAttendancePage() {
                         </td>
                         <td className="py-3.5 px-4 text-fg-muted">
                           {r.attendance_mode === 'qr'
-                            ? 'مسح باركود ذكي (QR)'
+                            ? 'مسح كود QR'
                             : r.attendance_mode === 'manual'
-                            ? 'رصد يدوي بواسطة المعلم'
+                            ? 'رصد يدوي من المعلم'
                             : 'نظامي'}
                         </td>
                         <td className="py-3.5 px-4">{getStatusBadge(r.status)}</td>

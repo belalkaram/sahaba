@@ -26,16 +26,16 @@ export const TodaySessionsCard: React.FC<TodaySessionsCardProps> = ({ sessions }
       <div className="flex items-center justify-between pb-3 border-b border-border">
         <div className="flex items-center gap-2">
           <CalendarIcon size={18} className="text-primary" />
-          <h3 className="text-sm font-bold text-fg">الحصص والجلسات القادمة</h3>
+          <h3 className="text-sm font-bold text-fg">الحصص الجاية</h3>
         </div>
         <Link href="/teacher/attendance" className="text-xs text-primary hover:underline font-semibold">
-          عرض الجدول
+          شوف الجدول
         </Link>
       </div>
 
       {sessions.length === 0 ? (
         <div className="text-center py-8 text-xs text-fg-muted">
-          لا توجد حصص مجدولة لليوم.
+          ما فيه حصص اليوم.
         </div>
       ) : (
         <div className="space-y-3">
@@ -48,7 +48,7 @@ export const TodaySessionsCard: React.FC<TodaySessionsCardProps> = ({ sessions }
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-xs text-fg">{sess.className}</span>
                   <Badge variant={sess.status === 'in_progress' ? 'success' : 'neutral'}>
-                    {sess.status === 'in_progress' ? 'جارية الآن' : 'مجدولة'}
+                    {sess.status === 'in_progress' ? 'شغّالة الحين' : 'مجدولة'}
                   </Badge>
                 </div>
                 <div className="text-xs text-fg-muted">
@@ -61,7 +61,7 @@ export const TodaySessionsCard: React.FC<TodaySessionsCardProps> = ({ sessions }
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors shrink-0"
               >
                 <QrCodeIcon size={14} />
-                <span>مسح الحضور</span>
+                <span>حضّر</span>
               </Link>
             </div>
           ))}

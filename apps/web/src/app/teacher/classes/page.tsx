@@ -41,7 +41,7 @@ export default function TeacherClassesPage() {
       setBranches(branchList);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'تعذر تحميل المجموعات والفصول الدراسية.');
+      setError(e.response?.data?.message || 'ما قدرنا نحمّل المجموعات.');
     } finally {
       setLoading(false);
     }
@@ -70,7 +70,7 @@ export default function TeacherClassesPage() {
       await loadData();
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'تعذر إنشاء المجموعة الدراسية.');
+      alert(e.response?.data?.message || 'ما قدرنا نسوّي المجموعة.');
     } finally {
       setSubmitting(false);
     }
@@ -94,10 +94,10 @@ export default function TeacherClassesPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight flex items-center gap-2">
             <UsersIcon size={24} className="text-primary" />
-            إدارة المجموعات والفصول الدراسية
+            المجموعات والفصول
           </h1>
           <p className="text-sm text-secondary mt-1">
-            أنشئ المجموعات الحضورية، عيّن الفروع والقاعات، قيد الطلاب، وجدول الحصص والجلسات.
+            سوّ مجموعاتك، حدد فروعها وقاعاتها، سجّل الطلاب فيها، وجدول الحصص.
           </p>
         </div>
 
@@ -106,7 +106,7 @@ export default function TeacherClassesPage() {
           className="inline-flex items-center gap-2 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-4 py-2.5 rounded-lg text-xs transition-opacity shadow-md shadow-primary/20 shrink-0"
         >
           <PlusIcon size={16} />
-          إنشاء مجموعة جديدة
+          مجموعة جديدة
         </button>
       </div>
 
@@ -116,7 +116,7 @@ export default function TeacherClassesPage() {
           <SearchIcon size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
           <input
             type="text"
-            placeholder="بحث بالاسم أو الكود..."
+            placeholder="دوّر بالاسم أو الكود..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-background border border-border rounded-lg ps-9 pe-3 py-2 text-xs text-foreground placeholder:text-secondary/60 focus:outline-none focus:ring-1 focus:ring-primary transition-all"
@@ -130,7 +130,7 @@ export default function TeacherClassesPage() {
               value={selectedBranch}
               onChange={(e) => setSelectedBranch(e.target.value)}
             >
-              <option className="bg-surface text-fg py-1.5" value="all">جميع الفروع والمراكز</option>
+              <option className="bg-surface text-fg py-1.5" value="all">كل الفروع</option>
               {branches.map((b) => (
                 <option className="bg-surface text-fg py-1.5" key={b.id} value={b.id}>
                   {b.name}
@@ -152,7 +152,7 @@ export default function TeacherClassesPage() {
       {loading && (
         <div className="py-20 text-center text-secondary text-sm">
           <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-          <p>جارٍ تحميل المجموعات الدراسية...</p>
+          <p>نجيب المجموعات...</p>
         </div>
       )}
 
@@ -160,11 +160,11 @@ export default function TeacherClassesPage() {
       {!loading && !error && filteredClasses.length === 0 && (
         <div className="p-12 text-center rounded-2xl bg-card border border-border">
           <UsersIcon size={40} className="mx-auto text-secondary/40 mb-3" />
-          <h3 className="text-base font-bold text-foreground">لا توجد مجموعات دراسية</h3>
+          <h3 className="text-base font-bold text-foreground">ما فيه مجموعات</h3>
           <p className="text-xs text-secondary mt-1">
             {searchQuery || selectedBranch !== 'all'
-              ? 'لم يتم العثور على مجموعات مطابقة لمعايير البحث.'
-              : 'ابدأ بإنشاء أول مجموعة حضورية وقيد الطلاب بها.'}
+              ? 'ما لقينا مجموعات تطابق بحثك.'
+              : 'ابدأ وسوّ أول مجموعة، وسجّل فيها طلابك.'}
           </p>
           {!searchQuery && selectedBranch === 'all' && (
             <button
@@ -172,7 +172,7 @@ export default function TeacherClassesPage() {
               className="mt-4 inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-4 py-2 rounded-lg text-xs hover:opacity-90"
             >
               <PlusIcon size={14} />
-              إنشاء مجموعة جديدة
+              مجموعة جديدة
             </button>
           )}
         </div>
@@ -220,11 +220,11 @@ export default function TeacherClassesPage() {
                   <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-border/60 text-xs text-secondary">
                     <div className="flex items-center gap-1.5">
                       <UsersIcon size={14} className="text-secondary/60" />
-                      <span>{studentsCount} طالب مقيد</span>
+                      <span>{studentsCount} طالب مسجّل</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <CalendarIcon size={14} className="text-secondary/60" />
-                      <span>{sessionsCount} جلسة مجدولة</span>
+                      <span>{sessionsCount} حصة مجدولة</span>
                     </div>
                   </div>
                 </div>
@@ -235,7 +235,7 @@ export default function TeacherClassesPage() {
                     href={`/teacher/classes/${cls.id}`}
                     className="w-full inline-flex items-center justify-center gap-1.5 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-3 py-2 rounded-lg text-xs transition-opacity shadow-sm"
                   >
-                    إدارة المجموعة والطلاب
+                    المجموعة وطلابها
                     <IconBack size={13} />
                   </Link>
                 </div>
@@ -252,7 +252,7 @@ export default function TeacherClassesPage() {
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 <UsersIcon size={18} className="text-primary" />
-                إنشاء مجموعة دراسية جديدة
+                مجموعة جديدة
               </h2>
               <button
                 onClick={() => setIsCreating(false)}
@@ -271,7 +271,7 @@ export default function TeacherClassesPage() {
                 <input
                   type="text"
                   required
-                  placeholder="مثال: فيزياء - السبت والأربعاء 4 عصراً"
+                  placeholder="مثلاً: فيزياء - السبت والأربعاء ٤ العصر"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-3.5 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
@@ -296,7 +296,7 @@ export default function TeacherClassesPage() {
                     value={newBranchId}
                     onChange={(e) => setNewBranchId(e.target.value)}
                   >
-                    <option className="bg-surface text-fg py-1.5" value="">بدون تحديد فرع</option>
+                    <option className="bg-surface text-fg py-1.5" value="">بدون فرع</option>
                     {branches.map((b) => (
                       <option className="bg-surface text-fg py-1.5" key={b.id} value={b.id}>
                         {b.name}
@@ -319,7 +319,7 @@ export default function TeacherClassesPage() {
                   disabled={submitting}
                   className="px-5 py-2 rounded-lg bg-primary hover:opacity-90 text-primary-foreground font-semibold text-xs transition-opacity shadow-sm disabled:opacity-50"
                 >
-                  {submitting ? 'جارٍ الإنشاء...' : 'حفظ وإنشاء'}
+                  {submitting ? 'نسوّيها...' : 'احفظ'}
                 </button>
               </div>
             </form>

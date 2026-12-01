@@ -60,11 +60,11 @@ export default function ParentChildrenDirectoryPage() {
     <div className="space-y-6 text-start">
       {/* Page Header */}
       <PageHeader
-        title="الملف الأكاديمي الشامل للأبناء"
-        description="استعرض السجل الأكاديمي، كشف الدرجات التفصيلي، وسجل الحضور والغياب لكل ابن مسجل بالأكاديمية."
+        title="ملفات عيالك"
+        description="شوف درجات كل واحد من عيالك بالتفصيل، وحضوره وغيابه في الأكاديمية."
         breadcrumbs={[
           { label: 'لوحة التحكم', href: '/parent/dashboard' },
-          { label: 'سجل الأبناء' },
+          { label: 'عيالي' },
         ]}
       />
 
@@ -74,7 +74,7 @@ export default function ParentChildrenDirectoryPage() {
           <SearchIcon size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-fg-muted pointer-events-none" />
           <input
             type="text"
-            placeholder="بحث بالاسم أو الكود الأكاديمي..."
+            placeholder="دوّر بالاسم أو كود الطالب..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-background border border-border rounded-md ps-9 pe-3 py-2 text-xs text-fg placeholder:text-fg-muted focus:outline-none focus:ring-1 focus:ring-primary"
@@ -82,7 +82,7 @@ export default function ParentChildrenDirectoryPage() {
         </div>
 
         <div className="text-xs text-fg-muted">
-          إجمالي الأبناء المسجلين:{' '}
+          عدد عيالك المسجّلين:{' '}
           <strong className="font-mono text-fg font-bold">{formatNumber(childrenData.length)}</strong>
         </div>
       </div>
@@ -91,22 +91,22 @@ export default function ParentChildrenDirectoryPage() {
       {loading ? (
         <div className="py-20 text-center text-fg-muted text-xs">
           <div className="inline-block animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full mb-3" />
-          <p>جارٍ تحميل السجلات الأكاديمية للأبناء...</p>
+          <p>نجيب ملفات عيالك...</p>
         </div>
       ) : childrenData.length === 0 ? (
         <Card className="p-12 text-center bg-surface border border-border">
           <EmptyState
             icon={<Users size={20} strokeWidth={1.75} aria-hidden />}
-            title="لا يوجد طلاب مسجلون"
-            description="لم يتم ربط أي طالب بحسابك حالياً. يرجى التواصل مع إدارة المدرسة أو المركز لربط رقم الهوية."
+            title="ما فيه طلاب مربوطين بحسابك"
+            description="للحين ما انربط أي طالب بحسابك. كلّم إدارة المدرسة أو المركز عشان يربطونه برقم الهوية."
           />
         </Card>
       ) : filteredChildren.length === 0 ? (
         <Card className="p-12 text-center bg-surface border border-border">
           <EmptyState
             icon={<Search size={20} strokeWidth={1.75} aria-hidden />}
-            title="لا توجد نتائج بحث"
-            description="لم نجد أي طالب يطابق معايير البحث المدخلة."
+            title="ما لقينا شي"
+            description="ما لقينا طالب يطابق بحثك."
           />
         </Card>
       ) : (
@@ -149,7 +149,7 @@ export default function ParentChildrenDirectoryPage() {
                   <div className="py-3 text-xs text-fg-muted flex items-center justify-between border-b border-border/60">
                     <span>المرحلة الدراسية:</span>
                     <strong className="text-fg font-semibold">
-                      {student.grade_level || 'الصف الدراسي المسجل'}
+                      {student.grade_level || 'الصف'}
                     </strong>
                   </div>
 
@@ -159,7 +159,7 @@ export default function ParentChildrenDirectoryPage() {
                       <div className="flex items-center justify-between text-xs mb-1">
                         <span className="text-fg-muted flex items-center gap-1.5">
                           <AwardIcon size={14} className="text-primary" />
-                          <span>المعدل العام الموزون</span>
+                          <span>المعدل العام</span>
                         </span>
                         <span className="font-mono font-bold text-fg">{formatPercent(overallScore)}</span>
                       </div>
@@ -173,7 +173,7 @@ export default function ParentChildrenDirectoryPage() {
                       <div className="flex items-center justify-between text-xs mb-1">
                         <span className="text-fg-muted flex items-center gap-1.5">
                           <CalendarIcon size={14} className="text-primary" />
-                          <span>نسبة الحضور المعتمدة</span>
+                          <span>نسبة الحضور</span>
                         </span>
                         <span className="font-mono font-bold text-fg">{formatPercent(attendanceRate)}</span>
                       </div>
@@ -202,7 +202,7 @@ export default function ParentChildrenDirectoryPage() {
                     href={`/parent/children/${student.id}`}
                     className="w-full flex items-center justify-center gap-2 py-2 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors shadow-xs"
                   >
-                    <span>فتح الملف الأكاديمي المفصل</span>
+                    <span>افتح الملف كامل</span>
                     <IconNext size={13}  />
                   </Link>
                 </div>

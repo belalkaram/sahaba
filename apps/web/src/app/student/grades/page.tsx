@@ -52,7 +52,7 @@ export default function StudentGradesPage() {
   const overallScore = snapshot?.overall_score ?? null;
   const gradeText =
     overallScore === null
-      ? 'لم يُحسب بعد'
+      ? 'ما انحسب للحين'
       : overallScore >= 90
       ? 'ممتاز'
       : overallScore >= 75
@@ -73,8 +73,8 @@ export default function StudentGradesPage() {
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="كشف الدرجات والنتائج الأكاديمية"
-        description="سجل رسمي شامل للدرجات المرصودة في الواجبات المنزلية والاختبارات الدورية مع التقدير العام."
+        title="درجاتك ونتايجك"
+        description="كل درجاتك في الواجبات والاختبارات في مكان واحد، مع تقديرك العام."
         breadcrumbs={[
           { label: 'الرئيسية', href: '/student/dashboard' },
           { label: 'درجاتي وشهاداتي' },
@@ -89,7 +89,7 @@ export default function StudentGradesPage() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
-          title="المعدل العام المركب"
+          title="معدلك العام"
           value={`${overallScore}%`}
           subtitle={`التقدير: ${gradeText}`}
           icon={<AwardIcon size={20} />}
@@ -98,14 +98,14 @@ export default function StudentGradesPage() {
         <StatCard
           title="متوسط الاختبارات"
           value={pctValue(snapshot?.exam_average)}
-          subtitle={`${examCount} اختبار تم تقييمه`}
+          subtitle={`${examCount} اختبار انصحّح`}
           icon={<GraduationCapIcon size={20} />}
           variant="default"
         />
         <StatCard
           title="إنجاز الواجبات"
           value={pctValue(snapshot?.assignment_completion_rate)}
-          subtitle={`${assignmentCount} واجب تم تسليمه`}
+          subtitle={`${assignmentCount} واجب سلّمته`}
           icon={<FileTextIcon size={20} />}
           variant="emerald"
         />
@@ -122,10 +122,10 @@ export default function StudentGradesPage() {
         <SkeletonTable rows={5} cols={5} />
       ) : grades.length === 0 ? (
         <EmptyState
-          title="لا توجد درجات مرصودة حالياً"
-          description="لم يتم رصد أو نشر أي تقييمات رسمية لحسابك حتى الآن. استمر في تسليم الواجبات وأداء الاختبارات."
+          title="ما فيه درجات مرصودة للحين"
+          description="للحين ما انرصدت لك درجات. كمّل على واجباتك واختباراتك وبتطلع لك هنا أول بأول."
           action={{
-            label: 'استعراض التقييمات والواجبات',
+            label: 'شوف التقييمات والواجبات',
             onClick: () => {
               window.location.href = '/student/assessments';
             },
@@ -135,7 +135,7 @@ export default function StudentGradesPage() {
       ) : (
         <Card className="p-5 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-border">
-            <h2 className="text-sm font-bold text-fg">قائمة التقييمات المرصودة رسمياً</h2>
+            <h2 className="text-sm font-bold text-fg">التقييمات اللي انرصدت</h2>
             <span className="text-xs text-fg-muted font-mono">{formatNumber(grades.length)} تقييم</span>
           </div>
 
@@ -144,10 +144,10 @@ export default function StudentGradesPage() {
               <thead className="border-b border-border bg-surface-sunken text-fg-muted font-semibold">
                 <tr>
                   <th className="py-3 px-4">نوع التقييم</th>
-                  <th className="py-3 px-4">الدرجة المحصلة</th>
+                  <th className="py-3 px-4">درجتك</th>
                   <th className="py-3 px-4">الدرجة العظمى</th>
                   <th className="py-3 px-4">النسبة المئوية</th>
-                  <th className="py-3 px-4">حالة الاعتماد</th>
+                  <th className="py-3 px-4">الحالة</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -170,7 +170,7 @@ export default function StudentGradesPage() {
                     </td>
                     <td className="py-3.5 px-4">
                       <Badge variant={grade.is_published ? 'success' : 'neutral'}>
-                        {grade.is_published ? 'معتمد ومنشور' : 'قيد المراجعة'}
+                        {grade.is_published ? 'منشورة' : 'تحت المراجعة'}
                       </Badge>
                     </td>
                   </tr>

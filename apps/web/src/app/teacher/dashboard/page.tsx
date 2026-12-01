@@ -85,7 +85,7 @@ export default function TeacherDashboardPage() {
   const pendingTasks: PendingTaskItem[] = useMemo(() => [
     {
       id: 'payments',
-      title: 'مراجعة طلبات السداد البنكي',
+      title: 'راجع طلبات الدفع',
       type: 'payment',
       count: pendingPaymentsCount,
       link: '/teacher/payments',
@@ -93,7 +93,7 @@ export default function TeacherDashboardPage() {
     },
     {
       id: 'grading',
-      title: 'تصحيح الواجبات والاختبارات المقالية',
+      title: 'صحّح الواجبات والاختبارات المقالية',
       type: 'grading',
       count: pendingGradingCount,
       link: '/teacher/grading',

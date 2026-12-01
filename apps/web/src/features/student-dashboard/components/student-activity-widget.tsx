@@ -55,9 +55,9 @@ export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
         id: `sess-${s.id}`,
         type: 'attendance',
         title: s.title,
-        subtitle: 'جلسة تعليمية حضورية / مسح QR',
+        subtitle: 'حصة حضورية / مسح QR',
         timestamp: s.starts_at || new Date().toISOString(),
-        statusText: s.status === 'completed' ? 'تم الحضور' : 'جلسة قائمة',
+        statusText: s.status === 'completed' ? 'حضرت' : 'حصة شغّالة',
         statusVariant: s.status === 'completed' ? 'success' : 'purple',
         link: '/student/attendance',
       });
@@ -73,7 +73,7 @@ export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
           title: item.title,
           subtitle: `مقرر ${course.title}`,
           timestamp: sub.submitted_at || item.due_at || new Date().toISOString(),
-          statusText: sub.score !== undefined ? `تم التقييم (${sub.score}%)` : 'تم تسليم الواجب',
+          statusText: sub.score !== undefined ? `تم التقييم (${sub.score}%)` : 'سلّمت الواجب',
           statusVariant: 'success',
           link: `/student/assignments`,
         });
@@ -84,7 +84,7 @@ export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
           title: item.title,
           subtitle: `مقرر ${course.title}`,
           timestamp: item.due_at,
-          statusText: 'واجب دراسي مطلوب',
+          statusText: 'واجب مطلوب منك',
           statusVariant: 'warning',
           link: `/student/assignments`,
         });
@@ -98,7 +98,7 @@ export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
           id: `prog-${p.lesson.id}`,
           type: 'lesson',
           title: p.lesson.title,
-          subtitle: p.completed_at ? 'تم إكمال الدرس بالكامل' : 'مشاهدة قيد المتابعة',
+          subtitle: p.completed_at ? 'خلّصت الدرس' : 'تشوفه الحين',
           timestamp: p.completed_at || new Date().toISOString(),
           statusText: p.completed_at ? 'مكتمل' : `${p.percent}% منجز`,
           statusVariant: p.completed_at ? 'success' : 'primary',
@@ -136,8 +136,8 @@ export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
             <ClockIcon size={18} />
           </div>
           <div>
-            <h2 className="text-base font-bold text-fg">نشاطك التعليمي</h2>
-            <p className="text-xs text-fg-muted mt-0.5">سجل التفاعل الأخير مع الدروس، المحاضرات، وتسليم التقييمات</p>
+            <h2 className="text-base font-bold text-fg">نشاطك</h2>
+            <p className="text-xs text-fg-muted mt-0.5">آخر شي سوّيته في الدروس والحصص والتسليمات</p>
           </div>
         </div>
       </div>
@@ -210,9 +210,9 @@ export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
       ) : (
         <div className="rounded-md border border-dashed border-border p-6 text-center">
           <ClockIcon size={24} className="mx-auto text-fg-muted mb-2" />
-          <p className="text-xs font-bold text-fg">لا يوجد نشاط تعليمي مسجل مؤخراً</p>
+          <p className="text-xs font-bold text-fg">ما فيه نشاط قريب</p>
           <p className="text-xs text-fg-muted mt-0.5">
-            ابدأ بمشاهدة الدروس أو حضور المحاضرات ليتم تسجيل نشاطك هنا تلقائياً.
+            ابدأ تشوف الدروس أو تحضر الحصص، ونشاطك بيطلع هنا لحاله.
           </p>
         </div>
       )}

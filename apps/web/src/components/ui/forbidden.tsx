@@ -17,9 +17,9 @@ export interface ForbiddenProps {
 
 export const Forbidden: React.FC<ForbiddenProps> = ({
   title = 'غير مصرح بالدخول',
-  description = 'ليس لديك الصلاحيات الكافية للوصول إلى هذه الصفحة.',
+  description = 'ما عندك صلاحية تدخل هذي الصفحة.',
   homeHref = '/',
-  homeLabel = 'العودة للرئيسية',
+  homeLabel = 'ارجع للرئيسية',
   className = '',
 }) => (
   <div className={cn('flex min-h-[50vh] flex-col items-center justify-center gap-4 p-6 text-center', className)}>

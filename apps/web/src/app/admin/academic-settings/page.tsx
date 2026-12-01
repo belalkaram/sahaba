@@ -54,9 +54,9 @@ export default function AcademicSettingsPage() {
         min_attendance_for_exams: requireAttendance ? Number(normalizeDigits(String(settings.min_attendance_for_exams ?? ''))) : null,
       });
       setSettings(res.data);
-      setMessage({ ok: true, text: 'تم حفظ الإعدادات.' });
+      setMessage({ ok: true, text: 'انحفظت الإعدادات.' });
     } catch {
-      setMessage({ ok: false, text: 'تعذّر الحفظ. تحقّق أن القيم بين ٠ و١٠٠.' });
+      setMessage({ ok: false, text: 'ما قدرنا نحفظ. تأكد إن القيم بين ٠ و١٠٠.' });
     } finally {
       setSaving(false);
     }
@@ -68,7 +68,7 @@ export default function AcademicSettingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="الإعدادات الأكاديمية"
-        description="تنبيهات أولياء الأمور، وشرط الحضور لدخول الاختبارات، وحدود الطلاب المعرّضين للتعثر."
+        description="تنبيهات أولياء الأمور، ونسبة الحضور المطلوبة للاختبارات، ومتى نعتبر الطالب معرّض للتعثر."
         breadcrumbs={[{ label: 'لوحة المؤسسة', href: '/admin' }, { label: 'الإعدادات الأكاديمية' }]}
       />
       {!settings ? (
@@ -80,19 +80,19 @@ export default function AcademicSettingsPage() {
             <Switch
               checked={settings.notify_parents_on_absence}
               onChange={(v) => setSettings({ ...settings, notify_parents_on_absence: v })}
-              label="إشعار ولي الأمر عند تسجيل غياب الطالب"
+              label="نبّه ولي الأمر إذا غاب الطالب"
             />
           </Card>
           <Card>
             <CardHeader
-              title="شرط الحضور لدخول الاختبارات"
-              description="اختياري. عند تفعيله لا يبدأ الطالب أي اختبار إذا قلّت نسبة حضوره المسجّلة عن الحد. الطالب الذي لم يُسجَّل له حضور بعد لا يُمنع."
+              title="نسبة الحضور لدخول الاختبارات"
+              description="اختياري. إذا فعّلته، الطالب ما يقدر يبدأ أي اختبار لو نسبة حضوره أقل من الحد. واللي ما انسجّل له حضور للحين ما ينمنع."
             />
             <div className="space-y-4">
               <Switch
                 checked={requireAttendance}
                 onChange={(v) => setSettings({ ...settings, min_attendance_for_exams: v ? '' : null })}
-                label="اشتراط حد أدنى لنسبة الحضور"
+                label="اطلب حد أدنى للحضور"
               />
               {requireAttendance && (
                 <Input
@@ -100,13 +100,13 @@ export default function AcademicSettingsPage() {
                   inputMode="decimal"
                   value={String(settings.min_attendance_for_exams ?? '')}
                   onChange={(e) => setSettings({ ...settings, min_attendance_for_exams: e.target.value })}
-                  helperText="من ١ إلى ١٠٠. يظهر هذا الحد للطلاب وأولياء الأمور."
+                  helperText="من ١ إلى ١٠٠، ويشوفه الطلاب وأولياء الأمور."
                 />
               )}
             </div>
           </Card>
           <Card>
-            <CardHeader title="الطلاب المعرّضون للتعثر" description="يظهر الطالب في القائمة إذا قلّ عن أي من الحدّين. لا يُحتسب من ليست له بيانات." />
+            <CardHeader title="الطلاب المعرّضون للتعثر" description="الطالب يطلع في القائمة إذا نزل عن أي حد منهم. واللي ما له بيانات ما ينحسب." />
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
                 label="نسبة الحضور أقل من (٪)"
@@ -128,7 +128,7 @@ export default function AcademicSettingsPage() {
             </p>
           )}
           <Button type="submit" isLoading={saving}>
-            حفظ الإعدادات
+            احفظ الإعدادات
           </Button>
         </form>
       )}

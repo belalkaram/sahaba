@@ -23,7 +23,7 @@ export default function TeacherAttendanceRedirectPage() {
 
   return (
     <div className="p-8 text-center text-fg-muted text-sm">
-      جاري التحويل إلى واجهة مسح الحضور...
+      نوديك للماسح...
     </div>
   );
 }

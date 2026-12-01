@@ -73,12 +73,12 @@ export function ComposeAnnouncement({ options, onCreated, onCancel }: { options:
 
   const validate = (): Record<string, string> => {
     const e: Record<string, string> = {};
-    if (!form.title.trim()) e.title = 'اكتب عنواناً قصيراً.';
+    if (!form.title.trim()) e.title = 'اكتب عنوان قصير.';
     if (!form.body.trim()) e.body = 'اكتب نص الإعلان.';
-    if (form.audience.target !== 'all' && form.audience.ids.length === 0) e.audience = 'اختر عنصراً واحداً على الأقل.';
-    if (!form.audience.students && !form.audience.parents) e.audience = 'اختر الطلاب أو أولياء الأمور أو كليهما.';
-    if (form.schedule && form.ends_at && form.starts_at && new Date(form.ends_at) <= new Date(form.starts_at)) e.ends_at = 'النهاية يجب أن تكون بعد البداية.';
-    if (form.schedule && form.ends_at && new Date(form.ends_at) <= new Date()) e.ends_at = 'النهاية يجب أن تكون في المستقبل.';
+    if (form.audience.target !== 'all' && form.audience.ids.length === 0) e.audience = 'اختار عنصر واحد على الأقل.';
+    if (!form.audience.students && !form.audience.parents) e.audience = 'اختار الطلاب أو أولياء الأمور أو الاثنين.';
+    if (form.schedule && form.ends_at && form.starts_at && new Date(form.ends_at) <= new Date(form.starts_at)) e.ends_at = 'النهاية لازم تكون بعد البداية.';
+    if (form.schedule && form.ends_at && new Date(form.ends_at) <= new Date()) e.ends_at = 'النهاية لازم تكون في وقت جاي.';
     return e;
   };
 
@@ -102,10 +102,10 @@ export function ComposeAnnouncement({ options, onCreated, onCancel }: { options:
       });
       onCreated(created);
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'EMPTY_AUDIENCE') setFailure('لا يوجد أي مستلم بهذا الاختيار. راجع الفئة أو فعّل أولياء الأمور.');
-      else if (err instanceof ApiError && err.status === 403) setFailure('لا تملك صلاحية مخاطبة هذه الفئة.');
-      else if (err instanceof ApiError && err.status === 422) setFailure('راجع الحقول ثم أعد المحاولة.');
-      else setFailure('تعذّر نشر الإعلان. تحقق من الاتصال وحاول مرة أخرى.');
+      if (err instanceof ApiError && err.code === 'EMPTY_AUDIENCE') setFailure('ما فيه أي مستلم بهذا الاختيار. راجع الفئة أو فعّل أولياء الأمور.');
+      else if (err instanceof ApiError && err.status === 403) setFailure('ما عندك صلاحية تراسل هذه الفئة.');
+      else if (err instanceof ApiError && err.status === 422) setFailure('راجع الخانات وجرّب مرة ثانية.');
+      else setFailure('ما قدرنا ننشر الإعلان. تأكد من النت وجرّب مرة ثانية.');
     } finally {
       setSaving(false);
     }
@@ -136,7 +136,7 @@ export function ComposeAnnouncement({ options, onCreated, onCancel }: { options:
         </Card>
 
         <Card>
-          <CardHeader title="٢. المستلمون" description="حدّد بالضبط من يصله الإعلان." />
+          <CardHeader title="٢. المستلمون" description="حدّد بالضبط مين يوصله الإعلان." />
           <AudiencePicker options={options} value={form.audience} onChange={(a) => set('audience', a)} studentNames={names} onStudentNames={setNames} error={errors.audience} />
           <div className="mt-4">
             <AudienceCount audience={form.audience} />
@@ -193,14 +193,14 @@ export function ComposeAnnouncement({ options, onCreated, onCancel }: { options:
             إلغاء
           </Button>
           <Button type="submit" isLoading={saving}>
-            <Megaphone size={16} aria-hidden /> نشر الإعلان
+            <Megaphone size={16} aria-hidden /> انشر الإعلان
           </Button>
         </div>
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <Card>
-          <CardHeader title="معاينة" description="هكذا يراه الطالب أو ولي الأمر." />
+          <CardHeader title="معاينة" description="كذا بيشوفه الطالب أو ولي الأمر." />
           <Preview form={form} />
         </Card>
       </aside>
@@ -211,7 +211,7 @@ export function ComposeAnnouncement({ options, onCreated, onCancel }: { options:
 function Preview({ form }: { form: Form }) {
   const Icon = TONE_ICON[form.tone];
   const title = form.title.trim() || 'عنوان الإعلان';
-  const body = form.body.trim() || 'نص الإعلان يظهر هنا.';
+  const body = form.body.trim() || 'نص الإعلان بيطلع هنا.';
 
   if (form.display === 'bell') {
     return (

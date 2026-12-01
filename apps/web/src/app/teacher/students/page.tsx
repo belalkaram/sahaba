@@ -54,18 +54,18 @@ export default function TeacherStudentsPage() {
   const filteredStudents = students; // already filtered by the server
   const loading = list.loading;
 
-  if (list.error === 'forbidden') return <Forbidden title="غير مصرح" description="ليس لديك صلاحية عرض الطلاب." />;
+  if (list.error === 'forbidden') return <Forbidden title="غير مصرح" description="ما عندك صلاحية تشوف الطلاب." />;
 
   return (
     <div className="space-y-6 text-start">
       {/* Header */}
       <PageHeader
-        title="شؤون الطلبة والتسجيل الأكاديمي"
-        subtitle="دليل الطلاب الأكاديمي، سجل الحضور، بيانات التواصل الموثقة، ومتابعة الأجهزة المصرح بها."
+        title="طلابي"
+        subtitle="كل طلابك: حضورهم، وبيانات تواصلهم، وأجهزتهم."
         actions={
           <div className="flex items-center gap-2">
-            <Badge variant="success">إجمالي المقيدين: {formatNumber(list.total)} طالب</Badge>
-            <Badge variant="info">المعروض الآن: {formatNumber(students.length)}</Badge>
+            <Badge variant="success">عدد الطلاب: {formatNumber(list.total)} طالب</Badge>
+            <Badge variant="info">المعروض الحين: {formatNumber(students.length)}</Badge>
           </div>
         }
       />
@@ -74,7 +74,7 @@ export default function TeacherStudentsPage() {
       <Card className="p-4 bg-surface border-border shadow-xs">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Input
-            placeholder="بحث بالاسم، كود الطالب، البريد، أو الجوال..."
+            placeholder="دوّر بالاسم أو كود الطالب أو الإيميل أو الجوال..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full"
@@ -85,7 +85,7 @@ export default function TeacherStudentsPage() {
             value={gradeFilter}
             onChange={(e) => setGradeFilter(e.target.value)}
           >
-            <option className="bg-surface text-fg py-1.5" value="ALL">جميع الصفوف الدراسية</option>
+            <option className="bg-surface text-fg py-1.5" value="ALL">كل الصفوف</option>
             <option className="bg-surface text-fg py-1.5" value="الصف الأول الثانوي">الصف الأول الثانوي</option>
             <option className="bg-surface text-fg py-1.5" value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
             <option className="bg-surface text-fg py-1.5" value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
@@ -96,9 +96,9 @@ export default function TeacherStudentsPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
-            <option className="bg-surface text-fg py-1.5" value="ALL">جميع الحالات الأكاديمية</option>
-            <option className="bg-surface text-fg py-1.5" value="active">منتظم (Active)</option>
-            <option className="bg-surface text-fg py-1.5" value="suspended">معلق / تنبيه (Suspended)</option>
+            <option className="bg-surface text-fg py-1.5" value="ALL">كل الحالات</option>
+            <option className="bg-surface text-fg py-1.5" value="active">منتظم</option>
+            <option className="bg-surface text-fg py-1.5" value="suspended">معلّق</option>
           </Select>
         </div>
       </Card>
@@ -106,22 +106,22 @@ export default function TeacherStudentsPage() {
       {/* Main Students Table */}
       <Card className="p-6 bg-surface border border-border shadow-xs">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-bold text-fg">قائمة الطلاب المسجلين بالمنظومة</h2>
-          <span className="text-xs text-fg-muted">انقر على أي طالب لعرض ملفه الأكاديمي المفصل</span>
+          <h2 className="text-sm font-bold text-fg">قائمة الطلاب</h2>
+          <span className="text-xs text-fg-muted">اضغط على أي طالب وتشوف ملفه كامل</span>
         </div>
 
         {list.error === 'failed' ? (
-          <ErrorState title="تعذّر تحميل الطلاب" description="تحقق من الاتصال ثم أعد المحاولة." onRetry={list.retry} />
+          <ErrorState title="ما قدرنا نحمّل الطلاب" description="تأكد من الاتصال وجرّب مرة ثانية." onRetry={list.retry} />
         ) : loading ? (
           <div className="text-center text-xs text-fg-muted py-12">
             <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-            <p>جارٍ تحميل بيانات الطلاب...</p>
+            <p>نجيب بيانات الطلاب...</p>
           </div>
         ) : filteredStudents.length === 0 ? (
           <EmptyState
             icon={<Users size={20} strokeWidth={1.75} aria-hidden />}
-            title="لا يوجد طلاب مطابقون"
-            description="لم يتم العثور على أي طلاب مطابقين لشروط البحث والتصفية."
+            title="ما فيه طلاب يطابقون"
+            description="ما لقينا طلاب يطابقون بحثك."
           />
         ) : (
           <div tabIndex={0} className="overflow-x-auto">
@@ -184,13 +184,13 @@ export default function TeacherStudentsPage() {
                           href={`/teacher/students/${student.id}`}
                           className="px-3 py-1.5 rounded-sm bg-primary hover:bg-primary-hover text-primary-fg text-xs font-semibold transition-colors shadow-xs"
                         >
-                          الملف الشامل
+                          الملف كامل
                         </Link>
                         <button
                           onClick={() => setSelectedStudent(student)}
                           className="px-2.5 py-1.5 rounded-sm border border-border bg-surface hover:bg-surface-raised text-fg-muted text-xs font-medium transition-colors"
                         >
-                          معاينة سريعة
+                          نظرة سريعة
                         </button>
                       </div>
                     </td>
@@ -209,7 +209,7 @@ export default function TeacherStudentsPage() {
                   disabled={list.loadingMore}
                   className="rounded-md border border-border bg-surface px-5 py-2 text-sm font-semibold text-fg transition-colors hover:bg-surface-muted disabled:opacity-60"
                 >
-                  {list.loadingMore ? 'جارٍ التحميل…' : 'تحميل المزيد'}
+                  {list.loadingMore ? 'لحظات…' : 'حمّل أكثر'}
                 </button>
               )}
             </div>
@@ -227,7 +227,7 @@ export default function TeacherStudentsPage() {
         footer={
           <div className="flex items-center justify-between w-full">
             <span className="text-xs text-fg-muted font-mono">
-              معرّف السجل: {selectedStudent?.id.slice(0, 12)}...
+              رقم السجل: {selectedStudent?.id.slice(0, 12)}...
             </span>
             <button
               onClick={() => setSelectedStudent(null)}
@@ -264,14 +264,14 @@ export default function TeacherStudentsPage() {
 
             {/* Contact Card */}
             <div className="p-4 rounded-md bg-surface-raised border border-border space-y-2">
-              <span className="text-xs font-bold text-fg block mb-2">بيانات التواصل المعتمدة:</span>
+              <span className="text-xs font-bold text-fg block mb-2">بيانات التواصل:</span>
               <div className="flex justify-between text-xs py-1 border-b border-border">
                 <span className="text-fg-muted">البريد الإلكتروني:</span>
-                <span className="text-fg font-mono" dir="ltr">{selectedStudent.user?.email || 'غير متوفر'}</span>
+                <span className="text-fg font-mono" dir="ltr">{selectedStudent.user?.email || 'مو متوفر'}</span>
               </div>
               <div className="flex justify-between text-xs py-1 border-b border-border">
                 <span className="text-fg-muted">رقم الجوال:</span>
-                <span className="text-fg font-mono" dir="ltr">{selectedStudent.user?.phone || 'غير متوفر'}</span>
+                <span className="text-fg font-mono" dir="ltr">{selectedStudent.user?.phone || 'مو متوفر'}</span>
               </div>
             </div>
 
@@ -282,13 +282,13 @@ export default function TeacherStudentsPage() {
                 className="flex-1 text-center py-2.5 rounded-md bg-primary text-primary-fg hover:bg-primary-hover text-xs font-semibold shadow-xs transition-colors"
               >
                 
- فتح الملف الأكاديمي الشامل <IconNext size={16} />
+ افتح الملف كامل <IconNext size={16} />
  </Link>
               <Link
                 href="/teacher/credentials"
                 className="flex-1 text-center py-2.5 rounded-md bg-surface border border-border hover:bg-surface-raised text-fg text-xs font-semibold transition-colors"
               >
-                إدارة أجهزة الطالب
+                أجهزة الطالب
               </Link>
             </div>
           </div>

@@ -17,7 +17,7 @@ import { mediaVerification } from '../../../features/google-drive/api';
 
 const STATUS_BADGE: Record<string, { label: string; variant: 'success' | 'warning' | 'danger' | 'neutral' }> = {
   ready: { label: 'جاهز', variant: 'success' },
-  processing: { label: 'قيد المعالجة في Drive', variant: 'warning' },
+  processing: { label: 'يتجهّز في Drive', variant: 'warning' },
   failed: { label: 'فشل', variant: 'danger' },
 };
 
@@ -53,8 +53,8 @@ export default function TeacherMediaPage() {
     setIsAdding(false);
     setNotice(
       mediaVerification(asset) === 'verified'
-        ? 'تم حفظ الفيديو وتأكيده من Google Drive.'
-        : 'تم حفظ الرابط كـ"غير مؤكد": لم تستطع المنصة رؤية الملف. تأكد من مشاركته بالرابط.',
+        ? 'انحفظ الفيديو وتأكدنا منه في Google Drive.'
+        : 'انحفظ الرابط كـ"غير مؤكد": المنصة ما قدرت تشوف الملف. تأكد إنه مشارك بالرابط.',
     );
   };
 
@@ -66,10 +66,10 @@ export default function TeacherMediaPage() {
             <VideoIcon size={24} className="text-info" />
             مكتبة الفيديوهات
           </h1>
-          <p className="mt-1 text-sm text-fg-muted">ارفع فيديوهات الدروس إلى Google Drive الخاص بالمؤسسة أو اربط ملفاً موجوداً.</p>
+          <p className="mt-1 text-sm text-fg-muted">ارفع فيديوهات دروسك على Google Drive حق المؤسسة، أو اربط فيديو موجود.</p>
         </div>
         <Button onClick={() => { setIsAdding((v) => !v); setNotice(null); }} icon={<VideoIcon size={16} />}>
-          {isAdding ? 'إغلاق' : 'إضافة فيديو'}
+          {isAdding ? 'إغلاق' : 'ضيف فيديو'}
         </Button>
       </div>
 
@@ -80,15 +80,15 @@ export default function TeacherMediaPage() {
       <section>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-bold text-fg">الفيديوهات ({formatNumber(mediaList.length)})</h2>
-          <span className="text-xs text-fg-muted">الأحدث أولاً</span>
+          <span className="text-xs text-fg-muted">الأجدد أول</span>
         </div>
 
         {loading ? (
-          <div className="py-16 text-center text-sm text-fg-muted">جارٍ التحميل…</div>
+          <div className="py-16 text-center text-sm text-fg-muted">لحظات…</div>
         ) : loadError ? (
           <ErrorState error={loadError} onRetry={loadData} />
         ) : mediaList.length === 0 ? (
-          <Card className="p-12 text-center text-fg-muted">لا توجد فيديوهات بعد.</Card>
+          <Card className="p-12 text-center text-fg-muted">ما فيه فيديوهات للحين.</Card>
         ) : (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {mediaList.map((asset) => <MediaCard key={asset.id} asset={asset} />)}
@@ -139,7 +139,7 @@ function MediaCard({ asset }: { asset: MediaAsset }) {
         <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs text-fg-muted">
           {asset.playback_url ? (
             <a href={asset.playback_url} target="_blank" rel="noreferrer" className="flex items-center gap-1 font-medium text-info hover:underline">
-              <LinkIcon size={16} aria-hidden /> فتح في Google Drive
+              <LinkIcon size={16} aria-hidden /> افتحه في Google Drive
             </a>
           ) : (
             <span className="font-mono">ID: {asset.external_media_id}</span>

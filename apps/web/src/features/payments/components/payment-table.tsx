@@ -31,12 +31,12 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'approved':
-        return <Badge variant="success">معتمدة ومفعلة</Badge>;
+        return <Badge variant="success">انعتمدت وتفعّلت</Badge>;
       case 'rejected':
         return <Badge variant="danger">مرفوضة</Badge>;
       case 'pending':
       default:
-        return <Badge variant="warning">قيد المراجعة</Badge>;
+        return <Badge variant="warning">تحت المراجعة</Badge>;
     }
   };
 
@@ -47,8 +47,8 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
   if (payments.length === 0) {
     return (
       <EmptyState
-        title="لا توجد طلبات سداد مطابقة"
-        description="لم يتم العثور على أي عمليات دفع تطابق معايير الفلترة الحالية."
+        title="ما فيه طلبات دفع تطابق"
+        description="ما لقينا دفعات تطابق الفلتر."
         icon={<CreditCard size={20} strokeWidth={1.75} aria-hidden />}
       />
     );
@@ -80,7 +80,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                 <div className="text-xs text-fg-muted">
                   {p.submitted_at
                     ? formatDate(p.submitted_at)
-                    : 'الآن'}
+                    : 'الحين'}
                 </div>
               </td>
               <td className="py-3.5 px-4">
@@ -88,7 +88,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                   {p.student?.user?.name || 'طالب مسجل'}
                 </div>
                 <div className="text-xs text-fg-muted">
-                  {p.student?.user?.email || p.sender_phone || 'بدون اتصال'}
+                  {p.student?.user?.email || p.sender_phone || 'بدون تواصل'}
                 </div>
               </td>
               <td className="py-3.5 px-4">
@@ -114,15 +114,15 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
               <td className="py-3.5 px-4 text-center" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-center gap-1.5">
                   <Button variant="ghost" size="sm" onClick={() => onInspect(p)}>
-                    معاينة
+                    شوف
                   </Button>
                   {!readOnly && p.status === 'pending' && onApprove && onReject && (
                     <>
                       <Button variant="primary" size="sm" onClick={() => onApprove(p)}>
-                        اعتماد
+                        اعتمد
                       </Button>
                       <Button variant="danger" size="sm" onClick={() => onReject(p)}>
-                        رفض
+                        ارفض
                       </Button>
                     </>
                   )}

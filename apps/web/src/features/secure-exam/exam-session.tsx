@@ -111,7 +111,7 @@ export function ExamSession({ courseId, examId, initial, onFinished, onPause }: 
       } catch {
         finished.current = false;
         setSubmitting(false);
-        setSubmitError('تعذّر تسليم الاختبار. تحقق من الاتصال وحاول مرة أخرى؛ الوقت ما زال يُحتسب.');
+        setSubmitError('ما قدرنا نسلّم الاختبار. تأكد من النت وجرّب مرة ثانية؛ الوقت للحين يمشي.');
         if (reason !== 'submitted') window.setTimeout(() => retryFinish.current(reason), 4000);
       }
     },
@@ -196,7 +196,7 @@ export function ExamSession({ courseId, examId, initial, onFinished, onPause }: 
         const res = await assessmentApi.recordIntegrityEvent(courseId, examId, attemptId, type);
         if (counted) {
           setViolations(res.violation_count);
-          setWarning(`مخالفة ${formatNumber(res.violation_count)} من ${formatNumber(res.max_violations)}. عند بلوغ الحد يُسلَّم الاختبار تلقائيًا.`);
+          setWarning(`مخالفة ${formatNumber(res.violation_count)} من ${formatNumber(res.max_violations)}. إذا وصلت الحد، الاختبار ينسلّم لحاله.`);
           if (res.auto_submitted && !finished.current) {
             finished.current = true;
             onFinished(attemptId, 'violations');
@@ -251,7 +251,7 @@ export function ExamSession({ courseId, examId, initial, onFinished, onPause }: 
       <header className="chrome-surface sticky top-0 z-30 border-b border-border shadow-xs">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <p className="text-xs text-fg-muted">الاختبار قيد التنفيذ</p>
+            <p className="text-xs text-fg-muted">الاختبار شغّال</p>
             <p className="font-bold">
               السؤال {formatNumber(index + 1)} من {formatNumber(questions.length)}
             </p>
@@ -265,18 +265,18 @@ export function ExamSession({ courseId, examId, initial, onFinished, onPause }: 
             </span>
             <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold', online && unsaved === 0 ? 'bg-success-subtle text-success-subtle-fg' : 'bg-warning-subtle text-warning-subtle-fg')}>
               {online ? <Wifi size={14} aria-hidden /> : <WifiOff size={14} aria-hidden />}
-              {online ? (unsaved > 0 ? 'جارٍ الحفظ…' : savedAt ? 'تم الحفظ' : 'متصل') : `غير متصل — ${formatNumber(unsaved)} بانتظار الإرسال`}
+              {online ? (unsaved > 0 ? 'نحفظ…' : savedAt ? 'انحفظ' : 'متصل') : `ما فيه نت — ${formatNumber(unsaved)} ينتظر يترسل`}
             </span>
             <span
               role="timer"
-              aria-label="الوقت المتبقي"
+              aria-label="الوقت الباقي"
               className={cn('ltr-isolate inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-base font-bold tabular', low ? 'bg-danger text-danger-fg' : 'bg-primary-subtle text-primary-subtle-fg')}
             >
               <Clock size={16} aria-hidden /> {clock(remaining)}
             </span>
             {splitSessions && onPause && (
-              <button type="button" onClick={() => void pause()} disabled={pausing || submitting} className={buttonClasses('secondary', 'md')} title="يتوقف العدّاد وتُحفظ إجاباتك، وتكمل لاحقًا خلال فترة الاختبار">
-                {pausing ? 'جارٍ الحفظ…' : 'احفظ وأكمل لاحقًا'}
+              <button type="button" onClick={() => void pause()} disabled={pausing || submitting} className={buttonClasses('secondary', 'md')} title="العدّاد يوقف وإجاباتك تنحفظ، وتكمّل بعدين خلال فترة الاختبار">
+                {pausing ? 'نحفظ…' : 'احفظ وكمّل بعدين'}
               </button>
             )}
             <button type="button" onClick={() => setConfirmOpen(true)} className={buttonClasses('primary', 'md')}>
@@ -315,7 +315,7 @@ export function ExamSession({ courseId, examId, initial, onFinished, onPause }: 
               aria-pressed={flagged.has(q.id)}
               className={cn(buttonClasses('ghost', 'md'), flagged.has(q.id) && 'text-warning')}
             >
-              <Flag size={16} aria-hidden /> {flagged.has(q.id) ? 'إلغاء التعليم' : 'علِّم للمراجعة'}
+              <Flag size={16} aria-hidden /> {flagged.has(q.id) ? 'شيل العلامة' : 'علّمه للمراجعة'}
             </button>
             {index < questions.length - 1 ? (
               <button type="button" onClick={() => setIndex((i) => i + 1)} className={buttonClasses('primary', 'md')}>
@@ -323,7 +323,7 @@ export function ExamSession({ courseId, examId, initial, onFinished, onPause }: 
               </button>
             ) : (
               <button type="button" onClick={() => setConfirmOpen(true)} className={buttonClasses('primary', 'md')}>
-                مراجعة وتسليم
+                راجع وسلّم
               </button>
             )}
           </nav>
@@ -338,7 +338,7 @@ export function ExamSession({ courseId, examId, initial, onFinished, onPause }: 
                   key={x.id}
                   type="button"
                   onClick={() => setIndex(i)}
-                  aria-label={`السؤال ${i + 1}${isAnswered(answers[x.id]) ? ' — تمت الإجابة' : ''}${flagged.has(x.id) ? ' — معلَّم' : ''}`}
+                  aria-label={`السؤال ${i + 1}${isAnswered(answers[x.id]) ? ' — جاوبته' : ''}${flagged.has(x.id) ? ' — معلّم' : ''}`}
                   aria-current={i === index ? 'step' : undefined}
                   className={cn(
                     'relative h-9 rounded-md border text-sm font-bold transition-colors',
@@ -351,8 +351,8 @@ export function ExamSession({ courseId, examId, initial, onFinished, onPause }: 
               ))}
             </div>
             <dl className="mt-4 space-y-1.5 border-t border-border pt-3 text-sm">
-              <div className="flex justify-between"><dt className="text-fg-muted">تمت الإجابة</dt><dd className="font-bold text-success">{formatNumber(answeredCount)}</dd></div>
-              <div className="flex justify-between"><dt className="text-fg-muted">بلا إجابة</dt><dd className="font-bold text-warning">{formatNumber(unanswered)}</dd></div>
+              <div className="flex justify-between"><dt className="text-fg-muted">جاوبته</dt><dd className="font-bold text-success">{formatNumber(answeredCount)}</dd></div>
+              <div className="flex justify-between"><dt className="text-fg-muted">ما جاوبته</dt><dd className="font-bold text-warning">{formatNumber(unanswered)}</dd></div>
             </dl>
           </div>
         </aside>
@@ -362,20 +362,20 @@ export function ExamSession({ courseId, examId, initial, onFinished, onPause }: 
         <div role="alertdialog" aria-modal="true" aria-labelledby="fs-title" className="fixed inset-0 z-[90] grid place-items-center bg-surface-sunken p-6">
           <div className="max-w-md space-y-4 text-center">
             <ShieldAlert className="mx-auto text-danger" size={40} aria-hidden />
-            <h2 id="fs-title" className="font-display text-2xl">{wasFullscreen ? 'عُد إلى وضع ملء الشاشة' : 'فعّل وضع ملء الشاشة للمتابعة'}</h2>
+            <h2 id="fs-title" className="font-display text-2xl">{wasFullscreen ? 'ارجع لكامل الشاشة' : 'شغّل كامل الشاشة عشان تكمّل'}</h2>
             <p className="text-fg-muted">
               {wasFullscreen
-                ? 'خرجتَ من ملء الشاشة وسُجّلت مخالفة. الوقت ما زال يُحتسب، والأسئلة مخفية حتى تعود.'
-                : 'يتطلب هذا الاختبار ملء الشاشة. الوقت يُحتسب، والأسئلة تظهر بعد التفعيل.'}
+                ? 'طلعت من كامل الشاشة وانحسبت مخالفة. الوقت للحين يمشي، والأسئلة مخفية لين ترجع.'
+                : 'الاختبار هذا يبي كامل الشاشة. الوقت يمشي، والأسئلة تطلع بعد ما تشغّله.'}
             </p>
             <button type="button" onClick={() => void retryFullscreen()} className={buttonClasses('primary', 'lg')}>
-              {wasFullscreen ? 'العودة إلى الاختبار' : 'تفعيل ملء الشاشة'}
+              {wasFullscreen ? 'ارجع للاختبار' : 'شغّل كامل الشاشة'}
             </button>
             {fsRefused && (
               <div className="space-y-2 rounded-lg border border-warning/30 bg-warning-subtle p-3 text-sm text-warning-subtle-fg">
-                <p>تعذّر تفعيل ملء الشاشة على هذا المتصفح. يمكنك المتابعة بدونه، لكن ذلك يُسجَّل كمخالفة.</p>
+                <p>ما قدرنا نشغّل كامل الشاشة على هذا المتصفح. تقدر تكمّل بدونه، بس بيتسجّل كمخالفة.</p>
                 <button type="button" onClick={continueWithoutFullscreen} className="font-semibold underline">
-                  المتابعة بدون ملء الشاشة
+                  كمّل بدون كامل الشاشة
                 </button>
               </div>
             )}
@@ -386,20 +386,20 @@ export function ExamSession({ courseId, examId, initial, onFinished, onPause }: 
       {confirmOpen && (
         <div role="dialog" aria-modal="true" aria-labelledby="confirm-title" className="fixed inset-0 z-[80] grid place-items-center bg-surface-overlay p-4">
           <div className="w-full max-w-md space-y-4 rounded-2xl border border-border bg-surface-raised p-6 text-center shadow-xl">
-            <h2 id="confirm-title" className="text-xl font-bold">تأكيد تسليم الاختبار</h2>
+            <h2 id="confirm-title" className="text-xl font-bold">تسلّم الاختبار؟</h2>
             <p className="text-sm text-fg-muted">
-              أجبتَ عن {formatNumber(answeredCount)} من {formatNumber(questions.length)} سؤالًا.
-              {unanswered > 0 && <span className="mt-1 block font-semibold text-danger">يتبقى {formatNumber(unanswered)} سؤال بلا إجابة.</span>}
-              {flagged.size > 0 && <span className="mt-1 block text-warning">لديك {formatNumber(flagged.size)} سؤال معلَّم للمراجعة.</span>}
+              جاوبت {formatNumber(answeredCount)} من {formatNumber(questions.length)} سؤالًا.
+              {unanswered > 0 && <span className="mt-1 block font-semibold text-danger">باقي {formatNumber(unanswered)} سؤال ما جاوبته.</span>}
+              {flagged.size > 0 && <span className="mt-1 block text-warning">عندك {formatNumber(flagged.size)} سؤال معلَّم للمراجعة.</span>}
             </p>
-            <p className="text-xs text-fg-subtle">لا يمكن التراجع بعد التسليم.</p>
+            <p className="text-xs text-fg-subtle">بعد التسليم ما تقدر ترجع.</p>
             {submitError && <p role="alert" className="text-sm font-medium text-danger">{submitError}</p>}
             <div className="flex gap-3">
               <button type="button" onClick={() => setConfirmOpen(false)} disabled={submitting} className={cn(buttonClasses('secondary', 'md'), 'flex-1')}>
-                العودة للأسئلة
+                ارجع للأسئلة
               </button>
               <button type="button" onClick={() => void finish('submitted')} disabled={submitting} className={cn(buttonClasses('primary', 'md'), 'flex-1')}>
-                {submitting ? 'جارٍ التسليم…' : 'تسليم نهائي'}
+                {submitting ? 'نسلّم…' : 'سلّم'}
               </button>
             </div>
           </div>

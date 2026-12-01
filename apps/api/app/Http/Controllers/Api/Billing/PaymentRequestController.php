@@ -201,8 +201,12 @@ class PaymentRequestController extends Controller
     {
         $paymentRequest = PaymentRequest::with('package.entitlements')->findOrFail($id);
 
+        $validated = $request->validate([
+            'notes' => 'nullable|string|max:1000',
+        ]);
+
         try {
-            $result = $reviewService->approve($paymentRequest, $request->user(), $request->input('notes'));
+            $result = $reviewService->approve($paymentRequest, $request->user(), $validated['notes'] ?? null);
 
             return ApiResponse::success([
                 'payment_request' => $result['payment_request'],

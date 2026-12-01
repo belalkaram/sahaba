@@ -53,7 +53,7 @@ export function ImageUploader({ loadCurrent, hasImage, version = 0, onUpload, on
     if (!file) return;
     setError(null);
     if (!ACCEPT.split(',').includes(file.type)) {
-      setError('الصيغ المسموحة: JPG أو PNG أو WebP.');
+      setError('المسموح: JPG أو PNG أو WebP.');
       return;
     }
     if (file.size > MAX_MB * 1024 * 1024) {
@@ -64,7 +64,7 @@ export function ImageUploader({ loadCurrent, hasImage, version = 0, onUpload, on
     try {
       await onUpload(file);
     } catch {
-      setError('تعذّر رفع الصورة. حاول مرة أخرى.');
+      setError('ما قدرنا نرفع الصورة. جرّب مرة ثانية.');
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -77,7 +77,7 @@ export function ImageUploader({ loadCurrent, hasImage, version = 0, onUpload, on
     try {
       await onRemove();
     } catch {
-      setError('تعذّر حذف الصورة.');
+      setError('ما قدرنا نحذف الصورة.');
     } finally {
       setBusy(false);
     }
@@ -109,7 +109,7 @@ export function ImageUploader({ loadCurrent, hasImage, version = 0, onUpload, on
               disabled={disabled || busy}
               className="rounded-md border border-border bg-surface-raised px-3 py-2 text-sm font-medium text-fg transition-colors hover:bg-surface-muted disabled:opacity-50"
             >
-              {hasImage ? 'تغيير الصورة' : 'رفع صورة'}
+              {hasImage ? 'غيّر الصورة' : 'ارفع صورة'}
             </button>
             {hasImage && (
               <button
@@ -122,7 +122,7 @@ export function ImageUploader({ loadCurrent, hasImage, version = 0, onUpload, on
               </button>
             )}
           </div>
-          <p className="text-xs text-fg-muted">{hint ?? `JPG أو PNG أو WebP — حتى ${MAX_MB} ميجابايت.`}</p>
+          <p className="text-xs text-fg-muted">{hint ?? `JPG أو PNG أو WebP — لين ${MAX_MB} ميجابايت.`}</p>
           {error && (
             <p role="alert" className="text-xs font-medium text-danger">
               {error}

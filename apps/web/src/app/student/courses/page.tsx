@@ -57,7 +57,7 @@ export default function StudentCoursesPage() {
         setProgressList(myProgress);
       } catch (err: unknown) {
         const e = err as { response?: { data?: { message?: string } } };
-        setError(e.response?.data?.message || 'تعذر تحميل المقررات الدراسية.');
+        setError(e.response?.data?.message || 'ما قدرنا نحمّل المقررات.');
       } finally {
         setLoading(false);
       }
@@ -134,8 +134,8 @@ export default function StudentCoursesPage() {
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="المقررات والمناهج الدراسية"
-        description="استعرض مقرراتك المشترك بها، أو تصفح المناهج المتاحة وتابع تقدمك في الدروس المسجلة."
+        title="موادي ومقرراتي"
+        description="شوف مقرراتك اللي مشترك فيها، أو تصفّح المقررات المتاحة، وتابع تقدّمك في الدروس."
         breadcrumbs={[
           { label: 'الرئيسية', href: '/student/dashboard' },
           { label: 'موادي الدراسية' },
@@ -153,8 +153,8 @@ export default function StudentCoursesPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <Tabs
             tabs={[
-              { id: 'enrolled', label: `مقرراتي المشترك بها (${enrolledCourses.length})` },
-              { id: 'catalog', label: `دليل كافة المقررات (${courses.length})` },
+              { id: 'enrolled', label: `مقرراتي (${enrolledCourses.length})` },
+              { id: 'catalog', label: `كل المقررات (${courses.length})` },
             ]}
             activeTab={activeTab}
             onChange={(t) => setActiveTab(t as any)}
@@ -163,13 +163,13 @@ export default function StudentCoursesPage() {
           <FilterBar
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
-            searchPlaceholder="بحث بعنوان المقرر أو الكود أو اسم المعلم..."
+            searchPlaceholder="دوّر باسم المقرر أو الكود أو اسم المعلم..."
             actions={
               <Select
                 value={levelFilter}
                 onChange={(e) => setLevelFilter(e.target.value as any)}
                 options={[
-                  { value: 'all', label: 'جميع المستويات' },
+                  { value: 'all', label: 'كل المستويات' },
                   { value: 'beginner', label: 'مبتدئ' },
                   { value: 'intermediate', label: 'متوسط' },
                   { value: 'advanced', label: 'متقدم' },
@@ -192,16 +192,16 @@ export default function StudentCoursesPage() {
       {/* Empty State */}
       {!loading && !error && displayedCourses.length === 0 && (
         <EmptyState
-          title={activeTab === 'enrolled' ? 'لست مسجلاً في أي مقرر بعد' : 'لا توجد مقررات دراسية متاحة'}
+          title={activeTab === 'enrolled' ? 'للحين ما سجّلت في أي مقرر' : 'ما فيه مقررات متاحة'}
           description={
             activeTab === 'enrolled'
-              ? 'تصفح دليل المقررات المتاحة واختر ما يناسب خطتك الدراسية لتفعيل اشتراكك.'
-              : 'لم يتم إضافة مقررات مطابقة لمعايير البحث الحالية.'
+              ? 'تصفّح المقررات المتاحة واختار اللي يناسبك عشان تفعّل اشتراكك.'
+              : 'ما لقينا مقررات تطابق بحثك.'
           }
           action={
             activeTab === 'enrolled'
               ? {
-                  label: 'استعراض دليل المقررات',
+                  label: 'تصفّح المقررات',
                   onClick: () => setActiveTab('catalog'),
                 }
               : undefined
@@ -250,7 +250,7 @@ export default function StudentCoursesPage() {
                     {course.title}
                   </h3>
                   <p className="text-xs text-fg-muted mt-1.5 line-clamp-2 leading-relaxed h-8">
-                    {course.description || 'استكشف محتويات هذا المقرر التعليمي وتابع دروسه.'}
+                    {course.description || 'شوف وش في هذا المقرر وتابع دروسه.'}
                   </p>
 
                   {course.teacher?.user && (
@@ -287,9 +287,9 @@ export default function StudentCoursesPage() {
                     <span>
                       {hasAccess
                         ? progress.avgPercent > 0
-                          ? 'متابعة التعلم'
-                          : 'بدء المقرر'
-                        : 'عرض محتوى المقرر'}
+                          ? 'كمّل التعلّم'
+                          : 'ابدأ المقرر'
+                        : 'شوف محتوى المقرر'}
                     </span>
                   </Link>
                 </div>

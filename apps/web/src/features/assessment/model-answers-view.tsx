@@ -12,9 +12,9 @@ import { formatNumber } from '../../lib/format';
 import { cn } from '../../lib/cn';
 
 const LOCKED_COPY: Record<string, { title: string; body: string }> = {
-  NOT_FINISHED: { title: 'أنهِ العمل أولًا', body: 'يظهر الحل النموذجي بعد أن تُسلّم الاختبار أو الواجب.' },
-  GRADES_NOT_PUBLISHED: { title: 'بانتظار التصحيح', body: 'يظهر الحل النموذجي بعد أن ينتهي المعلم من التصحيح وينشر الدرجات.' },
-  NOT_RELEASED: { title: 'لم يُتح الحل بعد', body: 'سيتيح لك المعلم الحل النموذجي في الوقت المناسب. ستجده هنا عند إتاحته.' },
+  NOT_FINISHED: { title: 'خلّص الواجب أو الاختبار أول', body: 'الحل النموذجي يطلع لك بعد ما تسلّم.' },
+  GRADES_NOT_PUBLISHED: { title: 'ينتظر التصحيح', body: 'الحل النموذجي يطلع بعد ما يصحّح المعلم وينشر الدرجات.' },
+  NOT_RELEASED: { title: 'الحل للحين ما انفتح', body: 'المعلم بيفتح لك الحل النموذجي في وقته، وبتلقاه هنا أول ما ينفتح.' },
 };
 
 type State =
@@ -46,8 +46,8 @@ export function ModelAnswersView({ courseId, kind, itemId }: { courseId: string;
     };
   }, [courseId, kind, itemId]);
 
-  if (state.phase === 'loading') return <p className="py-16 text-center text-sm text-fg-muted">جارٍ التحميل…</p>;
-  if (state.phase === 'error') return <p role="alert" className="py-16 text-center text-sm text-danger">تعذّر تحميل الحل النموذجي. حاول مرة أخرى لاحقًا.</p>;
+  if (state.phase === 'loading') return <p className="py-16 text-center text-sm text-fg-muted">نحمّل…</p>;
+  if (state.phase === 'error') return <p role="alert" className="py-16 text-center text-sm text-danger">ما قدرنا نحمّل الحل النموذجي. جرّب بعد شوي.</p>;
   if (state.phase === 'locked') {
     const copy = LOCKED_COPY[state.reason] ?? LOCKED_COPY.NOT_RELEASED;
     return (
@@ -89,7 +89,7 @@ export function ModelAnswersView({ courseId, kind, itemId }: { courseId: string;
               {it.is_correct === false && <XCircle size={16} className="text-danger" aria-hidden />}
               إجابتك
             </p>
-            <p className="whitespace-pre-line break-words text-fg">{it.student_answer || (it.selected_options?.length ? it.selected_options.join('، ') : 'لم تجب عن هذا السؤال')}</p>
+            <p className="whitespace-pre-line break-words text-fg">{it.student_answer || (it.selected_options?.length ? it.selected_options.join('، ') : 'ما جاوبت على هذا السؤال')}</p>
             {it.feedback && <p className="mt-2 text-fg-muted">ملاحظة المعلم: {it.feedback}</p>}
           </div>
 
@@ -107,7 +107,7 @@ export function ModelAnswersView({ courseId, kind, itemId }: { courseId: string;
                 <QuestionImage courseId={courseId} kind={kind} itemId={itemId} questionId={it.question_id} variant="model_answer" alt="صورة الحل النموذجي" />
               </div>
             )}
-            {!it.correct_answer && !it.model_answer && !it.explanation && !it.has_model_answer_image && <p>لم يضف المعلم حلًّا نموذجيًا لهذا السؤال.</p>}
+            {!it.correct_answer && !it.model_answer && !it.explanation && !it.has_model_answer_image && <p>المعلم ما أضاف حل نموذجي لهذا السؤال.</p>}
           </div>
         </section>
       ))}

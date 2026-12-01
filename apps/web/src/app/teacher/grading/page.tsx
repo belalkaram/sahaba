@@ -62,7 +62,7 @@ function GradingInbox() {
       setData(pending);
       setCourses(cList);
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err.response?.data?.message || 'فشل في تحميل صندوق التصحيح.' });
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'ما قدرنا نحمّل صندوق التصحيح.' });
     } finally {
       setLoading(false);
     }
@@ -115,10 +115,10 @@ function GradingInbox() {
         assignPublishGrade
       );
       setActiveSubmission(null);
-      setFeedback({ type: 'success', text: 'تم رصد واعتماد درجة الواجب بنجاح!' });
+      setFeedback({ type: 'success', text: 'انرصدت درجة الواجب!' });
       loadData();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'فشل رصد الدرجة.');
+      alert(err.response?.data?.message || 'ما قدرنا نرصد الدرجة.');
     } finally {
       setSubmittingAssignGrade(false);
     }
@@ -166,10 +166,10 @@ function GradingInbox() {
       );
 
       setActiveAttempt(null);
-      setFeedback({ type: 'success', text: 'تم رصد درجات الامتحان بنجاح!' });
+      setFeedback({ type: 'success', text: 'انرصدت درجات الاختبار!' });
       loadData();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'فشل رصد درجات الامتحان.');
+      alert(err.response?.data?.message || 'ما قدرنا نرصد درجات الاختبار.');
     } finally {
       setSubmittingExamGrade(false);
     }
@@ -183,7 +183,7 @@ function GradingInbox() {
     const assignIds = Array.from(new Set((isItemView ? filteredSubmissions : data.submissions).map((s) => s.assignment_id)));
 
     if (examIds.length === 0 && assignIds.length === 0) return;
-    if (!confirm('هل أنت متأكد من نشر جميع درجات التقييمات للطلاب دفعة واحدة؟')) return;
+    if (!confirm('متأكد تبي تنشر كل الدرجات للطلاب مرة وحدة؟')) return;
 
     setBulkPublishing(true);
     try {
@@ -191,10 +191,10 @@ function GradingInbox() {
         exam_ids: examIds,
         assignment_ids: assignIds,
       });
-      setFeedback({ type: 'success', text: `تم نشر الدرجات لـ ${res.published_count} تقييماً بنجاح!` });
+      setFeedback({ type: 'success', text: `انتشرت الدرجات لـ ${res.published_count} تقييم!` });
       loadData();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'فشل النشر الجماعي للدرجات.');
+      alert(err.response?.data?.message || 'ما قدرنا ننشر الدرجات.');
     } finally {
       setBulkPublishing(false);
     }
@@ -220,10 +220,10 @@ function GradingInbox() {
               لوحة التحكم
             </Link>
             <span>/</span>
-            <span className="text-foreground font-semibold">صندوق تصحيح التقييمات</span>
+            <span className="text-foreground font-semibold">صندوق التصحيح</span>
           </div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-black text-foreground">صندوق التصحيح والتقييم الأكاديمي</h1>
+            <h1 className="text-2xl font-black text-foreground">صندوق التصحيح</h1>
             <Badge variant={data.count > 0 ? 'warning' : 'success'}>
               {data.count} بانتظار التصحيح
             </Badge>
@@ -237,7 +237,7 @@ function GradingInbox() {
               disabled={bulkPublishing}
               className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
             >
-              {bulkPublishing ? 'جارٍ النشر...' : 'نشر جميع الدرجات المعتمدة'}
+              {bulkPublishing ? 'ننشر...' : 'انشر كل الدرجات'}
             </button>
           )}
         </div>
@@ -256,9 +256,9 @@ function GradingInbox() {
 
       {(examFilter || assignmentFilter) && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary-subtle p-3 text-xs font-semibold text-fg">
-          <span>تعرض تصحيح {examFilter ? 'اختبار' : 'واجب'}: {itemFilterTitle ?? 'لا يوجد ما ينتظر التصحيح'}</span>
+          <span>تعرض تصحيح {examFilter ? 'اختبار' : 'واجب'}: {itemFilterTitle ?? 'ما فيه شي ينتظر التصحيح'}</span>
           <Link href="/teacher/grading" className="text-primary hover:underline">
-            عرض كل ما ينتظر التصحيح
+            شوف كل اللي ينتظر التصحيح
           </Link>
         </div>
       )}
@@ -280,7 +280,7 @@ function GradingInbox() {
               selectedType === 'assignment' ? 'bg-primary text-primary-fg' : 'text-secondary hover:text-foreground'
             }`}
           >
-            واجبات دراسية ({formatNumber(data.submissions.length)})
+            واجبات ({formatNumber(data.submissions.length)})
           </button>
           <button
             onClick={() => setSelectedType('exam')}
@@ -288,7 +288,7 @@ function GradingInbox() {
               selectedType === 'exam' ? 'bg-primary text-primary-fg' : 'text-secondary hover:text-foreground'
             }`}
           >
-            امتحانات تحتاج تصحيح ({formatNumber(data.attempts.length)})
+            اختبارات تبي تصحيح ({formatNumber(data.attempts.length)})
           </button>
         </div>
 
@@ -300,7 +300,7 @@ function GradingInbox() {
               value={selectedCourseId}
               onChange={(e) => setSelectedCourseId(e.target.value)}
             >
-              <option className="bg-surface text-fg py-1.5" value="all">جميع المقررات</option>
+              <option className="bg-surface text-fg py-1.5" value="all">كل المقررات</option>
               {courses.map((c) => (
                 <option className="bg-surface text-fg py-1.5" key={c.id} value={c.id}>
                   {c.title}
@@ -318,9 +318,9 @@ function GradingInbox() {
             <CheckCircleIcon className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="font-bold text-foreground text-sm">صندوق التصحيح فارغ تماماً!</h3>
+            <h3 className="font-bold text-foreground text-sm">صندوق التصحيح فاضي!</h3>
             <p className="text-xs text-secondary mt-1">
-              تم تصحيح واعتماد جميع تسليمات الواجبات والامتحانات الحالية.
+              صحّحت كل الواجبات والاختبارات. يعطيك العافية!
             </p>
           </div>
         </Card>
@@ -338,7 +338,7 @@ function GradingInbox() {
                     <Badge variant="neutral">واجب دراسي</Badge>
                     <span className="text-xs font-bold text-primary">{sub.assignment?.course?.title || 'المقرر'}</span>
                     {sub.is_late && <Badge variant="danger">تسليم متأخر</Badge>}
-                    {sub.file_name && <Badge variant="info">مرفق ملف</Badge>}
+                    {sub.file_name && <Badge variant="info">فيه ملف</Badge>}
                   </div>
                   <h3 className="font-bold text-foreground text-sm">{sub.assignment?.title}</h3>
                   <div className="flex items-center gap-3 text-xs text-secondary">
@@ -354,7 +354,7 @@ function GradingInbox() {
                   onClick={() => handleOpenAssignGrade(sub)}
                   className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors shadow-sm"
                 >
-                  تصحيح ورصد الدرجة
+                  صحّح وارصد الدرجة
                 </button>
               </div>
             </Card>
@@ -369,7 +369,7 @@ function GradingInbox() {
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant="warning">امتحان (أسئلة مقالية)</Badge>
+                    <Badge variant="warning">اختبار (أسئلة مقالية)</Badge>
                     <span className="text-xs font-bold text-primary">{att.exam?.course?.title || 'المقرر'}</span>
                     <Badge variant="neutral">محاولة #{att.attempt_number}</Badge>
                   </div>
@@ -387,7 +387,7 @@ function GradingInbox() {
                   onClick={() => handleOpenExamGrade(att)}
                   className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors shadow-sm"
                 >
-                  تصحيح الأسئلة المقالية
+                  صحّح الأسئلة المقالية
                 </button>
               </div>
             </Card>
@@ -415,7 +415,7 @@ function GradingInbox() {
               <div className="p-3 rounded-md bg-danger-subtle text-danger border border-danger/30 text-xs font-medium flex items-center gap-2">
                 <AlertCircleIcon className="w-4 h-4 shrink-0 text-danger" />
                 <span>
-                  هذا الواجب تم تسليمه بعد انتهاء الموعد النهائي. تطبق سياسة التأخير المحددة بنسبة خصم{' '}
+                  الواجب هذا انسلّم بعد الموعد، ويتطبّق عليه خصم تأخير بنسبة{' '}
                   {formatPercent(activeSubmission.assignment?.late_penalty_percent ?? 0)}.
                 </span>
               </div>
@@ -423,9 +423,9 @@ function GradingInbox() {
 
             {/* Submission Content Text */}
             <div className="space-y-1">
-              <label className="text-xs font-bold text-secondary">إجابة الطالب النصية:</label>
+              <label className="text-xs font-bold text-secondary">إجابة الطالب:</label>
               <div className="p-3 rounded-md bg-background border border-border text-sm leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto">
-                {activeSubmission.content || 'لا توجد إجابة نصية.'}
+                {activeSubmission.content || 'ما كتب إجابة.'}
               </div>
             </div>
 
@@ -449,7 +449,7 @@ function GradingInbox() {
                   rel="noreferrer"
                   className="px-3 py-1 rounded-sm bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover"
                 >
-                  تحميل الملف
+                  نزّل الملف
                 </a>
               </div>
             )}
@@ -458,7 +458,7 @@ function GradingInbox() {
             <form onSubmit={handleSubmitAssignGrade} className="space-y-4 pt-2 border-t border-border text-xs">
               <div>
                 <label className="block font-bold text-secondary mb-1">
-                  الدرجة المستحقة (من {activeSubmission.assignment?.points_possible})
+                  الدرجة (من {activeSubmission.assignment?.points_possible})
                 </label>
                 <input
                   type="number"
@@ -473,12 +473,12 @@ function GradingInbox() {
               </div>
 
               <div>
-                <label className="block font-bold text-secondary mb-1">ملاحظات وتعليقات المعلم للطالب</label>
-                <textarea aria-label="ملاحظات وتعليقات المعلم للطالب"
+                <label className="block font-bold text-secondary mb-1">ملاحظاتك للطالب</label>
+                <textarea aria-label="ملاحظاتك للطالب"
                   rows={3}
                   value={assignFeedback}
                   onChange={(e) => setAssignFeedback(e.target.value)}
-                  placeholder="اكتب التقييم والتعليقات التوجيهية..."
+                  placeholder="اكتب تقييمك وملاحظاتك..."
                   className="w-full p-2.5 rounded-md border border-border bg-background text-xs"
                 ></textarea>
               </div>
@@ -490,7 +490,7 @@ function GradingInbox() {
                   onChange={(e) => setAssignPublishGrade(e.target.checked)}
                   className="rounded-xs text-primary"
                 />
-                <span>نشر الدرجة وإتاحتها للطالب فور الحفظ</span>
+                <span>انشر الدرجة للطالب أول ما تحفظ</span>
               </label>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
@@ -506,7 +506,7 @@ function GradingInbox() {
                   disabled={submittingAssignGrade}
                   className="px-5 py-2 rounded-md bg-primary text-primary-fg font-bold hover:bg-primary-hover disabled:opacity-50"
                 >
-                  {submittingAssignGrade ? 'جارٍ الحفظ...' : 'اعتماد ورصد الدرجة'}
+                  {submittingAssignGrade ? 'نحفظ...' : 'ارصد الدرجة'}
                 </button>
               </div>
             </form>
@@ -520,9 +520,9 @@ function GradingInbox() {
           <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <h3 className="font-black text-foreground text-base">تصحيح امتحان: {activeAttempt.exam?.title}</h3>
+                <h3 className="font-black text-foreground text-base">تصحيح اختبار: {activeAttempt.exam?.title}</h3>
                 <p className="text-xs text-secondary">
-                  الطالب: {activeAttempt.student?.user?.name} • إجمالي درجات الامتحان: {activeAttempt.exam?.total_points}
+                  الطالب: {activeAttempt.student?.user?.name} • مجموع درجات الاختبار: {activeAttempt.exam?.total_points}
                 </p>
               </div>
               <button onClick={() => setActiveAttempt(null)} className="text-secondary hover:text-foreground" aria-label="إغلاق">
@@ -541,7 +541,7 @@ function GradingInbox() {
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-foreground">السؤال {idx + 1} ({ans.question?.points} درجات)</span>
                         <Badge variant={isEssay ? 'warning' : ans.is_correct ? 'success' : 'danger'}>
-                          {isEssay ? 'مقالي (يتطلب تقييمك)' : ans.is_correct ? 'صحيح (آلي)' : 'غير صحيح (آلي)'}
+                          {isEssay ? 'مقالي (يبي تقييمك)' : ans.is_correct ? 'صح (تلقائي)' : 'غلط (تلقائي)'}
                         </Badge>
                       </div>
 
@@ -549,7 +549,7 @@ function GradingInbox() {
 
                       <div className="p-2.5 rounded-sm bg-surface border border-border text-xs leading-relaxed">
                         <span className="font-bold text-secondary">إجابة الطالب: </span>
-                        <span>{ans.answer_text || 'لم يتم تقديم إجابة.'}</span>
+                        <span>{ans.answer_text || 'ما جاوب.'}</span>
                       </div>
 
                       {/* Essay specific score input */}
@@ -557,7 +557,7 @@ function GradingInbox() {
                         <div className="pt-2 grid grid-cols-2 gap-2 border-t border-border">
                           <div>
                             <label className="block font-bold text-secondary mb-1">
-                              الدرجة الممنوحة (من {ans.question?.points})
+                              الدرجة (من {ans.question?.points})
                             </label>
                             <input
                               type="number"
@@ -592,7 +592,7 @@ function GradingInbox() {
                                   },
                                 });
                               }}
-                              placeholder="توجيه أو تعليق..."
+                              placeholder="ملاحظة..."
                               className="w-full px-2.5 py-1.5 rounded-sm border border-border bg-background"
                             />
                           </div>
@@ -607,7 +607,7 @@ function GradingInbox() {
               <div className="border-t border-border pt-3 grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-secondary mb-1">
-                    الدرجة الإجمالية النهائية (من {activeAttempt.exam?.total_points})
+                    الدرجة النهائية (من {activeAttempt.exam?.total_points})
                   </label>
                   <input
                     type="number"
@@ -621,12 +621,12 @@ function GradingInbox() {
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-secondary mb-1">التقييم العام للمحاولة</label>
-                  <textarea aria-label="التقييم العام للمحاولة"
+                  <label className="block font-bold text-secondary mb-1">تقييمك العام</label>
+                  <textarea aria-label="تقييمك العام"
                     rows={2}
                     value={examFeedback}
                     onChange={(e) => setExamFeedback(e.target.value)}
-                    placeholder="ملاحظات شاملة على أداء الطالب في الامتحان..."
+                    placeholder="ملاحظاتك على أداء الطالب في الاختبار..."
                     className="w-full p-2 rounded-md border border-border bg-background"
                   ></textarea>
                 </div>
@@ -645,7 +645,7 @@ function GradingInbox() {
                   disabled={submittingExamGrade}
                   className="px-5 py-2 rounded-md bg-primary text-primary-fg font-bold hover:bg-primary-hover disabled:opacity-50"
                 >
-                  {submittingExamGrade ? 'جارٍ الحفظ...' : 'اعتماد ورصد درجات الامتحان'}
+                  {submittingExamGrade ? 'نحفظ...' : 'ارصد درجات الاختبار'}
                 </button>
               </div>
             </form>

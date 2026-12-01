@@ -76,7 +76,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      setError('حجم الملف يجب ألا يتجاوز 5 ميجابايت.');
+      setError('حجم الملف لازم ما يزيد عن ٥ ميجابايت.');
       return;
     }
 
@@ -99,7 +99,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
     if (!pkg) return;
 
     if (paymentMethod !== 'cash' && !referenceCode.trim() && !proofFile) {
-      setError('يرجى كتابة الرقم المرجعي للتحويل أو إرفاق صورة الإيصال للتحقق.');
+      setError('اكتب الرقم المرجعي للتحويل أو ارفع صورة الإيصال عشان نتأكد.');
       return;
     }
 
@@ -125,7 +125,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
       await billingApi.submitPaymentRequest(formData);
       setSuccess(true);
     } catch {
-      setError('حدث خطأ أثناء إرسال طلب الدفع. يرجى التأكد من البيانات والمحاولة مجدداً.');
+      setError('صار خطأ وأنت ترسل طلب الدفع. تأكد من البيانات وجرّب مرة ثانية.');
     } finally {
       setSubmitting(false);
     }
@@ -147,22 +147,21 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
             <CheckCircleIcon size={36} />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-fg">تم استلام طلب السداد بنجاح!</h2>
+            <h2 className="text-2xl font-bold text-fg">وصلنا طلب الدفع!</h2>
             <p className="text-xs sm:text-sm text-fg-muted mt-2 leading-relaxed">
               تم إرسال إيصال التحويل وبيانات السداد لشهر{' '}
-              <span className="text-fg font-semibold font-mono">{periodMonth}</span> إلى إدارة المنصة
-              المركزية للتدقيق والاعتماد. سيتم تفعيل حسابك والاشتراك فور المطابقة.
+              <span className="text-fg font-semibold font-mono">{periodMonth}</span> للإدارة عشان تراجعه وتعتمده، واشتراكك بيتفعّل أول ما يتطابق.
             </p>
           </div>
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link href="/student/payments" className="w-full sm:w-auto">
               <Button variant="primary" className="w-full">
-                متابعة حالة طلباتي
+                تابع طلباتي
               </Button>
             </Link>
             <Link href="/student/courses" className="w-full sm:w-auto">
               <Button variant="secondary" className="w-full">
-                العودة إلى المقررات
+                ارجع للمقررات
               </Button>
             </Link>
           </div>
@@ -176,7 +175,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
       <div className="max-w-xl mx-auto py-12">
         <DataState
           state="error"
-          message="تعذر تحميل بيانات الباقة أو تفاصيل الحساب المصرفي."
+          message="ما قدرنا نحمّل بيانات الباقة أو الحساب البنكي."
           onRetry={() => setReloadKey((k) => k + 1)}
         />
       </div>
@@ -186,9 +185,9 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
   if (!pkg) {
     return (
       <div className="max-w-xl mx-auto py-12 text-center space-y-4">
-        <p className="text-fg-muted">الباقة المطلوبة غير موجودة أو تم أرشفتها.</p>
+        <p className="text-fg-muted">الباقة هذي مو موجودة أو انشالت.</p>
         <Link href="/student/plans">
-          <Button variant="secondary">العودة للباقات المتاحة</Button>
+          <Button variant="secondary">ارجع للباقات</Button>
         </Link>
       </div>
     );
@@ -203,7 +202,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
           className="inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-fg transition-colors"
         >
           <IconBack size={14} />
-          <span>الرجوع إلى الباقات</span>
+          <span>ارجع للباقات</span>
         </Link>
       </div>
 
@@ -211,7 +210,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
       <div className="p-5 rounded-lg bg-surface border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
         <div>
           <span className="text-xs font-bold text-primary tracking-wider uppercase">
-            الباقة المختارة
+            الباقة اللي اخترتها
           </span>
           <h1 className="text-xl font-bold text-fg mt-0.5">{pkg.name}</h1>
           {pkg.description && (
@@ -219,7 +218,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
           )}
         </div>
         <div className="text-end bg-surface-raised px-4 py-2.5 rounded-md border border-border">
-          <div className="text-xs text-fg-muted">المبلغ المستحق</div>
+          <div className="text-xs text-fg-muted">المبلغ المطلوب</div>
           <div className="text-2xl font-bold text-primary font-mono">
             {formatNumber(pkg.price)} {pkg.currency || 'SAR'}
           </div>
@@ -240,11 +239,11 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
           {/* Step 1: Payment Method Selection */}
           <div className="space-y-3">
             <label className="text-xs font-bold text-fg uppercase tracking-wider block">
-              1. اختر وسيلة الدفع المناسبة:
+              ١. اختار طريقة الدفع:
             </label>
             {accepted.length === 0 && (
               <p role="alert" className="rounded-md bg-warning-subtle p-3 text-sm text-warning-subtle-fg">
-                لم تحدّد أكاديميتك وسائل الدفع بعد، لذلك لا يمكن إرسال طلب سداد الآن. تواصل مع إدارة الأكاديمية.
+                أكاديميتك للحين ما حددت طرق الدفع، فما تقدر ترسل طلب دفع الحين. كلّم إدارة الأكاديمية.
               </p>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -253,19 +252,19 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
                   id: 'bank_transfer',
                   available: accepted.includes('bank_transfer'),
                   label: 'تحويل بنكي مباشر',
-                  desc: 'إيداع أو تحويل عبر الحساب المصرفي (IBAN)',
+                  desc: 'إيداع أو تحويل على الحساب البنكي (IBAN)',
                 },
                 {
                   id: 'instapay',
                   available: accepted.includes('instapay'),
                   label: 'InstaPay (إنستاباي)',
-                  desc: 'تحويل لحظي عبر الحساب أو رقم الهاتف',
+                  desc: 'تحويل فوري على الحساب أو رقم الجوال',
                 },
                 {
                   id: 'cash',
                   available: accepted.includes('cash'),
-                  label: 'سداد نقدي بالفرع',
-                  desc: 'الدفع المباشر في مقر السنتر أو القاعة',
+                  label: 'كاش في الفرع',
+                  desc: 'تدفع مباشرة في السنتر أو القاعة',
                 },
               ].filter((m) => m.available).map((m) => {
                 const isSelected = paymentMethod === m.id;
@@ -408,7 +407,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
                   <div className="text-xs text-fg-muted">
                     {proofFile
                       ? `${formatNumber(proofFile.size / 1024 / 1024, 2)} MB`
-                      : 'يدعم صيغ JPG، PNG، أو مستندات PDF بحد أقصى 5 ميجابايت'}
+                      : 'يقبل JPG أو PNG أو PDF، وأقصى حجم ٥ ميجابايت'}
                   </div>
                 </label>
               </div>
@@ -419,7 +418,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={proofPreview}
-                    alt="معاينة الإيصال"
+                    alt="شوف الإيصال"
                     className="max-h-40 rounded-xs object-contain"
                   />
                 </div>
@@ -441,7 +440,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
               isLoading={submitting}
               className="px-6"
             >
-              إرسال طلب السداد للمراجعة المركزية
+              أرسل طلب الدفع للمراجعة
             </Button>
           </div>
         </form>

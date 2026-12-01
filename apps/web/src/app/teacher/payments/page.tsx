@@ -32,7 +32,7 @@ export default function TeacherPaymentsPage() {
       const data = await billingApi.getPaymentRequests();
       setPayments(data);
     } catch {
-      setFeedback({ type: 'error', text: 'فشل في تحميل طلبات الدفع من الخادم.' });
+      setFeedback({ type: 'error', text: 'ما قدرنا نحمّل طلبات الدفع.' });
     } finally {
       setLoading(false);
     }
@@ -47,7 +47,7 @@ export default function TeacherPaymentsPage() {
       case 'bank_transfer': return 'تحويل بنكي يدوي';
       case 'card': return 'بطاقة بنكية مدى / فيزا';
       case 'apple_pay': return 'Apple Pay';
-      case 'cash': return 'سداد نقدي مباشر';
+      case 'cash': return 'كاش';
       default: return method || 'أخرى';
     }
   };
@@ -80,8 +80,8 @@ export default function TeacherPaymentsPage() {
   return (
     <div className="space-y-6 text-start pb-12">
       <PageHeader
-        title="متابعة سداد واشتراكات الطلاب"
-        description="متابعة حالة الحوالات وسداد الطلاب لشهرهم الدراسي (قراءة ومتابعة فقط)."
+        title="مدفوعات طلابك"
+        description="تابع تحويلات طلابك ودفعهم الشهري (للاطلاع بس)."
         breadcrumbs={[
           { label: 'لوحة التحكم', href: '/teacher/dashboard' },
           { label: 'الاشتراكات والمدفوعات' },
@@ -92,10 +92,10 @@ export default function TeacherPaymentsPage() {
       <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 flex items-start gap-3">
         <ShieldCheck size={20} className="text-primary shrink-0 mt-0.5" />
         <div className="space-y-0.5 text-xs">
-          <div className="font-bold text-fg">رقابة مركزية على الاشتراكات (OD-27)</div>
+          <div className="font-bold text-fg">الاشتراكات تراجعها الإدارة</div>
           <p className="text-fg-muted leading-relaxed">
-            يتم فحص إيصالات التحويل البنكي وتأكيد سداد الطلاب واعتماد اشتراكاتهم الشهرية عبر إدارة المنصة المركزية.
-            تُعرض هذه القائمة للمعلم لمتابعة حالة سداد طلابه المسجلين للقراءة فقط.
+            إدارة المنصة هي اللي تراجع إيصالات التحويل وتعتمد اشتراكات الطلاب.
+            القائمة هذي لك عشان تتابع دفع طلابك، للاطلاع بس.
           </p>
         </div>
       </div>
@@ -131,13 +131,13 @@ export default function TeacherPaymentsPage() {
           <FilterBar
             searchValue={search}
             onSearchChange={setSearch}
-            searchPlaceholder="بحث باسم الطالب، الرقم المرجعي، الهاتف..."
+            searchPlaceholder="دوّر باسم الطالب أو الرقم المرجعي أو الجوال..."
             actions={
               <Select
                 value={methodFilter}
                 onChange={(e) => setMethodFilter(e.target.value)}
                 options={[
-                  { value: 'all', label: 'جميع طرق الدفع' },
+                  { value: 'all', label: 'كل طرق الدفع' },
                   { value: 'bank_transfer', label: 'تحويل بنكي' },
                   { value: 'card', label: 'بطاقة بنكية' },
                   { value: 'apple_pay', label: 'Apple Pay' },

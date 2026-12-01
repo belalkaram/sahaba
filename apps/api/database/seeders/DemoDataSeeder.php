@@ -33,6 +33,7 @@ use App\Models\TenantDomain;
 use App\Models\TenantFeature;
 use App\Models\TenantUser;
 use App\Tenancy\TenantDatabaseManager;
+use App\Tenancy\TenantSubdomain;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -67,7 +68,7 @@ class DemoDataSeeder extends Seeder
         );
 
         TenantDomain::firstOrCreate(
-            ['domain' => 'almustaqbal.localhost'],
+            ['domain' => TenantSubdomain::for($tenant->slug)],
             [
                 'tenant_id' => $tenant->id,
                 'active' => true,

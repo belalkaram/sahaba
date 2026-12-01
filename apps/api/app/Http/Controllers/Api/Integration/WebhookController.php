@@ -24,6 +24,12 @@ class WebhookController extends Controller
         MeetingProviderManager $meetingManager,
         VideoProviderManager $videoManager
     ): JsonResponse {
+        $validated = $request->validate([
+            'event' => 'nullable|string|max:120',
+            'meeting_id' => 'nullable|string|max:255',
+            'video_id' => 'nullable|string|max:255',
+        ]);
+
         $rawPayload = $request->getContent();
         $payloadData = $request->json()->all();
         $signature = $request->header('X-Signature')
@@ -31,7 +37,11 @@ class WebhookController extends Controller
             ?? $request->header('X-Zoom-Signature')
             ?? '';
 
-        $secret = config('services.integrations.webhook_secret', 'secret-key-123');
+        $secret = (string) config('services.integrations.webhook_secret', '');
+
+        if ($secret === '') {
+            return ApiResponse::error('WEBHOOK_NOT_CONFIGURED', 'Webhook secret is not configured.', Response::HTTP_UNAUTHORIZED);
+        }
 
         // Resolve provider to verify signature
         $adapter = null;

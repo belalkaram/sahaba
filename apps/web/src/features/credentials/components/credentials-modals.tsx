@@ -8,11 +8,11 @@ import type { Student } from '../../../types';
 
 import { DatePicker } from '../../../components/ui/date-picker';
 const REPLACEMENT_REASONS = [
-  'شراء جهاز جديد للطالب',
-  'عطل أو تلف في الجهاز القديم',
-  'فقدان أو سرقة الجهاز السابق',
-  'تحديث نظام التشغيل وتغير البصمة الرقمية',
-  'طلب رسمي من ولي أمر الطالب',
+  'الطالب اشترى جهاز جديد',
+  'الجهاز القديم خربان',
+  'الجهاز ضاع أو انسرق',
+  'تحديث نظام وتغيّرت بصمة الجهاز',
+  'ولي الأمر طلب',
 ];
 
 export interface IssueCredentialModalProps {
@@ -42,8 +42,8 @@ export const IssueCredentialModal: React.FC<IssueCredentialModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={() => !isLoading && onClose()}
-      title="إصدار كود دخول جديد للطالب"
-      subtitle={`سيتم إنشاء ترخيص دخول فريد للطالب: ${student?.user?.name || ''}`}
+      title="كود دخول جديد للطالب"
+      subtitle={`بنطلّع كود دخول للطالب: ${student?.user?.name || ''}`}
       size="md"
       footer={
         !issuedResult && (
@@ -52,7 +52,7 @@ export const IssueCredentialModal: React.FC<IssueCredentialModalProps> = ({
               إلغاء
             </Button>
             <Button variant="primary" onClick={onConfirm} isLoading={isLoading}>
-              إصدار الكود
+              طلّع الكود
             </Button>
           </div>
         )
@@ -62,14 +62,14 @@ export const IssueCredentialModal: React.FC<IssueCredentialModalProps> = ({
         {issuedResult ? (
           <div className="space-y-4 text-center">
             <div className="p-4 rounded-md bg-success-subtle border border-success/30 text-success">
-              <h4 className="font-bold text-sm">تم إصدار كود الدخول بنجاح!</h4>
+              <h4 className="font-bold text-sm">طلع كود الدخول!</h4>
               <p className="text-xs text-fg-muted mt-1">
-                يمكن للطالب الآن استخدام هذا الكود لتسجيل الدخول والاقتران بجهازه.
+                الطالب يقدر يدخل بالكود هذا الحين، وينربط بجهازه.
               </p>
             </div>
 
             <div className="p-4 rounded-md border border-border bg-surface-raised space-y-2">
-              <span className="text-xs text-fg-muted block">كود الدخول المخصص:</span>
+              <span className="text-xs text-fg-muted block">كود الدخول:</span>
               <div className="font-mono text-2xl font-bold text-primary tracking-widest">
                 {issuedResult.credential.credential_code}
               </div>
@@ -78,12 +78,12 @@ export const IssueCredentialModal: React.FC<IssueCredentialModalProps> = ({
                 size="sm"
                 onClick={() => onCopyCode(issuedResult.credential.credential_code)}
               >
-                نسخ الكود
+                انسخ الكود
               </Button>
             </div>
 
             <Button variant="primary" className="w-full" onClick={onClose}>
-              تم الانتهاء
+              تم
             </Button>
           </div>
         ) : (
@@ -92,9 +92,9 @@ export const IssueCredentialModal: React.FC<IssueCredentialModalProps> = ({
               label="تاريخ انتهاء الصلاحية (اختياري)"
               value={expiresAt}
               onChange={(e) => onExpiresAtChange(e.target.value)}
-              helperText="اتركه فارغاً ليكون الكود صالحاً طوال فترة الفصل الدراسي" />
+              helperText="خلّه فاضي والكود يشتغل طول الفصل الدراسي" />
             <p className="text-xs text-fg-muted leading-relaxed">
-              تنبيه: إصدار كود جديد يقوم بتعطيل أي كود نشط سابق للطالب لضمان عدم وجود أجهزة متعددة متزامنة.
+              انتبه: الكود الجديد يوقف أي كود قديم للطالب، عشان ما يدخل من أكثر من جهاز.
             </p>
           </div>
         )}
@@ -128,8 +128,8 @@ export const ReplaceDeviceModal: React.FC<ReplaceDeviceModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={() => !isLoading && onClose()}
-      title="استبدال الجهاز المقترن"
-      subtitle={`فك ارتباط الجهاز الحالي عن الكود ${cred.credential_code}. يرتبط الجهاز الجديد عند دخول الطالب التالي.`}
+      title="تغيير الجهاز"
+      subtitle={`بنفك ربط الجهاز الحالي عن الكود ${cred.credential_code}. الجهاز الجديد بينربط أول ما يدخل الطالب.`}
       size="md"
       footer={
         <div className="flex items-center justify-end gap-3 w-full">
@@ -142,7 +142,7 @@ export const ReplaceDeviceModal: React.FC<ReplaceDeviceModalProps> = ({
             isLoading={isLoading}
             disabled={!replaceReason.trim()}
           >
-            تأكيد الاستبدال
+            أكّد التغيير
           </Button>
         </div>
       }
@@ -150,7 +150,7 @@ export const ReplaceDeviceModal: React.FC<ReplaceDeviceModalProps> = ({
       <div className="space-y-4 py-2 text-start">
         <div>
           <label className="text-xs font-semibold text-fg block mb-2">
-            سبب استبدال الجهاز:
+            سبب تغيير الجهاز:
           </label>
           <div className="flex flex-wrap gap-1.5 mb-2">
             {REPLACEMENT_REASONS.map((r) => (
@@ -170,7 +170,7 @@ export const ReplaceDeviceModal: React.FC<ReplaceDeviceModalProps> = ({
           </div>
           <textarea
             className="w-full h-20 rounded-sm border border-border bg-surface px-3 py-2 text-xs text-fg placeholder:text-fg-subtle focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary resize-none"
-            placeholder="اكتب سبب الاستبدال..."
+            placeholder="اكتب السبب..."
             value={replaceReason}
             onChange={(e) => onReplaceReasonChange(e.target.value)}
           />
@@ -205,8 +205,8 @@ export const RevokeCredentialModal: React.FC<RevokeCredentialModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={() => !isLoading && onClose()}
-      title="تعطيل كود الدخول"
-      subtitle={`سيتم حظر الكود: ${cred.credential_code} ومنع الدخول به نهائياً`}
+      title="وقّف كود الدخول"
+      subtitle={`بنوقف الكود: ${cred.credential_code} ومحد بيقدر يدخل فيه`}
       size="md"
       footer={
         <div className="flex items-center justify-end gap-3 w-full">
@@ -219,7 +219,7 @@ export const RevokeCredentialModal: React.FC<RevokeCredentialModalProps> = ({
             isLoading={isLoading}
             disabled={!revokeReason.trim()}
           >
-            تأكيد التعطيل
+            أكّد الإيقاف
           </Button>
         </div>
       }
@@ -227,11 +227,11 @@ export const RevokeCredentialModal: React.FC<RevokeCredentialModalProps> = ({
       <div className="space-y-4 py-2 text-start">
         <div>
           <label className="text-xs font-semibold text-fg block mb-1.5">
-            سبب التعطيل:
+            سبب الإيقاف:
           </label>
-          <textarea aria-label="سبب التعطيل:"
+          <textarea aria-label="سبب الإيقاف:"
             className="w-full h-24 rounded-sm border border-border bg-surface px-3 py-2 text-xs text-fg placeholder:text-fg-subtle focus:border-danger focus:outline-none focus:ring-1 focus:ring-danger resize-none"
-            placeholder="يرجى ذكر سبب التعطيل (تخرج الطالب، إلغاء الاشتراك، نشاط مشبوه...)"
+            placeholder="وش السبب؟ (تخرّج، إلغاء اشتراك، نشاط مشبوه...)"
             value={revokeReason}
             onChange={(e) => onRevokeReasonChange(e.target.value)}
           />

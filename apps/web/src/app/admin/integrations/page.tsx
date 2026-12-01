@@ -16,7 +16,7 @@ export default function AdminIntegrationsPage() {
     <div className="space-y-6">
       <PageHeader
         title="التكاملات"
-        description="الخدمات الخارجية المرتبطة بمؤسستك."
+        description="الخدمات الخارجية المربوطة بمؤسستك."
         breadcrumbs={[{ label: 'لوحة المؤسسة', href: '/admin' }, { label: 'التكاملات' }]}
       />
       <div className="grid gap-4 md:grid-cols-2">
@@ -27,13 +27,13 @@ export default function AdminIntegrationsPage() {
               <Mail size={20} strokeWidth={1.75} aria-hidden />
             </span>
             <Badge variant="neutral" size="sm">
-              غير متاح بعد
+              مو متاح للحين
             </Badge>
           </div>
           <h2 className="text-base font-bold text-fg">البريد الإلكتروني</h2>
-          <p className="text-sm leading-relaxed text-fg-muted">إرسال الإشعارات والرسائل إلى المستخدمين.</p>
+          <p className="text-sm leading-relaxed text-fg-muted">يرسل التنبيهات والرسائل للمستخدمين.</p>
           <p className="border-t border-border-subtle pt-3 text-xs leading-relaxed text-fg-subtle">
-            يتطلب بيانات خادم SMTP. لا تُرسل رسائل حقيقية حتى تُضبط.
+            يبي بيانات خادم SMTP، وما بتنرسل رسائل حقيقية لين تضبطه.
           </p>
         </Card>
       </div>

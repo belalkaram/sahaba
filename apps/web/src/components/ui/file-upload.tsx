@@ -38,7 +38,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   const validateAndSelect = (file: File) => {
     setInternalError(null);
     if (maxSizeMB && file.size > maxSizeMB * 1024 * 1024) {
-      setInternalError(`حجم الملف يتجاوز الحد الأقصى المسموح (${maxSizeMB} ميجابايت)`);
+      setInternalError(`الملف أكبر من المسموح (${maxSizeMB} ميجابايت)`);
       return;
     }
     onFileSelect(file);
@@ -94,7 +94,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
               disabled={disabled}
               className="text-xs text-danger hover:underline p-1"
             >
-              إلغاء الملف
+              شيل الملف
             </button>
           )}
         </div>
@@ -123,7 +123,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           />
           <div className="mb-2 text-3xl"><Folder size={32} strokeWidth={1.75} aria-hidden /></div>
           <p className="text-xs font-semibold text-fg">
-            اضغط لاختيار ملف أو اسحبه إلى هنا
+            اضغط واختار ملف أو اسحبه هنا
           </p>
           <p className="text-xs text-fg-muted mt-1">
             {helperText || `الحد الأقصى ${maxSizeMB} ميجابايت`}

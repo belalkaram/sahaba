@@ -15,6 +15,7 @@ use App\Tenancy\TenantDatabaseManager;
 use App\Tenancy\TenantProvisioningService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -100,9 +101,15 @@ class TenantController extends Controller
 
             return ApiResponse::success(['tenant' => $tenant], Response::HTTP_CREATED);
         } catch (Throwable $e) {
+            Log::error('Tenant provisioning failed', [
+                'slug' => $validated['slug'] ?? null,
+                'exception' => $e::class,
+                'message' => $e->getMessage(),
+            ]);
+
             return ApiResponse::error(
                 'TENANT_PROVISIONING_FAILED',
-                'Failed to provision tenant: '.$e->getMessage(),
+                'Failed to provision tenant.',
                 Response::HTTP_INTERNAL_SERVER_ERROR
             );
         }

@@ -25,18 +25,18 @@ const STATUS_OPTIONS = [
 ];
 const NEEDS_OPTIONS = [
   { value: 'pending_grading', label: 'بانتظار التصحيح' },
-  { value: 'open_now', label: 'موعده لم ينتهِ' },
-  { value: 'past_due_missing', label: 'انتهى الموعد وفيه طلاب لم يسلّموا' },
-  { value: 'no_submissions', label: 'منشور ولم يسلّمه أحد' },
+  { value: 'open_now', label: 'موعده ما خلص' },
+  { value: 'past_due_missing', label: 'خلص الموعد وفيه طلاب ما سلّموا' },
+  { value: 'no_submissions', label: 'منشور ومحد سلّمه' },
   { value: 'late', label: 'فيه تسليمات متأخرة' },
   { value: 'grades_unpublished', label: 'درجات غير منشورة' },
 ];
 const SORT_OPTIONS = [
-  { value: '', label: 'الأحدث أولًا' },
-  { value: 'due_soon', label: 'الأقرب موعدًا' },
-  { value: 'oldest', label: 'الأقدم أولًا' },
-  { value: 'pending', label: 'الأكثر انتظارًا للتصحيح' },
-  { value: 'participation', label: 'الأكثر تسليمًا' },
+  { value: '', label: 'الأجدد أول' },
+  { value: 'due_soon', label: 'الأقرب موعد' },
+  { value: 'oldest', label: 'الأقدم أول' },
+  { value: 'pending', label: 'الأكثر انتظار للتصحيح' },
+  { value: 'participation', label: 'الأكثر تسليم' },
   { value: 'title', label: 'حسب العنوان' },
 ];
 
@@ -67,10 +67,10 @@ export default function TeacherAssignmentsPage() {
     try {
       setIsPublishing(true);
       await assessmentApi.bulkPublishGrades({ assignment_ids: [publishing.id] });
-      setMessage({ type: 'success', text: `تم نشر درجات «${publishing.title}» للطلاب.` });
+      setMessage({ type: 'success', text: `انتشرت درجات «${publishing.title}» للطلاب.` });
       list.retry();
     } catch (err) {
-      setMessage({ type: 'error', text: describeCreateError(err, 'تعذّر نشر الدرجات.') });
+      setMessage({ type: 'error', text: describeCreateError(err, 'ما قدرنا ننشر الدرجات.') });
     } finally {
       setIsPublishing(false);
       setPublishing(null);
@@ -81,14 +81,14 @@ export default function TeacherAssignmentsPage() {
     <div className="space-y-5 text-start">
       <PageHeader
         title="الواجبات"
-        subtitle="تابع من هنا كل واجب: من سلّم، ومن تأخر، ومن لم يسلّم، وما ينتظر التصحيح."
+        subtitle="من هنا تتابع كل واجب: مين سلّم، ومين تأخر، ومين ما سلّم، ووش ينتظر التصحيح."
         actions={
           canCreate ? (
             <Button onClick={() => setIsCreating((v) => !v)}>
               {isCreating ? 'إلغاء' : (
                 <span className="inline-flex items-center gap-2">
                   <PlusIcon size={14} />
-                  إنشاء واجب جديد
+                  سوّ واجب جديد
                 </span>
               )}
             </Button>
@@ -105,7 +105,7 @@ export default function TeacherAssignmentsPage() {
       )}
 
       {isCreating && !list.loading && courses.length === 0 && (
-        <DataState state="empty" message="لا يوجد لديك مقرر بعد، والواجب لازم يتبع مقررًا. أنشئ مقررًا أولًا من صفحة المقررات." />
+        <DataState state="empty" message="للحين ما عندك مقرر، والواجب لازم يكون تابع لمقرر. سوّ مقرر أول من صفحة المقررات." />
       )}
       {isCreating && courses.length > 0 && (
         <CreateAssignmentForm
@@ -113,7 +113,7 @@ export default function TeacherAssignmentsPage() {
           onCancel={() => setIsCreating(false)}
           onCreated={() => {
             setIsCreating(false);
-            setMessage({ type: 'success', text: 'تم إنشاء ونشر الواجب بنجاح.' });
+            setMessage({ type: 'success', text: 'سوّينا الواجب وانتشر.' });
             list.retry();
           }}
         />
@@ -122,7 +122,7 @@ export default function TeacherAssignmentsPage() {
       <section aria-label="ملخص الواجبات" className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
         <KpiFilterButton label="كل الواجبات" value={summary?.total ?? null} />
         <KpiFilterButton label="منشورة" value={summary?.published ?? null} tone="success" active={filters.status === 'published'} onClick={() => toggleStatus('published')} />
-        <KpiFilterButton label="انتهى موعدها وفيها نقص" value={summary?.past_due_missing ?? null} tone={summary?.past_due_missing ? 'danger' : 'neutral'} active={filters.needs === 'past_due_missing'} onClick={() => toggleNeeds('past_due_missing')} />
+        <KpiFilterButton label="خلص موعدها وفيها نقص" value={summary?.past_due_missing ?? null} tone={summary?.past_due_missing ? 'danger' : 'neutral'} active={filters.needs === 'past_due_missing'} onClick={() => toggleNeeds('past_due_missing')} />
         <KpiFilterButton label="تسليمات متأخرة" value={summary?.late ?? null} tone={summary?.late ? 'warning' : 'neutral'} active={filters.needs === 'late'} onClick={() => toggleNeeds('late')} />
         <KpiFilterButton label="بانتظار التصحيح" value={summary?.pending_grading ?? null} tone={summary?.pending_grading ? 'warning' : 'neutral'} active={filters.needs === 'pending_grading'} onClick={() => toggleNeeds('pending_grading')} />
         <KpiFilterButton label="متوسط الدرجات" value={summary?.average_percent != null ? `${formatNumber(summary.average_percent, 1)}٪` : '—'} />
@@ -136,7 +136,7 @@ export default function TeacherAssignmentsPage() {
         needsOptions={NEEDS_OPTIONS}
         sortOptions={SORT_OPTIONS}
         dateHint="آخر موعد أو تاريخ الإنشاء"
-        searchPlaceholder="ابحث باسم الواجب أو المقرر..."
+        searchPlaceholder="دوّر باسم الواجب أو المقرر..."
       />
 
       {list.error === 'forbidden' ? (
@@ -146,7 +146,7 @@ export default function TeacherAssignmentsPage() {
       ) : list.loading ? (
         <DataState state="loading" />
       ) : list.items.length === 0 ? (
-        <DataState state="empty" message={Object.values(filters).some(Boolean) ? 'لا توجد واجبات تطابق هذه الفلاتر.' : 'لم يتم إنشاء أي واجب بعد.'} />
+        <DataState state="empty" message={Object.values(filters).some(Boolean) ? 'ما فيه واجبات تطابق الفلاتر.' : 'للحين ما سوّيت أي واجب.'} />
       ) : (
         <div className="space-y-4">
           <p className="text-xs text-fg-muted">{formatNumber(list.total)} واجب</p>
@@ -156,7 +156,7 @@ export default function TeacherAssignmentsPage() {
           {list.hasMore && (
             <div className="flex justify-center">
               <Button variant="secondary" onClick={list.loadMore} disabled={list.loadingMore}>
-                {list.loadingMore ? 'جارٍ التحميل...' : 'عرض المزيد'}
+                {list.loadingMore ? 'لحظات...' : 'شوف أكثر'}
               </Button>
             </div>
           )}
@@ -169,8 +169,8 @@ export default function TeacherAssignmentsPage() {
         isOpen={publishing !== null}
         onClose={() => setPublishing(null)}
         onConfirm={publishGrades}
-        title="نشر الدرجات للطلاب"
-        description={`ستظهر درجات «${publishing?.title ?? ''}» للطلاب ويصلهم إشعار بذلك.`}
+        title="انشر الدرجات للطلاب"
+        description={`بتطلع درجات «${publishing?.title ?? ''}» للطلاب ويوصلهم تنبيه.`}
         confirmText="نشر الدرجات"
         isDestructive={false}
         isLoading={isPublishing}

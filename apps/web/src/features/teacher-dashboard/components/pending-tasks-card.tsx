@@ -24,7 +24,7 @@ export const PendingTasksCard: React.FC<PendingTasksCardProps> = ({ tasks }) => 
       <div className="flex items-center justify-between pb-3 border-b border-border">
         <div className="flex items-center gap-2">
           <AlertCircleIcon size={18} className="text-warning" />
-          <h3 className="text-sm font-bold text-fg">مهام تتطلب تدخلك</h3>
+          <h3 className="text-sm font-bold text-fg">أشياء تنتظرك</h3>
         </div>
       </div>
 
@@ -38,7 +38,7 @@ export const PendingTasksCard: React.FC<PendingTasksCardProps> = ({ tasks }) => 
             <div className="min-w-0">
               <p className="text-xs font-bold text-fg truncate">{task.title}</p>
               <p className="text-xs text-fg-muted mt-0.5">
-                {task.count > 0 ? `${task.count} عنصر قيد الانتظار` : 'محدثة بالكامل'}
+                {task.count > 0 ? `${task.count} تنتظر` : 'كل شي مخلّص'}
               </p>
             </div>
             <span
