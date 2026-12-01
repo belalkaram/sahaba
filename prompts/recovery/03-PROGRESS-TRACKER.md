@@ -181,7 +181,7 @@
 | AUD | AUD-7 | Self-registration: one open request per person per academy; refuse a mobile/email that already has an account | REG-01..02 | IMPLEMENTED | reg_01..02 pass |
 | AUD | AUD-8 | Materials: PDF/Office only, 100MB, audit log; nginx 110M for that route | owner decision | IMPLEMENTED | mat_01..02 pass; server PHP-FPM limits not applied (RUNBOOK §11) |
 | AUD | AUD-12 | Per-course attendance analytics queried a missing `classes.course_id` (500 on Postgres) | code finding | IMPLEMENTED | `AnalyticsCalculationService` returns null per course until REV-10; test ana_01; Postgres 63/63 on affected tests |
-| AUD | AUD-9 | Teacher assigns their own assistants to classes/courses | owner decision | TODO | today only `staff.manage` (admin) can assign |
+| AUD | AUD-9 | Teacher assigns their own assistants to classes/courses | owner decision | VERIFIED | `GET/POST/DELETE /{classes,courses}/{id}/assistants` (`AssistantAssignmentService`, scope via `classes.update`/`courses.update`, assistants only, audited); panel on teacher class page + course settings tab; `TeacherAssistantAssignmentTest` 9/9 on Postgres; UI not browser-tested; report §9 |
 | AUD | AUD-10 | Teacher-defined instalments | owner decision | TODO | not started |
 | AUD | AUD-11 | DB unique constraints on tenant user phone/email | code finding | TODO | needs a duplicate check on production data first |
 

@@ -28,6 +28,7 @@ import { IconExternal } from '../../../../components/icons/directional';
 import { formatDateTime, formatNumber, formatPercent } from '../../../../lib/format';
 import { partial } from '../../../../lib/partial-failure';
 import { ApiError } from '../../../../lib/api-client';
+import { AssistantsPanel } from '../../../../features/assistants/assistants-panel';
 
 /** Lesson materials: PDF and Microsoft Office files up to 100MB (owner decision 2026-12-01; the API enforces it too). */
 const MATERIAL_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
@@ -641,7 +642,10 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
 
       {/* TAB 3: SETTINGS */}
       {activeTab === 'settings' && (
-        <Card className="p-6 rounded-xl max-w-2xl mx-auto space-y-6">
+        <div className="max-w-2xl mx-auto space-y-6">
+        {/* Assistants (AUD-9) */}
+        <AssistantsPanel target="courses" resourceId={id} />
+        <Card className="p-6 rounded-xl space-y-6">
           <form onSubmit={handleSaveSettings} className="space-y-4 text-xs">
             <h2 className="text-sm font-bold text-fg border-b border-border pb-3 flex items-center gap-2">
               <SettingsIcon size={16} className="text-primary" />
@@ -795,6 +799,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             </div>
           </form>
         </Card>
+        </div>
       )}
 
       {/* Modal: Add Module */}

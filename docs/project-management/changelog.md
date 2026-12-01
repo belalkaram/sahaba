@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Added] - 2026-12-02 — Teachers assign their own assistants to their classes and courses (AUD-9)
+
+- **API**: `GET/POST /classes/{id}/assistants`, `DELETE /classes/{id}/assistants/{staffId}` and the same under `/courses/{id}/…`. Route permission `classes.update` / `courses.update`, then `ScopeResolver::authorize()` on the class/course: a teacher (scope `own`) manages only their own; an admin (scope `tenant`) any. Only an active staff member of type `assistant` can be added (422 otherwise); re-adding is idempotent (200, no duplicate row, row lock on the class/course); every add/remove is audit-logged (`class|course.assistant_assigned|assistant_unassigned`). `GET` returns the assigned assistants and the active assistants still available. Admin `POST /staff/{id}/assignments` is unchanged.
+- **Web**: "المساعدين" panel (`src/features/assistants/`) on `/teacher/classes/[id]` and in the settings tab of `/teacher/courses/[id]`: add, remove with confirmation, explicit loading/error/empty states, hidden on 403.
+- Tests: `TeacherAssistantAssignmentTest` 9/9 on Postgres (`lms_aud9_test`, real catalog roles): own class ok, other teacher's class 403, non-assistant 422, assistant cannot self-assign, assigned assistant records + corrects attendance and the teacher sees it while an unassigned one gets 403, removal revokes access, courses, cross-tenant token 401. Full API suite 438/438 on Postgres (`belal` `4d7e951` + AUD-9). Web: `tsc` clean, ESLint 0 new warnings, design guard passed, unit 38/38. Not run: browser/E2E. Docs: `openapi.yaml`, audit report §9, tracker AUD-9.
+
 ## [Changed] - 2026-12-02 — PostgreSQL only: SQLite removed from code, tests, CI and local setup (PG-ONLY-1, ADR-011)
 
 - Local development runs on PostgreSQL 18 (Laragon machine): role `lms`, database `lms` for the app, `lms_test` for tests. The SQLite files (`database/database.sqlite`, `database/tenants/*.sqlite`) are deleted; data starts fresh from migrations + seeders.

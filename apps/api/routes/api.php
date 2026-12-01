@@ -44,6 +44,7 @@ use App\Http\Controllers\Api\Education\StudentController;
 use App\Http\Controllers\Api\Education\StudentUnifiedOverviewController;
 use App\Http\Controllers\Api\Education\VideoEventController;
 use App\Http\Controllers\Api\HealthCheckController;
+use App\Http\Controllers\Api\Identity\AssistantAssignmentController;
 use App\Http\Controllers\Api\Identity\ParentController;
 use App\Http\Controllers\Api\Identity\RegistrationRequestController;
 use App\Http\Controllers\Api\Identity\StaffController;
@@ -420,6 +421,18 @@ Route::middleware(['tenant'])->group(function () {
                 ->middleware('tenant.can:courses.view')
                 ->name('api.courses.progress');
 
+            // AUD-9: the course's teacher assigns their assistants (scope checked in the controller)
+            Route::get('/courses/{id}/assistants', [AssistantAssignmentController::class, 'indexForCourse'])
+                ->middleware('tenant.can:courses.update')
+                ->name('api.courses.assistants.index');
+            Route::post('/courses/{id}/assistants', [AssistantAssignmentController::class, 'storeForCourse'])
+                ->middleware('tenant.can:courses.update')
+                ->name('api.courses.assistants.store');
+            Route::delete('/courses/{id}/assistants/{staffId}', [AssistantAssignmentController::class, 'destroyForCourse'])
+                ->middleware('tenant.can:courses.update')
+                ->whereUuid('staffId')
+                ->name('api.courses.assistants.destroy');
+
             // Course Modules (R4-2)
             Route::get('/courses/{id}/modules', [CourseModuleController::class, 'index'])->name('api.modules.index');
             Route::post('/courses/{id}/modules', [CourseModuleController::class, 'store'])
@@ -533,6 +546,18 @@ Route::middleware(['tenant'])->group(function () {
             Route::delete('/classes/{id}/students/{studentId}', [ClassController::class, 'removeStudent'])
                 ->middleware('tenant.can:classes.manage_students')
                 ->name('api.classes.students.remove');
+
+            // AUD-9: the class's teacher assigns their assistants (scope checked in the controller)
+            Route::get('/classes/{id}/assistants', [AssistantAssignmentController::class, 'indexForClass'])
+                ->middleware('tenant.can:classes.update')
+                ->name('api.classes.assistants.index');
+            Route::post('/classes/{id}/assistants', [AssistantAssignmentController::class, 'storeForClass'])
+                ->middleware('tenant.can:classes.update')
+                ->name('api.classes.assistants.store');
+            Route::delete('/classes/{id}/assistants/{staffId}', [AssistantAssignmentController::class, 'destroyForClass'])
+                ->middleware('tenant.can:classes.update')
+                ->whereUuid('staffId')
+                ->name('api.classes.assistants.destroy');
 
             // Sessions
             Route::get('/sessions', [SessionController::class, 'indexAll'])->name('api.sessions.index_all');
