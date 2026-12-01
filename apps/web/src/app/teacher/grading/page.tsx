@@ -14,6 +14,7 @@ import { AlertCircleIcon, CheckCircleIcon, FileTextIcon, GraduationCapIcon } fro
 import { X } from 'lucide-react';
 import { formatDateTime, formatNumber, formatPercent } from '../../../lib/format';
 import { partial } from '../../../lib/partial-failure';
+import { Select } from '../../../components/ui/select';
 export default function TeacherGradingInboxPage() {
   return (
     <Suspense fallback={null}>
@@ -294,11 +295,10 @@ function GradingInbox() {
         {courses.length > 0 && (
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <span className="text-xs text-secondary font-bold shrink-0">المقرر:</span>
-            <select
+            <Select className="w-full sm:w-64"
               aria-label="تصفية حسب المقرر"
               value={selectedCourseId}
               onChange={(e) => setSelectedCourseId(e.target.value)}
-              className="px-3 py-1.5 rounded-md border border-border bg-surface text-fg text-xs font-medium focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer w-full sm:w-auto"
             >
               <option className="bg-surface text-fg py-1.5" value="all">جميع المقررات</option>
               {courses.map((c) => (
@@ -306,7 +306,7 @@ function GradingInbox() {
                   {c.title}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         )}
       </div>

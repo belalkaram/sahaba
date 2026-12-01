@@ -20,6 +20,7 @@ import { Check, KeyRound, X } from 'lucide-react';
 import { IconBack } from '../../../../components/icons/directional';
 import { formatDate } from '../../../../lib/format';
 import { partial } from '../../../../lib/partial-failure';
+import { DatePicker } from '../../../../components/ui/date-picker';
 export default function UserDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
 
@@ -574,11 +575,10 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
             <label className="text-fg font-medium mb-1 block">
               تاريخ انتهاء الصلاحية (اختياري)
             </label>
-            <Input
-              type="date"
+            <DatePicker
+             
               value={grantForm.expires_at}
-              onChange={(e) => setGrantForm({ ...grantForm, expires_at: e.target.value })}
-            />
+              onChange={(e) => setGrantForm({ ...grantForm, expires_at: e.target.value })} />
           </div>
 
           <div>

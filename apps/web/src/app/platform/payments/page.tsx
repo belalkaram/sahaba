@@ -278,7 +278,7 @@ export default function PlatformPaymentsPage() {
                 setTenantFilter(e.target.value);
                 setPage(1);
               }}
-              className="text-xs"
+              controlSize="sm"
             >
               <option value="all">جميع المشتركين والمؤسسات</option>
               {tenants.map((t) => (
@@ -297,7 +297,7 @@ export default function PlatformPaymentsPage() {
                 setStatusFilter(e.target.value as any);
                 setPage(1);
               }}
-              className="text-xs"
+              controlSize="sm"
             >
               <option value="all">جميع الحالات</option>
               <option value="pending">قيد التدقيق فقط</option>

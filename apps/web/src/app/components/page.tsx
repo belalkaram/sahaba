@@ -14,6 +14,7 @@ import { Avatar } from '../../components/ui/avatar';
 import { Card, CardHeader } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { Select } from '../../components/ui/select';
+import { DatePicker } from '../../components/ui/date-picker';
 import { KpiCard } from '../../components/ui/kpi-card';
 import { Tabs } from '../../components/ui/tabs';
 import { Modal } from '../../components/ui/modal';
@@ -60,6 +61,8 @@ export default function DesignSystemGallery() {
   const [tab, setTab] = useState('a');
   const [modal, setModal] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const [demoDate, setDemoDate] = useState('2012-03-14');
+  const [demoDateTime, setDemoDateTime] = useState('');
   if (process.env.NODE_ENV === 'production') notFound();
 
   return (
@@ -169,6 +172,13 @@ export default function DesignSystemGallery() {
               <Input label="رقم الجوال" type="tel" dir="ltr" placeholder="05xxxxxxxx" helperText="يقبل الأرقام العربية والإنجليزية." />
               <Input label="البريد" error="صيغة البريد غير صحيحة" defaultValue="name@" dir="ltr" />
               <Select label="الشعبة" options={[{ value: '1', label: 'الرياضيات أ' }, { value: '2', label: 'الفيزياء ب' }]} />
+              <Select
+                label="المدينة (فيها بحث)"
+                clearable
+                options={['الرياض', 'جدة', 'مكة', 'المدينة', 'الدمام', 'الخبر', 'أبها', 'تبوك', 'حائل', 'بريدة'].map((c) => ({ value: c, label: c }))}
+              />
+              <DatePicker label="تاريخ الميلاد" value={demoDate} onValueChange={setDemoDate} />
+              <DatePicker label="موعد الحصة" withTime value={demoDateTime} onValueChange={setDemoDateTime} />
             </div>
           </Card>
           <Card>

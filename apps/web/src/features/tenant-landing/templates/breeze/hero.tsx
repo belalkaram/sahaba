@@ -29,7 +29,7 @@ export function BreezeHero({ academy, stats, showStats }: HeroProps) {
 
           {showStats && (
             <dl className="flex flex-wrap justify-center gap-4">
-              {statItems(stats).map((s, i) => (
+              {statItems(stats, academy).map((s, i) => (
                 <div
                   key={s.label}
                   className={`flex min-w-32 flex-col rounded-3xl bg-surface/80 px-6 py-4 shadow-md backdrop-blur ${i % 2 ? 'sm:translate-y-3' : ''}`}

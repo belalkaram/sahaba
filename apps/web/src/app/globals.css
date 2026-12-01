@@ -435,3 +435,77 @@ html.motion-ready [data-hero-visual] {
     inset: 0;
   }
 }
+
+/* ------------------------------------------------------------------------- */
+/* Date picker (UI-DATE-1): DayPicker themed with the design tokens.          */
+/* ------------------------------------------------------------------------- */
+.date-picker-pop .rdp-root {
+  --rdp-accent-color: var(--primary);
+  --rdp-accent-background-color: var(--primary-subtle);
+  --rdp-day-height: 2.5rem;
+  --rdp-day-width: 2.5rem;
+  --rdp-day_button-height: 2.25rem;
+  --rdp-day_button-width: 2.25rem;
+  --rdp-day_button-border-radius: var(--radius-sm);
+  --rdp-selected-border: 0;
+  --rdp-today-color: var(--primary);
+  --rdp-nav-height: 2.5rem;
+  --rdp-nav_button-height: 2rem;
+  --rdp-nav_button-width: 2rem;
+  --rdp-weekday-opacity: 1;
+  --rdp-outside-opacity: 0.4;
+  color: var(--fg);
+  font-size: 0.875rem;
+}
+.date-picker-pop .rdp-weekday {
+  color: var(--fg-subtle);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.date-picker-pop .rdp-day_button {
+  transition: background-color 120ms, color 120ms;
+}
+.date-picker-pop .rdp-day:not(.rdp-disabled):not(.rdp-selected) .rdp-day_button:hover {
+  background: var(--surface-muted);
+}
+.date-picker-pop .rdp-today:not(.rdp-selected) .rdp-day_button {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.date-picker-pop .rdp-selected .rdp-day_button {
+  background: var(--primary);
+  color: var(--primary-fg);
+  font-weight: 700;
+}
+.date-picker-pop .rdp-chevron {
+  fill: var(--fg-muted);
+}
+.date-picker-pop .rdp-button_previous,
+.date-picker-pop .rdp-button_next {
+  border-radius: var(--radius-sm);
+}
+.date-picker-pop .rdp-button_previous:hover,
+.date-picker-pop .rdp-button_next:hover {
+  background: var(--surface-muted);
+}
+.date-picker-pop .rdp-dropdowns {
+  gap: 0.375rem;
+}
+.date-picker-pop .rdp-dropdown_root {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.625rem;
+  background: var(--surface);
+  font-weight: 600;
+}
+.date-picker-pop .rdp-dropdown_root:focus-within {
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+.date-picker-pop .rdp-dropdown {
+  background: var(--surface-raised);
+  color: var(--fg);
+}
+.date-picker-pop .rdp-selected {
+  font-size: inherit;
+}

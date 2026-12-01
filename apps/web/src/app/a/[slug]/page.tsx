@@ -10,6 +10,7 @@ import { buttonClasses } from '../../../components/ui/button-styles';
 import { IconNext } from '../../../components/icons/directional';
 import { getTemplateEntry } from '../../../features/tenant-landing/registry';
 import { AboutSection, ContactSection, FaqSection } from '../../../features/tenant-landing/sections/content-sections';
+import { tenantWording } from '../../../lib/tenant-wording';
 
 /**
  * An academy's public home: who they are, what they offer, and how to join (Quality Gate §11).
@@ -18,6 +19,7 @@ import { AboutSection, ContactSection, FaqSection } from '../../../features/tena
  */
 export default function AcademyHomePage() {
   const academy = useAcademy();
+  const w = tenantWording(academy);
   const courses = usePublicData(() => publicAcademyApi.courses(academy.slug), [academy.slug]);
   const teachers = usePublicData(() => publicAcademyApi.teachers(academy.slug), [academy.slug]);
 
@@ -64,10 +66,10 @@ export default function AcademyHomePage() {
           <section>
             <SectionTitle
               title="المقررات"
-              subtitle="المقررات المنشورة للعرض العام."
+              subtitle={w.isTeacher ? 'كل المقررات اللي نشرها المعلم للزوار.' : `المقررات اللي ${w.g('نشرتها', 'نشرها')} ${w.the} للزوار.`}
               action={
                 <Link href={`/a/${academy.slug}/courses`} className="text-sm font-semibold text-primary hover:underline">
-                  عرض الكل
+                  شوف الكل
                 </Link>
               }
             />
@@ -75,16 +77,16 @@ export default function AcademyHomePage() {
           </section>,
         )}
 
-      {show.teachers &&
+      {show.teachers && !w.isTeacher &&
         band(
           'teachers',
           <section>
             <SectionTitle
-              title="المدرسون"
-              subtitle="المعلمون الذين فعّلوا ملفهم العام في هذه الأكاديمية."
+              title="المعلمين"
+              subtitle={`معلمين ${w.the} اللي فعّلوا ملفهم العام.`}
               action={
                 <Link href={`/a/${academy.slug}/teachers`} className="text-sm font-semibold text-primary hover:underline">
-                  عرض الكل
+                  شوف الكل
                 </Link>
               }
             />
@@ -99,21 +101,21 @@ export default function AcademyHomePage() {
       {band(
         'cta',
         <section className="tl-panel rounded-2xl border border-border bg-surface p-6 text-center shadow-sm sm:p-10">
-          <h2 className="font-display text-2xl text-fg">تبحث عن مقعد في {academy.name}؟</h2>
+          <h2 className="font-display text-2xl text-fg">{w.isTeacher ? `تبي تدرس مع ${academy.name}؟` : `تبي مقعد في ${academy.name}؟`}</h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-fg-muted">
             {academy.accepts_registrations
-              ? 'أرسل طلب تسجيلك وستتواصل معك الأكاديمية لإكمال الإجراءات.'
-              : 'هذه الأكاديمية لا تستقبل طلبات تسجيل عبر المنصة حالياً. تواصل معها مباشرة للانضمام.'}
+              ? `أرسل طلب تسجيلك، و${w.the} ${w.g('بتتواصل', 'بيتواصل')} معك عشان تكمّلون الإجراءات.`
+              : `${w.this} ما ${w.g('تستقبل', 'يستقبل')} طلبات تسجيل عن طريق المنصة حالياً. تواصل ${w.g('معها', 'معه')} مباشرة.`}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {academy.accepts_registrations && (
               <Link href={`/register?academy=${encodeURIComponent(academy.slug)}`} className={buttonClasses('primary', 'lg', 'tl-btn')}>
-                أرسل طلب تسجيل
+                أرسل طلب التسجيل
                 <IconNext size={18} />
               </Link>
             )}
             <Link href="/academies" className={buttonClasses('secondary', 'lg', 'tl-btn')}>
-              تصفّح أكاديميات أخرى
+              شوف أكاديميات ومعلمين غيرهم
             </Link>
           </div>
         </section>,

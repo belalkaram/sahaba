@@ -7,6 +7,7 @@ import { ApiError } from '../../lib/api-client';
 import type { CourseOption } from '../../lib/assessment-overview-api';
 import { Card } from '../../components/ui/card';
 
+import { Select } from '../../components/ui/select';
 const FIELD = 'w-full bg-surface border border-border rounded-md px-3 py-2 text-xs text-fg focus:outline-none focus:ring-1 focus:ring-primary';
 const LABEL = 'block text-xs font-semibold text-fg-muted mb-1';
 
@@ -62,13 +63,13 @@ export function CreateExamForm({ courses, defaultCourseId, onCancel }: CreateExa
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className={LABEL}>المقرر الدراسي</label>
-            <select aria-label="مقرر الاختبار" value={courseId} onChange={(e) => setCourseId(e.target.value)} className={`${FIELD} cursor-pointer font-medium`}>
+            <Select aria-label="مقرر الاختبار" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
               {courses.map((c) => (
                 <option className="bg-surface text-fg py-1.5" key={c.id} value={c.id}>
                   {c.title} ({c.code})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label className={LABEL}>عنوان الاختبار</label>

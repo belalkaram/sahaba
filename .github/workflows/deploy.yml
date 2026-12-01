@@ -95,23 +95,30 @@ jobs:
           SCRIPT_AFTER: |
             chown -R www:www /www/wwwroot/sahabaplatform.com 2>/dev/null || true
             chmod -R 755 /www/wwwroot/sahabaplatform.com 2>/dev/null || true
-            # The running Next.js server must be restarted after every sync: it keeps the old
-            # build in memory, and rsync --delete removed that build's chunks, so the live HTML
-            # pointed at missing files (500 on /_next/static/*, page without CSS). Never skip silently.
-            set -e
-            export PATH="$PATH:/usr/local/bin:/usr/bin:$HOME/.npm-global/bin"
-            for d in /www/server/nodejs/*/bin /root/.nvm/versions/node/*/bin; do [ -d "$d" ] && export PATH="$PATH:$d"; done
-            if ! command -v pm2 >/dev/null 2>&1; then
-              echo "::error::pm2 not found on the server; the web app was NOT restarted"
-              exit 1
-            fi
-            cd /www/wwwroot/sahabaplatform.com
-            if pm2 describe sahaba-web >/dev/null 2>&1; then
-              pm2 restart sahaba-web --update-env
-            else
-              PORT=3000 pm2 start npm --name sahaba-web -- start
-            fi
-            pm2 save || true
+
+      - name: Restart web app
+        # Its own step with plain ssh: the deploy action above can report success even when its
+        # after-script never ran, which left the old build running (incident 2026-12-01).
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_USER: ${{ secrets.SSH_USER || 'root' }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 \
+            "$SSH_USER@109.123.241.192" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          export PATH="$PATH:/usr/local/bin:/usr/bin:$HOME/.npm-global/bin"
+          for d in /www/server/nodejs/*/bin /root/.nvm/versions/node/*/bin; do if [ -d "$d" ]; then export PATH="$PATH:$d"; fi; done
+          command -v pm2 >/dev/null || { echo "pm2 not found; web app NOT restarted"; exit 1; }
+          cd /www/wwwroot/sahabaplatform.com
+          if pm2 describe sahaba-web >/dev/null 2>&1; then
+            pm2 restart sahaba-web --update-env
+          else
+            PORT=3000 pm2 start npm --name sahaba-web -- start
+          fi
+          pm2 save
+          REMOTE
 
       - name: Verify the live site serves this build
         # Fails the deploy (red) if the server still runs an old build: the new build id's

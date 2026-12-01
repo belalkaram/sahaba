@@ -30,7 +30,7 @@ export function OasisHero({ academy, stats, showStats }: HeroProps) {
 
           {showStats && (
             <dl className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 border-y border-white/20 py-4">
-              {statItems(stats).map((s) => (
+              {statItems(stats, academy).map((s) => (
                 <div key={s.label} className="text-center">
                   <dt className="text-xs text-white/70">{s.label}</dt>
                   <dd className="mt-1 font-display text-2xl tabular">{statValue(s.value)}</dd>

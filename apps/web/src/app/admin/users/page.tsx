@@ -11,6 +11,7 @@ import type { ApiMeta } from '../../../lib/api-client';
 
 import { Check, Import, KeyRound, MessageSquare, Plus, Unlink, UserPlus, Users, X, AlertTriangle } from 'lucide-react';
 
+import { Select } from '../../../components/ui/select';
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<UserSummary[]>([]);
   const [meta, setMeta] = useState<ApiMeta | null>(null);
@@ -377,19 +378,18 @@ export default function AdminUsersPage() {
           {/* Search & Status Filters */}
           {personaTab !== 'unlinked' && (
             <div className="flex items-center gap-3">
-              <select
+              <Select
                 aria-label="تصفية حسب الحالة"
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
               >
                 <option className="bg-surface text-fg py-1.5" value="all">كل الحالات</option>
                 <option className="bg-surface text-fg py-1.5" value="active">نشط فقط</option>
                 <option className="bg-surface text-fg py-1.5" value="suspended">موقوف مؤقتاً</option>
-              </select>
+              </Select>
 
               <div className="w-56">
                 <input
@@ -741,12 +741,11 @@ export default function AdminUsersPage() {
                 <label className="block text-xs font-semibold text-secondary mb-1">
                   اختر الطالب المراد ربطه *
                 </label>
-                <select
+                <Select className="w-full"
                   aria-label="اختر الطالب"
                   required
                   value={selectedStudentId}
                   onChange={(e) => setSelectedStudentId(e.target.value)}
-                  className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary"
                 >
                   <option value="">-- اختر طالباً من القائمة --</option>
                   {allStudents.map((st) => (
@@ -754,23 +753,22 @@ export default function AdminUsersPage() {
                       {st.name} ({st.student_code})
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-secondary mb-1">
                   صلة القرابة
                 </label>
-                <select
+                <Select className="w-full"
                   aria-label="صلة القرابة"
                   value={linkRelationType}
                   onChange={(e) => setLinkRelationType(e.target.value)}
-                  className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary"
                 >
                   <option value="father">أب (Father)</option>
                   <option value="mother">أم (Mother)</option>
                   <option value="guardian">ولي أمر / وصي (Guardian)</option>
-                </select>
+                </Select>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
@@ -855,12 +853,11 @@ export default function AdminUsersPage() {
                   <label className="block text-xs font-semibold text-secondary mb-1">
                     اختر ولي الأمر من القائمة *
                   </label>
-                  <select
+                  <Select className="w-full"
                     aria-label="اختر ولي الأمر"
                     required
                     value={selectedParentId}
                     onChange={(e) => setSelectedParentId(e.target.value)}
-                    className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary"
                   >
                     <option value="">-- اختر ولي أمر مسجل --</option>
                     {parentsList.map((p) => (
@@ -868,7 +865,7 @@ export default function AdminUsersPage() {
                         {p.user.name} ({p.user.phone || 'بدون هاتف'})
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -908,16 +905,15 @@ export default function AdminUsersPage() {
                 <label className="block text-xs font-semibold text-secondary mb-1">
                   صلة القرابة
                 </label>
-                <select
+                <Select className="w-full"
                   aria-label="صلة القرابة"
                   value={newRelationType}
                   onChange={(e) => setNewRelationType(e.target.value)}
-                  className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary"
                 >
                   <option value="father">أب (Father)</option>
                   <option value="mother">أم (Mother)</option>
                   <option value="guardian">ولي أمر / وصي (Guardian)</option>
-                </select>
+                </Select>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">

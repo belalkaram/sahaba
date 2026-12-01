@@ -20,12 +20,12 @@ export default function AcademyCoursePage({ params }: { params: Promise<{ id: st
   const state = usePublicData(() => publicAcademyApi.course(academy.slug, id), [academy.slug, id]);
 
   if (state.status === 'loading') return <div className="mx-auto h-96 max-w-4xl animate-pulse px-4 py-12" aria-busy="true" />;
-  if (state.status === 'error') return <div className="py-16"><ErrorState title="تعذّر تحميل المقرر" description="تحقق من الاتصال ثم أعد المحاولة." onRetry={state.retry} /></div>;
+  if (state.status === 'error') return <div className="py-16"><ErrorState title="ما قدرنا نحمّل المقرر" description="تأكد من الاتصال وجرّب مرة ثانية." onRetry={state.retry} /></div>;
   if (state.status === 'not_found') {
     return (
       <div className="mx-auto max-w-md space-y-4 px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold text-fg">المقرر غير متاح</h1>
-        <p className="text-fg-muted">قد يكون المقرر غير منشور أو غير معروض للزوار.</p>
+        <h1 className="text-2xl font-bold text-fg">المقرر مو متاح</h1>
+        <p className="text-fg-muted">يمكن المقرر ما انتشر للحين أو مو معروض للزوار.</p>
         <Link href={`/a/${academy.slug}/courses`} className={buttonClasses('primary', 'md')}>
           كل المقررات
         </Link>
@@ -62,12 +62,12 @@ export default function AcademyCoursePage({ params }: { params: Promise<{ id: st
             </div>
             {c.teacher && (
               <Link href={`/a/${academy.slug}/teachers/${c.teacher.id}`} className="block text-sm">
-                <span className="text-fg-subtle">المدرّس: </span>
+                <span className="text-fg-subtle">المعلم: </span>
                 <span className="font-semibold text-primary hover:underline">{c.teacher.name}</span>
               </Link>
             )}
             <Link href={`/login?tenant=${encodeURIComponent(academy.slug)}`} className={buttonClasses('primary', 'lg', 'w-full')}>
-              سجّل الدخول للالتحاق
+              سجّل دخولك وانضم
             </Link>
           </div>
 

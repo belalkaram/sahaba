@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Fixed] - 2026-12-01 — Web restart is its own deploy step (DEPLOY-2)
+
+- The ssh-deploy action can report success when its after-script did not run (the 2026-12-01 deploy kept the old build running until the verify step caught it). `deploy-web` now restarts `sahaba-web` in a separate **Restart web app** step over plain `ssh` (`set -euo pipefail`, pm2 searched in the known paths), so a failed restart fails the deploy before the verify step.
+- Runbook updated. Not run yet: takes effect on the next merge to main.
+
 ## [Changed] - 2026-12-01 — Login: back to home link
 
 - /login top bar has "العودة إلى الرئيسية" (back arrow, links to /) beside the theme toggle. Checked in the browser.
@@ -12,6 +17,24 @@ All notable changes to this project will be documented in this file.
 - Dialogs, drawers and the mobile sheet lock that container instead of `body`.
 - Public pages (landing etc.) keep the normal page scroll.
 - Checked: tsc. Not checked in the browser.
+
+## [Changed] - 2026-12-01 — One dropdown and one date picker everywhere; teacher vs organization wording (UI-SELECT-1, UI-DATE-1, COPY-SA-2)
+
+- New libraries (ADR-010): `react-select` behind `components/ui/select.tsx`, and `@daypicker/react` + `date-fns` + `@floating-ui/react` behind the new `components/ui/date-picker.tsx`.
+- `Select`:
+  - Search turns on for lists over 7 options; there's an optional clear button and a `controlSize="sm"`.
+  - The menu opens in a portal above modals.
+  - `name`/`required` still validate.
+  - A disabled empty `<option>` becomes the placeholder.
+- `DatePicker`:
+  - Arabic calendar (ar-SA, Arabic digits) with month and year menus, and today / clear / done actions.
+  - `withTime` adds hour and minute pickers, and the Hijri equivalent is shown.
+  - Values keep the native formats, so no API changed.
+- Replaced every raw `<select>` (46 in 22 files) and every `date` / `datetime-local` input (11 in 8 files). The existing `Select` callers keep their API.
+- Teacher vs organization wording (`lib/tenant-wording.ts`):
+  - An academy is never called «معلم», and an independent teacher is never called «أكاديمية». Gender agreement follows the kind (أكاديمية/مدرسة vs مركز/معهد/معلم).
+  - Applied to the landing academy cards (no teacher count for an independent teacher, person icon) and to the academy public pages: hero join button and note, stats, nav «عن المعلم» / «المعلمين», teachers section, closing call-to-action, empty states.
+- e2e: the reports flow now opens the combobox instead of `selectOption()`.
 
 ## [Changed] - 2026-12-01 — Public site copy rewritten in Saudi dialect (COPY-SA-1)
 

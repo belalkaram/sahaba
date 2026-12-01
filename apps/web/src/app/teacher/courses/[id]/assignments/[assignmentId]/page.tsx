@@ -14,6 +14,7 @@ import { QuestionImage } from '../../../../../../components/assessment/question-
 import { QuestionMediaFields, EMPTY_MEDIA_CHANGES, applyMediaChanges, hasMediaChanges, type MediaChanges } from '../../../../../../features/assessment/question-media-fields';
 import { ModelAnswerReleasePanel } from '../../../../../../features/assessment/model-answer-release-panel';
 
+import { Select } from '../../../../../../components/ui/select';
 type QType = CreateQuestionPayload['question_type'];
 
 const TYPE_LABELS: Record<QType, string> = {
@@ -205,13 +206,13 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block font-bold text-secondary">نوع السؤال</label>
-                  <select aria-label="نوع السؤال" value={type} onChange={(e) => setType(e.target.value as QType)} className="w-full rounded-md border border-border bg-surface px-3 py-2">
+                  <Select className="w-full" aria-label="نوع السؤال" value={type} onChange={(e) => setType(e.target.value as QType)}>
                     {Object.entries(TYPE_LABELS).map(([v, l]) => (
                       <option key={v} value={v}>
                         {l}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="mb-1 block font-bold text-secondary">الدرجة</label>
@@ -239,24 +240,24 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
               {type === 'multiple_choice' && (
                 <div>
                   <label className="mb-1 block font-bold text-secondary">الإجابة الصحيحة</label>
-                  <select aria-label="الإجابة الصحيحة" value={correct} onChange={(e) => setCorrect(e.target.value)} className="w-full rounded-md border border-border bg-surface px-3 py-2">
+                  <Select className="w-full" aria-label="الإجابة الصحيحة" value={correct} onChange={(e) => setCorrect(e.target.value)}>
                     <option value="">— اختر —</option>
                     {options.filter((o) => o.trim()).map((o) => (
                       <option key={o} value={o}>
                         {o}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               )}
               {type === 'true_false' && (
                 <div>
                   <label className="mb-1 block font-bold text-secondary">الإجابة الصحيحة</label>
-                  <select aria-label="الإجابة الصحيحة" value={correct} onChange={(e) => setCorrect(e.target.value)} className="w-full rounded-md border border-border bg-surface px-3 py-2">
+                  <Select className="w-full" aria-label="الإجابة الصحيحة" value={correct} onChange={(e) => setCorrect(e.target.value)}>
                     <option value="">— اختر —</option>
                     <option value="true">صح</option>
                     <option value="false">خطأ</option>
-                  </select>
+                  </Select>
                 </div>
               )}
               {type === 'short_answer' && (

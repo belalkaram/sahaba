@@ -9,6 +9,7 @@ import { buttonClasses } from '../../components/ui/button-styles';
 import { Badge } from '../../components/ui/badge';
 import { formatNumber } from '../../lib/format';
 
+import { Select } from '../../components/ui/select';
 /**
  * Teacher: decide who may see the model answers. A student appears here once they finished the work; the
  * model answer only opens for them after grades are published AND the teacher released it (for the student,
@@ -97,14 +98,14 @@ export function ModelAnswerReleasePanel({ courseId, kind, itemId }: { courseId: 
         </button>
         {classes.length > 0 && (
           <span className="flex items-center gap-2">
-            <select aria-label="اختيار فصل" value={classId} onChange={(e) => setClassId(e.target.value)} className="h-8 rounded-sm border border-border bg-surface px-2">
+            <Select controlSize="sm" aria-label="اختيار فصل" value={classId} onChange={(e) => setClassId(e.target.value)}>
               <option value="">اختر فصلًا / مجموعة…</option>
               {classes.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
-            </select>
+            </Select>
             <button type="button" disabled={busy || !classId} onClick={() => void run('release', { scope: 'class', class_id: classId }, 'أُتيح الحل النموذجي لطلبة الفصل.')} className={buttonClasses('secondary', 'sm')}>
               إتاحة للفصل
             </button>

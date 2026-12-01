@@ -21,6 +21,7 @@ import { cn } from '../../lib/cn';
 import { AudienceCount, AudiencePicker } from './audience-picker';
 import { DISPLAY_COPY, FREQUENCY_COPY, TONE_COPY } from './labels';
 
+import { DatePicker } from '../../components/ui/date-picker';
 const DISPLAY_ICON: Record<AnnouncementDisplay, React.ElementType> = { bell: Bell, banner: PanelTop, modal: SquareStack };
 const TONE_ICON: Record<AnnouncementTone, React.ElementType> = { info: Info, success: CircleCheck, warning: TriangleAlert, danger: CircleAlert };
 const TONE_BOX: Record<AnnouncementTone, string> = {
@@ -175,8 +176,8 @@ export function ComposeAnnouncement({ options, onCreated, onCancel }: { options:
             <Switch checked={form.schedule} onChange={(v) => set('schedule', v)} label={form.display === 'bell' ? 'تحديد تاريخ انتهاء' : 'جدولة البداية و/أو النهاية'} />
             {form.schedule && (
               <div className="grid gap-3 sm:grid-cols-2">
-                {form.display !== 'bell' && <Input label="يبدأ في (اختياري)" type="datetime-local" value={form.starts_at} onChange={(e) => set('starts_at', e.target.value)} dir="ltr" />}
-                <Input label="ينتهي في (اختياري)" type="datetime-local" value={form.ends_at} onChange={(e) => set('ends_at', e.target.value)} error={errors.ends_at} dir="ltr" />
+                {form.display !== 'bell' && <DatePicker withTime label="يبدأ في (اختياري)" value={form.starts_at} onChange={(e) => set('starts_at', e.target.value)} />}
+                <DatePicker withTime label="ينتهي في (اختياري)" value={form.ends_at} onChange={(e) => set('ends_at', e.target.value)} error={errors.ends_at} />
               </div>
             )}
           </div>

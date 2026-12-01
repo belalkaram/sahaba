@@ -17,6 +17,7 @@ import { ThemeSwitcher } from '../../../../components/layout/theme-switcher';
 import { buttonClasses } from '../../../../components/ui/button-styles';
 import { cn } from '../../../../lib/cn';
 
+import { tenantWording } from '../../../../lib/tenant-wording';
 export function BreezeHeader() {
   const academy = useAcademy();
   const pathname = usePathname();
@@ -26,7 +27,7 @@ export function BreezeHeader() {
   const links = [
     { href: base, label: 'الرئيسية', exact: true },
     { href: `${base}/courses`, label: 'المقررات' },
-    { href: `${base}/teachers`, label: 'المدرسون' },
+    { href: `${base}/teachers`, label: tenantWording(academy).isTeacher ? 'عن المعلم' : 'المعلمين' },
   ];
   const isActive = (l: (typeof links)[number]) =>
     l.exact ? pathname === l.href : pathname.startsWith(l.href);
@@ -81,7 +82,7 @@ export function BreezeHeader() {
       <div className="hidden border-t border-border/50 md:block">
         <nav
           className="mx-auto flex max-w-[var(--content-max)] items-center justify-center gap-1 px-4 py-1.5 sm:px-6"
-          aria-label="التنقل في صفحة الأكاديمية"
+          aria-label="التنقل في الصفحة"
         >
           {links.map((l) => (
             <Link
@@ -105,7 +106,7 @@ export function BreezeHeader() {
       {open && (
         <nav
           className="border-t border-border/50 bg-surface px-4 pb-5 pt-3 md:hidden"
-          aria-label="التنقل في صفحة الأكاديمية"
+          aria-label="التنقل في الصفحة"
         >
           <div className="flex flex-col gap-1.5">
             {links.map((l) => (

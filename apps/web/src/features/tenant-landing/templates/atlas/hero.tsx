@@ -14,7 +14,7 @@ const HEX =
 
 export function AtlasHero({ academy, stats, showStats }: HeroProps) {
   const links = heroLinks(academy);
-  const items = statItems(stats);
+  const items = statItems(stats, academy);
   return (
     <section className="relative bg-gradient-brand text-white">
       <span className="absolute inset-0" style={{ backgroundImage: HEX }} aria-hidden />

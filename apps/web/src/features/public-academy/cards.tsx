@@ -33,7 +33,7 @@ export function CourseCard({ course, slug }: { course: PublicCourse; slug: strin
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           {course.level && <Badge variant="info">{LEVELS[course.level] ?? course.level}</Badge>}
-          <Badge variant={course.is_free ? 'success' : 'neutral'}>{course.is_free ? 'مجاني' : 'ضمن باقة'}</Badge>
+          <Badge variant={course.is_free ? 'success' : 'neutral'}>{course.is_free ? 'مجاني' : 'ضمن الباقة'}</Badge>
         </div>
         <h3 className="break-words text-lg font-bold leading-snug text-fg">{course.title}</h3>
         {course.summary && <p className="line-clamp-3 break-words text-sm text-fg-muted">{course.summary}</p>}

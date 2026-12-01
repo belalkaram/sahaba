@@ -15,6 +15,7 @@ import { GraduationCap } from 'lucide-react';
 import { formatDateShort, formatNumber } from '../../../lib/format';
 import { partial } from '../../../lib/partial-failure';
 import { mapWithConcurrency } from '../../../lib/concurrency';
+import { Select } from '../../../components/ui/select';
 interface AssessmentItem {
   id: string;
   type: 'exam' | 'assignment';
@@ -127,11 +128,10 @@ export default function StudentAssessmentsPage() {
           courses.length > 0 ? (
             <div className="flex items-center gap-2">
               <span className="text-xs text-fg-muted font-bold shrink-0">تصفية بالمقرر:</span>
-              <select
+              <Select
                 aria-label="تصفية حسب المقرر"
                 value={selectedCourseId}
                 onChange={(e) => setSelectedCourseId(e.target.value)}
-                className="px-3 py-1.5 rounded-md border border-border bg-surface text-fg text-xs font-semibold focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer"
               >
                 <option className="bg-surface text-fg py-1.5" value="all">جميع المقررات ({formatNumber(items.length)})</option>
                 {courses.map((c) => (
@@ -139,7 +139,7 @@ export default function StudentAssessmentsPage() {
                     {c.title}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           ) : undefined
         }

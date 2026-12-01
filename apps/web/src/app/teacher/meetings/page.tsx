@@ -12,6 +12,8 @@ import { Check, Copy, Presentation, Video, X } from 'lucide-react';
 import { formatDateTime, formatNumber } from '../../../lib/format';
 import { partial } from '../../../lib/partial-failure';
 import { ApiError } from '../../../lib/api-client';
+import { Select } from '../../../components/ui/select';
+import { DatePicker } from '../../../components/ui/date-picker';
 export default function TeacherMeetingsPage() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -192,10 +194,9 @@ export default function TeacherMeetingsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-secondary mb-1">المقرر الدراسي المرتبط</label>
-                <select aria-label="المقرر الدراسي المرتبط"
+                <Select className="w-full" aria-label="المقرر الدراسي المرتبط"
                   value={courseId}
                   onChange={(e) => setCourseId(e.target.value)}
-                  className="w-full bg-surface border border-border rounded-lg px-3.5 py-2.5 text-sm text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
                 >
                   <option className="bg-surface text-fg py-1.5" value="">-- اختياري: اختر المقرر المرتبط بالبث --</option>
                   {courses.map((crs) => (
@@ -203,34 +204,30 @@ export default function TeacherMeetingsPage() {
                       {crs.code} - {crs.title}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-secondary mb-1">موعد البدء (تاريخ ووقت)</label>
-                <input aria-label="موعد البدء (تاريخ ووقت)"
-                  type="datetime-local"
+                <DatePicker withTime aria-label="موعد البدء (تاريخ ووقت)"
                   value={startTime}
-                  onChange={(e) => setStartTime(e.target.value)}
-                  className="w-full bg-background border border-border rounded-lg px-3.5 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary transition-all"
-                />
+                  onChange={(e) => setStartTime(e.target.value)} />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-secondary mb-1">مدة الجلسة بالدقائق</label>
-                <select aria-label="مدة الجلسة بالدقائق"
+                <Select className="w-full" aria-label="مدة الجلسة بالدقائق"
                   value={durationMinutes}
                   onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                  className="w-full bg-surface border border-border rounded-lg px-3.5 py-2.5 text-sm text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
                 >
                   <option className="bg-surface text-fg py-1.5" value={30}>30 دقيقة (نصف ساعة)</option>
                   <option className="bg-surface text-fg py-1.5" value={45}>45 دقيقة (حصة دراسية)</option>
                   <option className="bg-surface text-fg py-1.5" value={60}>60 دقيقة (ساعة كاملة)</option>
                   <option className="bg-surface text-fg py-1.5" value={90}>90 دقيقة (ساعة ونصف)</option>
                   <option className="bg-surface text-fg py-1.5" value={120}>120 دقيقة (ساعتان)</option>
-                </select>
+                </Select>
               </div>
 
               {linkMode === 'manual' ? (

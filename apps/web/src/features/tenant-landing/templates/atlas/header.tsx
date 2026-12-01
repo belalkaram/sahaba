@@ -18,6 +18,7 @@ import { ThemeSwitcher } from '../../../../components/layout/theme-switcher';
 import { buttonClasses } from '../../../../components/ui/button-styles';
 import { cn } from '../../../../lib/cn';
 
+import { tenantWording } from '../../../../lib/tenant-wording';
 export function AtlasHeader() {
   const academy = useAcademy();
   const pathname = usePathname();
@@ -27,7 +28,7 @@ export function AtlasHeader() {
   const links = [
     { href: base, label: 'الرئيسية', exact: true },
     { href: `${base}/courses`, label: 'المقررات' },
-    { href: `${base}/teachers`, label: 'المدرسون' },
+    { href: `${base}/teachers`, label: tenantWording(academy).isTeacher ? 'عن المعلم' : 'المعلمين' },
   ];
   const isActive = (l: (typeof links)[number]) =>
     l.exact ? pathname === l.href : pathname.startsWith(l.href);
@@ -86,7 +87,7 @@ export function AtlasHeader() {
         {/* Centred nav — outline-style active indicator */}
         <nav
           className="hidden items-center justify-center gap-1 md:flex"
-          aria-label="التنقل في صفحة الأكاديمية"
+          aria-label="التنقل في الصفحة"
         >
           {links.map((l) => (
             <Link
@@ -132,7 +133,7 @@ export function AtlasHeader() {
       {open && (
         <nav
           className="border-t border-border bg-surface px-4 pb-4 pt-2 md:hidden"
-          aria-label="التنقل في صفحة الأكاديمية"
+          aria-label="التنقل في الصفحة"
         >
           {links.map((l) => (
             <Link

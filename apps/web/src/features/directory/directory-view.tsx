@@ -9,6 +9,7 @@ import { EmptyState } from '../../components/ui/empty-state';
 import { ErrorState } from '../../components/ui/error-state';
 import { formatNumber } from '../../lib/format';
 
+import { Select } from '../../components/ui/select';
 type Kind = 'academies' | 'teachers';
 
 export interface DirectoryInitial<T> {
@@ -136,34 +137,30 @@ export function DirectoryView<T extends DirectoryAcademy | DirectoryTeacher>({
 
         {kind === 'academies' ? (
           <div className="grid grid-cols-2 gap-3">
-            <label>
-              <span className="sr-only">النوع</span>
-              <select
+            <div>
+              <Select className="w-full" aria-label="النوع"
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="h-11 w-full rounded-md border border-border bg-surface-sunken px-2 text-sm text-fg outline-none focus:border-primary focus:ring-2 focus:ring-[var(--primary-ring)]"
               >
                 {TYPES.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
                   </option>
                 ))}
-              </select>
-            </label>
-            <label>
-              <span className="sr-only">الخدمة</span>
-              <select
+              </Select>
+            </div>
+            <div>
+              <Select className="w-full" aria-label="الخدمة"
                 value={service}
                 onChange={(e) => setService(e.target.value)}
-                className="h-11 w-full rounded-md border border-border bg-surface-sunken px-2 text-sm text-fg outline-none focus:border-primary focus:ring-2 focus:ring-[var(--primary-ring)]"
               >
                 {SERVICES.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </div>
           </div>
         ) : (
           <p className="hidden items-center text-sm text-fg-subtle lg:flex">هنا يطلع المعلمين اللي فعّلوا ملفهم العام.</p>
