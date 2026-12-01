@@ -51,7 +51,12 @@ class PlatformSettingsController extends Controller
      */
     public function contactMessages(Request $request): JsonResponse
     {
-        $perPage = min((int) $request->query('per_page', 25), 100);
+        $validated = $request->validate([
+            'per_page' => 'nullable|integer|min:1|max:100',
+            'page' => 'nullable|integer|min:1',
+        ]);
+
+        $perPage = (int) ($validated['per_page'] ?? 25);
         $paginator = ContactMessage::query()->orderByDesc('created_at')->paginate($perPage);
 
         return ApiResponse::success([

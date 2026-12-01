@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
@@ -40,6 +41,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+        }
+
         $this->refreshTenantTemplateAfterMigrate();
 
         // This runs before authentication, so `user()` is null here. Authenticated traffic is
@@ -55,10 +60,13 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('auth', function (Request $request) {
             $identity = $request->input('email') ?: $request->input('identifier') ?: $request->input('coupon_code') ?: $request->input('phone');
+            $identityKey = is_string($identity) && trim($identity) !== ''
+                ? strtolower(trim($identity))
+                : $request->ip();
 
             return [
-                Limit::perMinute(10)->by('identity:'.($identity ?: $request->ip())),
-                Limit::perMinute(120)->by('ip:'.$request->ip()),
+                Limit::perMinute(10)->by('identity:'.$identityKey),
+                Limit::perMinute(30)->by('ip:'.$request->ip()),
             ];
         });
     }

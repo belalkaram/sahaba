@@ -169,6 +169,13 @@ class BranchController extends Controller
      */
     public function classrooms(Request $request, string $id): JsonResponse
     {
+        /** @var TenantUser $user */
+        $user = $request->user();
+
+        if (! $user->hasPermissionTo('branches.manage') && ! $user->hasPermissionTo('classrooms.manage')) {
+            throw new AuthorizationException('Forbidden. You do not have permission to view classrooms.');
+        }
+
         $branch = Branch::with('classrooms')->findOrFail($id);
 
         return ApiResponse::success(['classrooms' => $branch->classrooms]);

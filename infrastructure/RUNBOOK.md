@@ -94,9 +94,19 @@ The live server (`/www/wwwroot/api.sahabaplatform.com`) must run on PostgreSQL w
 ```bash
 APP_URL=https://api.sahabaplatform.com
 WEB_APP_URL=https://sahabaplatform.com
+APP_ENV=production
+APP_DEBUG=false
+CORS_ALLOWED_ORIGINS=https://sahabaplatform.com,https://www.sahabaplatform.com
+CORS_ALLOWED_ORIGIN_PATTERNS="#^https://([a-z0-9-]+\.)?sahabaplatform\.com$#"
+TRUSTED_PROXIES=127.0.0.1,::1
+SESSION_SECURE_COOKIE=true
+TELESCOPE_ENABLED=false
+INTEGRATIONS_WEBHOOK_SECRET=CHANGE_ME_STRONG_WEBHOOK_SECRET
 DB_CONNECTION=pgsql   # + DB_URL or DB_HOST/DB_DATABASE/DB_USERNAME/DB_PASSWORD
 # GOOGLE_REDIRECT_URI may be left unset: it defaults to ${APP_URL}/api/v1/integrations/google/callback
 ```
+
+The production Nginx vhost template for the API lives at `infrastructure/nginx/api.sahabaplatform.com.conf` (document root `/www/wwwroot/api.sahabaplatform.com/public`, HTTPS redirect, security headers, and `deny all` for `.env`, `.git`, `storage`, `vendor`, and debug paths).
 
 Then, on the server:
 

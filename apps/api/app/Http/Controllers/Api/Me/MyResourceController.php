@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Me;
 
+use App\Domain\Attendance\Exceptions\AttendanceScanException;
 use App\Domain\Attendance\Services\StudentQrService;
 use App\Http\Controllers\Controller;
 use App\Models\ClassSession;
@@ -15,6 +16,7 @@ use App\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -242,11 +244,23 @@ class MyResourceController extends Controller
 
         try {
             $tokenData = $qrService->generateToken($student, $tenant, $credentialId);
-        } catch (\Throwable $e) {
+        } catch (AttendanceScanException $e) {
             return ApiResponse::error(
-                'QR_GENERATION_FAILED',
+                $e->errorCode,
                 $e->getMessage(),
                 Response::HTTP_UNPROCESSABLE_ENTITY
+            );
+        } catch (\Throwable $e) {
+            Log::error('Failed to generate attendance QR token', [
+                'student_id' => $student->id,
+                'exception' => $e::class,
+                'message' => $e->getMessage(),
+            ]);
+
+            return ApiResponse::error(
+                'QR_GENERATION_FAILED',
+                'تعذر توليد رمز الحضور.',
+                Response::HTTP_INTERNAL_SERVER_ERROR
             );
         }
 

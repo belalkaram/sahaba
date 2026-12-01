@@ -36,6 +36,13 @@ class ClassroomController extends Controller
      */
     public function show(Request $request, string $id): JsonResponse
     {
+        /** @var TenantUser $user */
+        $user = $request->user();
+
+        if (! $user->hasPermissionTo('classrooms.manage') && ! $user->hasPermissionTo('branches.manage')) {
+            throw new AuthorizationException('Forbidden. You do not have permission to view classrooms.');
+        }
+
         $classroom = Classroom::with('branch')->findOrFail($id);
 
         return ApiResponse::success(['classroom' => $classroom]);

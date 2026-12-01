@@ -35,6 +35,17 @@ class ProductionConfigCheck extends Command
             $this->line(sprintf('  [%s] %s: %s', $bad ? 'FAIL' : ' OK ', $label, $shown ?: '(empty)'));
         }
 
+        if ($this->laravel->isProduction()) {
+            $debugOff = config('app.debug') === false;
+            $failed += $debugOff ? 0 : 1;
+            $this->line(sprintf('  [%s] APP_DEBUG: %s', $debugOff ? ' OK ' : 'FAIL', $debugOff ? 'false' : 'true'));
+
+            $corsOrigins = config('cors.allowed_origins', []);
+            $corsSafe = ! in_array('*', $corsOrigins, true);
+            $failed += $corsSafe ? 0 : 1;
+            $this->line(sprintf('  [%s] CORS allowed_origins: %s', $corsSafe ? ' OK ' : 'FAIL', implode(', ', $corsOrigins) ?: '(patterns only)'));
+        }
+
         if ($failed > 0) {
             $this->error("{$failed} setting(s) still point at a development host or SQLite. Fix .env, then run php artisan config:cache.");
 

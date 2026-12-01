@@ -41,6 +41,10 @@ return [
         ],
     ],
 
+    'integrations' => [
+        'webhook_secret' => env('INTEGRATIONS_WEBHOOK_SECRET', ''),
+    ],
+
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
