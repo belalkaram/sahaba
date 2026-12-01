@@ -15,7 +15,7 @@ import { BrandLockup } from '../../components/brand/brand-mark';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { ThemeSwitcher } from '../../components/layout/theme-switcher';
-import { IconNext } from '../../components/icons/directional';
+import { IconBack, IconNext } from '../../components/icons/directional';
 import { cn } from '../../lib/cn';
 import { gsap, useGSAP, prefersReducedMotion } from '../../lib/motion';
 import { AuthBrandPanel } from '../../features/auth/auth-brand-panel';
@@ -116,7 +116,17 @@ function LoginForm() {
           <Link href="/">
             <BrandLockup size={38} />
           </Link>
-          <ThemeSwitcher />
+          <div className="flex items-center gap-1">
+            {/* Way back to the public home page (RTL: the back arrow points right). */}
+            <Link
+              href="/"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg"
+            >
+              <IconBack size={16} aria-hidden />
+              العودة إلى الرئيسية
+            </Link>
+            <ThemeSwitcher />
+          </div>
         </div>
 
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">

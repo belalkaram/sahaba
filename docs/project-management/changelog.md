@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Changed] - 2026-12-01 — Login: back to home link
+
+- /login top bar has "العودة إلى الرئيسية" (back arrow, links to /) beside the theme toggle. Checked in the browser.
+
 ## [Changed] - 2026-12-01 — Dashboard scrollbar on the left, sidebar no longer shifts (UI-SCROLL-1)
 
 - Chrome draws the page (viewport) scrollbar on the right even in RTL, next to the sidebar, and its appearance shifted the sidebar. The app shell is now its own scroll container (`data-app-scroll`, `h-dvh overflow-y-auto`, `scrollbar-gutter: stable`), so the scrollbar follows `dir="rtl"` and sits on the left, and the layout does not move when it appears.
