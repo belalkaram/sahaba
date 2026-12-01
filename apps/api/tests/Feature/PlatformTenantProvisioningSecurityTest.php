@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\PlatformUser;
 use App\Models\Tenant;
+use App\Tenancy\TenantSubdomain;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -224,7 +225,7 @@ class PlatformTenantProvisioningSecurityTest extends TestCase
 
         $this->assertDatabaseHas('tenant_domains', [
             'tenant_id' => $tenantId,
-            'domain' => "{$slug}.localhost",
+            'domain' => TenantSubdomain::for($slug),
             'type' => 'subdomain',
         ]);
     }

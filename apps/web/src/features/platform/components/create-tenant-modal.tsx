@@ -132,7 +132,7 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
               ) : (
                 <Input
                   label="النطاق المخصص (Custom Domain)"
-                  placeholder={formData.slug ? `${formData.slug}.localhost` : 'alqimmah.localhost'}
+                  placeholder="academy.example.com"
                   value={formData.domain}
                   onChange={(e) => onFormChange({ ...formData, domain: e.target.value })}
                 />
@@ -142,7 +142,7 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
             {formData.type === 'organization' && (
               <Input
                 label="النطاق المخصص (Custom Domain)"
-                placeholder={formData.slug ? `${formData.slug}.localhost` : 'alqimmah.localhost'}
+                placeholder="academy.example.com"
                 value={formData.domain}
                 onChange={(e) => onFormChange({ ...formData, domain: e.target.value })}
               />

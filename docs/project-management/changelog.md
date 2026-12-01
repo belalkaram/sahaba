@@ -52,7 +52,8 @@ All notable changes to this project will be documented in this file.
 - New `php artisan lms:tenants:replace-dev-domains [--apply]`: rewrites domains already stored as `<slug>.localhost` (dry run by default, refuses while the base is still localhost, audit entry per row).
 - New `php artisan lms:config:check`: fails when APP_URL, WEB_APP_URL, the Google OAuth redirect or the subdomain base point at localhost, or when the control/tenant database is not PostgreSQL. The deploy runs it after `config:cache` as a warning (never blocks).
 - Config fallbacks: tenant DB driver and queue batching/failed-jobs default to `pgsql` (were `sqlite`); `GOOGLE_REDIRECT_URI` defaults to `${APP_URL}/api/v1/integrations/google/callback` (was `http://localhost:8000/...`). Tests still pin SQLite in phpunit.xml.
-- Kept on purpose (development only): LAN/localhost fallbacks in `apps/web/src/lib/api-client.ts` and `server-api-base.ts` (production builds get `NEXT_PUBLIC_API_URL` / `API_INTERNAL_URL` from the deploy), `allowedDevOrigins` in next.config.ts, the SQLite test suite, and `lms:db:copy-from-sqlite` (one-way migration tool).
+- Web `resolveApiBaseUrl` (lib/api-client.ts): in a production build it returns only `NEXT_PUBLIC_API_URL`, else `https://api.sahabaplatform.com/api/v1`; the LAN/localhost fallbacks run only in development and are dropped from the production bundle (checked: no localhost/127.0.0.1/.sqlite left in `.next/static` of our code).
+- Kept on purpose (development only): `server-api-base.ts` LAN swap (server side, only for a LAN API URL), `allowedDevOrigins` in next.config.ts, the SQLite test suite, and `lms:db:copy-from-sqlite` (one-way migration tool).
 - Runbook: infrastructure/RUNBOOK.md "No localhost / SQLite in production". Tests: tests/Feature/TenantDevDomainCleanupTest.php.
 
 ## [Fixed] - 2026-11-30 — Web deploy always restarts the app and verifies the live build (DEPLOY-1)

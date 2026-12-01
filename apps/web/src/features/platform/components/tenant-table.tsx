@@ -67,10 +67,26 @@ export const TenantTable: React.FC<TenantTableProps> = ({
               <td className="py-3.5 px-4 font-mono text-primary font-bold">{t.slug}</td>
               <td className="py-3.5 px-4 text-fg-muted">{t.type || 'مدرسة'}</td>
               <td className="py-3.5 px-4 font-mono text-fg-muted" dir="ltr">
-                {t.slug}.localhost
+                {t.domains && t.domains.length > 0 ? (
+                  <div className="flex flex-col gap-0.5">
+                    {t.domains.map((d) => (
+                      <span key={d.id ?? d.domain} className={d.active ? '' : 'line-through opacity-60'}>
+                        {d.domain}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="text-fg-subtle">—</span>
+                )}
               </td>
-              <td className="py-3.5 px-4 font-mono text-success text-sm" dir="ltr">
-                tenant_{t.slug}.sqlite
+              <td className="py-3.5 px-4 font-mono text-sm" dir="ltr">
+                {t.database_config ? (
+                  <span className={t.database_config.status === 'ready' ? 'text-success' : 'text-warning'}>
+                    {t.database_config.connection_identifier}
+                  </span>
+                ) : (
+                  <span className="text-danger">غير مهيأة</span>
+                )}
               </td>
               <td className="py-3.5 px-4">
                 {t.status === 'active' ? (

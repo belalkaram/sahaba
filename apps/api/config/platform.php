@@ -23,4 +23,12 @@ return [
     | unrelated tests can create students freely, and the capacity tests turn it back on.
     */
     'capacity_enforced' => (bool) env('CAPACITY_ENFORCED', true),
+
+    /*
+    | Base domain of every academy's default subdomain (`<slug>.<base>`), stored in tenant_domains when an
+    | academy is provisioned. Defaults to the host of WEB_APP_URL without "www." (production:
+    | sahabaplatform.com, local development: localhost). Set TENANT_SUBDOMAIN_BASE to override.
+    */
+    'tenant_subdomain_base' => strtolower((string) (env('TENANT_SUBDOMAIN_BASE')
+        ?: preg_replace('/^www\./i', '', (string) (parse_url((string) env('WEB_APP_URL', 'http://localhost:3000'), PHP_URL_HOST) ?: 'localhost')))),
 ];

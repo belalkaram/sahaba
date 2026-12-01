@@ -61,17 +61,25 @@ export interface RequestOptions extends Omit<RequestInit, "body"> {
   skipUnauthorizedHandler?: boolean;
 }
 
+/** Production API (VPS). Used only when a production build was made without NEXT_PUBLIC_API_URL. */
+const PRODUCTION_API_URL = "https://api.sahabaplatform.com/api/v1";
+
 /**
  * Resolves the API base URL.
- * - In the browser: if the client is connecting via a LAN IP (e.g. 192.168.x.x) or localhost,
- *   dynamically match window.location.hostname so mobile or other LAN devices hit the API
- *   on the host machine without breaking when DHCP assigns a new local IP.
- * - In SSR/Node: uses NEXT_PUBLIC_API_URL or defaults to http://127.0.0.1:8000/api/v1.
+ * - Production: NEXT_PUBLIC_API_URL (set by the deploy), else PRODUCTION_API_URL. No development host can be
+ *   returned: the branches below are guarded by NODE_ENV, which Next inlines, so they are dropped from the build.
+ * - Development, in the browser: if the API is on a LAN IP (192.168.x.x) or localhost, follow
+ *   window.location.hostname so phones on the network reach the API even after DHCP changes the IP.
+ * - Development, SSR/Node: NEXT_PUBLIC_API_URL or http://127.0.0.1:8000/api/v1.
  */
 export function resolveApiBaseUrl(overrideUrl?: string): string {
   if (overrideUrl) return overrideUrl.replace(/\/$/, "");
 
   const envUrl = process.env.NEXT_PUBLIC_API_URL;
+
+  if (process.env.NODE_ENV === "production") {
+    return (envUrl || PRODUCTION_API_URL).replace(/\/$/, "");
+  }
 
   if (typeof window !== "undefined") {
     const { hostname, protocol } = window.location;

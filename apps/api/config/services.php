@@ -44,7 +44,8 @@ return [
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        'redirect_uri' => env('GOOGLE_REDIRECT_URI', 'http://localhost:8000/api/v1/integrations/google/callback'),
+        // Defaults to this API's own APP_URL so a server never sends Google back to a development host.
+        'redirect_uri' => env('GOOGLE_REDIRECT_URI') ?: rtrim((string) env('APP_URL', 'http://localhost:8000'), '/').'/api/v1/integrations/google/callback',
         // ADR-008: one consent covers Drive uploads (R4-3) and Meet via Calendar events (R8-6).
         'scopes' => [
             'openid',
