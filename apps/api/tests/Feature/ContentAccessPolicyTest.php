@@ -78,15 +78,7 @@ class ContentAccessPolicyTest extends TestCase
         parent::tearDown();
     }
 
-    protected function cleanupTenantDb(): void
-    {
-        if (isset($this->tenantConn)) {
-            $db = database_path("tenants/tenant_{$this->tenantConn}.sqlite");
-            if (file_exists($db)) {
-                @unlink($db);
-            }
-        }
-    }
+    protected function cleanupTenantDb(): void {}
 
     protected function createStudentUser(string $suffix = ''): array
     {

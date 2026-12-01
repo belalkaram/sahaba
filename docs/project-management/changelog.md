@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Changed] - 2026-12-02 — PostgreSQL only: SQLite removed from code, tests, CI and local setup (PG-ONLY-1, ADR-011)
+
+- Local development runs on PostgreSQL 18 (Laragon machine): role `lms`, database `lms` for the app, `lms_test` for tests. The SQLite files (`database/database.sqlite`, `database/tenants/*.sqlite`) are deleted; data starts fresh from migrations + seeders.
+- `TenantDatabaseManager` and `TenantBackupService`: SQLite paths removed; any tenant driver other than `pgsql` is refused (fail closed). Backups are `pg_dump`/`pg_restore` only.
+- `config/database.php`: `sqlite` connection, `TENANTS_PATH` and `DB_TENANT_DRIVER` removed; the tenant connection is always `pgsql`. `lms:db:copy-from-sqlite` deleted.
+- Tests: `phpunit.xml` uses PostgreSQL `lms_test` (forced `pgsql`, forced empty `DB_URL`/`DB_TENANT_URL`). `TestCase` refuses to run on a database whose name lacks `_test` and drops every schema a test created. SQLite file cleanup removed from ~50 test files. The remote-store guard now checks a local disposable Postgres database.
+- CI: one backend job on `postgres:16` (Pint + PHPUnit) replaces the SQLite job and the separate Postgres job; E2E runs on its own `lms_e2e` database. Docker API image: no SQLite packages.
+- Docs: ADR-011 (supersedes the SQLite part of ADR-002), DATABASE-PORTABILITY local setup + tests, operating rules.
+
 ## [Changed] - 2026-12-01 — API production security hardening (`api.sahabaplatform.com`)
 
 - **Root & debug surface**: `GET /` now returns exact `{"status":"ok"}` JSON (no Laravel welcome page, no version/details); removed `/up` Blade health route; disabled `local` disk `serve` routes (`storage/{path}`); `ProductionConfigCheck` (`lms:config:check`) now checks `APP_DEBUG=false` and non-wildcard CORS in production.

@@ -47,10 +47,6 @@ class RateLimitingGateTest extends TestCase
     protected function tearDown(): void
     {
         DB::disconnect('tenant_'.$this->tenant->slug);
-        $dbPath = database_path('tenants/tenant_'.$this->tenant->slug.'.sqlite');
-        if (file_exists($dbPath)) {
-            @unlink($dbPath);
-        }
         parent::tearDown();
     }
 

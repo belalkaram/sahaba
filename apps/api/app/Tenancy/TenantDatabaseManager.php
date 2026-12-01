@@ -11,14 +11,10 @@ use RuntimeException;
  * Activates the per-tenant data store on the `tenant` connection.
  *
  * The control-plane database (tenants, platform users, ...) is the default connection. Each tenant's
- * own data lives in an isolated store whose shape depends on the driver, and the choice is made by
- * configuration only, never by application code (see ADR-002):
- *
- *  - sqlite : one file per tenant (local development and the automated test-suite)
- *  - pgsql  : one Postgres SCHEMA per tenant, in the same database as the control plane. Works on
- *             any Postgres provider (Neon, RDS, Supabase, self-hosted) because it needs no
- *             CREATE DATABASE privilege and no provider API.
- *  - other  : legacy "one database per tenant" (database name = connection_identifier)
+ * own data lives in its own Postgres SCHEMA in the same database (ADR-002). PostgreSQL is the only
+ * supported engine, in every environment including local development and the test-suite (ADR-011):
+ * any other tenant driver is refused instead of silently falling back to another store.
+ * Works on any Postgres provider (Neon, RDS, Supabase, self-hosted): no CREATE DATABASE privilege needed.
  */
 class TenantDatabaseManager
 {
@@ -27,30 +23,11 @@ class TenantDatabaseManager
      */
     public function configureConnection(Tenant $tenant): void
     {
-        $identifier = $this->identifierFor($tenant);
-        $driver = $this->driver();
+        $this->assertPostgres();
 
-        if ($driver === 'sqlite') {
-            if ($identifier === ':memory:') {
-                $dbPath = ':memory:';
-            } else {
-                $dir = $this->tenantsDirectory();
-                if (! is_dir($dir)) {
-                    mkdir($dir, 0755, true);
-                }
-                $dbPath = $dir.DIRECTORY_SEPARATOR.$identifier.'.sqlite';
-                if (! file_exists($dbPath)) {
-                    touch($dbPath);
-                }
-            }
-            config(['database.connections.tenant.database' => $dbPath]);
-        } elseif ($driver === 'pgsql') {
-            // Only the tenant's schema is on the search path: tenant queries can never fall back to
-            // (or leak into) the control-plane tables in `public`.
-            config(['database.connections.tenant.search_path' => $this->schemaName($identifier)]);
-        } else {
-            config(['database.connections.tenant.database' => $identifier]);
-        }
+        // Only the tenant's schema is on the search path: tenant queries can never fall back to
+        // (or leak into) the control-plane tables in `public`.
+        config(['database.connections.tenant.search_path' => $this->schemaName($this->identifierFor($tenant))]);
 
         DB::purge('tenant');
         DB::reconnect('tenant');
@@ -77,34 +54,22 @@ class TenantDatabaseManager
     }
 
     /**
-     * The tenant's Postgres schema name, or null when the tenant driver is not pgsql.
+     * The tenant's Postgres schema name.
      */
-    public function getSchemaName(Tenant $tenant): ?string
+    public function getSchemaName(Tenant $tenant): string
     {
-        return $this->driver() === 'pgsql' ? $this->schemaName($this->identifierFor($tenant)) : null;
+        return $this->schemaName($this->identifierFor($tenant));
     }
 
     /**
-     * Where SQLite tenant databases live. Tests point this at a throwaway folder (phpunit.xml).
-     */
-    private function tenantsDirectory(): string
-    {
-        $configured = (string) config('database.tenants_path', '');
-
-        return $configured !== '' ? base_path($configured) : database_path('tenants');
-    }
-
-    /**
-     * Create the tenant's isolated store when the driver needs it to exist before migrating.
+     * Create the tenant's schema so it exists before migrating.
      */
     public function ensureStorage(Tenant $tenant): void
     {
         $this->configureConnection($tenant);
 
-        if ($this->driver() === 'pgsql') {
-            $schema = $this->schemaName($this->identifierFor($tenant));
-            DB::connection('tenant')->statement('CREATE SCHEMA IF NOT EXISTS "'.$schema.'"');
-        }
+        $schema = $this->schemaName($this->identifierFor($tenant));
+        DB::connection('tenant')->statement('CREATE SCHEMA IF NOT EXISTS "'.$schema.'"');
     }
 
     /**
@@ -145,9 +110,7 @@ class TenantDatabaseManager
      */
     public function refreshTemplate(): int
     {
-        if ($this->driver() !== 'pgsql') {
-            return 0;
-        }
+        $this->assertPostgres();
 
         $conn = DB::connection('tenant');
         // One builder at a time: concurrent first registrations must not both migrate the template.
@@ -183,12 +146,12 @@ class TenantDatabaseManager
     }
 
     /**
-     * Cloning is used only for a brand-new, empty tenant schema on pgsql with the default migration path,
+     * Cloning is used only for a brand-new, empty tenant schema with the default migration path,
      * so upgrading existing tenants (MigrateTenants) still goes through the normal incremental migrate.
      */
     private function canCloneFromTemplate(Tenant $tenant, string $path): bool
     {
-        if ($this->driver() !== 'pgsql' || $path !== 'database/migrations/tenant' || ! config('database.tenant_template', true)) {
+        if ($path !== 'database/migrations/tenant' || ! config('database.tenant_template', true)) {
             return false;
         }
 
@@ -272,37 +235,14 @@ SQL);
     }
 
     /**
-     * Get the file path for the tenant's database if sqlite.
-     */
-    public function getDatabasePath(Tenant $tenant): ?string
-    {
-        $identifier = $this->identifierFor($tenant);
-
-        if ($this->driver() === 'sqlite' && $identifier !== ':memory:') {
-            return $this->tenantsDirectory().DIRECTORY_SEPARATOR.$identifier.'.sqlite';
-        }
-
-        return null;
-    }
-
-    /**
-     * Delete the tenant's data store (sqlite file or Postgres schema).
+     * Delete the tenant's data store (its Postgres schema).
      */
     public function deleteDatabase(Tenant $tenant): void
     {
+        $this->assertPostgres();
         $this->purgeConnection();
-
-        if ($this->driver() === 'pgsql') {
-            $this->dropSchema($this->schemaName($this->identifierFor($tenant)));
-            $this->purgeConnection();
-
-            return;
-        }
-
-        $path = $this->getDatabasePath($tenant);
-        if ($path && file_exists($path)) {
-            @unlink($path);
-        }
+        $this->dropSchema($this->schemaName($this->identifierFor($tenant)));
+        $this->purgeConnection();
     }
 
     /**
@@ -326,25 +266,20 @@ SQL);
     }
 
     /**
-     * Approximate size in bytes of the tenant's data store, or null when it cannot be measured.
+     * Approximate size in bytes of the tenant's schema.
      */
     public function storageBytes(Tenant $tenant): ?int
     {
-        if ($this->driver() === 'pgsql') {
-            $schema = $this->schemaName($this->identifierFor($tenant));
-            $row = DB::connection('tenant')->selectOne(
-                'select coalesce(sum(pg_total_relation_size(c.oid)), 0)::bigint as bytes
-                   from pg_class c join pg_namespace n on n.oid = c.relnamespace
-                  where n.nspname = ? and c.relkind = \'r\'',
-                [$schema]
-            );
+        $this->assertPostgres();
+        $schema = $this->schemaName($this->identifierFor($tenant));
+        $row = DB::connection('tenant')->selectOne(
+            'select coalesce(sum(pg_total_relation_size(c.oid)), 0)::bigint as bytes
+               from pg_class c join pg_namespace n on n.oid = c.relnamespace
+              where n.nspname = ? and c.relkind = \'r\'',
+            [$schema]
+        );
 
-            return (int) $row->bytes;
-        }
-
-        $path = $this->getDatabasePath($tenant);
-
-        return $path && file_exists($path) ? filesize($path) : null;
+        return (int) $row->bytes;
     }
 
     private function identifierFor(Tenant $tenant): string
@@ -352,8 +287,14 @@ SQL);
         return $tenant->databaseConfig?->connection_identifier ?? 'tenant_'.$tenant->slug;
     }
 
-    private function driver(): string
+    /**
+     * Fail closed: tenant data is only ever stored in a Postgres schema (ADR-011).
+     */
+    private function assertPostgres(): void
     {
-        return (string) config('database.connections.tenant.driver', 'sqlite');
+        $driver = (string) config('database.connections.tenant.driver');
+        if ($driver !== 'pgsql') {
+            throw new RuntimeException("The tenant connection must use PostgreSQL (got '{$driver}'). Set DB_CONNECTION=pgsql.");
+        }
     }
 }

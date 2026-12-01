@@ -56,7 +56,6 @@ class ContentManagementAndProgressTest extends TestCase
             'modules' => ['online', 'billing'],
         ]);
 
-        $dbPath = database_path("tenants/{$slug}.sqlite");
         TenantDatabase::create([
             'tenant_id' => $this->tenant->id,
             'connection_identifier' => 'tenant_'.$slug,

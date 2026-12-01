@@ -86,7 +86,6 @@ class RoleMatrixTest extends TestCase
         }
 
         DB::purge('tenant');
-        @unlink(database_path("tenants/{$conn}.sqlite"));
 
         $this->assertSame([], $mismatches, implode("\n", array_slice($mismatches, 0, 40)));
     }

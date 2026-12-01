@@ -67,14 +67,6 @@ class PlatformPaymentReviewTest extends TestCase
     protected function cleanupTestDatabases(): void
     {
         app(TenantDatabaseManager::class)->purgeConnection();
-        $dir = database_path('tenants');
-        if (is_dir($dir)) {
-            foreach (glob($dir.DIRECTORY_SEPARATOR.'test_pay_*.sqlite') as $file) {
-                if (file_exists($file)) {
-                    @unlink($file);
-                }
-            }
-        }
     }
 
     private function setupTenant(string $slug = 'alnahda'): array

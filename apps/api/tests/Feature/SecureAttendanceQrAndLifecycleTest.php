@@ -202,15 +202,6 @@ class SecureAttendanceQrAndLifecycleTest extends TestCase
         DB::disconnect('tenant_'.$this->tenantA->slug);
         DB::disconnect('tenant_'.$this->tenantB->slug);
 
-        $pathA = database_path('tenants/tenant_'.$this->tenantA->slug.'.sqlite');
-        $pathB = database_path('tenants/tenant_'.$this->tenantB->slug.'.sqlite');
-        if (file_exists($pathA)) {
-            @unlink($pathA);
-        }
-        if (file_exists($pathB)) {
-            @unlink($pathB);
-        }
-
         parent::tearDown();
     }
 

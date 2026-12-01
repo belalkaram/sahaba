@@ -87,11 +87,6 @@ class NotificationGateTest extends TestCase
         app(TenantDatabaseManager::class)->configureConnection($this->tenant);
         DB::disconnect('tenant_'.$this->tenant->slug);
 
-        $dbPath = database_path('tenants/tenant_'.$this->tenant->slug.'.sqlite');
-        if (file_exists($dbPath)) {
-            @unlink($dbPath);
-        }
-
         parent::tearDown();
     }
 

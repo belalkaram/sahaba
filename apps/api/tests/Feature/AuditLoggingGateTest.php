@@ -81,13 +81,6 @@ class AuditLoggingGateTest extends TestCase
             'action' => 'tenant.updated',
             'tenant_id' => $tenantId,
         ]);
-
-        // Cleanup created tenant sqlite database file
-        $dbPath = database_path('tenants/tenant_audit-academy.sqlite');
-        if (file_exists($dbPath)) {
-            DB::disconnect('tenant_audit-academy');
-            @unlink($dbPath);
-        }
     }
 
     public function test_platform_can_query_and_filter_centralized_audit_logs()
@@ -174,11 +167,6 @@ class AuditLoggingGateTest extends TestCase
         $this->assertCount(1, $logs);
         $this->assertEquals('tenant.a.action', $logs[0]['action']);
 
-        // Teardown sqlite DB
         DB::disconnect('tenant_'.$tenantA->slug);
-        $dbPath = database_path('tenants/tenant_'.$tenantA->slug.'.sqlite');
-        if (file_exists($dbPath)) {
-            @unlink($dbPath);
-        }
     }
 }

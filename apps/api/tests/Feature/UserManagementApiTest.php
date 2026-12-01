@@ -91,12 +91,6 @@ class UserManagementApiTest extends TestCase
     protected function cleanupTenantDb(): void
     {
         app(TenantDatabaseManager::class)->purgeConnection();
-        $dir = database_path('tenants');
-        if (is_dir($dir)) {
-            foreach (glob($dir.DIRECTORY_SEPARATOR.'user_mgmt_test_*.sqlite') as $file) {
-                @unlink($file);
-            }
-        }
     }
 
     public function test_list_users_with_filters_and_pagination(): void

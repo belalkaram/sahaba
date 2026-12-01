@@ -72,14 +72,6 @@ class PlatformTenantApiTest extends TestCase
             'domain' => 'new-academy.localhost',
         ]);
 
-        // Clean up the created sqlite db file
         $dbConfig = DB::table('tenant_databases')->where('connection_identifier', 'tenant_new-academy')->first();
-        if ($dbConfig) {
-            $dbPath = database_path('tenants/tenant_new-academy.sqlite');
-            if (file_exists($dbPath)) {
-                DB::disconnect('tenant_new-academy');
-                @unlink($dbPath);
-            }
-        }
     }
 }

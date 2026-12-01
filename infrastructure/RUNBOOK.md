@@ -87,7 +87,7 @@ docker exec lms_api php artisan lms:health-report
 docker exec lms_api php artisan lms:tenant-audit
 ```
 
-### No localhost / SQLite in production (VPS, 2026-12-01)
+### No localhost URLs, PostgreSQL only (VPS, 2026-12-01)
 
 The live server (`/www/wwwroot/api.sahabaplatform.com`) must run on PostgreSQL with real URLs. The API `.env` needs:
 

@@ -20,8 +20,8 @@ use Illuminate\Support\Facades\DB;
  *
  * On a remote database each query costs a network round trip (about 0.5 s on Neon from the Gulf/Egypt), and the
  * Eloquent eager-loading path needs 2 queries for the tenant and 4 for the token. These return the same
- * hydrated models in 1 query each, using Postgres JSON aggregation. Other drivers (sqlite in tests and local
- * development) keep using the Eloquent path; `DB_FAST_PATH=false` disables this everywhere.
+ * hydrated models in 1 query each, using Postgres JSON aggregation. `DB_FAST_PATH=false` falls back to the
+ * Eloquent path everywhere.
  *
  * `scripts/verify-fast-path.php` compares both paths on real data.
  */

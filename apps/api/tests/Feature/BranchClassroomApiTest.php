@@ -92,12 +92,6 @@ class BranchClassroomApiTest extends TestCase
     protected function cleanupTenantDb(): void
     {
         app(TenantDatabaseManager::class)->purgeConnection();
-        $dir = database_path('tenants');
-        if (is_dir($dir)) {
-            foreach (glob($dir.DIRECTORY_SEPARATOR.'branch_test_*.sqlite') as $file) {
-                @unlink($file);
-            }
-        }
     }
 
     public function test_branch_crud_operations(): void

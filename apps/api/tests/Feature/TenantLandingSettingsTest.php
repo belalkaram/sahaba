@@ -54,14 +54,6 @@ class TenantLandingSettingsTest extends TestCase
     protected function cleanupTestDatabases(): void
     {
         app(TenantDatabaseManager::class)->purgeConnection();
-        $dir = database_path('tenants');
-        if (is_dir($dir)) {
-            foreach (glob($dir.DIRECTORY_SEPARATOR.'*.sqlite') as $file) {
-                if (str_contains($file, 'tl_') && file_exists($file)) {
-                    @unlink($file);
-                }
-            }
-        }
     }
 
     // ─────────────────────────────────────────────────────────────────────

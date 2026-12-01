@@ -15,48 +15,17 @@ class TenantBackupService
     ) {}
 
     /**
-     * Create a verified backup snapshot of a tenant database.
+     * Create a verified backup of a tenant: pg_dump of its schema only.
      *
      * @return array{backup_path: string, checksum: string, size_bytes: int, timestamp: string}
      */
     public function createBackup(Tenant $tenant, ?string $destinationDir = null): array
     {
-        if ($this->dbManager->getSchemaName($tenant) !== null) {
-            return $this->createPostgresBackup($tenant, $destinationDir);
-        }
-
-        $sourcePath = $this->dbManager->getDatabasePath($tenant);
-
-        if (! $sourcePath || ! file_exists($sourcePath)) {
-            throw new BackupException("Cannot backup tenant '{$tenant->slug}': Database file does not exist at '{$sourcePath}'.");
-        }
-
-        $destDir = $destinationDir ?? storage_path('app/backups/tenants');
-        if (! File::isDirectory($destDir)) {
-            File::makeDirectory($destDir, 0755, true, true);
-        }
-
-        $timestamp = date('Y-m-d_His');
-        $fileName = "backup_{$tenant->slug}_{$timestamp}_".bin2hex(random_bytes(4)).'.sqlite';
-        $destPath = $destDir.DIRECTORY_SEPARATOR.$fileName;
-
-        if (! copy($sourcePath, $destPath)) {
-            throw new BackupException("Failed to copy database file from '{$sourcePath}' to '{$destPath}'.");
-        }
-
-        $checksum = hash_file('sha256', $destPath);
-        $sizeBytes = filesize($destPath);
-
-        return [
-            'backup_path' => $destPath,
-            'checksum' => $checksum,
-            'size_bytes' => $sizeBytes,
-            'timestamp' => now()->toIso8601String(),
-        ];
+        return $this->createPostgresBackup($tenant, $destinationDir);
     }
 
     /**
-     * Restore a tenant database from a verified backup file.
+     * Restore a tenant schema from a verified backup file.
      */
     public function restoreBackup(Tenant $tenant, string $backupPath, ?string $expectedChecksum = null): bool
     {
@@ -71,59 +40,23 @@ class TenantBackupService
             }
         }
 
-        if ($this->dbManager->getSchemaName($tenant) !== null) {
-            return $this->restorePostgresBackup($tenant, $backupPath);
-        }
-
-        $targetPath = $this->dbManager->getDatabasePath($tenant);
-        if (! $targetPath) {
-            throw new BackupException("Cannot restore tenant '{$tenant->slug}': Target database path cannot be determined.");
-        }
-
-        // Purge active connection to release file lock
-        $this->dbManager->purgeConnection();
-
-        $targetDir = dirname($targetPath);
-        if (! File::isDirectory($targetDir)) {
-            File::makeDirectory($targetDir, 0755, true, true);
-        }
-
-        if (! copy($backupPath, $targetPath)) {
-            throw new BackupException("Failed to restore backup from '{$backupPath}' to '{$targetPath}'.");
-        }
-
-        // Reconnect and verify integrity
-        $this->dbManager->configureConnection($tenant);
-        $this->verifyIntegrity($tenant);
-
-        return true;
+        return $this->restorePostgresBackup($tenant, $backupPath);
     }
 
     /**
-     * Verify database file integrity via SQLite PRAGMA integrity_check.
+     * A tenant schema that answers a catalog query and holds tables is considered intact.
      */
     public function verifyIntegrity(Tenant $tenant): bool
     {
         $this->dbManager->configureConnection($tenant);
 
-        $driver = config('database.connections.tenant.driver', 'sqlite');
-        if ($driver === 'pgsql') {
-            // A schema that answers a catalog query and holds tables is considered intact.
-            $schema = $this->dbManager->getSchemaName($tenant);
-            $tables = DB::connection('tenant')->selectOne(
-                'select count(*) as n from information_schema.tables where table_schema = ?',
-                [$schema]
-            );
-            if ((int) $tables->n === 0) {
-                throw new BackupException("Integrity check failed for tenant '{$tenant->slug}': schema '{$schema}' has no tables.");
-            }
-        } elseif ($driver === 'sqlite') {
-            $result = DB::connection('tenant')->select('PRAGMA integrity_check');
-            $status = $result[0]->integrity_check ?? null;
-
-            if ($status !== 'ok') {
-                throw new BackupException("Integrity check failed for tenant '{$tenant->slug}': Status is '{$status}'.");
-            }
+        $schema = $this->dbManager->getSchemaName($tenant);
+        $tables = DB::connection('tenant')->selectOne(
+            'select count(*) as n from information_schema.tables where table_schema = ?',
+            [$schema]
+        );
+        if ((int) $tables->n === 0) {
+            throw new BackupException("Integrity check failed for tenant '{$tenant->slug}': schema '{$schema}' has no tables.");
         }
 
         return true;

@@ -51,15 +51,6 @@ class TenantProvisioningTest extends TestCase
     protected function cleanupTenantDbs(): void
     {
         app(TenantDatabaseManager::class)->purgeConnection();
-        $dir = database_path('tenants');
-        if (is_dir($dir)) {
-            foreach (glob($dir.DIRECTORY_SEPARATOR.'tenant_prov_*.sqlite') as $file) {
-                @unlink($file);
-            }
-            foreach (glob($dir.DIRECTORY_SEPARATOR.'tenant_reg_*.sqlite') as $file) {
-                @unlink($file);
-            }
-        }
     }
 
     public function test_tenant_provisioning_creates_control_and_tenant_records_with_owner(): void

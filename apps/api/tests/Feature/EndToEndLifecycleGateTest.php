@@ -37,7 +37,6 @@ use App\Models\TenantUser;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -59,14 +58,6 @@ class EndToEndLifecycleGateTest extends TestCase
     protected function tearDown(): void
     {
         $this->dbManager->purgeConnection();
-
-        $tenantDir = database_path('tenants');
-        if (File::isDirectory($tenantDir)) {
-            $files = File::glob($tenantDir.'/tenant_e2e_*.sqlite');
-            foreach ($files as $file) {
-                @unlink($file);
-            }
-        }
 
         parent::tearDown();
     }

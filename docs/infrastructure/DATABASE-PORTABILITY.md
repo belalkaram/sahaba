@@ -37,20 +37,18 @@ php artisan lms:db:check             # must exit 0
 
 New tenants are created through the platform console/API (`TenantProvisioningService`): it creates the schema, runs the tenant migrations and seeds roles.
 
-## 4. Moving the existing SQLite data into Postgres (once)
+## 4. Local development on PostgreSQL (ADR-011)
 
-```bash
-cd apps/api
-# Set DB_CONNECTION=pgsql + DB_URL first. Source files are read-only.
-php artisan lms:db:copy-from-sqlite --dry-run
-php artisan lms:db:copy-from-sqlite \
-    --central=database/database.sqlite --tenants-dir=database/tenants
-php artisan lms:db:check
-```
+PostgreSQL is the only engine, also on a developer machine. On Windows (Laragon + PostgreSQL 18 service `postgresql-x64-18`):
 
-- Reports `source rows -> target rows` per table; exits non-zero on any mismatch or on a source table that has no target table.
-- `--truncate` makes the copy re-runnable.
-- Sequences of `id()` columns are reset after copy.
+1. Create the role and the two databases once, as the `postgres` admin (psql asks for its password):
+   ```powershell
+   & 'C:\Program Files\PostgreSQL8in\psql.exe' -h 127.0.0.1 -U postgres -c "CREATE ROLE lms LOGIN CREATEDB PASSWORD '<choose one>'"
+   & 'C:\Program Files\PostgreSQL8in\createdb.exe' -h 127.0.0.1 -U postgres -O lms lms
+   & 'C:\Program Files\PostgreSQL8in\createdb.exe' -h 127.0.0.1 -U postgres -O lms lms_test
+   ```
+2. `apps/api/.env`: `DB_CONNECTION=pgsql`, `DB_HOST=127.0.0.1`, `DB_PORT=5432`, `DB_DATABASE=lms`, `DB_USERNAME=lms`, `DB_PASSWORD=<the password>`, `DB_SSLMODE=prefer`, empty `DB_URL`.
+3. `php artisan migrate --force && php artisan db:seed` (demo academy `almustaqbal`).
 
 ## 5. Switching to another provider (Neon → anything)
 
@@ -67,8 +65,6 @@ php artisan lms:db:check
 5. `php artisan lms:db:check` → must exit 0. No code change is involved.
 
 Alternative without a dump: run section 3 on the empty target and replay data with your own ETL. The dump route is the supported one (it carries the control plane and all tenant schemas in one consistent snapshot).
-
-Back to SQLite (offline development): set `DB_CONNECTION=sqlite`, `DB_DATABASE=database/database.sqlite`, remove `DB_URL`.
 
 ## 6. Backup & restore
 
@@ -87,10 +83,13 @@ Back to SQLite (offline development): set `DB_CONNECTION=sqlite`, `DB_DATABASE=d
 
 ## 8. Running the test-suite
 
-Default (fast, SQLite): `php artisan test`.
-On Postgres (use a disposable database — the suite drops every `tenant_*`/`test_*` schema):
+Tests run on PostgreSQL only, on a disposable database whose name contains `_test` (`tests/TestCase.php` refuses anything else, so `RefreshDatabase` can never empty `lms` or production). Every schema a test creates is dropped in `tearDown`.
 
 ```bash
-DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT=5432 DB_DATABASE=lms_test \
-DB_USERNAME=lms DB_PASSWORD=lms DB_SSLMODE=disable php artisan test
+cd apps/api
+php artisan test            # uses lms_test (phpunit.xml) + DB_USERNAME/DB_PASSWORD/DB_HOST from .env
 ```
+
+- Backup tests call `pg_dump`/`pg_restore`: on Windows add `C:\Program Files\PostgreSQL8in` to `PATH`.
+- Two runs at the same time need two databases: `createdb -U lms lms_test_b`, then `DB_DATABASE=lms_test_b php artisan test`.
+- CI runs the same suite on a `postgres:16` service (`.github/workflows/ci.yml`).

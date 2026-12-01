@@ -4,7 +4,7 @@ These rules apply to every session and every task. They extend `AGENTS.md`; wher
 
 ## 1. Environment facts
 
-- Backend: Laravel 13 (`apps/api`). Control DB = default connection; each tenant has its own DB on connection `tenant` (SQLite files in `apps/api/database/tenants/` locally). Tenant is resolved by `X-Tenant-Slug` / `X-Tenant` / `X-Tenant-ID` header or host (`app/Tenancy/TenantResolver.php`).
+- Backend: Laravel 13 (`apps/api`). Control DB = default connection; each tenant has its own Postgres schema on connection `tenant`. PostgreSQL only, also locally and in tests (ADR-011): local DB `lms`, tests `lms_test`. Tenant is resolved by `X-Tenant-Slug` / `X-Tenant` / `X-Tenant-ID` header or host (`app/Tenancy/TenantResolver.php`).
 - Middleware aliases (in `apps/api/bootstrap/app.php`): `tenant`, `tenant.auth`, `tenant.can:<perm>`. New aliases go there.
 - Auth: custom bearer tokens (`App\Models\TenantToken`), not Sanctum.
 - Responses: always via `App\Support\ApiResponse` (`{data, meta}` / `{error, meta}`).

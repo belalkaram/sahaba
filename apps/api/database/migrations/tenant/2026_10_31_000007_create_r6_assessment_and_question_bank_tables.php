@@ -66,7 +66,7 @@ return new class extends Migration
                 $table->unique(['exam_id', 'student_id', 'attempt_number']);
             });
         } catch (Throwable $e) {
-            // SQLite may keep index if immutable
+            // The unique index may already have been replaced by an earlier run.
         }
 
         // 5. Add R6 fields to exam_answers
@@ -99,7 +99,7 @@ return new class extends Migration
                 $table->unique(['assignment_id', 'student_id', 'attempt_number']);
             });
         } catch (Throwable $e) {
-            // SQLite may keep index if immutable
+            // The unique index may already have been replaced by an earlier run.
         }
     }
 

@@ -52,7 +52,7 @@ Targeting individual teachers and educational centers in the Gulf/Saudi market, 
 3. **TenantDatabase (`App\Models\TenantDatabase`)**:
    - `id`: UUID
    - `tenant_id`: FK to `tenants`
-   - `connection_identifier`: Database name or SQLite file path
+   - `connection_identifier`: the tenant's Postgres schema name (ADR-002, ADR-011)
    - `status`: `ready` | `provisioning` | `migrating` | `offline`
 4. **TenantFeature (`App\Models\TenantFeature`)**:
    - `id`: UUID

@@ -22,10 +22,6 @@ class StudentUnifiedOverviewGateTest extends TestCase
     {
         foreach (['tenant_alpha', 'tenant_beta'] as $slug) {
             DB::disconnect($slug);
-            $dbPath = database_path("tenants/{$slug}.sqlite");
-            if (file_exists($dbPath)) {
-                @unlink($dbPath);
-            }
         }
         parent::tearDown();
     }

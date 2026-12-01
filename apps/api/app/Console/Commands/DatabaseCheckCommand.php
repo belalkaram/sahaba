@@ -42,7 +42,7 @@ class DatabaseCheckCommand extends Command
             try {
                 $manager->configureConnection($tenant);
                 $pending = $this->pendingMigrations(database_path('migrations/tenant'), 'tenant');
-                $label = $manager->getSchemaName($tenant) ?? ($manager->getDatabasePath($tenant) ?? 'tenant');
+                $label = $manager->getSchemaName($tenant);
                 $this->line(sprintf('  tenant %-24s %-34s %s', $tenant->slug, $label, $pending === 0 ? 'ok' : "<error>{$pending} pending migration(s)</error>"));
                 $failed += $pending === 0 ? 0 : 1;
             } catch (Throwable $e) {

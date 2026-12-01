@@ -43,15 +43,6 @@ class TenantBackupRestoreGateTest extends TestCase
             File::deleteDirectory($this->testBackupsDir);
         }
 
-        // Clean up any test tenant sqlite files
-        $tenantDir = database_path('tenants');
-        if (File::isDirectory($tenantDir)) {
-            $files = File::glob($tenantDir.'/tenant_backup_test_*.sqlite');
-            foreach ($files as $file) {
-                @unlink($file);
-            }
-        }
-
         parent::tearDown();
     }
 
@@ -157,7 +148,7 @@ class TenantBackupRestoreGateTest extends TestCase
         );
     }
 
-    public function test_sqlite_integrity_check_passes_on_valid_tenant_database(): void
+    public function test_integrity_check_passes_on_a_valid_tenant_schema(): void
     {
         $slug = 'backup_test_'.uniqid();
         $tenant = $this->createTestTenant($slug);

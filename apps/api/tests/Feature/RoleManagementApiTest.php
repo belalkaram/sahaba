@@ -96,12 +96,6 @@ class RoleManagementApiTest extends TestCase
     protected function cleanupTenantDb(): void
     {
         app(TenantDatabaseManager::class)->purgeConnection();
-        $dir = database_path('tenants');
-        if (is_dir($dir)) {
-            foreach (glob($dir.DIRECTORY_SEPARATOR.'role_api_test_*.sqlite') as $file) {
-                @unlink($file);
-            }
-        }
     }
 
     public function test_get_permissions_returns_grouped_catalog(): void
