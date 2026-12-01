@@ -122,7 +122,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                         اعتمد
                       </Button>
                       <Button variant="danger" size="sm" onClick={() => onReject(p)}>
-                        رفض
+                        ارفض
                       </Button>
                     </>
                   )}

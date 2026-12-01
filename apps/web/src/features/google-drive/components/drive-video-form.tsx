@@ -26,17 +26,17 @@ const inputClass =
 
 function errorText(err: unknown): string {
   if (err instanceof ApiError) {
-    if (err.code === 'GOOGLE_NOT_CONNECTED') return 'لا يوجد تخزين Google Drive متاح. اطلب من مدير المؤسسة ربط حساب Google من صفحة التكاملات.';
-    if (err.code === 'STORAGE_FULL') return 'لا توجد مساحة كافية في حسابات التخزين لهذا الملف. تواصل مع إدارة المنصة.';
+    if (err.code === 'GOOGLE_NOT_CONNECTED') return 'ما فيه تخزين Google Drive مربوط. اطلب من مدير المؤسسة يربط حساب Google من صفحة التكاملات.';
+    if (err.code === 'STORAGE_FULL') return 'ما فيه مساحة تكفي في حسابات التخزين لهذا الملف. تواصل مع إدارة المنصة.';
     if (err.code === 'INVALID_MEDIA_LINK' || err.code === 'INVALID_UPLOAD') return err.message;
-    if (err.code === 'UPLOAD_INCOMPLETE') return 'لم يكتمل رفع الملف إلى Google Drive. أعد المحاولة.';
-    if (err.code === 'VALIDATION_FAILED') return 'تحقق من الحقول: يجب أن يكون الملف فيديو.';
+    if (err.code === 'UPLOAD_INCOMPLETE') return 'ما اكتمل رفع الملف على Google Drive. جرّب مرة ثانية.';
+    if (err.code === 'VALIDATION_FAILED') return 'تأكد من الحقول: لازم يكون الملف فيديو.';
   }
-  if (err instanceof Error && err.message === 'UPLOAD_FINALIZING') return 'وصل الملف إلى Google Drive وجارٍ تجهيزه. سيظهر في المكتبة بعد قليل.';
+  if (err instanceof Error && err.message === 'UPLOAD_FINALIZING') return 'وصل الملف لـ Google Drive وجاهزين نكمّل تجهيزه. بيطلع في المكتبة بعد شوي.';
   if (err instanceof Error && err.message.startsWith('DRIVE_UPLOAD')) {
-    return 'انقطع الرفع إلى Google Drive بعد عدة محاولات. اختر نفس الملف مرة أخرى لاستكمال الرفع من حيث توقف.';
+    return 'انقطع الرفع لـ Google Drive بعد كم محاولة. اختار نفس الملف مرة ثانية عشان يكمّل من مكان ما وقف.';
   }
-  return 'تعذّر حفظ الفيديو. أعد المحاولة.';
+  return 'ما قدرنا نحفظ الفيديو. جرّب مرة ثانية.';
 }
 
 /** ADR-008: upload straight to the academy's Drive folder, or register an existing Drive link (kept as "unverified"). */
@@ -91,7 +91,7 @@ export function DriveVideoForm({ courses, onCreated, onCancel }: {
         setProgress(Math.floor((offset / file.size) * 100));
         await uploadToDriveResumable(uploadId, uploadUrl, file, setProgress, offset);
         const done = await waitForFinalized(uploadId, await driveUploadApi.complete(uploadId));
-        if (done.status === 'failed') throw new ApiError('رُفض الملف بعد الرفع: ليس فيديو أو ليس في مجلد المؤسسة.', 'INVALID_UPLOAD', 422);
+        if (done.status === 'failed') throw new ApiError('انرفض الملف بعد الرفع: مو فيديو أو مو في مجلد المؤسسة.', 'INVALID_UPLOAD', 422);
         savePendingUpload(null);
         setPending(null);
         if (!done.media_asset) throw new Error('UPLOAD_FINALIZING');
@@ -145,7 +145,7 @@ export function DriveVideoForm({ courses, onCreated, onCancel }: {
 
         {mode === 'upload' && pending && (
           <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-xs text-fg">
-            <span>رفع غير مكتمل للملف <span dir="ltr" className="font-mono">{pending.file_name}</span>. اختر نفس الملف ليكمل الرفع من حيث توقف.</span>
+            <span>فيه رفع ما اكتمل للملف <span dir="ltr" className="font-mono">{pending.file_name}</span>. اختار نفس الملف عشان يكمّل من مكان ما وقف.</span>
             <Button type="button" size="sm" variant="outline" onClick={() => { savePendingUpload(null); setPending(null); }}>تجاهل</Button>
           </div>
         )}
@@ -154,7 +154,7 @@ export function DriveVideoForm({ courses, onCreated, onCancel }: {
           <label className="block text-xs font-semibold text-fg-muted">
             ملف الفيديو <span className="text-danger">*</span>
             <input type="file" accept="video/*" required onChange={(e) => setFile(e.target.files?.[0] ?? null)} className={`mt-1 ${inputClass}`} />
-            <span className="mt-1 block font-normal text-fg-subtle">يُرفع مباشرة إلى Google Drive، ويكمل تلقائياً إذا انقطع الاتصال.</span>
+            <span className="mt-1 block font-normal text-fg-subtle">يرتفع مباشرة على Google Drive، ويكمّل لحاله لو انقطع النت.</span>
           </label>
         ) : (
           <label className="block text-xs font-semibold text-fg-muted">
@@ -162,7 +162,7 @@ export function DriveVideoForm({ courses, onCreated, onCancel }: {
             <input type="text" required dir="ltr" value={link} onChange={(e) => setLink(e.target.value)}
               placeholder="https://drive.google.com/file/d/…/view" className={`mt-1 font-mono ${inputClass}`} />
             <span className="mt-1 block font-normal text-fg-subtle">
-              إن لم تستطع المنصة رؤية الملف يُحفظ &quot;غير مؤكد&quot;. يجب ضبط مشاركة الملف على &quot;أي شخص لديه الرابط&quot; ليعمل عند الطلبة.
+              لو ما قدرت المنصة تشوف الملف بينحفظ &quot;غير مؤكد&quot;. لازم تخلي مشاركة الملف &quot;أي شخص لديه الرابط&quot; عشان يشتغل عند الطلاب.
             </span>
           </label>
         )}
@@ -172,7 +172,7 @@ export function DriveVideoForm({ courses, onCreated, onCancel }: {
 
         <div className="flex justify-end gap-3 border-t border-border pt-3">
           <Button type="button" variant="outline" onClick={onCancel} disabled={submitting}>إلغاء</Button>
-          <Button type="submit" isLoading={submitting}>{mode === 'upload' ? 'رفع وحفظ' : 'حفظ الرابط'}</Button>
+          <Button type="submit" isLoading={submitting}>{mode === 'upload' ? 'ارفع واحفظ' : 'احفظ الرابط'}</Button>
         </div>
       </form>
     </Card>

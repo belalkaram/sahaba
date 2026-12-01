@@ -195,7 +195,7 @@ export default function RolesPage() {
       setSelectedRole(null);
       await reloadData();
     } catch (err) {
-      alert(err instanceof ApiError ? err.message : 'ما قدرنا ناحذف الدور');
+      alert(err instanceof ApiError ? err.message : 'ما قدرنا نحذف الدور');
     } finally {
       setActionInProgress(false);
     }

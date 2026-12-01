@@ -14,20 +14,20 @@ import { buttonClasses } from '../../components/ui/button-styles';
 
 const RESULT: Record<RegistrationRequestStatus, { title: string; body: string; tone: string; Icon: typeof Clock }> = {
   pending: {
-    title: 'طلبك قيد المراجعة',
-    body: 'لم تتخذ الجهة قرارها بعد. عُد إلى هذه الصفحة لاحقاً.',
+    title: 'طلبك تحت المراجعة',
+    body: 'الجهة للحين ما ردّت. ارجع لهذه الصفحة بعد شوي.',
     tone: 'border-warning/30 bg-warning-subtle text-warning-subtle-fg',
     Icon: Clock,
   },
   approved: {
-    title: 'تم قبول طلبك',
-    body: 'حسابك جاهز. سجّل الدخول برقم جوال الطالب وكلمة المرور التي اخترتها عند التسجيل.',
+    title: 'انقبل طلبك',
+    body: 'حسابك جاهز. ادخل برقم جوال الطالب وكلمة المرور اللي اخترتها وقت التسجيل.',
     tone: 'border-success/30 bg-success-subtle text-success-subtle-fg',
     Icon: CheckCircle2,
   },
   rejected: {
-    title: 'لم يُقبل طلبك',
-    body: 'اعتذرت الجهة عن قبول الطلب. تواصل معها مباشرة، أو قدّم طلباً لجهة أخرى.',
+    title: 'ما انقبل طلبك',
+    body: 'الجهة اعتذرت عن قبول الطلب. تقدر تتواصل معهم مباشرة، أو تقدّم لجهة ثانية.',
     tone: 'border-danger/30 bg-danger-subtle text-danger-subtle-fg',
     Icon: XCircle,
   },
@@ -51,7 +51,7 @@ export function RegistrationStatusCheck() {
     const slug = tenant.trim().toLowerCase();
     const mobile = normalizeMobile(phone);
     if (!mobile) {
-      setError('أدخل رقم جوال سعودي صحيح يبدأ بـ 05.');
+      setError('اكتب رقم جوال سعودي صحيح يبدأ بـ 05.');
       return;
     }
     setLoading(true);
@@ -60,10 +60,10 @@ export function RegistrationStatusCheck() {
       setStatus(result);
       setCheckedTenant(slug);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) setError('لا يوجد طلب بهذه البيانات. تأكد من رمز الأكاديمية ورقم الطلب ورقم الجوال.');
-      else if (err instanceof ApiError && err.status === 429) setError('محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.');
-      else if (err instanceof ApiError && err.status === 422) setError('أكمل كل الحقول.');
-      else setError('تعذّر التحقق الآن. تحقق من الاتصال وحاول مرة أخرى.');
+      if (err instanceof ApiError && err.status === 404) setError('ما فيه طلب بهذه البيانات. تأكد من رمز الأكاديمية ورقم الطلب ورقم الجوال.');
+      else if (err instanceof ApiError && err.status === 429) setError('محاولات كثيرة. انتظر دقيقة وجرّب مرة ثانية.');
+      else if (err instanceof ApiError && err.status === 422) setError('كمّل كل الخانات.');
+      else setError('ما قدرنا نتحقق الحين. تأكد من النت وجرّب مرة ثانية.');
     } finally {
       setLoading(false);
     }
@@ -74,7 +74,7 @@ export function RegistrationStatusCheck() {
   return (
     <div className="space-y-6">
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <Input label="رمز الأكاديمية" value={tenant} onChange={(e) => setTenant(e.target.value)} placeholder="مثال: almustaqbal" dir="ltr" autoCapitalize="none" spellCheck={false} required inputSize="lg" />
+        <Input label="رمز الأكاديمية" value={tenant} onChange={(e) => setTenant(e.target.value)} placeholder="مثلاً: almustaqbal" dir="ltr" autoCapitalize="none" spellCheck={false} required inputSize="lg" />
         <Input label="رقم الطلب" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="REG-XXXXXXXX" dir="ltr" autoCapitalize="characters" spellCheck={false} required inputSize="lg" />
         <Input label="رقم جوال الطالب" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="05XXXXXXXX" dir="ltr" autoComplete="tel" required inputSize="lg" />
         {error && (
@@ -83,7 +83,7 @@ export function RegistrationStatusCheck() {
           </p>
         )}
         <Button type="submit" size="lg" className="w-full" disabled={loading || !tenant.trim() || !reference.trim() || !phone.trim()}>
-          {loading ? 'جارٍ التحقق…' : 'تحقق من حالة الطلب'}
+          {loading ? 'نتحقق…' : 'شوف حالة الطلب'}
         </Button>
       </form>
 

@@ -55,7 +55,7 @@ export default function TeacherProfilePage() {
       setNotice({ type: 'success', text: 'انحفظ ملفك العام.' });
       await load();
     } catch {
-      setNotice({ type: 'error', text: 'ما قدرنا ناحفظ الملف. جرّب مرة ثانية.' });
+      setNotice({ type: 'error', text: 'ما قدرنا نحفظ الملف. جرّب مرة ثانية.' });
     } finally {
       setSaving(false);
     }

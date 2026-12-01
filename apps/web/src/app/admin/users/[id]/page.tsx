@@ -152,7 +152,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
       setEffectivePermissions(permRes.effective_permissions);
       setTimeout(() => setRoleSaveSuccess(false), 3000);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا ناحفظ الأدوار');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نحفظ الأدوار');
     } finally {
       setSavingRoles(false);
     }

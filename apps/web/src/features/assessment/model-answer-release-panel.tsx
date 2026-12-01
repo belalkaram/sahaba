@@ -31,7 +31,7 @@ export function ModelAnswerReleasePanel({ courseId, kind, itemId }: { courseId: 
       setRows(status.students);
       setAuto(status.auto_release);
     } catch {
-      setMsg({ type: 'error', text: 'تعذّر تحميل حالة الحل النموذجي.' });
+      setMsg({ type: 'error', text: 'ما قدرنا نحمّل حالة الحل النموذجي.' });
     } finally {
       setLoading(false);
     }
@@ -55,7 +55,7 @@ export function ModelAnswerReleasePanel({ courseId, kind, itemId }: { courseId: 
       setSelected(new Set());
       await load();
     } catch (err) {
-      setMsg({ type: 'error', text: err instanceof ApiError ? err.message : 'تعذّر تنفيذ العملية.' });
+      setMsg({ type: 'error', text: err instanceof ApiError ? err.message : 'ما قدرنا ننفّذ العملية.' });
     } finally {
       setBusy(false);
     }
@@ -67,7 +67,7 @@ export function ModelAnswerReleasePanel({ courseId, kind, itemId }: { courseId: 
       await assessmentApi.setModelAnswerAutoRelease(courseId, kind, itemId, enabled);
     } catch {
       setAuto(!enabled);
-      setMsg({ type: 'error', text: 'تعذّر تغيير الإتاحة التلقائية.' });
+      setMsg({ type: 'error', text: 'ما قدرنا نغيّر الفتح التلقائي.' });
     }
   };
 
@@ -77,40 +77,40 @@ export function ModelAnswerReleasePanel({ courseId, kind, itemId }: { courseId: 
     <section className="space-y-4 rounded-xl border border-border bg-surface p-5 text-xs" aria-labelledby="release-title">
       <div>
         <h3 id="release-title" className="text-sm font-bold text-fg">
-          إتاحة الحل النموذجي للطلبة
+          إتاحة الحل النموذجي للطلاب
         </h3>
         <p className="mt-1 text-fg-muted">
-          يرى الطالب الحل بعد أن يُسلّم عمله وتنشر أنت الدرجات وتُتيح له الحل. {waitingGrades > 0 && `(${formatNumber(waitingGrades)} طالب سلّم وينتظر نشر الدرجات)`}
+          الطالب يشوف الحل بعد ما يسلّم وتنشر له الدرجة وتفتح له الحل. {waitingGrades > 0 && `(${formatNumber(waitingGrades)} طالب سلّم وينتظر نشر الدرجات)`}
         </p>
       </div>
 
       <label className="flex items-center gap-2 font-semibold">
         <input type="checkbox" checked={auto} onChange={(e) => void toggleAuto(e.target.checked)} />
-        إتاحة تلقائية لمن أنهى وصُحّح عمله بعد انتهاء فترة {kind === 'exams' ? 'الاختبار' : 'تسليم الواجب'}
+        افتح الحل تلقائي للي خلّص وتصحّح بعد ما ينتهي وقت {kind === 'exams' ? 'الاختبار' : 'تسليم الواجب'}
       </label>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled={busy} onClick={() => void run('release', { scope: 'all' }, 'أُتيح الحل النموذجي لجميع الطلبة المستوفين للشروط.')} className={buttonClasses('primary', 'sm')}>
-          إتاحة للجميع
+        <button type="button" disabled={busy} onClick={() => void run('release', { scope: 'all' }, 'انفتح الحل النموذجي لكل الطلاب المستوفين الشروط.')} className={buttonClasses('primary', 'sm')}>
+          افتح للكل
         </button>
-        <button type="button" disabled={busy} onClick={() => void run('revoke', { scope: 'all' }, 'سُحبت الإتاحة العامة.')} className={buttonClasses('secondary', 'sm')}>
-          سحب الإتاحة العامة
+        <button type="button" disabled={busy} onClick={() => void run('revoke', { scope: 'all' }, 'انسحبت الإتاحة عن الكل.')} className={buttonClasses('secondary', 'sm')}>
+          اسحب من الكل
         </button>
         {classes.length > 0 && (
           <span className="flex items-center gap-2">
             <Select controlSize="sm" aria-label="اختيار فصل" value={classId} onChange={(e) => setClassId(e.target.value)}>
-              <option value="">اختر فصلًا / مجموعة…</option>
+              <option value="">اختار شعبة / مجموعة…</option>
               {classes.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
             </Select>
-            <button type="button" disabled={busy || !classId} onClick={() => void run('release', { scope: 'class', class_id: classId }, 'أُتيح الحل النموذجي لطلبة الفصل.')} className={buttonClasses('secondary', 'sm')}>
-              إتاحة للفصل
+            <button type="button" disabled={busy || !classId} onClick={() => void run('release', { scope: 'class', class_id: classId }, 'انفتح الحل النموذجي لطلاب الشعبة.')} className={buttonClasses('secondary', 'sm')}>
+              افتح للشعبة
             </button>
-            <button type="button" disabled={busy || !classId} onClick={() => void run('revoke', { scope: 'class', class_id: classId }, 'سُحبت الإتاحة عن الفصل.')} className={buttonClasses('ghost', 'sm')}>
-              سحب
+            <button type="button" disabled={busy || !classId} onClick={() => void run('revoke', { scope: 'class', class_id: classId }, 'انسحبت الإتاحة عن الشعبة.')} className={buttonClasses('ghost', 'sm')}>
+              اسحب
             </button>
           </span>
         )}
@@ -123,17 +123,17 @@ export function ModelAnswerReleasePanel({ courseId, kind, itemId }: { courseId: 
       )}
 
       {loading ? (
-        <p className="text-fg-muted">جارٍ التحميل…</p>
+        <p className="text-fg-muted">نحمّل…</p>
       ) : rows.length === 0 ? (
-        <p className="text-fg-muted">لا يوجد طلبة مسجَّلون في هذا المقرر.</p>
+        <p className="text-fg-muted">ما فيه طلاب مسجلين في هذا المقرر.</p>
       ) : (
         <>
           <div className="flex items-center gap-2">
-            <button type="button" disabled={busy || ids.length === 0} onClick={() => void run('release', { scope: 'student', student_ids: ids }, `أُتيح الحل لـ ${formatNumber(ids.length)} طالب.`)} className={buttonClasses('primary', 'sm')}>
-              إتاحة للمحدَّدين ({formatNumber(ids.length)})
+            <button type="button" disabled={busy || ids.length === 0} onClick={() => void run('release', { scope: 'student', student_ids: ids }, `انفتح الحل لـ ${formatNumber(ids.length)} طالب.`)} className={buttonClasses('primary', 'sm')}>
+              افتح للمحددين ({formatNumber(ids.length)})
             </button>
-            <button type="button" disabled={busy || ids.length === 0} onClick={() => void run('revoke', { scope: 'student', student_ids: ids }, 'سُحبت الإتاحة عن المحدَّدين.')} className={buttonClasses('ghost', 'sm')}>
-              سحب عن المحدَّدين
+            <button type="button" disabled={busy || ids.length === 0} onClick={() => void run('revoke', { scope: 'student', student_ids: ids }, 'انسحبت الإتاحة عن المحددين.')} className={buttonClasses('ghost', 'sm')}>
+              اسحب عن المحددين
             </button>
           </div>
           <ul className="divide-y divide-border rounded-lg border border-border">
@@ -155,9 +155,9 @@ export function ModelAnswerReleasePanel({ courseId, kind, itemId }: { courseId: 
                   <span className="truncate font-medium text-fg">{r.name ?? r.student_id}</span>
                 </label>
                 <span className="flex shrink-0 items-center gap-1.5">
-                  <Badge variant={r.finished ? 'success' : 'neutral'}>{r.finished ? 'سلّم' : 'لم يسلّم'}</Badge>
-                  {r.finished && <Badge variant={r.graded ? 'success' : 'warning'}>{r.graded ? 'درجته منشورة' : 'بانتظار الدرجات'}</Badge>}
-                  <Badge variant={r.can_view ? 'info' : 'neutral'}>{r.can_view ? 'يرى الحل' : 'لا يرى الحل'}</Badge>
+                  <Badge variant={r.finished ? 'success' : 'neutral'}>{r.finished ? 'سلّم' : 'ما سلّم'}</Badge>
+                  {r.finished && <Badge variant={r.graded ? 'success' : 'warning'}>{r.graded ? 'درجته منشورة' : 'ينتظر الدرجات'}</Badge>}
+                  <Badge variant={r.can_view ? 'info' : 'neutral'}>{r.can_view ? 'يشوف الحل' : 'ما يشوف الحل'}</Badge>
                 </span>
               </li>
             ))}

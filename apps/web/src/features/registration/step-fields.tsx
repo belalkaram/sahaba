@@ -45,13 +45,13 @@ export function StudentStep({ form, errors, set, options }: StepProps & { option
         dir="ltr"
         value={form.student_phone}
         error={errors.student_phone}
-        helperText="مثال: 05XXXXXXXX — به تسجّل الدخول لاحقًا."
+        helperText="مثلاً: 05XXXXXXXX — بتسجّل الدخول فيه بعدين."
         onChange={(e) => set('student_phone', e.target.value)}
       />
       <Select
         label="المرحلة الدراسية"
         required
-        placeholder="اختر المرحلة"
+        placeholder="اختار المرحلة"
         value={form.education_stage}
         error={errors.education_stage}
         options={options.stages.map((s) => ({ value: s.value, label: s.label }))}
@@ -63,7 +63,7 @@ export function StudentStep({ form, errors, set, options }: StepProps & { option
       <Select
         label="الصف"
         required
-        placeholder={stage ? 'اختر الصف' : 'اختر المرحلة أولًا'}
+        placeholder={stage ? 'اختار الصف' : 'اختار المرحلة أول'}
         disabled={!stage}
         value={form.grade}
         error={errors.grade}
@@ -82,7 +82,7 @@ const GRADE_NAMES = ['الأول', 'الثاني', 'الثالث', 'الرابع
 export function AddressStep({ form, errors, set, options }: StepProps & { options: RegistrationOptions }) {
   return (
     <div className={grid}>
-      <Select label="المنطقة" required placeholder="اختر المنطقة" value={form.region} error={errors.region} options={options.regions} onChange={(e) => set('region', e.target.value)} />
+      <Select label="المنطقة" required placeholder="اختار المنطقة" value={form.region} error={errors.region} options={options.regions} onChange={(e) => set('region', e.target.value)} />
       <Input label="المحافظة / المدينة" required value={form.governorate} error={errors.governorate} onChange={(e) => set('governorate', e.target.value)} />
       <div className="sm:col-span-2">
         <Textarea label="العنوان" required rows={3} value={form.address} error={errors.address} onChange={(e) => set('address', e.target.value)} placeholder="الحي، الشارع، أقرب معلم" />
@@ -105,7 +105,7 @@ export function GuardianStep({ form, errors, set }: StepProps) {
         dir="ltr"
         value={form.guardian_phone}
         error={errors.guardian_phone}
-        helperText="سيدخل به ولي الأمر إلى المنصة لمتابعة ابنه."
+        helperText="بيدخل فيه ولي الأمر للمنصة عشان يتابع ابنه."
         onChange={(e) => set('guardian_phone', e.target.value)}
       />
       <Input label="مهنة ولي الأمر" value={form.guardian_occupation} error={errors.guardian_occupation} onChange={(e) => set('guardian_occupation', e.target.value)} />
@@ -125,7 +125,7 @@ export function SecurityStep({ form, errors, set }: StepProps) {
   const score = form.password ? passwordStrength(form.password) : 0;
   return (
     <div className="grid max-w-md gap-4">
-      <Input label="كلمة المرور" required type="password" autoComplete="new-password" dir="ltr" value={form.password} error={errors.password} helperText="٨ أحرف على الأقل، وتحتوي على حروف وأرقام." onChange={(e) => set('password', e.target.value)} />
+      <Input label="كلمة المرور" required type="password" autoComplete="new-password" dir="ltr" value={form.password} error={errors.password} helperText="٨ أحرف على الأقل، وفيها حروف وأرقام." onChange={(e) => set('password', e.target.value)} />
       {form.password && (
         <div aria-live="polite" className="space-y-1.5">
           <div className="grid grid-cols-4 gap-1.5">

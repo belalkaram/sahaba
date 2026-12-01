@@ -208,7 +208,7 @@ export default function StaffSessionWorkspacePage() {
       }
       const updated = await offlineApi.getHomeworkChecks(sessionId);
       setHomeworkChecks(updated);
-      alert('اناحفظ تقييم الواجبات.');
+      alert('انحفظ تقييم الواجبات.');
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
       alert(e.response?.data?.message || 'ما قدرنا نحفظ الواجبات.');

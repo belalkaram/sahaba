@@ -38,7 +38,7 @@ export function AudiencePicker({ options, value, onChange, studentNames, onStude
   return (
     <div className="space-y-4">
       <fieldset>
-        <legend className="mb-2 text-sm font-semibold text-fg">مَن من الطلاب؟</legend>
+        <legend className="mb-2 text-sm font-semibold text-fg">مين من الطلاب؟</legend>
         <div className="flex flex-wrap gap-2">
           {options.targets.map((t) => (
             <button
@@ -60,9 +60,9 @@ export function AudiencePicker({ options, value, onChange, studentNames, onStude
       {choices.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-fg-muted">اختر واحداً أو أكثر</span>
+            <span className="text-fg-muted">اختار واحد أو أكثر</span>
             <button type="button" className="font-semibold text-primary hover:underline" onClick={() => onChange({ ...value, ids: value.ids.length === choices.length ? [] : choices.map((c) => c.id) })}>
-              {value.ids.length === choices.length ? 'إلغاء الكل' : 'تحديد الكل'}
+              {value.ids.length === choices.length ? 'إلغاء الكل' : 'اختيار الكل'}
             </button>
           </div>
           <div className="flex max-h-48 flex-wrap gap-2 overflow-y-auto rounded-md border border-border bg-surface-sunken p-3">
@@ -84,7 +84,7 @@ export function AudiencePicker({ options, value, onChange, studentNames, onStude
         </div>
       )}
       {value.target !== 'all' && value.target !== 'students' && choices.length === 0 && (
-        <p className="rounded-md bg-surface-sunken p-3 text-sm text-fg-muted">لا توجد عناصر متاحة لهذا الاختيار.</p>
+        <p className="rounded-md bg-surface-sunken p-3 text-sm text-fg-muted">ما فيه خيارات متاحة لهذا النوع.</p>
       )}
 
       {value.target === 'students' && (
@@ -149,9 +149,9 @@ function StudentPicker({ selected, names, onChange }: { selected: string[]; name
           ))}
         </div>
       )}
-      <SearchInput value={search} onChange={setSearch} placeholder="ابحث باسم الطالب أو كوده أو جواله" />
+      <SearchInput value={search} onChange={setSearch} placeholder="دوّر باسم الطالب أو كوده أو جواله" />
       <ul className="max-h-56 divide-y divide-border overflow-y-auto rounded-md border border-border" aria-busy={loading}>
-        {results.length === 0 && <li className="p-3 text-sm text-fg-muted">{loading ? 'جارٍ البحث…' : 'لا نتائج.'}</li>}
+        {results.length === 0 && <li className="p-3 text-sm text-fg-muted">{loading ? 'ندوّر…' : 'ما فيه نتائج.'}</li>}
         {results.map((s) => {
           const on = selected.includes(s.id);
           return (
@@ -210,13 +210,13 @@ export function AudienceCount({ audience }: { audience: AnnouncementAudience }) 
       <p className="flex items-center gap-2 font-semibold text-fg">
         <Users size={16} aria-hidden />
         {!ready
-          ? 'اختر الفئة لمعرفة عدد المستلمين'
+          ? 'اختار الفئة عشان تشوف عدد المستلمين'
           : state === 'loading'
-            ? 'جارٍ حساب المستلمين…'
+            ? 'نحسب المستلمين…'
             : state === 'error'
-              ? 'تعذّر حساب المستلمين'
+              ? 'ما قدرنا نحسب المستلمين'
               : preview
-                ? `سيصل إلى ${formatNumber(preview.recipients)} شخصاً (${formatNumber(preview.students)} طالباً، ${formatNumber(preview.parents)} ولي أمر)`
+                ? `بيوصل لـ ${formatNumber(preview.recipients)} شخص (${formatNumber(preview.students)} طالب، ${formatNumber(preview.parents)} ولي أمر)`
                 : '—'}
       </p>
       {preview && preview.sample.length > 0 && (

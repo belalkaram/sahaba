@@ -52,12 +52,12 @@ export function AssignmentOverviewCard({ assignment, canEdit, canGrade, onOpenSu
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {canGrade && stats.pending_grading > 0 && (
             <Link href={`/teacher/grading?assignment=${assignment.id}`} className={buttonClasses('primary', 'sm')}>
-              تصحيح {formatNumber(stats.pending_grading)}
+              صحّح {formatNumber(stats.pending_grading)}
             </Link>
           )}
           {canGrade && unpublished > 0 && (
             <button type="button" onClick={() => onPublishGrades(assignment)} className={buttonClasses('secondary', 'sm')}>
-              نشر الدرجات
+              انشر الدرجات
             </button>
           )}
           {canGrade && (
@@ -78,18 +78,18 @@ export function AssignmentOverviewCard({ assignment, canEdit, canGrade, onOpenSu
         segments={[
           { label: 'في الموعد', value: onTime, className: 'bg-success' },
           { label: 'متأخر', value: stats.late, className: 'bg-warning' },
-          { label: 'لم يسلّموا', value: stats.not_submitted, className: 'bg-border' },
+          { label: 'ما سلّموا', value: stats.not_submitted, className: 'bg-border' },
         ]}
       />
 
       <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-        <StatCell label="المسجلون" value={stats.enrolled} />
+        <StatCell label="المسجلين" value={stats.enrolled} />
         <StatCell label="سلّموا" value={stats.submitted} tone={stats.submitted > 0 ? 'success' : 'neutral'} />
-        <StatCell label="لم يسلّموا" value={stats.not_submitted} tone={assignment.is_past_due && stats.not_submitted > 0 ? 'danger' : 'neutral'} />
+        <StatCell label="ما سلّموا" value={stats.not_submitted} tone={assignment.is_past_due && stats.not_submitted > 0 ? 'danger' : 'neutral'} />
         <StatCell label="تسليم متأخر" value={stats.late} tone={stats.late > 0 ? 'warning' : 'neutral'} />
         <StatCell label="مرفق ملف" value={stats.with_file} />
-        <StatCell label="بانتظار التصحيح" value={stats.pending_grading} tone={stats.pending_grading > 0 ? 'warning' : 'neutral'} />
-        <StatCell label="تم تصحيحهم" value={stats.graded} />
+        <StatCell label="ينتظر التصحيح" value={stats.pending_grading} tone={stats.pending_grading > 0 ? 'warning' : 'neutral'} />
+        <StatCell label="اتصحّحوا" value={stats.graded} />
         <StatCell label="درجات منشورة" value={stats.grades_published} />
         <StatCell label="المتوسط" value={hasScores ? `${formatNumber(stats.average_score ?? 0, 1)} / ${formatNumber(assignment.points_possible ?? 0, 1)}` : '—'} hint="أفضل تسليم لكل طالب" />
         <StatCell label="أعلى / أقل" value={hasScores ? `${formatNumber(stats.highest_score ?? 0, 1)} / ${formatNumber(stats.lowest_score ?? 0, 1)}` : '—'} />

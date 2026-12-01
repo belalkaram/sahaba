@@ -68,7 +68,7 @@ export function AssignmentSolver({
       }
       onSubmitted();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'تعذّر إرسال الإجابات. تحقق من الاتصال وحاول مرة أخرى.');
+      setError(err instanceof ApiError ? err.message : 'ما قدرنا نرسل الإجابات. تأكد من النت وجرّب مرة ثانية.');
       setConfirming(false);
     } finally {
       setSubmitting(false);
@@ -101,16 +101,16 @@ export function AssignmentSolver({
       {confirming ? (
         <div role="alertdialog" className="space-y-3 rounded-xl border border-warning/30 bg-warning-subtle p-4 text-sm text-warning-subtle-fg">
           <p>
-            أجبتَ عن {formatNumber(answered)} من {formatNumber(questions.length)} سؤالًا.
-            {unanswered > 0 && <strong className="ms-1">يتبقى {formatNumber(unanswered)} بلا إجابة.</strong>} بعد الإرسال لا يمكن التعديل
-            {assignment.allow_resubmission ? ' إلا بإعادة التسليم.' : '.'}
+            جاوبت {formatNumber(answered)} من {formatNumber(questions.length)} سؤال.
+            {unanswered > 0 && <strong className="ms-1">باقي {formatNumber(unanswered)} ما جاوبته.</strong>} بعد الإرسال ما تقدر تعدّل
+            {assignment.allow_resubmission ? ' إلا لو أعدت التسليم.' : '.'}
           </p>
           <div className="flex gap-2">
             <button type="button" onClick={() => setConfirming(false)} disabled={submitting} className={buttonClasses('secondary', 'md')}>
-              مراجعة
+              راجع
             </button>
             <button type="button" onClick={() => void submit()} disabled={submitting} className={buttonClasses('primary', 'md')}>
-              {submitting ? 'جارٍ الإرسال…' : 'إرسال نهائي'}
+              {submitting ? 'نرسل…' : 'إرسال نهائي'}
             </button>
           </div>
         </div>
@@ -120,7 +120,7 @@ export function AssignmentSolver({
             إلغاء
           </button>
           <button type="button" onClick={() => setConfirming(true)} disabled={answered === 0} className={buttonClasses('primary', 'md')}>
-            مراجعة وإرسال
+            راجع وأرسل
           </button>
         </div>
       )}

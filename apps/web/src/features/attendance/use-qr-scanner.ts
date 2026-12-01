@@ -198,12 +198,12 @@ export function useQrScanner({
       setIsScanning(false);
       const name = (err as { name?: string })?.name;
       if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-        setError('تم رفض إذن الوصول إلى الكاميرا. يرجى السماح بالوصول من إعدادات المتصفح.');
+        setError('انرفض إذن الكاميرا. اسمح بها من إعدادات المتصفح.');
       } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
         setHasCamera(false);
-        setError('لم يتم العثور على كاميرا في هذا الجهاز.');
+        setError('ما لقينا كاميرا في هذا الجهاز.');
       } else {
-        setError('تعذر تشغيل الكاميرا. يرجى التحقق من الأذونات وإعادة المحاولة.');
+        setError('ما قدرنا نشغّل الكاميرا. تأكد من الأذونات وجرّب مرة ثانية.');
       }
     }
   }, [cameraFacing, handleRawCode, stopScanner, throttleMs]);

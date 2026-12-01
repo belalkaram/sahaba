@@ -119,7 +119,7 @@ export default function BranchesPage() {
   };
 
   const handleDeleteBranch = async (branchId: string) => {
-    if (!confirm('متأكد تبي تاحذف الفرع؟')) return;
+    if (!confirm('متأكد تبي تحذف الفرع؟')) return;
     try {
       await adminApi.deleteBranch(branchId);
       setBranches((prev) => prev.filter((b) => b.id !== branchId));
@@ -127,7 +127,7 @@ export default function BranchesPage() {
         setSelectedBranch(branches.find((b) => b.id !== branchId) || null);
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا ناحذف الفرع');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نحذف الفرع');
     }
   };
 

@@ -69,7 +69,7 @@ export function AuditLogView({ load }: { load: (params: { action?: string; page:
     fetchPage();
   }, [fetchPage]);
 
-  if (state === 'forbidden') return <Forbidden description="ليست لديك صلاحية عرض سجل التدقيق." />;
+  if (state === 'forbidden') return <Forbidden description="ما عندك صلاحية تشوف سجل التدقيق." />;
   if (state === 'error') return <ErrorState onRetry={fetchPage} />;
 
   const rows = data?.audit_logs ?? [];
@@ -90,13 +90,13 @@ export function AuditLogView({ load }: { load: (params: { action?: string; page:
             label="نوع الإجراء"
             value={action}
             onChange={(e) => setAction(e.target.value)}
-            placeholder="مثال: tenant.updated"
+            placeholder="مثلاً: tenant.updated"
             dir="ltr"
             iconPrefix={<Search size={16} strokeWidth={1.75} aria-hidden />}
           />
         </div>
         <Button type="submit" variant="secondary">
-          تطبيق
+          طبّق
         </Button>
       </form>
 
@@ -107,8 +107,8 @@ export function AuditLogView({ load }: { load: (params: { action?: string; page:
       ) : rows.length === 0 ? (
         <EmptyState
           icon={<History size={24} strokeWidth={1.75} aria-hidden />}
-          title="لا توجد سجلات"
-          description={appliedAction ? 'لا توجد إجراءات تطابق هذا البحث.' : 'ستظهر هنا الإجراءات الحساسة فور حدوثها.'}
+          title="ما فيه سجلات"
+          description={appliedAction ? 'ما فيه إجراءات تطابق هذا البحث.' : 'بتطلع هنا الإجراءات المهمة أول ما تصير.'}
         />
       ) : (
         <Card padding="none" className="overflow-x-auto" tabIndex={0}>

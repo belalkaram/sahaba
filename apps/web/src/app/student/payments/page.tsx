@@ -54,7 +54,7 @@ export default function StudentPaymentsPage() {
       case 'bank_transfer':
         return 'تحويل بنكي';
       case 'cash':
-        return 'نقداً بالسنتر';
+        return 'كاش في السنتر';
       default:
         return method;
     }
@@ -63,12 +63,12 @@ export default function StudentPaymentsPage() {
   const getStatusBadge = (status: 'pending' | 'approved' | 'rejected') => {
     switch (status) {
       case 'approved':
-        return <Badge variant="success">معتمد ومفعّل</Badge>;
+        return <Badge variant="success">انعتمد وتفعّل</Badge>;
       case 'rejected':
         return <Badge variant="danger">مرفوض</Badge>;
       case 'pending':
       default:
-        return <Badge variant="warning">قيد المراجعة</Badge>;
+        return <Badge variant="warning">تحت المراجعة</Badge>;
     }
   };
 
@@ -76,12 +76,12 @@ export default function StudentPaymentsPage() {
     <div className="space-y-6 pb-12 text-start">
       {/* Header */}
       <PageHeader
-        title="سجل طلبات السداد والتحويلات"
-        subtitle="تابع حالة إيصالات التحويل البنكي وتأكيد الاشتراكات الخاصة بك في المنصة."
+        title="مدفوعاتي"
+        subtitle="تابع إيصالات تحويلاتك ووين وصلت طلبات اشتراكك."
         actions={
           <Link href="/student/plans">
             <Button variant="primary" size="sm">
-              طلب اشتراك جديد
+              اشتراك جديد
             </Button>
           </Link>
         }
@@ -89,7 +89,7 @@ export default function StudentPaymentsPage() {
 
       {/* High-level stats */}
       {loadFailed && !loading ? (
-        <DataState state="error" message="تعذر تحميل سجل المدفوعات. حاول مرة أخرى." onRetry={loadPayments} />
+        <DataState state="error" message="ما قدرنا نحمّل مدفوعاتك. جرّب مرة ثانية." onRetry={loadPayments} />
       ) : (
       <>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -100,13 +100,13 @@ export default function StudentPaymentsPage() {
           variant="default"
         />
         <StatCard
-          title="قيد التدقيق"
+          title="تحت المراجعة"
           value={stats.pending}
           icon={<ClockIcon size={18} />}
           variant={stats.pending > 0 ? 'amber' : 'default'}
         />
         <StatCard
-          title="الطلبات المعتمدة"
+          title="اللي انعتمدت"
           value={stats.approved}
           icon={<CheckCircleIcon size={18} />}
           variant="emerald"
@@ -128,10 +128,10 @@ export default function StudentPaymentsPage() {
         ) : payments.length === 0 ? (
           <div className="p-12">
             <EmptyState
-              title="لم تقم بإرسال أي طلبات دفع حتى الآن"
-              description="اختر باقة تعليمية مناسبة وقدم إيصال السداد للاستمتاع بجميع ميزات المنصة."
+              title="للحين ما أرسلت أي طلب دفع"
+              description="اختار الباقة اللي تناسبك وارفع إيصال الدفع، وتستمتع بكل مزايا المنصة."
               action={{
-                label: 'استعراض الباقات والاشتراك',
+                label: 'شوف الباقات واشترك',
                 onClick: () => {
                   window.location.href = '/student/plans';
                 },
@@ -166,7 +166,7 @@ export default function StudentPaymentsPage() {
                       <div className="text-xs text-fg-muted mt-0.5">
                         {p.submitted_at
                           ? formatDateTime(p.submitted_at)
-                          : 'منذ قليل'}
+                          : 'قبل شوي'}
                       </div>
                     </td>
 
@@ -212,7 +212,7 @@ export default function StudentPaymentsPage() {
                           setSelectedPayment(p);
                         }}
                       >
-                        معاينة التفاصيل
+                        شوف التفاصيل
                       </Button>
                     </td>
                   </tr>
@@ -229,7 +229,7 @@ export default function StudentPaymentsPage() {
       <Drawer
         isOpen={Boolean(selectedPayment)}
         onClose={() => setSelectedPayment(null)}
-        title="تفاصيل طلب السداد"
+        title="تفاصيل طلب الدفع"
         subtitle={selectedPayment ? `معاملة #${selectedPayment.id.slice(0, 8)}` : ''}
         width="md"
       >
@@ -252,10 +252,10 @@ export default function StudentPaymentsPage() {
             {/* Rejection reason alert */}
             {selectedPayment.status === 'rejected' && selectedPayment.rejection_reason && (
               <div className="p-4 rounded-md border border-danger/30 bg-danger-subtle text-danger space-y-1">
-                <div className="font-bold">سبب الرفض المسجل من الإدارة المالية:</div>
+                <div className="font-bold">سبب الرفض من الإدارة المالية:</div>
                 <div>{selectedPayment.rejection_reason}</div>
                 <div className="mt-2 text-xs text-fg-muted">
-                  يمكنك معالجة الخطأ المذكور وتقديم طلب سداد جديد بالبيانات المصححة.
+                  عدّل الخطأ المذكور وأرسل طلب دفع جديد بالبيانات الصحيحة.
                 </div>
               </div>
             )}
@@ -263,14 +263,14 @@ export default function StudentPaymentsPage() {
             {/* Approved note */}
             {selectedPayment.status === 'approved' && (
               <div className="p-4 rounded-md border border-success/30 bg-success-subtle text-success space-y-1">
-                <div className="font-bold">تم اعتماد الدفع وتفعيل الباقة!</div>
+                <div className="font-bold">انعتمد الدفع وتفعّلت باقتك!</div>
                 <div>
                   يمكنك الآن الوصول لكافة المقررات والدروس المشمولة في باقة {selectedPayment.package?.name}.
                 </div>
                 <div className="mt-3">
                   <Link href="/student/courses">
                     <Button variant="primary" size="sm">
-                      الانتقال إلى موادي الدراسية
+                      روح لموادي
                     </Button>
                   </Link>
                 </div>
@@ -299,28 +299,28 @@ export default function StudentPaymentsPage() {
               )}
               {selectedPayment.sender_phone && (
                 <div className="flex justify-between">
-                  <span className="text-fg-muted">رقم المحول:</span>
+                  <span className="text-fg-muted">رقم اللي حوّل:</span>
                   <span className="text-fg font-mono">{selectedPayment.sender_phone}</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-fg-muted">تاريخ التقديم:</span>
+                <span className="text-fg-muted">تاريخ الطلب:</span>
                 <span className="text-fg">
                   {selectedPayment.submitted_at
                     ? formatDateTime(selectedPayment.submitted_at)
-                    : 'منذ قليل'}
+                    : 'قبل شوي'}
                 </span>
               </div>
             </div>
 
             {/* Proof preview */}
             <div className="p-4 rounded-md border border-border bg-surface space-y-3">
-              <div className="font-semibold text-fg">مستند الإيصال المرفق:</div>
+              <div className="font-semibold text-fg">الإيصال المرفق:</div>
               {selectedPayment.proof_path ? (
                 <div className="rounded-sm border border-border overflow-hidden bg-surface-raised p-2">
                   <img
                     src={billingApi.getPaymentProofUrl(selectedPayment.id)}
-                    alt="إيصال السداد"
+                    alt="إيصال الدفع"
                     className="max-h-56 mx-auto object-contain rounded-xs"
                   />
                   <div className="mt-2 text-center">
@@ -330,7 +330,7 @@ export default function StudentPaymentsPage() {
                       rel="noreferrer"
                       className="text-primary hover:underline"
                     >
-                      فتح الإيصال في نافذة جديدة
+                      افتح الإيصال في نافذة جديدة
                     </a>
                   </div>
                 </div>
@@ -338,13 +338,13 @@ export default function StudentPaymentsPage() {
                 <div className="rounded-sm border border-border overflow-hidden bg-surface-raised p-2">
                   <img
                     src={selectedPayment.proof_url}
-                    alt="إيصال السداد"
+                    alt="إيصال الدفع"
                     className="max-h-56 mx-auto object-contain rounded-xs"
                   />
                 </div>
               ) : (
                 <div className="text-fg-muted text-center py-4">
-                  لم يتم إرفاق صورة ضوئية للإيصال (تم تسجيل الرقم المرجعي).
+                  ما انرفعت صورة للإيصال (انسجّل الرقم المرجعي بس).
                 </div>
               )}
             </div>

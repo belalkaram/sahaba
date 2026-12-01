@@ -64,7 +64,7 @@ export function AssignmentSubmissionsModal({ assignment, onClose, onGraded }: As
       onGraded();
       await load();
     } catch (err) {
-      setError(describeCreateError(err, 'تعذّر حفظ الدرجة.'));
+      setError(describeCreateError(err, 'ما قدرنا نحفظ الدرجة.'));
     } finally {
       setSaving(false);
     }
@@ -76,11 +76,11 @@ export function AssignmentSubmissionsModal({ assignment, onClose, onGraded }: As
         <form onSubmit={save} className="space-y-4 text-xs">
           <h4 className="text-sm font-bold text-fg">{active.student?.user?.name || 'طالب'}</h4>
           <div className="rounded-md border border-border bg-surface-muted p-3 text-fg whitespace-pre-wrap leading-relaxed max-h-56 overflow-y-auto">
-            {active.content || 'لا يوجد نص مرفق.'}
+            {active.content || 'ما فيه نص مرفق.'}
           </div>
           {active.file_name && (
             <a href={assessmentApi.getSubmissionFileDownloadUrl(assignment.course_id, assignment.id, active.id)} target="_blank" rel="noreferrer" className={buttonClasses('secondary', 'sm')}>
-              تحميل الملف: {active.file_name}
+              حمّل الملف: {active.file_name}
             </a>
           )}
           <div>
@@ -93,7 +93,7 @@ export function AssignmentSubmissionsModal({ assignment, onClose, onGraded }: As
           </div>
           <label className="flex items-center gap-2 font-medium text-fg cursor-pointer w-fit">
             <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} className="rounded-xs" />
-            نشر الدرجة للطالب فور الحفظ
+            انشر الدرجة للطالب أول ما نحفظ
           </label>
           {error && (
             <p role="alert" className="font-semibold text-danger">
@@ -102,10 +102,10 @@ export function AssignmentSubmissionsModal({ assignment, onClose, onGraded }: As
           )}
           <div className="flex items-center justify-end gap-3">
             <button type="button" onClick={() => setActive(null)} className={buttonClasses('secondary', 'sm')}>
-              رجوع للتسليمات
+              ارجع للتسليمات
             </button>
             <button type="submit" disabled={saving} className={buttonClasses('primary', 'sm')}>
-              {saving ? 'جارٍ الحفظ...' : 'حفظ الدرجة'}
+              {saving ? 'نحفظ...' : 'احفظ الدرجة'}
             </button>
           </div>
         </form>
@@ -114,7 +114,7 @@ export function AssignmentSubmissionsModal({ assignment, onClose, onGraded }: As
       ) : state === 'error' ? (
         <DataState state="error" onRetry={() => void load()} />
       ) : submissions.length === 0 ? (
-        <DataState state="empty" message="لم يسلّم أي طالب هذا الواجب حتى الآن." />
+        <DataState state="empty" message="للحين ما فيه أي طالب سلّم هذا الواجب." />
       ) : (
         <ul className="space-y-2">
           {submissions.map((sub) => (
@@ -123,7 +123,7 @@ export function AssignmentSubmissionsModal({ assignment, onClose, onGraded }: As
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-bold text-fg">{sub.student?.user?.name || 'طالب'}</span>
                   {sub.is_late && <Badge variant="warning">متأخر</Badge>}
-                  {sub.status === 'graded' ? <Badge variant="success">تم التصحيح</Badge> : <Badge variant="info">بانتظار التصحيح</Badge>}
+                  {sub.status === 'graded' ? <Badge variant="success">اتصحّح</Badge> : <Badge variant="info">ينتظر التصحيح</Badge>}
                 </div>
                 <p className="text-xs text-fg-muted">
                   {sub.submitted_at ? formatDateTime(sub.submitted_at) : '—'}
@@ -131,7 +131,7 @@ export function AssignmentSubmissionsModal({ assignment, onClose, onGraded }: As
                 </p>
               </div>
               <button type="button" onClick={() => open(sub)} className={buttonClasses(sub.status === 'graded' ? 'secondary' : 'primary', 'sm')}>
-                {sub.status === 'graded' ? 'تعديل الدرجة' : 'عرض وتصحيح'}
+                {sub.status === 'graded' ? 'عدّل الدرجة' : 'شوف وصحّح'}
               </button>
             </li>
           ))}

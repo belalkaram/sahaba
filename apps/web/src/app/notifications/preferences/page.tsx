@@ -34,7 +34,7 @@ export default function NotificationPreferencesPage() {
     try {
       setItems(await notificationApi.updatePreferences([{ event: next.event, in_app: next.in_app, mail: next.mail }]));
     } catch {
-      setSaveError('لم يُحفظ التغيير. حاول مرة أخرى.');
+      setSaveError('ما انحفظ التغيير. جرّب مرة ثانية.');
       await load();
     }
   };
@@ -45,7 +45,7 @@ export default function NotificationPreferencesPage() {
     <div className="space-y-6">
       <PageHeader
         title="إعدادات الإشعارات"
-        description="اختر ما يصلك داخل المنصة وعلى بريدك الإلكتروني."
+        description="اختار وش يوصلك داخل المنصة وعلى بريدك الإلكتروني."
         breadcrumbs={[{ label: 'الإشعارات', href: '/notifications' }, { label: 'الإعدادات' }]}
       />
       {saveError && (

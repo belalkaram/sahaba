@@ -14,7 +14,7 @@ const LABEL = 'block text-xs font-semibold text-fg-muted mb-1';
 /** Readable message for a failed create request: the server's field error when it gives one. */
 export function describeCreateError(err: unknown, fallback: string): string {
   if (!(err instanceof ApiError)) return fallback;
-  if (err.status === 403) return 'ليس لديك صلاحية تنفيذ هذا الإجراء.';
+  if (err.status === 403) return 'ما عندك صلاحية تسوّي هذا الشي.';
   const firstField = Object.values(err.details ?? {})[0];
   if (Array.isArray(firstField) && typeof firstField[0] === 'string') return firstField[0];
   return err.message || fallback;
@@ -50,15 +50,15 @@ export function CreateExamForm({ courses, defaultCourseId, onCancel }: CreateExa
       });
       router.push(`/teacher/courses/${courseId}/exams/${exam.id}/builder`);
     } catch (err) {
-      setError(describeCreateError(err, 'تعذّر إنشاء الاختبار. حاول مرة أخرى.'));
+      setError(describeCreateError(err, 'ما قدرنا نسوّي الاختبار. جرّب مرة ثانية.'));
       setSaving(false);
     }
   };
 
   return (
     <Card className="p-6 border-primary/30 bg-surface shadow-xs">
-      <h2 className="text-sm font-bold text-fg mb-1">إنشاء اختبار جديد</h2>
-      <p className="text-xs text-fg-muted mb-4">يُحفظ الاختبار كمسودة، ثم تنتقل لإضافة الأسئلة ونشره للطلاب.</p>
+      <h2 className="text-sm font-bold text-fg mb-1">اختبار جديد</h2>
+      <p className="text-xs text-fg-muted mb-4">ينحفظ الاختبار كمسودة، وبعدين تضيف الأسئلة وتنشره للطلاب.</p>
       <form onSubmit={handleSubmit} className="space-y-4 text-xs">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
@@ -73,7 +73,7 @@ export function CreateExamForm({ courses, defaultCourseId, onCancel }: CreateExa
           </div>
           <div>
             <label className={LABEL}>عنوان الاختبار</label>
-            <input aria-label="عنوان الاختبار" type="text" required maxLength={255} placeholder="مثال: اختبار الباب الأول" value={title} onChange={(e) => setTitle(e.target.value)} className={FIELD} />
+            <input aria-label="عنوان الاختبار" type="text" required maxLength={255} placeholder="مثلاً: اختبار الباب الأول" value={title} onChange={(e) => setTitle(e.target.value)} className={FIELD} />
           </div>
           <div>
             <label className={LABEL}>المدة (دقيقة)</label>
@@ -83,7 +83,7 @@ export function CreateExamForm({ courses, defaultCourseId, onCancel }: CreateExa
 
         <div>
           <label className={LABEL}>وصف وتعليمات الاختبار</label>
-          <textarea aria-label="وصف وتعليمات الاختبار" rows={2} placeholder="اكتب التعليمات التي تظهر للطالب قبل بدء الاختبار..." value={description} onChange={(e) => setDescription(e.target.value)} className={FIELD} />
+          <textarea aria-label="وصف وتعليمات الاختبار" rows={2} placeholder="اكتب التعليمات اللي تطلع للطالب قبل ما يبدأ الاختبار..." value={description} onChange={(e) => setDescription(e.target.value)} className={FIELD} />
         </div>
 
         {error && (
@@ -97,7 +97,7 @@ export function CreateExamForm({ courses, defaultCourseId, onCancel }: CreateExa
             إلغاء
           </button>
           <button type="submit" disabled={saving} className="px-5 py-2 rounded-md bg-primary hover:bg-primary-hover text-primary-fg font-semibold text-xs transition-colors shadow-xs disabled:opacity-60">
-            {saving ? 'جارٍ الإنشاء...' : 'إنشاء ومتابعة لإضافة الأسئلة'}
+            {saving ? 'نسوّي الاختبار...' : 'سوّ الاختبار وكمّل لإضافة الأسئلة'}
           </button>
         </div>
       </form>

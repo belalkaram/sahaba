@@ -102,13 +102,13 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
         try {
           await applyMediaChanges(courseId, 'assignments', assignmentId, saved.id, media);
         } catch {
-          setFeedback({ type: 'error', text: 'اناحفظ السؤال بس الصورة ما ارتفعت. افتح السؤال وجرّب مرة ثانية.' });
+          setFeedback({ type: 'error', text: 'انحفظ السؤال بس الصورة ما ارتفعت. افتح السؤال وجرّب مرة ثانية.' });
         }
       }
       setOpen(false);
       await load();
     } catch (err) {
-      setFeedback({ type: 'error', text: err instanceof ApiError ? err.message : 'ما قدرنا ناحفظ السؤال.' });
+      setFeedback({ type: 'error', text: err instanceof ApiError ? err.message : 'ما قدرنا نحفظ السؤال.' });
     } finally {
       setSaving(false);
     }

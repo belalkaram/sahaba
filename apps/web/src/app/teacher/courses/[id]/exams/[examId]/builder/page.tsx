@@ -233,7 +233,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
         try {
           await applyMediaChanges(courseId, 'exams', examId, savedId, qMedia);
         } catch {
-          alert('اناحفظ السؤال بس الصورة ما ارتفعت. افتح السؤال وجرّب مرة ثانية (JPG/PNG/WebP لين ٣ ميجابايت).');
+          alert('انحفظ السؤال بس الصورة ما ارتفعت. افتح السؤال وجرّب مرة ثانية (JPG/PNG/WebP لين ٣ ميجابايت).');
         }
         setQuestions(await assessmentApi.getExamQuestions(courseId, examId, true).catch(() => questions));
       }
@@ -244,7 +244,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
 
       setIsQuestionModalOpen(false);
     } catch (err: any) {
-      alert(err.response?.data?.message || 'ما قدرنا ناحفظ السؤال.');
+      alert(err.response?.data?.message || 'ما قدرنا نحفظ السؤال.');
     }
   };
 

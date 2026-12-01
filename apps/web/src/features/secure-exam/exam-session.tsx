@@ -373,7 +373,7 @@ export function ExamSession({ courseId, examId, initial, onFinished, onPause }: 
             </button>
             {fsRefused && (
               <div className="space-y-2 rounded-lg border border-warning/30 bg-warning-subtle p-3 text-sm text-warning-subtle-fg">
-                <p>تعذّر شغّل كامل الشاشة على هذا المتصفح. يمكنك المتابعة بدونه، لكن ذلك يُسجَّل كمخالفة.</p>
+                <p>ما قدرنا نشغّل كامل الشاشة على هذا المتصفح. تقدر تكمّل بدونه، بس بيتسجّل كمخالفة.</p>
                 <button type="button" onClick={continueWithoutFullscreen} className="font-semibold underline">
                   كمّل بدون كامل الشاشة
                 </button>

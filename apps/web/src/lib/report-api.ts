@@ -56,7 +56,7 @@ export const reportApi = {
         'X-Tenant-Slug': tokenStore.getTenant() ?? '',
       },
     });
-    if (!response.ok) throw new Error('تعذّر تنزيل الملف.');
+    if (!response.ok) throw new Error('ما قدرنا ننزّل الملف.');
 
     const url = URL.createObjectURL(await response.blob());
     const link = document.createElement('a');

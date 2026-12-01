@@ -66,11 +66,11 @@ function ImagePicker({
         }}
         className="block w-full text-xs file:me-3 file:rounded-md file:border file:border-border file:bg-surface-muted file:px-3 file:py-1.5 file:font-semibold"
       />
-      {file && <p className="text-fg-muted">سيُرفع: {file.name}</p>}
+      {file && <p className="text-fg-muted">بيرتفع: {file.name}</p>}
       {existing && !file && (
         <label className="flex items-center gap-2 text-fg-muted">
           <input type="checkbox" checked={remove} onChange={(e) => onRemove(e.target.checked)} />
-          {remove ? 'ستُحذف الصورة الحالية عند الحفظ' : 'توجد صورة حالية — اختر ملفًا لاستبدالها أو علّم هنا لحذفها'}
+          {remove ? 'بتنحذف الصورة الحالية مع الحفظ' : 'فيه صورة حالية — اختار ملف عشان تبدّلها أو علّم هنا عشان تحذفها'}
         </label>
       )}
       {error && (
@@ -78,7 +78,7 @@ function ImagePicker({
           {error}
         </p>
       )}
-      <p className="text-fg-subtle">JPG أو PNG أو WebP، حتى 3 ميجابايت.</p>
+      <p className="text-fg-subtle">JPG أو PNG أو WebP، لين 3 ميجابايت.</p>
     </div>
   );
 }

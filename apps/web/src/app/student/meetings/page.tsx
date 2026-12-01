@@ -25,7 +25,7 @@ type MeetingState = 'upcoming' | 'live' | 'ended' | 'cancelled';
 
 const STATE_LABEL: Record<MeetingState, { label: string; variant: BadgeVariant }> = {
   upcoming: { label: 'قادمة', variant: 'info' },
-  live: { label: 'الآن', variant: 'success' },
+  live: { label: 'شغّالة الحين', variant: 'success' },
   ended: { label: 'انتهت', variant: 'neutral' },
   cancelled: { label: 'ملغاة', variant: 'danger' },
 };
@@ -72,7 +72,7 @@ export default function StudentMeetingsPage() {
     } catch (err) {
       setJoinError({
         id: meeting.id,
-        message: err instanceof ApiError ? err.message : 'تعذّر الدخول إلى الحصة. حاول مرة أخرى.',
+        message: err instanceof ApiError ? err.message : 'ما قدرنا ندخلك الحصة. جرّب مرة ثانية.',
       });
     } finally {
       setJoining(null);
@@ -83,7 +83,7 @@ export default function StudentMeetingsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="الحصص المباشرة" description="حصصك المجدولة. يفتح زر الدخول قبل موعد الحصة بقليل." />
+      <PageHeader title="الحصص المباشرة" description="هنا حصصك المجدولة، وزر الدخول يفتح قبل موعد الحصة بشوي." />
 
       {!meetings ? (
         <div className="grid gap-4 md:grid-cols-2">
@@ -93,8 +93,8 @@ export default function StudentMeetingsPage() {
       ) : meetings.length === 0 ? (
         <EmptyState
           icon={<Video size={24} strokeWidth={1.75} aria-hidden />}
-          title="لا توجد حصص مباشرة"
-          description="عندما يجدول معلمك حصة مباشرة في مقرراتك ستظهر هنا."
+          title="ما فيه حصص مباشرة"
+          description="أول ما يجدول معلمك حصة مباشرة في مقرراتك بتطلع لك هنا."
         />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -132,7 +132,7 @@ export default function StudentMeetingsPage() {
                     onClick={() => join(meeting)}
                     iconEnd={<IconExternal size={16} />}
                   >
-                    دخول الحصة
+                    ادخل الحصة
                   </Button>
                 )}
               </Card>

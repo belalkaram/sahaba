@@ -56,9 +56,9 @@ export function RecipientsDrawer({ announcement, onClose }: { announcement: Anno
             }}
             tabs={[
               { id: 'all', label: 'الكل', badge: formatNumber(a.recipients_count) },
-              { id: 'seen', label: 'شاهده', badge: formatNumber(a.seen_count) },
-              { id: 'unseen', label: 'لم يشاهده', badge: formatNumber(Math.max(0, a.recipients_count - a.seen_count)) },
-              ...(a.display !== 'bell' ? [{ id: 'dismissed', label: 'أغلقه', badge: formatNumber(a.dismissed_count) }] : []),
+              { id: 'seen', label: 'شافه', badge: formatNumber(a.seen_count) },
+              { id: 'unseen', label: 'ما شافه', badge: formatNumber(Math.max(0, a.recipients_count - a.seen_count)) },
+              ...(a.display !== 'bell' ? [{ id: 'dismissed', label: 'سكّره', badge: formatNumber(a.dismissed_count) }] : []),
             ]}
           />
           <SearchInput
@@ -67,14 +67,14 @@ export function RecipientsDrawer({ announcement, onClose }: { announcement: Anno
               setSearch(v);
               setPage(1);
             }}
-            placeholder="ابحث بالاسم أو الجوال"
+            placeholder="دوّر بالاسم أو الجوال"
           />
           {failed ? (
             <ErrorState onRetry={() => setReload((n) => n + 1)} />
           ) : !data ? (
             <div className="h-40 animate-pulse rounded-md bg-surface-muted" aria-busy="true" />
           ) : data.items.length === 0 ? (
-            <p className="rounded-md bg-surface-sunken p-4 text-center text-sm text-fg-muted">لا أحد في هذه القائمة.</p>
+            <p className="rounded-md bg-surface-sunken p-4 text-center text-sm text-fg-muted">ما فيه أحد في هذه القائمة.</p>
           ) : (
             <ul className="divide-y divide-border rounded-md border border-border">
               {data.items.map((r) => (
@@ -85,11 +85,11 @@ export function RecipientsDrawer({ announcement, onClose }: { announcement: Anno
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     {r.dismissed_at ? (
-                      <Badge variant="success">أغلقه {formatDateTime(r.dismissed_at)}</Badge>
+                      <Badge variant="success">سكّره {formatDateTime(r.dismissed_at)}</Badge>
                     ) : r.first_seen_at ? (
-                      <Badge variant="info">شاهده {formatDateTime(r.first_seen_at)}</Badge>
+                      <Badge variant="info">شافه {formatDateTime(r.first_seen_at)}</Badge>
                     ) : (
-                      <Badge variant="neutral">لم يشاهده بعد</Badge>
+                      <Badge variant="neutral">ما شافه للحين</Badge>
                     )}
                     {r.seen_count > 1 && <span className="text-fg-muted">{formatNumber(r.seen_count)} مرات</span>}
                   </div>

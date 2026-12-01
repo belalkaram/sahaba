@@ -43,14 +43,14 @@ export function CreateAssignmentForm({ courses, onCancel, onCreated }: CreateAss
       });
       onCreated();
     } catch (err) {
-      setError(describeCreateError(err, 'فشل إنشاء الواجب. يرجى مراجعة البيانات.'));
+      setError(describeCreateError(err, 'ما قدرنا نسوّي الواجب. راجع البيانات وجرّب مرة ثانية.'));
       setSaving(false);
     }
   };
 
   return (
     <Card className="p-6 border-primary/30 bg-surface shadow-xs">
-      <h2 className="text-sm font-bold text-fg mb-4">إنشاء واجب جديد</h2>
+      <h2 className="text-sm font-bold text-fg mb-4">واجب جديد</h2>
       <form onSubmit={handleSubmit} className="space-y-4 text-xs">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
@@ -65,7 +65,7 @@ export function CreateAssignmentForm({ courses, onCancel, onCreated }: CreateAss
           </div>
           <div>
             <label className={LABEL}>عنوان الواجب</label>
-            <input aria-label="عنوان الواجب" type="text" required maxLength={255} placeholder="مثال: تمارين الباب الأول" value={title} onChange={(e) => setTitle(e.target.value)} className={FIELD} />
+            <input aria-label="عنوان الواجب" type="text" required maxLength={255} placeholder="مثلاً: تمارين الباب الأول" value={title} onChange={(e) => setTitle(e.target.value)} className={FIELD} />
           </div>
           <div>
             <label className={LABEL}>الدرجة العظمى</label>
@@ -84,7 +84,7 @@ export function CreateAssignmentForm({ courses, onCancel, onCreated }: CreateAss
 
         <label className="flex items-center gap-2 text-xs font-medium text-fg cursor-pointer w-fit">
           <input type="checkbox" checked={allowLate} onChange={(e) => setAllowLate(e.target.checked)} className="rounded-xs" />
-          السماح بالتسليم بعد الموعد
+          اسمح بالتسليم بعد الموعد
         </label>
 
         {error && (
@@ -98,7 +98,7 @@ export function CreateAssignmentForm({ courses, onCancel, onCreated }: CreateAss
             إلغاء
           </button>
           <button type="submit" disabled={saving} className="px-5 py-2 rounded-md bg-primary hover:bg-primary-hover text-primary-fg font-semibold text-xs transition-colors shadow-xs disabled:opacity-60">
-            {saving ? 'جارٍ النشر...' : 'نشر الواجب للطلبة'}
+            {saving ? 'ننشر...' : 'انشر الواجب للطلاب'}
           </button>
         </div>
       </form>

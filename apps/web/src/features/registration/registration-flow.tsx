@@ -75,18 +75,18 @@ export function RegistrationFlow({ initialAcademy }: { initialAcademy?: string }
         const first = Object.keys(fieldErrors)[0];
         setErrors(fieldErrors);
         if (first) setStep(stepOfField(first));
-        setSubmitError('راجع الحقول المعلَّمة ثم أعد الإرسال.');
+        setSubmitError('راجع الخانات اللي عليها تنبيه وأرسل مرة ثانية.');
       } else if (err instanceof ApiError && err.status === 429) {
-        setSubmitError('محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.');
+        setSubmitError('محاولات كثيرة. انتظر دقيقة وجرّب مرة ثانية.');
       } else {
-        setSubmitError('تعذّر إرسال الطلب. تحقق من الاتصال وحاول مرة أخرى.');
+        setSubmitError('ما قدرنا نرسل الطلب. تأكد من النت وجرّب مرة ثانية.');
       }
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (optionsError) return <ErrorState title="تعذّر تحميل نموذج التسجيل" description="تحقق من الاتصال ثم أعد المحاولة." onRetry={loadOptions} />;
+  if (optionsError) return <ErrorState title="ما قدرنا نحمّل نموذج التسجيل" description="تأكد من النت وجرّب مرة ثانية." onRetry={loadOptions} />;
   if (!options) return <div className="h-72 animate-pulse rounded-xl bg-surface-muted" aria-busy="true" />;
   if (results) return <RegistrationDone results={results} />;
 
@@ -134,7 +134,7 @@ export function RegistrationFlow({ initialAcademy }: { initialAcademy?: string }
         </button>
         {last ? (
           <button type="button" onClick={submit} disabled={submitting} className={cn(buttonClasses('primary', 'lg'), 'sm:min-w-48')}>
-            {submitting ? 'جارٍ الإرسال…' : 'إرسال الطلب'}
+            {submitting ? 'نرسل…' : 'أرسل الطلب'}
           </button>
         ) : (
           <button type="button" onClick={next} className={cn(buttonClasses('primary', 'lg'), 'sm:w-40')}>

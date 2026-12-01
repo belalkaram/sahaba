@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Changed] - 2026-12-01 — Dashboard & shared features copy in Saudi dialect (COPY-SA-3, COPY-SA-4)
+
+- `COPY-SA-3` (`571effb`): Rewrote headings, descriptions, buttons, empty/error states, and feedback messages across student, parent, teacher, staff, and organization-admin pages, dashboard home widgets, sidebar labels, exam briefing/session, payments, and credentials in a friendly Saudi dialect. Preserved strings checked by e2e tests; updated `apps/web/e2e/flows.spec.ts` payment flow assertions to match the new button and success copy.
+- `COPY-SA-4`: Completed the remaining shared and dashboard screens in Saudi dialect:
+  - Fixed missed strings (`ارفض` in `payment-table.tsx`, the fullscreen-blocked fallback in `exam-session.tsx`, `app/exam/[courseId]/[examId]/page.tsx`) and regex-replacement typos (`تاحذف`/`ناحذف`/`اناحذف`/`ناحفظ`/`اناحفظ`) across admin, staff, and teacher pages.
+  - Shared features: `features/registration/*` (flow, step fields, academy picker, review, status check, request card), `features/reports/*` + `lib/report-api.ts` (preserving e2e selectors), `features/audit/audit-log-view.tsx`, `features/google-drive/*`, `features/announcements/*` (composer, list, audience picker, recipients drawer), `features/assessment/*` (assignment solver, exam/assignment creation forms, model answers, overview cards, submissions modal), `features/attendance/*`, `features/packages/components/package-table.tsx`, `app/notifications/*`, and `app/error.tsx` (preserving the e2e heading).
+  - Left `apps/web/src/app/teacher/meetings/page.tsx` uncommitted (after fixing its `ناحفظ` typo) because it currently shares uncommitted meeting-attendance logic from the concurrent security/audit session (`apps/api`, `lib/integration-api.ts`, `types/index.ts`).
+- Checked: `tsc --noEmit` (0 errors) and web unit tests (38/38 passed). Not checked: Playwright e2e suite and browser walkthrough of the updated dashboard pages.
+
 ## [Fixed] - 2026-12-01 — Web restart is its own deploy step (DEPLOY-2)
 
 - The ssh-deploy action can report success when its after-script did not run (the 2026-12-01 deploy kept the old build running until the verify step caught it). `deploy-web` now restarts `sahaba-web` in a separate **Restart web app** step over plain `ssh` (`set -euo pipefail`, pm2 searched in the known paths), so a failed restart fails the deploy before the verify step.

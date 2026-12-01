@@ -66,15 +66,15 @@ export function ReviewStep({ form, options, names, onEdit }: { form: Registratio
           </dl>
         </section>
       ))}
-      <p className="text-sm text-fg-muted">بإرسال الطلب تؤكد أن البيانات صحيحة، وتوافق على معالجتها لغرض التسجيل. تُشفَّر بيانات الهوية ولا يراها إلا من تُقدَّم إليه.</p>
+      <p className="text-sm text-fg-muted">بإرسال الطلب تأكد إن بياناتك صحيحة وتوافق على معالجتها للتسجيل. بيانات الهوية تتشفّر وما يشوفها إلا الجهة اللي تقدّم لها.</p>
     </div>
   );
 }
 
 const STATUS_COPY: Record<RegistrationResult['status'], string> = {
-  submitted: 'تم إرسال الطلب',
-  unavailable: 'لم تعد هذه الجهة تستقبل طلبات',
-  failed: 'تعذّر إرسال الطلب لهذه الجهة',
+  submitted: 'انرسل الطلب',
+  unavailable: 'الجهة هذه وقّفت استقبال الطلبات',
+  failed: 'ما قدرنا نرسل الطلب لهذه الجهة',
 };
 
 export function RegistrationDone({ results }: { results: RegistrationResult[] }) {
@@ -88,16 +88,16 @@ export function RegistrationDone({ results }: { results: RegistrationResult[] })
         <span className={`mx-auto grid h-14 w-14 place-items-center rounded-full ${ok ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}`}>
           {ok ? <CheckCircle2 size={30} aria-hidden /> : <CircleAlert size={30} aria-hidden />}
         </span>
-        <h2 className="font-display text-2xl text-fg">{ok ? 'وصل طلبك' : 'لم يُرسَل الطلب'}</h2>
+        <h2 className="font-display text-2xl text-fg">{ok ? 'وصل طلبك' : 'ما انرسل الطلب'}</h2>
         <p className="mx-auto max-w-lg text-fg-muted">
           {ok
-            ? 'تراجع كل جهة طلبك على حدة. عند القبول سجّل الدخول بـ «رمز الأكاديمية» ورقم جوال الطالب وكلمة المرور التي اخترتها.'
-            : 'لا توجد جهة استقبلت طلبك. جرّب مرة أخرى أو اختر جهات أخرى.'}
+            ? 'كل جهة تراجع طلبك لحالها. أول ما تنقبل، سجّل الدخول بـ «رمز الأكاديمية» ورقم جوال الطالب وكلمة المرور اللي اخترتها.'
+            : 'ما فيه جهة استقبلت طلبك. جرّب مرة ثانية أو اختار جهات غيرها.'}
         </p>
       </div>
       {ok > 0 && (
         <p className="rounded-md border border-warning/30 bg-warning-subtle p-3 text-sm font-medium text-warning-subtle-fg">
-          احتفظ برمز الأكاديمية ورقم الطلب (صوّر هذه الصفحة)، تحتاجهما لمتابعة الطلب ولتسجيل الدخول.
+          احتفظ برمز الأكاديمية ورقم الطلب (صوّر الشاشة)، بتحتاجهم عشان تتابع الطلب وتدخل بعدين.
         </p>
       )}
       <ul className="space-y-3">
@@ -138,10 +138,10 @@ export function RegistrationDone({ results }: { results: RegistrationResult[] })
       </ul>
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
         <Link href={loginHref} className={buttonClasses('primary', 'lg')}>
-          الذهاب إلى تسجيل الدخول
+          روح لتسجيل الدخول
         </Link>
         <Link href="/" className={buttonClasses('secondary', 'lg')}>
-          الصفحة الرئيسية
+          الرئيسية
         </Link>
       </div>
     </div>

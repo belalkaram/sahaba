@@ -56,7 +56,7 @@ export function StaffReportsPage({ home }: { home: { label: string; href: string
     <div className="space-y-6">
       <PageHeader
         title="التقارير"
-        description="تقارير الطلاب والحضور والتقدّم والمدفوعات ضمن نطاق صلاحياتك."
+        description="تقارير الطلاب والحضور والتقدّم والمدفوعات على حسب صلاحياتك."
         breadcrumbs={[{ label: home.label, href: home.href }, { label: 'التقارير' }]}
       />
       {failed ? <ErrorState /> : types ? <ReportsView types={types} /> : <Skeleton className="h-64 w-full" />}

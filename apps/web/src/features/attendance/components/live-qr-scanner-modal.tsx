@@ -87,7 +87,7 @@ export const LiveQrScannerModal: React.FC<LiveQrScannerModalProps> = ({
             الطلاب المسجل حضورهم في هذه الجلسة ({formatNumber(liveAttendees.length)}):
           </h4>
           {liveAttendees.length === 0 ? (
-            <p className="text-xs text-fg-muted text-center py-4">لم يتم مسح أي طالب بعد.</p>
+            <p className="text-xs text-fg-muted text-center py-4">للحين ما انمسح أي طالب.</p>
           ) : (
             <div className="max-h-48 overflow-y-auto space-y-1.5 divide-y divide-border">
               {liveAttendees.map((att, idx) => (

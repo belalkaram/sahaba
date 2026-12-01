@@ -79,7 +79,7 @@ export function ReportsView({ types }: { types: ReportTypeOption[] }) {
     e.preventDefault();
     if (!type) return;
     if (option?.parameter && !target) {
-      setFormError(`اختر ${option.parameter.label}.`);
+      setFormError(`اختار ${option.parameter.label}.`);
       return;
     }
     setSubmitting(true);
@@ -94,7 +94,7 @@ export function ReportsView({ types }: { types: ReportTypeOption[] }) {
       setTitle('');
       await load();
     } catch (err) {
-      setFormError(err instanceof ApiError && err.status === 403 ? 'ليست لديك صلاحية إنشاء هذا التقرير.' : 'تعذّر طلب التقرير.');
+      setFormError(err instanceof ApiError && err.status === 403 ? 'ما عندك صلاحية تطلع هذا التقرير.' : 'ما قدرنا نطلب التقرير.');
     } finally {
       setSubmitting(false);
     }
@@ -109,7 +109,7 @@ export function ReportsView({ types }: { types: ReportTypeOption[] }) {
     try {
       await reportApi.downloadFile(report);
     } catch {
-      setDownloadError('تعذّر تنزيل الملف.');
+      setDownloadError('ما قدرنا ننزّل الملف.');
     }
   };
 
@@ -120,7 +120,7 @@ export function ReportsView({ types }: { types: ReportTypeOption[] }) {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader title="طلب تقرير جديد" description="يُعدّ التقرير في الخلفية ويظهر هنا عند اكتماله." />
+        <CardHeader title="اطلب تقرير جديد" description="التقرير يتجهّز في الخلفية وأول ما يخلص بيطلع لك هنا." />
         <form onSubmit={submit} className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:items-end">
           <Select
             label="نوع التقرير"
@@ -173,7 +173,7 @@ export function ReportsView({ types }: { types: ReportTypeOption[] }) {
           </div>
         ) : reports.length === 0 ? (
           <div className="p-5">
-            <EmptyState compact icon={<FileBarChart size={24} strokeWidth={1.75} aria-hidden />} title="لا توجد تقارير" description="اطلب أول تقرير من النموذج أعلاه." />
+            <EmptyState compact icon={<FileBarChart size={24} strokeWidth={1.75} aria-hidden />} title="ما فيه تقارير" description="اطلب أول تقرير من النموذج فوق." />
           </div>
         ) : (
           <ul className="divide-y divide-border-subtle">
@@ -182,7 +182,7 @@ export function ReportsView({ types }: { types: ReportTypeOption[] }) {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-fg">{report.title}</p>
                   <p className="text-xs text-fg-muted">{formatDateTime(report.created_at)}</p>
-                  {report.status === 'failed' && <p className="mt-1 text-xs text-danger">تعذّر إعداد التقرير. اطلبه مرة أخرى.</p>}
+                  {report.status === 'failed' && <p className="mt-1 text-xs text-danger">ما قدرنا نجهّز التقرير. اطلبه مرة ثانية.</p>}
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <Badge variant={STATUS[report.status].variant} size="sm">
@@ -229,7 +229,7 @@ export function ReportsView({ types }: { types: ReportTypeOption[] }) {
                 {payload.summary.map((item) => (
                   <div key={item.label} className="rounded-md bg-surface-muted p-3">
                     <dt className="text-xs text-fg-muted">{item.label}</dt>
-                    <dd className="mt-0.5 text-sm font-bold text-fg tabular">{item.value ?? 'لا توجد بيانات'}</dd>
+                    <dd className="mt-0.5 text-sm font-bold text-fg tabular">{item.value ?? 'ما فيه بيانات'}</dd>
                   </div>
                 ))}
               </dl>
@@ -260,7 +260,7 @@ export function ReportsView({ types }: { types: ReportTypeOption[] }) {
                 </table>
               </div>
             ) : (
-              <p className="text-sm text-fg-muted">لا توجد صفوف في هذا التقرير.</p>
+              <p className="text-sm text-fg-muted">ما فيه صفوف في هذا التقرير.</p>
             )}
           </div>
         )}
