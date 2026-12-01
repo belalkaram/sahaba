@@ -10,7 +10,7 @@ import { publicApi, type PublicPricing } from '../../lib/public-api';
 import { Check, HelpCircle, KeyRound, ShieldCheck, Sparkles } from 'lucide-react';
 import { IconNext } from '../../components/icons/directional';
 
-const DEFAULT_HEADLINE = 'الطالب لا يدفع للمنصة شيئاً. الأكاديمية أو المدرس يشترون مقاعد (طالب = كود) من إدارة المنصة.';
+const DEFAULT_HEADLINE = 'الطالب ما يدفع للمنصة ولا ريال. الأكاديمية أو المدرس هم اللي يشترون المقاعد (طالب = كود).';
 
 /**
  * OD-39 / ADR-006 (PLAT-FEE-1): students pay the platform nothing; academies and independent teachers buy seats
@@ -29,18 +29,18 @@ export default function PricingPage() {
 
   const academyFeatures = [
     'قاعدة بيانات مستقلة لكل مؤسسة أو معلم مستقل',
-    'كل مقعد = طالب واحد بكود واحد يعمل على جهاز واحد',
-    'تبدأ بعدد مقاعد عند التسجيل، وتطلب الزيادة متى احتجت',
-    'الزيادة بتحويل بنكي يدوي تراجعه إدارة المنصة وتضيف المقاعد',
-    'حضور بمسح QR، واجبات واختبارات، تقارير وإشعارات لأولياء الأمور',
-    'حسابات المساعدين وأولياء الأمور لا تستهلك مقاعد',
+    'كل مقعد = طالب واحد بكود واحد يشتغل على جهاز واحد',
+    'تبدأ بعدد مقاعد وقت التسجيل، وتزوّد متى ما احتجت',
+    'الزيادة بتحويل بنكي، وإدارة المنصة تراجعه وتضيف لك المقاعد',
+    'تحضير بمسح QR، واجبات واختبارات، وتقارير وتنبيهات لأولياء الأمور',
+    'حسابات المساعدين وأولياء الأمور ما تاكل من مقاعدك',
   ];
 
   const studentFeatures = [
-    'لا رسوم شهرية للمنصة على الطالب',
-    'بطاقة رقمية للحضور، دروس، واجبات واختبارات',
-    'ربط بولي الأمر لاستلام إشعارات الحضور والدرجات',
-    'إذا باعت الأكاديمية باقات مدفوعة، يدفع الطالب للأكاديمية حسب باقتها',
+    'ولا ريال رسوم شهرية للمنصة على الطالب',
+    'بطاقة رقمية للحضور، ودروس وواجبات واختبارات',
+    'ربط مع ولي الأمر عشان توصله تنبيهات الحضور والدرجات',
+    'إذا الأكاديمية عندها باقات مدفوعة، الطالب يدفع لها هي حسب باقتها',
   ];
 
   return (
@@ -52,11 +52,11 @@ export default function PricingPage() {
           <div className="mx-auto max-w-3xl space-y-4 text-center">
             <Badge variant="success" size="sm">
               <Sparkles size={12} className="me-1 inline" />
-              تسعير بالمقاعد
+              تدفع على قد طلابك
             </Badge>
             <h1 className="text-3xl font-black tracking-tight text-fg sm:text-5xl">{pricing?.headline || DEFAULT_HEADLINE}</h1>
             <p className="mx-auto max-w-2xl text-sm leading-relaxed text-fg-muted sm:text-base">
-              تدفع الأكاديمية أو المدرس المستقل مقابل عدد الطلاب فقط. كل طالب له كود واحد يعمل على جهاز واحد، والكود الإضافي لجهاز ثانٍ مقعد إضافي.
+              الأكاديمية أو المدرس المستقل يدفع على عدد الطلاب وبس. كل طالب له كود واحد على جهاز واحد، وإذا يبي جهاز ثاني فهذا مقعد زيادة.
             </p>
           </div>
 
@@ -67,8 +67,8 @@ export default function PricingPage() {
                   <Badge variant="brand" size="sm" className="mb-2">
                     للأكاديميات والمدرسين المستقلين
                   </Badge>
-                  <h2 className="text-2xl font-bold text-fg">مقاعد حسب عدد طلابك</h2>
-                  <p className="mt-1 text-xs leading-relaxed text-fg-muted">سعر المقعد يُتفق عليه مع فريق المنصة. تواصل معنا لمعرفة التفاصيل.</p>
+                  <h2 className="text-2xl font-bold text-fg">مقاعد على قد طلابك</h2>
+                  <p className="mt-1 text-xs leading-relaxed text-fg-muted">سعر المقعد نتفق عليه مع فريق المنصة. كلّمنا ونعطيك التفاصيل كاملة.</p>
                 </div>
                 <div className="flex items-center gap-2 border-t border-border pt-4 text-sm font-semibold text-fg">
                   <KeyRound size={18} className="text-primary" aria-hidden /> طالب = كود = جهاز واحد
@@ -78,13 +78,13 @@ export default function PricingPage() {
               <div className="mt-8 grid gap-2 border-t border-border pt-8 sm:grid-cols-2">
                 <Link href="/register-school" className="block">
                   <Button variant="primary" className="w-full py-2.5 text-xs font-semibold">
-                    <span>سجّل أكاديميتك</span>
+                    <span>سجّل أكاديميتك الحين</span>
                     <IconNext size={14} className="ms-1.5" />
                   </Button>
                 </Link>
                 <Link href="/contact" className="block">
                   <Button variant="secondary" className="w-full py-2.5 text-xs font-semibold">
-                    تواصل معنا للأسعار
+                    كلّمنا عن الأسعار
                   </Button>
                 </Link>
               </div>
@@ -96,7 +96,7 @@ export default function PricingPage() {
                   <Badge variant="neutral" size="sm" className="mb-2">
                     للطلاب وأولياء الأمور
                   </Badge>
-                  <h2 className="text-2xl font-bold text-fg">بدون رسوم للمنصة</h2>
+                  <h2 className="text-2xl font-bold text-fg">ولا ريال للمنصة</h2>
                 </div>
                 <div className="border-t border-border pt-2">
                   <div className="flex items-baseline gap-2">
@@ -109,7 +109,7 @@ export default function PricingPage() {
               <div className="mt-8 border-t border-border pt-8">
                 <Link href="/register" className="block w-full">
                   <Button variant="secondary" className="w-full py-2.5 text-xs font-semibold">
-                    <span>سجّل كطالب جديد</span>
+                    <span>سجّل كطالب</span>
                     <IconNext size={14} className="ms-1.5" />
                   </Button>
                 </Link>
@@ -122,8 +122,8 @@ export default function PricingPage() {
               <ShieldCheck size={28} />
             </div>
             <div className="space-y-1 text-center sm:text-start">
-              <h3 className="text-sm font-bold text-fg">قاعدة بيانات معزولة لكل مؤسسة</h3>
-              <p className="text-xs leading-relaxed text-fg-muted">لكل مؤسسة أو معلم مستقل مساحة وقاعدة بيانات منفصلة، فلا تختلط سجلات الحضور والدرجات بين المؤسسات.</p>
+              <h3 className="text-sm font-bold text-fg">كل مؤسسة ولها قاعدتها</h3>
+              <p className="text-xs leading-relaxed text-fg-muted">كل مؤسسة أو معلم مستقل له مساحته وقاعدة بياناته، فسجلات الحضور والدرجات ما تختلط بين أحد.</p>
             </div>
           </div>
 
@@ -131,14 +131,14 @@ export default function PricingPage() {
             <div className="space-y-2 text-center">
               <div className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
                 <HelpCircle size={14} />
-                <span>الأسئلة الشائعة</span>
+                <span>أسئلتكم</span>
               </div>
-              <h2 className="text-xl font-bold text-fg sm:text-2xl">كل ما تريد معرفته عن التسعير</h2>
+              <h2 className="text-xl font-bold text-fg sm:text-2xl">كل اللي تبي تعرفه عن الأسعار</h2>
             </div>
             <div className="grid grid-cols-1 gap-4">
-              <Faq q="ماذا يعني «مقعد»؟" a="المقعد طالب واحد بكود واحد يعمل على جهاز واحد. إذا أراد الطالب جهازاً ثانياً يحتاج كوداً إضافياً، وهو مقعد إضافي. تغيير الجهاز (وقفل القديم) لا يستهلك مقعداً." />
-              <Faq q="كيف أزيد عدد المقاعد؟" a="من لوحة الأكاديمية افتح «السعة»: حوّل المبلغ واكتب عدد المقاعد وأرفق الإثبات. تراجع إدارة المنصة الطلب وتضيف المقاعد. الدفع حالياً يدوي بالتحويل البنكي." />
-              <Faq q="هل يدفع الطالب شيئاً للمنصة؟" a="لا. قد يدفع الطالب للأكاديمية إذا كانت تبيع باقات مدفوعة، لكنه لا يدفع للمنصة." />
+              <Faq q="وش يعني «مقعد»؟" a="المقعد = طالب واحد بكود واحد على جهاز واحد. إذا الطالب يبي جهاز ثاني يحتاج كود زيادة، وهذا مقعد زيادة. أما تغيير الجهاز (وقفل القديم) فما ياكل مقعد." />
+              <Faq q="كيف أزوّد المقاعد؟" a="من لوحة الأكاديمية ادخل «السعة»: حوّل المبلغ، واكتب كم مقعد تبي، وارفق الإثبات. إدارة المنصة تراجع الطلب وتضيف المقاعد. الدفع حالياً بتحويل بنكي يدوي." />
+              <Faq q="الطالب يدفع شي للمنصة؟" a="لا. ممكن يدفع للأكاديمية إذا عندها باقات مدفوعة، بس للمنصة ولا ريال." />
             </div>
           </div>
         </div>

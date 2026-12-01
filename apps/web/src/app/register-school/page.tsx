@@ -51,12 +51,12 @@ export default function RegisterSchoolPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.institutionName || !formData.slug || !formData.adminName || !formData.adminEmail || !formData.password) {
-      setError('يرجى ملء جميع الحقول الإلزامية (*)');
+      setError('عبّ الحقول المطلوبة كلها (اللي عليها *)');
       return;
     }
 
     if (formData.password.length < 8) {
-      setError('كلمة المرور يجب ألا تقل عن 8 أحرف.');
+      setError('كلمة المرور لازم تكون ٨ أحرف أو أكثر.');
       return;
     }
 
@@ -65,7 +65,7 @@ export default function RegisterSchoolPage() {
 
     try {
       if (formData.services.length === 0) {
-        setError('يرجى اختيار خدمة واحدة على الأقل (أونلاين أو أوفلاين)');
+        setError('اختار خدمة وحدة على الأقل (أونلاين أو حضوري)');
         return;
       }
 
@@ -85,7 +85,7 @@ export default function RegisterSchoolPage() {
 
       setSuccessData(response.data);
     } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : 'فشل تسجيل المؤسسة التعليمية. يرجى المحاولة لاحقاً.';
+      const msg = err instanceof ApiError ? err.message : 'ما قدرنا نسجّل مؤسستك. جرّب مرة ثانية بعد شوي.';
       setError(msg);
     } finally {
       setIsSubmitting(false);
@@ -109,9 +109,9 @@ export default function RegisterSchoolPage() {
               <div className="h-12 w-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto mb-3 shadow-inner">
                 <ShieldIcon size={24} />
               </div>
-              <h1 className="text-2xl font-black text-fg">تسجيل وتأسيس مؤسسة تعليمية جديدة</h1>
+              <h1 className="text-2xl font-black text-fg">يا هلا! خلّنا نجهّز أكاديميتك</h1>
               <p className="text-xs text-secondary mt-1.5 leading-relaxed">
-                أنشئ بيئتك السحابية المعزولة لمدرستك أو مركزك التعليمي فوراً مع تجربة مجانية لكافة الميزات.
+                دقايق وتكون مساحة مدرستك أو مركزك جاهزة على السحابة، بقاعدة بيانات خاصة فيك ومعزولة عن غيرك.
               </p>
             </div>
 
@@ -137,14 +137,14 @@ export default function RegisterSchoolPage() {
               {/* Step 1: Institution Info */}
               <div className="space-y-4">
                 <span className="text-xs font-bold text-primary uppercase tracking-wider block">
-                  1. معلومات المؤسسة والنطاق
+                  ١. عرّفنا على مؤسستك
                 </span>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-secondary mb-1.5">
-                      اسم المؤسسة أو المركز التعليمي *
+                      اسم المؤسسة أو المركز *
                     </label>
-                    <input aria-label="اسم المؤسسة أو المركز التعليمي"
+                    <input aria-label="اسم المؤسسة أو المركز"
                       type="text"
                       placeholder="مثال: أكاديمية النخبة للغات"
                       value={formData.institutionName}
@@ -155,9 +155,9 @@ export default function RegisterSchoolPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-secondary mb-1.5">
-                      معرف النطاق الفريد (Slug - إنجليزي فقط) *
+                      المعرّف في الرابط (حروف إنجليزي بس) *
                     </label>
-                    <input aria-label="معرف النطاق الفريد (Slug - إنجليزي فقط)"
+                    <input aria-label="المعرّف في الرابط (حروف إنجليزي بس)"
                       type="text"
                       placeholder="مثال: el-nokhba"
                       value={formData.slug}
@@ -171,7 +171,7 @@ export default function RegisterSchoolPage() {
                       required
                     />
                     <span className="text-xs text-secondary block mt-1">
-                      معرف المؤسسة: {formData.slug || 'slug'}
+                      معرّف مؤسستك: {formData.slug || 'slug'}
                     </span>
                   </div>
                 </div>
@@ -186,8 +186,8 @@ export default function RegisterSchoolPage() {
                       onChange={(e) => setFormData({ ...formData, institutionType: e.target.value })}
                       className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
                     >
-                      <option className="bg-surface text-fg py-1.5" value="individual_teacher">معلم مستقل (Individual Teacher)</option>
-                      <option className="bg-surface text-fg py-1.5" value="organization">مؤسسة تعليمية كاملة (Organization)</option>
+                      <option className="bg-surface text-fg py-1.5" value="individual_teacher">معلم مستقل</option>
+                      <option className="bg-surface text-fg py-1.5" value="organization">مؤسسة تعليمية (مركز، أكاديمية، مدرسة...)</option>
                     </select>
                   </div>
 
@@ -201,21 +201,21 @@ export default function RegisterSchoolPage() {
                         onChange={(e) => setFormData({ ...formData, organizationKind: e.target.value })}
                         className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
                       >
-                        <option className="bg-surface text-fg py-1.5" value="center">مركز تعليمي / سنتر (Center)</option>
-                        <option className="bg-surface text-fg py-1.5" value="academy">أكاديمية تعليمية (Academy)</option>
-                        <option className="bg-surface text-fg py-1.5" value="school">مدرسة (School)</option>
-                        <option className="bg-surface text-fg py-1.5" value="institute">معهد (Institute)</option>
+                        <option className="bg-surface text-fg py-1.5" value="center">مركز تعليمي</option>
+                        <option className="bg-surface text-fg py-1.5" value="academy">أكاديمية</option>
+                        <option className="bg-surface text-fg py-1.5" value="school">مدرسة</option>
+                        <option className="bg-surface text-fg py-1.5" value="institute">معهد</option>
                       </select>
                     </div>
                   )}
 
                   <div>
                     <label className="block text-xs font-semibold text-secondary mb-1.5">
-                      المدينة / المقر
+                      المدينة
                     </label>
-                    <input aria-label="المدينة / المقر"
+                    <input aria-label="المدينة"
                       type="text"
-                      placeholder="مثال: الرياض أو القاهرة"
+                      placeholder="مثال: الرياض، جدة، الدمام"
                       value={formData.city}
                       onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                       className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary"
@@ -225,7 +225,7 @@ export default function RegisterSchoolPage() {
 
                 <div className="p-4 rounded-xl border border-border bg-surface-raised space-y-2">
                   <label className="block text-xs font-bold text-fg">
-                    الخدمات التي تحتاجها (اختر واحدة على الأقل) *
+                    وش الخدمات اللي تحتاجها؟ (وحدة على الأقل) *
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <label className="flex items-start gap-2.5 p-2.5 rounded-lg border border-border bg-surface cursor-pointer text-xs">
@@ -241,8 +241,8 @@ export default function RegisterSchoolPage() {
                         className="mt-0.5 rounded border-border text-primary focus:ring-primary"
                       />
                       <div>
-                        <span className="font-bold text-fg block">الخدمة الأونلاين (Online)</span>
-                        <span className="text-secondary text-[0.6875rem] block">المقررات، الفيديوهات، الحصص المباشرة، الاختبارات الرقمية</span>
+                        <span className="font-bold text-fg block">أونلاين</span>
+                        <span className="text-secondary text-[0.6875rem] block">مقررات وفيديوهات وحصص مباشرة واختبارات</span>
                       </div>
                     </label>
 
@@ -259,8 +259,8 @@ export default function RegisterSchoolPage() {
                         className="mt-0.5 rounded border-border text-primary focus:ring-primary"
                       />
                       <div>
-                        <span className="font-bold text-fg block">الخدمة الأوفلاين (Offline)</span>
-                        <span className="text-secondary text-[0.6875rem] block">الحضور بالـQR، الفصول، الحصص، القاعات والمقرات، المساعدين</span>
+                        <span className="font-bold text-fg block">حضوري</span>
+                        <span className="text-secondary text-[0.6875rem] block">تحضير بالـQR، فصول وحصص، قاعات وفروع، ومساعدين</span>
                       </div>
                     </label>
                   </div>
@@ -270,14 +270,14 @@ export default function RegisterSchoolPage() {
               {/* Step 2: Administrator Profile */}
               <div className="space-y-4 pt-4 border-t border-border">
                 <span className="text-xs font-bold text-primary uppercase tracking-wider block">
-                  2. بيانات المدير المسؤول (مالك الحساب)
+                  ٢. بيانات صاحب الحساب (المدير)
                 </span>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-secondary mb-1.5">
-                      الاسم الكامل للمسؤول *
+                      اسمك الكامل *
                     </label>
-                    <input aria-label="الاسم الكامل للمسؤول"
+                    <input aria-label="اسمك الكامل"
                       type="text"
                       placeholder="د. أحمد المحمدي"
                       value={formData.adminName}
@@ -288,9 +288,9 @@ export default function RegisterSchoolPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-secondary mb-1.5">
-                      البريد الإلكتروني للإدارة *
+                      إيميل الإدارة *
                     </label>
-                    <input aria-label="البريد الإلكتروني للإدارة"
+                    <input aria-label="إيميل الإدارة"
                       type="email"
                       placeholder="admin@institution.edu"
                       value={formData.adminEmail}
@@ -318,9 +318,9 @@ export default function RegisterSchoolPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-secondary mb-1.5">
-                      كلمة مرور الحساب الإداري (8 أحرف فأكثر) *
+                      كلمة المرور (٨ أحرف أو أكثر) *
                     </label>
-                    <input aria-label="كلمة مرور الحساب الإداري (8 أحرف فأكثر)"
+                    <input aria-label="كلمة المرور (٨ أحرف أو أكثر)"
                       type="password"
                       placeholder="••••••••••••"
                       value={formData.password}
@@ -342,10 +342,10 @@ export default function RegisterSchoolPage() {
                   {isSubmitting ? (
                     <>
                       <div className="h-4 w-4 rounded-full border-2 border-border border-t-white animate-spin" />
-                      <span>جارٍ تهيئة بيئة المؤسسة وقاعدة البيانات المعزولة...</span>
+                      <span>لحظات... نجهّز مساحتك وقاعدة بياناتك</span>
                     </>
                   ) : (
-                    <span>تأكيد التسجيل وتأسيس المنصة فوراً (Get Started) <IconNext size={16} /></span>
+                    <span>يلا نبدأ <IconNext size={16} /></span>
                   )}
                 </button>
               </div>
@@ -358,9 +358,9 @@ export default function RegisterSchoolPage() {
             </div>
 
             <div>
-              <h2 className="text-2xl font-bold text-fg">مبروك! تم تأسيس بيئة مؤسستك بنجاح</h2>
+              <h2 className="text-2xl font-bold text-fg">مبروك! أكاديميتك جاهزة</h2>
               <p className="text-xs text-secondary mt-2">
-                تم إنشاء قاعدة البيانات المعزولة بنجاح وحساب المدير التنفيذي الخاص بك. يمكنك تسجيل الدخول فوراً.
+                جهّزنا قاعدة بياناتك الخاصة وحساب المدير حقك. تقدر تسجّل دخولك الحين.
               </p>
             </div>
 
@@ -370,11 +370,11 @@ export default function RegisterSchoolPage() {
                 <span className="text-fg font-semibold">{successData.tenant.name}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-border/80">
-                <span className="text-secondary">المعرف (Slug):</span>
+                <span className="text-secondary">المعرّف:</span>
                 <span className="text-primary font-mono font-bold">{successData.tenant.slug}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-border/80">
-                <span className="text-secondary">البريد الإلكتروني للإدارة:</span>
+                <span className="text-secondary">إيميل الإدارة:</span>
                 <span className="text-fg font-mono" dir="ltr">{successData.owner.email}</span>
               </div>
             </div>
@@ -384,7 +384,7 @@ export default function RegisterSchoolPage() {
                 href={`/login?tenant=${successData.tenant.slug}`}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-lg bg-primary hover:bg-primary text-primary-fg font-bold text-xs shadow-lg shadow-primary/30 transition-all"
               >
-                <span>الانتقال لتسجيل الدخول فوراً</span>
+                <span>ادخل حسابك الحين</span>
                 <span><IconNext size={16} /></span>
               </Link>
             </div>

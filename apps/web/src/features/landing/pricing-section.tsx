@@ -19,8 +19,8 @@ export function PricingSection({ pricing }: { pricing: PublicPricing | null }) {
       <div className="mx-auto max-w-[var(--content-max)] px-4 sm:px-6">
         <SectionHeading
           eyebrow="الاشتراك"
-          title="تدفع الأكاديمية على السعة، لا على كل عملية"
-          description={pricing?.headline ?? 'الطالب لا يدفع للمنصة شيئاً. الأكاديمية أو المدرس المستقل يشتري سعة المقاعد التي يحتاجها.'}
+          title="تدفع على السعة، مو على كل حركة"
+          description={pricing?.headline ?? 'الطالب ما يدفع للمنصة شي. الأكاديمية أو المدرس المستقل يشتري سعة المقاعد اللي يحتاجها وبس.'}
         />
 
         <div className="grid gap-5 md:grid-cols-3">
@@ -40,7 +40,7 @@ export function PricingSection({ pricing }: { pricing: PublicPricing | null }) {
 
         <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-xl border border-border bg-surface-muted/60 p-6 sm:flex-row" data-reveal>
           <ul className="grid gap-2 text-sm text-fg-muted sm:grid-cols-2">
-            {['بلا رسوم إعداد', 'بلا عقد سنوي ملزم', 'الدعم بالعربية', 'تبدأ بسعة صغيرة وتكبر'].map((item) => (
+            {['بدون رسوم إعداد', 'بدون عقد سنوي يربطك', 'الدعم بالعربي', 'ابدأ صغير وكبّر براحتك'].map((item) => (
               <li key={item} className="flex items-center gap-2">
                 <Check size={15} className="shrink-0 text-success" aria-hidden />
                 {item}
@@ -48,7 +48,7 @@ export function PricingSection({ pricing }: { pricing: PublicPricing | null }) {
             ))}
           </ul>
           <Link href="/pricing" className={buttonClasses('secondary', 'lg', 'shrink-0')}>
-            تفاصيل الأسعار
+            شوف تفاصيل الأسعار
             <IconNext size={16} />
           </Link>
         </div>

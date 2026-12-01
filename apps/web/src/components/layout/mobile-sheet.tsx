@@ -36,11 +36,13 @@ export function MobileSheet({
     closeRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
+    // The app shell scrolls itself (data-app-scroll), not the body: lock that container.
+    const scroller = document.querySelector<HTMLElement>('[data-app-scroll]') ?? document.body;
+    const { overflow } = scroller.style;
+    scroller.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
+      scroller.style.overflow = overflow;
       previous?.focus?.({ preventScroll: true });
     };
   }, [open, onClose]);

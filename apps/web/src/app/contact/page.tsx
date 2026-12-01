@@ -39,7 +39,7 @@ export default function ContactPage() {
       });
       setIsSent(true);
     } catch (err) {
-      setSendError(err instanceof ApiError && err.status === 422 ? 'تحقّق من البيانات: الرسالة يجب ألا تقل عن ١٠ أحرف.' : 'تعذّر إرسال الرسالة. حاول مرة أخرى بعد قليل.');
+      setSendError(err instanceof ApiError && err.status === 422 ? 'شيّك على البيانات: الرسالة لازم تكون ١٠ أحرف على الأقل.' : 'ما قدرنا نرسل رسالتك. جرّب مرة ثانية بعد شوي.');
     } finally {
       setIsSending(false);
     }
@@ -52,10 +52,10 @@ export default function ContactPage() {
         
 
         <div className="text-center space-y-3">
-          <Badge variant="success">فريق المبيعات والدعم الفني</Badge>
-          <h1 className="text-3xl font-black text-fg">نحن هنا للإجابة على استفساراتك</h1>
+          <Badge variant="success">المبيعات والدعم الفني</Badge>
+          <h1 className="text-3xl font-black text-fg">حيّاك! وش اللي في بالك؟</h1>
           <p className="text-xs text-secondary max-w-lg mx-auto">
-            أرسل لنا رسالتك وسيتواصل معك فريقنا.
+            اكتب لنا رسالتك، وفريقنا يرجع لك في أقرب وقت.
           </p>
         </div>
 
@@ -119,7 +119,7 @@ export default function ContactPage() {
                   rows={4}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder="كيف يمكنني ربط المنصة بنظام الفصول الحالية لمدرستي؟"
+                  placeholder="مثلاً: كيف أنقل طلابي وفصولي الحالية للمنصة؟"
                   className="w-full bg-background border border-border rounded-lg p-3 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary"
                 />
               </div>
@@ -131,7 +131,7 @@ export default function ContactPage() {
               )}
 
               <Button type="submit" size="lg" fullWidth isLoading={isSending} iconEnd={<IconNext size={16} />}>
-                إرسال الرسالة إلى فريق الدعم
+                إرسال الرسالة لفريقنا
               </Button>
             </form>
           </Card>
@@ -140,15 +140,15 @@ export default function ContactPage() {
             <div className="h-12 w-12 mx-auto rounded-full bg-primary/20 text-primary flex items-center justify-center">
               <CheckCircleIcon size={24} />
             </div>
-            <h2 className="text-xl font-bold text-fg">شكراً لتواصلك معنا!</h2>
+            <h2 className="text-xl font-bold text-fg">يعطيك العافية!</h2>
             <p className="text-xs text-secondary">
-              وصلت رسالتك، وسيتواصل معك فريقنا عبر البيانات التي أدخلتها.
+              وصلت رسالتك، وفريقنا بيتواصل معك على البيانات اللي كتبتها.
             </p>
             <Link
               href="/"
               className="inline-block mt-4 px-6 py-2.5 rounded-lg bg-card border-border border hover:bg-background hover:border-border hover:border text-fg text-xs font-semibold transition-colors"
             >
-              العودة للرئيسية
+              ارجع للرئيسية
             </Link>
           </Card>
         )}

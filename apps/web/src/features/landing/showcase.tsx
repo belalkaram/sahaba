@@ -96,7 +96,7 @@ export function AcademyCard({ academy }: { academy: DirectoryAcademy }) {
           {academy.services.includes('online') && <span>أونلاين</span>}
         </span>
         <Link href={academy.academy_url} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary hover:underline">
-          زيارة الصفحة
+          شوف الصفحة
           <IconNext size={13} />
         </Link>
       </div>
@@ -131,7 +131,7 @@ export function TeacherCard({ teacher }: { teacher: DirectoryTeacher }) {
           <span className="truncate">{teacher.tenant_name}</span>
         </Link>
         <Link href={teacher.profile_url} className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary hover:underline">
-          صفحة المعلم
+          شوف صفحته
           <IconNext size={13} />
         </Link>
       </div>
@@ -187,9 +187,9 @@ export function AcademiesSection({ initial }: { initial: DirectoryAcademy[] | nu
       <div className="mx-auto max-w-[var(--content-max)] px-4 sm:px-6">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <SectionHeading
-            eyebrow="على سحابة"
-            title="أكاديميات ومراكز تعلّم بها الآن"
-            description="تصفّح صفحة كل أكاديمية: مقرراتها ومعلموها وطريقة التسجيل بها."
+            eyebrow="معنا على سحابة"
+            title="أكاديميات ومراكز تدرّس عليها الحين"
+            description="ادخل صفحة أي أكاديمية وشوف مقرراتها ومعلمينها وكيف تسجّل فيها."
             align="start"
           />
           <Link href="/academies" className={buttonClasses('secondary', 'md', 'mb-12 shrink-0')} data-reveal>
@@ -217,8 +217,8 @@ export function TeachersSection({ initial }: { initial: DirectoryTeacher[] | nul
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <SectionHeading
             eyebrow="نخبة المعلمين"
-            title="معلمون اختاروا أن تظهر ملفاتهم"
-            description="كل معلم هنا فعّل ملفه العام بنفسه، وصفحته تعرض مقرراته المنشورة."
+            title="معلمين اختاروا يطلعون للناس"
+            description="كل معلم هنا فعّل ملفه العام بنفسه، وصفحته فيها مقرراته المنشورة."
             align="start"
           />
           <Link href="/teachers" className={buttonClasses('secondary', 'md', 'mb-12 shrink-0')} data-reveal>

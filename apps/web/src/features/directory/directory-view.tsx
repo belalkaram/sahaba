@@ -118,7 +118,7 @@ export function DirectoryView<T extends DirectoryAcademy | DirectoryTeacher>({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={kind === 'academies' ? 'ابحث باسم الأكاديمية أو المدينة' : 'ابحث باسم المعلم أو تخصصه'}
+            placeholder={kind === 'academies' ? 'دوّر باسم الأكاديمية أو المدينة' : 'دوّر باسم المعلم أو تخصصه'}
             className="h-11 w-full rounded-md border border-border bg-surface-sunken ps-9 pe-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-primary focus:ring-2 focus:ring-[var(--primary-ring)]"
           />
         </label>
@@ -166,7 +166,7 @@ export function DirectoryView<T extends DirectoryAcademy | DirectoryTeacher>({
             </label>
           </div>
         ) : (
-          <p className="hidden items-center text-sm text-fg-subtle lg:flex">يظهر هنا المعلمون الذين فعّلوا ملفهم العام.</p>
+          <p className="hidden items-center text-sm text-fg-subtle lg:flex">هنا يطلع المعلمين اللي فعّلوا ملفهم العام.</p>
         )}
       </div>
 
@@ -176,11 +176,11 @@ export function DirectoryView<T extends DirectoryAcademy | DirectoryTeacher>({
         ) : items.length === 0 ? (
           <EmptyState
             icon={kind === 'academies' ? <Building2 size={22} aria-hidden /> : <Users size={22} aria-hidden />}
-            title={search || city || type || service ? 'لا نتائج مطابقة' : `لا توجد ${label === 'أكاديمية' ? 'أكاديميات' : 'ملفات معلمين'} معروضة بعد`}
+            title={search || city || type || service ? 'ما لقينا شي يطابق بحثك' : `ما فيه ${label === 'أكاديمية' ? 'أكاديميات' : 'ملفات معلمين'} معروضة للحين`}
             description={
               search || city || type || service
-                ? 'جرّب كلمة أبسط أو امسح عوامل التصفية.'
-                : 'العرض في الدليل اختياري، وسيظهر هنا من يفعّله.'
+                ? 'جرّب كلمة أبسط أو امسح الفلاتر.'
+                : 'الظهور في الدليل اختياري، واللي يفعّله بيطلع هنا.'
             }
           />
         ) : (

@@ -125,9 +125,9 @@ export function Services() {
     <section id="services" className="scroll-mt-24 bg-surface py-20 lg:py-28" data-reveal-group>
       <div className="mx-auto max-w-[var(--content-max)] px-4 sm:px-6">
         <SectionHeading
-          eyebrow="خدمتان، تختار ما يناسبك"
-          title="أونلاين، حضوري، أو الاثنان معاً"
-          description="تفعّل الأكاديمية ما تحتاجه فقط، وتتغيّر الشاشات والصلاحيات تبعاً لذلك — بلا أقسام فارغة في القائمة."
+          eyebrow="خدمتين، واختار اللي يناسبك"
+          title="أونلاين، حضوري، أو الثنين مع بعض"
+          description="فعّل اللي تحتاجه بس، والشاشات والصلاحيات تتعدّل على كيفك — بدون أقسام فاضية في القائمة."
         />
 
         <div className="grid gap-6 lg:grid-cols-2">
@@ -223,7 +223,7 @@ function IsolationDiagram() {
           </g>
         ))}
       </svg>
-      <p className="mt-4 text-center text-xs text-fg-muted">لكل أكاديمية قاعدة بياناتها — لا جدول مشترك بين المؤسسات.</p>
+      <p className="mt-4 text-center text-xs text-fg-muted">كل أكاديمية لها قاعدة بياناتها — ما فيه جدول مشترك بين المؤسسات.</p>
     </div>
   );
 }
@@ -254,7 +254,7 @@ export function Analytics() {
               </div>
             ))}
             <p className="border-t border-border-subtle pt-4 text-xs text-fg-muted">
-              الأرقام أعلاه توضيحية لشكل اللوحة. داخل المنصة تُحسب من بيانات أكاديميتك وحدها.
+              الأرقام فوق مثال لشكل اللوحة بس. داخل المنصة تنحسب من بيانات أكاديميتك وحدها.
             </p>
           </div>
 

@@ -15,7 +15,7 @@ const NAV = [
   { href: '/#features', label: 'المزايا' },
   { href: '/pricing', label: 'الأسعار' },
   { href: '/about', label: 'عن سحابة' },
-  { href: '/contact', label: 'تواصل معنا' },
+  { href: '/contact', label: 'كلّمنا' },
 ];
 
 /** Shared header for public pages (landing, pricing, about, contact, legal, register). */
@@ -200,9 +200,9 @@ export function PublicFooter() {
           <BrandLockup size={40} />
           <p className="max-w-sm text-sm leading-relaxed text-fg-muted">{BRAND.descriptionAr}</p>
         </div>
-        <FooterCol title="المنصة" links={[['المزايا', '/#features'], ['كيف تعمل', '/#how'], ['الأسعار', '/pricing'], ['سجّل أكاديميتك', '/register-school']]} />
+        <FooterCol title="المنصة" links={[['المزايا', '/#features'], ['كيف تشتغل', '/#how'], ['الأسعار', '/pricing'], ['سجّل أكاديميتك', '/register-school']]} />
         <FooterCol title="استكشف" links={[['الأكاديميات', '/academies'], ['المعلمون', '/teachers'], ['الأسئلة الشائعة', '/#faq']]} />
-        <FooterCol title="الشركة" links={[['عن سحابة', '/about'], ['تواصل معنا', '/contact']]} />
+        <FooterCol title="الشركة" links={[['عن سحابة', '/about'], ['كلّمنا', '/contact']]} />
         <FooterCol title="قانوني" links={[['سياسة الخصوصية', '/privacy'], ['الشروط والأحكام', '/terms']]} />
       </div>
       <div className="border-t border-border-subtle">
