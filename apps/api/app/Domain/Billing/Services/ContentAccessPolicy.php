@@ -12,6 +12,7 @@ use App\Models\Meeting;
 use App\Models\Package;
 use App\Models\PackageEntitlement;
 use App\Models\TenantUser;
+use App\Support\Authorization\ScopeResolver;
 use Illuminate\Support\Collection;
 
 class ContentAccessPolicy
@@ -85,13 +86,11 @@ class ContentAccessPolicy
     private function decideCourseAccess(TenantUser $user, Course $course): ContentAccessDecision
     {
 
-        // 1. Staff bypass (teacher, admin, supervisor with staff profile or courses.update)
-        if (($user->staff || $user->type === 'staff') && ($user->hasPermissionTo('courses.view') || $user->hasPermissionTo('courses.update'))) {
-            return ContentAccessDecision::allow();
-        }
-
-        if ($user->staff && $course->teacher_staff_id && $user->staff->id === $course->teacher_staff_id) {
-            return ContentAccessDecision::allow();
+        // 1. Staff: the course must be in their scope (own course, assigned, branch or tenant) — R-AUD-1.
+        if ($user->staff || $user->type === 'staff') {
+            return ScopeResolver::canAccess($user, 'courses.view', $course) || ScopeResolver::canAccess($user, 'courses.update', $course)
+                ? ContentAccessDecision::allow()
+                : ContentAccessDecision::deny('forbidden');
         }
 
         // 2. Student check
@@ -150,11 +149,7 @@ class ContentAccessPolicy
             return ContentAccessDecision::deny('unauthenticated');
         }
 
-        // 2. Staff bypass
-        if (($user->staff || $user->type === 'staff') && ($user->hasPermissionTo('courses.view') || $user->hasPermissionTo('courses.update'))) {
-            return ContentAccessDecision::allow();
-        }
-
+        // 2. Staff and learners alike follow the course decision (staff: course in scope — R-AUD-1).
         $course = $lesson->course ?? Course::find($lesson->course_id);
         if (! $course) {
             return ContentAccessDecision::deny('not_found');
@@ -207,16 +202,28 @@ class ContentAccessPolicy
             return ContentAccessDecision::deny('unauthenticated');
         }
 
-        if (($user->staff || $user->type === 'staff') && ($user->hasPermissionTo('meetings.view') || $user->hasPermissionTo('meetings.manage'))) {
-            return ContentAccessDecision::allow();
+        // Staff: only lives they host or whose course / class is in their scope (R-AUD-1).
+        if ($user->staff || $user->type === 'staff') {
+            return ScopeResolver::canAccess($user, 'meetings.view', $meeting) || ScopeResolver::canAccess($user, 'meetings.manage', $meeting)
+                ? ContentAccessDecision::allow()
+                : ContentAccessDecision::deny('forbidden');
         }
 
+        // Learners: a course live follows the course's paid / enrolled access.
         $course = $meeting->course ?? ($meeting->course_id ? Course::find($meeting->course_id) : null);
         if ($course) {
             return $this->canAccessCourse($user, $course);
         }
 
-        return ContentAccessDecision::allow();
+        // A class-session live is for the students of that class only.
+        if ($meeting->session_id) {
+            return ScopeResolver::canAccess($user, 'meetings.view', $meeting)
+                ? ContentAccessDecision::allow()
+                : ContentAccessDecision::deny('not_in_class');
+        }
+
+        // A live linked to nothing has no audience: fail closed.
+        return ContentAccessDecision::deny('not_linked');
     }
 
     /**

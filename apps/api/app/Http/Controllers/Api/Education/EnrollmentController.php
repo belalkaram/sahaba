@@ -27,11 +27,16 @@ class EnrollmentController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if ($request->has('student_id')) {
-            // Enrolling on behalf of someone requires enrollments.create
-            if (! $user->hasPermissionTo('enrollments.create')) {
-                throw new AuthorizationException('Forbidden. Missing required permission [enrollments.create].');
+        // A learner sending their own student_id is a self-enrollment: same payment and publication checks (R-AUD-1).
+        $onBehalf = $request->has('student_id') && $request->input('student_id') !== $user->student?->id;
+
+        if ($onBehalf) {
+            // Enrolling someone else is a staff action: a student's "self" scope never covers another student.
+            $scope = $user->permissionScope('enrollments.create');
+            if ($scope === null || ScopeResolver::isLearnerScope($scope)) {
+                throw new AuthorizationException('لا يمكنك تسجيل طالب آخر في مقرر.');
             }
+            ScopeResolver::authorize($user, 'enrollments.create', $course, 'لا يمكنك التسجيل في مقرر خارج نطاقك.');
 
             $validated = $request->validate([
                 'student_id' => 'required|uuid|exists:tenant.students,id',
@@ -44,6 +49,14 @@ class EnrollmentController extends Controller
                 return ApiResponse::error(
                     'INVALID_ENROLLMENT',
                     'Authenticated user does not have a student profile.',
+                    Response::HTTP_UNPROCESSABLE_ENTITY
+                );
+            }
+
+            if ($course->status !== 'published') {
+                return ApiResponse::error(
+                    'COURSE_NOT_PUBLISHED',
+                    'هذا المقرر غير منشور بعد.',
                     Response::HTTP_UNPROCESSABLE_ENTITY
                 );
             }
@@ -92,6 +105,13 @@ class EnrollmentController extends Controller
     public function index(Request $request, string $courseId): JsonResponse
     {
         $course = Course::findOrFail($courseId);
+
+        /** @var TenantUser $user */
+        $user = $request->user();
+        if (ScopeResolver::isLearnerScope($user->permissionScope('enrollments.view'))) {
+            throw new AuthorizationException('قائمة طلاب المقرر متاحة للمدرسين فقط.');
+        }
+        ScopeResolver::authorize($user, 'enrollments.view', $course, 'لا يمكنك عرض طلاب مقرر خارج نطاقك.');
 
         $enrollments = $course->enrollments()->with('student.user')->get();
 

@@ -481,6 +481,7 @@ Route::middleware(['tenant'])->group(function () {
             Route::post('/meetings', [MeetingController::class, 'store'])->middleware('tenant.can:meetings.create')->name('api.meetings.create');
             Route::get('/meetings/{id}', [MeetingController::class, 'show'])->middleware('tenant.can:meetings.view')->name('api.meetings.show');
             Route::get('/meetings/{id}/join', [MeetingController::class, 'joinUrl'])->middleware('tenant.can:meetings.view')->name('api.meetings.join');
+            Route::get('/meetings/{id}/attendance', [MeetingController::class, 'attendance'])->middleware('tenant.can:meetings.view')->name('api.meetings.attendance');
             Route::post('/meetings/{id}/cancel', [MeetingController::class, 'cancel'])->middleware('tenant.can:meetings.manage')->name('api.meetings.cancel');
 
             // ADR-008: direct uploads to the tenant's Google Drive folder
@@ -521,10 +522,10 @@ Route::middleware(['tenant'])->group(function () {
                 ->name('api.classes.create');
             Route::get('/classes/{id}', [ClassController::class, 'show'])->name('api.classes.show');
             Route::put('/classes/{id}', [ClassController::class, 'update'])
-                ->middleware('tenant.can:classes.create')
+                ->middleware('tenant.can:classes.update')
                 ->name('api.classes.update');
             Route::delete('/classes/{id}', [ClassController::class, 'destroy'])
-                ->middleware('tenant.can:classes.create')
+                ->middleware('tenant.can:classes.update')
                 ->name('api.classes.destroy');
             Route::post('/classes/{id}/students', [ClassController::class, 'enrollStudent'])
                 ->middleware('tenant.can:classes.manage_students')
@@ -595,7 +596,7 @@ Route::middleware(['tenant'])->group(function () {
         });
 
         // Assessment Module (assignments, exams, grades, question banks, grading inbox)
-        Route::middleware(['tenant.module:assessment'])->group(function () {
+        Route::middleware(['tenant.module:assessment', 'course.scope'])->group(function () {
             // Assignments (R6-4)
             Route::get('/courses/{courseId}/assignments', [AssignmentController::class, 'index'])->name('api.assignments.index');
             Route::post('/courses/{courseId}/assignments', [AssignmentController::class, 'store'])

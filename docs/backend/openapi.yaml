@@ -318,7 +318,7 @@ paths:
           description: Standard error envelope { error, meta }
     put:
       summary: "classes.update"
-      description: "Auth: tenant.auth. Permission: classes.create."
+      description: "Auth: tenant.auth. Permission: classes.update."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -328,7 +328,7 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "classes.destroy"
-      description: "Auth: tenant.auth. Permission: classes.create."
+      description: "Auth: tenant.auth. Permission: classes.update."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -948,7 +948,7 @@ paths:
   /courses/{courseId}/question-banks:
     get:
       summary: "question_banks.index"
-      description: "Auth: tenant.auth."
+      description: "Auth: tenant.auth. Permission: exams.create."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
       responses:
@@ -969,7 +969,7 @@ paths:
   /courses/{courseId}/question-banks/{bankId}:
     get:
       summary: "question_banks.show"
-      description: "Auth: tenant.auth."
+      description: "Auth: tenant.auth. Permission: exams.create."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: bankId, in: path, required: true, schema: { type: string } }
@@ -1681,6 +1681,17 @@ paths:
   /meetings/{id}:
     get:
       summary: "meetings.show"
+      description: "Auth: tenant.auth. Permission: meetings.view."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /meetings/{id}/attendance:
+    get:
+      summary: "meetings.attendance"
       description: "Auth: tenant.auth. Permission: meetings.view."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }

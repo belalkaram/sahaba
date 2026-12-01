@@ -75,6 +75,8 @@ const STATUS_COPY: Record<RegistrationResult['status'], string> = {
   submitted: 'انرسل الطلب',
   unavailable: 'الجهة هذه وقّفت استقبال الطلبات',
   failed: 'ما قدرنا نرسل الطلب لهذه الجهة',
+  already_pending: 'عندك طلب سابق عند هذه الجهة لسه قيد المراجعة',
+  already_registered: 'رقم الجوال أو الإيميل مسجّل عند هذه الجهة. سجّل دخولك بدل ما تقدّم من جديد',
 };
 
 export function RegistrationDone({ results }: { results: RegistrationResult[] }) {

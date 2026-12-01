@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
+use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\IntegrationConnection;
 use App\Models\Meeting;
 use App\Models\Role;
 use App\Models\Staff;
+use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\TenantDatabase;
 use App\Models\TenantToken;
@@ -35,6 +38,8 @@ class GoogleMeetCalendarTest extends TestCase
 
     private string $studentToken;
 
+    private string $courseId;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -49,8 +54,13 @@ class GoogleMeetCalendarTest extends TestCase
         app(RoleSynchronizer::class)->sync();
 
         [$teacher, $this->teacherToken] = $this->user('teacher', 'teacher', 'staff');
-        Staff::create(['user_id' => $teacher->id, 'staff_type' => 'teacher', 'status' => 'active']);
-        $this->studentToken = $this->user('student', 'student', 'student')[1];
+        $staff = Staff::create(['user_id' => $teacher->id, 'staff_type' => 'teacher', 'status' => 'active']);
+        [$studentUser, $this->studentToken] = $this->user('student', 'student', 'student');
+
+        // A live belongs to a course (owner decision 2026-12-01): the teacher's free course, the student enrolled.
+        $this->courseId = Course::create(['title' => 'Algebra', 'status' => 'published', 'is_free' => true, 'teacher_staff_id' => $staff->id])->id;
+        $student = Student::create(['user_id' => $studentUser->id, 'student_code' => 'GM-1', 'status' => 'active']);
+        Enrollment::create(['student_id' => $student->id, 'course_id' => $this->courseId, 'status' => 'active', 'enrolled_at' => now()]);
     }
 
     /** @return array{0: TenantUser, 1: string} */
@@ -95,7 +105,7 @@ class GoogleMeetCalendarTest extends TestCase
     private function create(array $overrides = [])
     {
         return $this->as($this->teacherToken)->postJson('/api/v1/meetings', $overrides + [
-            'title' => 'Live algebra', 'provider' => 'google_meet', 'duration_minutes' => 45,
+            'title' => 'Live algebra', 'provider' => 'google_meet', 'duration_minutes' => 45, 'course_id' => $this->courseId,
             'start_time' => now()->addMinutes(5)->toIso8601String(), 'idempotency_key' => 'req-1',
         ]);
     }

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\Integrations\Media\MockVideoProvider;
 use App\Domain\Integrations\Meetings\MockMeetingProvider;
+use App\Models\Course;
 use App\Models\Meeting;
 use App\Models\Permission;
 use App\Models\Role;
@@ -124,7 +125,11 @@ class IntegrationGateTest extends TestCase
 
         $studentToken = TenantToken::createTokenFor($studentUser)['plainTextToken'];
 
+        // A live belongs to a course (owner decision 2026-12-01).
+        $course = Course::create(['title' => 'Physics '.$slug, 'status' => 'published', 'is_free' => true]);
+
         return [
+            'courseId' => $course->id,
             'tenant' => $tenant,
             'adminUser' => $adminUser,
             'adminStaff' => $adminStaff,
@@ -175,6 +180,7 @@ class IntegrationGateTest extends TestCase
             'provider' => 'mock',
             'duration_minutes' => 90,
             'idempotency_key' => 'idemp-meet-001',
+            'course_id' => $tenantA['courseId'],
         ];
 
         $createMeetingRes = $this->postJson('/api/v1/meetings', $meetingData, $headersA);
@@ -240,6 +246,7 @@ class IntegrationGateTest extends TestCase
         // Without failover -> Returns 504 Gateway Timeout
         $timeoutRes = $this->postJson('/api/v1/meetings', [
             'title' => 'Timeout Test',
+            'course_id' => $tenantA['courseId'],
             'provider' => 'mock',
             'enable_failover' => false,
         ], $headersA);
@@ -256,6 +263,7 @@ class IntegrationGateTest extends TestCase
 
         $failRes = $this->postJson('/api/v1/meetings', [
             'title' => 'Failure Test',
+            'course_id' => $tenantA['courseId'],
             'provider' => 'mock',
             'enable_failover' => false,
         ], $headersA);
@@ -312,6 +320,7 @@ class IntegrationGateTest extends TestCase
         // Student lacks 'meetings.create'
         $unauthMeeting = $this->postJson('/api/v1/meetings', [
             'title' => 'Student Meeting',
+            'course_id' => $tenantA['courseId'],
             'provider' => 'mock',
         ], $studentHeadersA);
         $unauthMeeting->assertStatus(403);

@@ -8,6 +8,7 @@ use App\Models\Lesson;
 use App\Models\LessonMaterial;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\ScopeResolver;
 use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -18,6 +19,12 @@ use Symfony\Component\HttpFoundation\Response;
 
 class LessonMaterialController extends Controller
 {
+    /** PDF and the Microsoft Office family (Word, Excel, PowerPoint). */
+    public const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
+
+    /** 100MB, in kilobytes (Laravel's `max` rule for files). */
+    public const MAX_FILE_KB = 102400;
+
     /**
      * Authorize material management based on course ownership.
      */
@@ -49,7 +56,8 @@ class LessonMaterialController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'kind' => 'required|string|in:file,link',
-            'file' => 'required_if:kind,file|file|max:20480', // 20MB limit
+            // Owner decision 2026-12-01: PDF and Microsoft Office files only, up to 100MB.
+            'file' => 'required_if:kind,file|file|max:'.self::MAX_FILE_KB.'|mimes:'.implode(',', self::ALLOWED_EXTENSIONS),
             'url' => 'required_if:kind,link|nullable|url|max:1000',
             'sort_order' => 'nullable|integer',
         ]);
@@ -63,7 +71,7 @@ class LessonMaterialController extends Controller
             $tenant = $tenantContext->getTenant();
             $tenantSlug = $tenant ? $tenant->slug : 'default';
             $storagePath = $file->store('tenants/'.$tenantSlug.'/materials', 'local');
-            $mime = $file->getClientMimeType();
+            $mime = $file->getMimeType() ?? $file->getClientMimeType();
             $size = $file->getSize();
         }
 
@@ -77,6 +85,14 @@ class LessonMaterialController extends Controller
             'mime' => $mime,
             'size' => $size,
             'sort_order' => $validated['sort_order'] ?? ($maxOrder + 1),
+        ]);
+
+        AuditLogger::log(action: 'material.created', entityType: 'LessonMaterial', entityId: $material->id, payload: [
+            'lesson_id' => $lesson->id,
+            'course_id' => $lesson->course_id,
+            'kind' => $material->kind,
+            'mime' => $mime,
+            'size' => $size,
         ]);
 
         return ApiResponse::success(['material' => $material], Response::HTTP_CREATED);
@@ -134,6 +150,10 @@ class LessonMaterialController extends Controller
             Storage::disk('local')->delete($material->storage_path);
         }
 
+        AuditLogger::log(action: 'material.deleted', entityType: 'LessonMaterial', entityId: $material->id, payload: [
+            'lesson_id' => $material->lesson_id,
+            'title' => $material->title,
+        ]);
         $material->delete();
 
         return ApiResponse::success(['message' => 'Material deleted successfully.']);

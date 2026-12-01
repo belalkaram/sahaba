@@ -10,11 +10,19 @@ use App\Domain\Integrations\Google\GoogleNotConnectedException;
 use App\Domain\Integrations\Meetings\MeetingProviderManager;
 use App\Http\Controllers\Controller;
 use App\Models\ClassSession;
+use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Meeting;
+use App\Models\MeetingAttendance;
+use App\Models\SchoolClass;
+use App\Models\Student;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Support\Audit\AuditLogger;
+use App\Support\Authorization\ScopeResolver;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -50,7 +58,9 @@ class MeetingController extends Controller
         $user = $request->user();
         $isStaff = $this->isStaff($user);
 
-        if (! $isStaff) {
+        if ($isStaff) {
+            $this->limitToStaffScope($query, $user);
+        } else {
             $this->limitToOwnMeetings($query, $user);
         }
 
@@ -76,8 +86,9 @@ class MeetingController extends Controller
             'start_time' => 'nullable|date',
             'duration_minutes' => 'nullable|integer|min:5|max:480',
             'idempotency_key' => 'nullable|string|max:128',
-            'course_id' => 'nullable|uuid|exists:tenant.courses,id',
-            'session_id' => 'nullable|uuid|exists:tenant.sessions,id',
+            // A live belongs to a subject (course) or to a class session — owner decision 2026-12-01.
+            'course_id' => 'required_without:session_id|nullable|uuid|exists:tenant.courses,id',
+            'session_id' => 'required_without:course_id|nullable|uuid|exists:tenant.sessions,id',
             'host_staff_id' => 'nullable|uuid|exists:tenant.staff,id',
             'meeting_code' => 'nullable|string|max:255',
             'meet_url' => 'nullable|string|max:500',
@@ -85,9 +96,28 @@ class MeetingController extends Controller
             'enable_failover' => 'nullable|boolean',
         ]);
 
-        // Idempotency check
+        /** @var TenantUser $user */
+        $user = $request->user();
+
+        if (! empty($validated['course_id'])) {
+            ScopeResolver::authorize($user, 'meetings.create', Course::findOrFail($validated['course_id']), 'لا يمكنك إنشاء حصة مباشرة لمقرر مدرس آخر.');
+        }
+        if (! empty($validated['session_id'])) {
+            ScopeResolver::authorize($user, 'meetings.create', ClassSession::findOrFail($validated['session_id']), 'لا يمكنك إنشاء حصة مباشرة لفصل مدرس آخر.');
+        }
+
+        // The host is the teacher who creates the live; only an academy-wide manager may name another host.
+        $hostStaffId = $validated['host_staff_id'] ?? $user->staff?->id;
+        if ($hostStaffId !== $user->staff?->id && $user->permissionScope('meetings.manage') !== 'tenant') {
+            throw new AuthorizationException('لا يمكنك تعيين مدرس آخر مضيفاً للحصة.');
+        }
+        $validated['host_staff_id'] = $hostStaffId;
+
+        // Idempotency check (per host: a key never returns another teacher's live)
         if (! empty($validated['idempotency_key'])) {
-            $existing = Meeting::where('idempotency_key', $validated['idempotency_key'])->first();
+            $existing = Meeting::where('idempotency_key', $validated['idempotency_key'])
+                ->where('host_staff_id', $hostStaffId)
+                ->first();
             if ($existing) {
                 return ApiResponse::success([
                     'meeting' => $existing,
@@ -156,8 +186,15 @@ class MeetingController extends Controller
             'status' => 'scheduled',
             'course_id' => $validated['course_id'] ?? null,
             'session_id' => $validated['session_id'] ?? null,
-            'host_staff_id' => $validated['host_staff_id'] ?? null,
+            'host_staff_id' => $validated['host_staff_id'],
             'metadata' => $response->rawPayload,
+        ]);
+
+        AuditLogger::log(action: 'meeting.created', entityType: 'Meeting', entityId: $meeting->id, payload: [
+            'course_id' => $meeting->course_id,
+            'session_id' => $meeting->session_id,
+            'host_staff_id' => $meeting->host_staff_id,
+            'provider' => $meeting->provider,
         ]);
 
         return ApiResponse::success(['meeting' => $meeting], Response::HTTP_CREATED);
@@ -166,11 +203,21 @@ class MeetingController extends Controller
     /**
      * Show meeting details.
      */
-    public function show(string $id): JsonResponse
+    public function show(Request $request, string $id): JsonResponse
     {
         $meeting = Meeting::with(['course', 'session', 'host'])->findOrFail($id);
 
-        if (! $this->isStaff(request()->user())) {
+        /** @var TenantUser $user */
+        $user = $request->user();
+
+        if ($this->isStaff($user)) {
+            ScopeResolver::authorize($user, 'meetings.view', $meeting, 'لا يمكنك عرض حصة مباشرة خارج نطاقك.');
+        } else {
+            $visible = Meeting::whereKey($meeting->id);
+            $this->limitToOwnMeetings($visible, $user);
+            if (! $visible->exists()) {
+                throw new AuthorizationException('هذه الحصة المباشرة ليست ضمن مقرراتك.');
+            }
             $meeting->makeHidden(self::PRIVATE_FIELDS);
         }
 
@@ -201,6 +248,11 @@ class MeetingController extends Controller
             return ApiResponse::error('MEETING_NOT_OPEN', 'لم يحن موعد الدخول إلى هذه الحصة بعد أو انتهى.', Response::HTTP_FORBIDDEN);
         }
 
+        // Live attendance: a student who takes the link inside the window is counted as attending.
+        if (! $isStaff && $user->student) {
+            $this->recordAttendance($meeting, $user->student->id);
+        }
+
         // Manual and Google Meet links are stored as given; simulated providers exist only in tests.
         $joinUrl = in_array($meeting->provider, ['manual', 'google_meet'], true)
             ? $meeting->join_url
@@ -219,9 +271,10 @@ class MeetingController extends Controller
     /**
      * Cancel scheduled meeting.
      */
-    public function cancel(string $id, MeetingProviderManager $providerManager): JsonResponse
+    public function cancel(Request $request, string $id, MeetingProviderManager $providerManager): JsonResponse
     {
         $meeting = Meeting::findOrFail($id);
+        ScopeResolver::authorize($request->user(), 'meetings.manage', $meeting, 'لا يمكنك إلغاء حصة مباشرة لمدرس آخر.');
 
         $providerCancelled = true;
         try {
@@ -233,6 +286,8 @@ class MeetingController extends Controller
         }
 
         $meeting->update(['status' => 'cancelled']);
+
+        AuditLogger::log(action: 'meeting.cancelled', entityType: 'Meeting', entityId: $meeting->id, payload: ['provider_cancelled' => $providerCancelled]);
 
         return ApiResponse::success([
             'meeting' => $meeting,
@@ -278,8 +333,7 @@ class MeetingController extends Controller
 
         $query->where(function ($q) use ($courseIds, $sessionIds) {
             $q->whereIn('course_id', $courseIds)
-                ->orWhereIn('session_id', $sessionIds)
-                ->orWhere(fn ($open) => $open->whereNull('course_id')->whereNull('session_id'));
+                ->orWhereIn('session_id', $sessionIds);
         });
     }
 
@@ -296,5 +350,100 @@ class MeetingController extends Controller
             $start->copy()->subMinutes($grace),
             $start->copy()->addMinutes(($meeting->duration_minutes ?? 60) + $grace)
         );
+    }
+
+    /**
+     * Who attended a live: every student expected (enrolled in the course or in the class) with their join record.
+     */
+    public function attendance(Request $request, string $id): JsonResponse
+    {
+        $meeting = Meeting::with(['course', 'session.schoolClass'])->findOrFail($id);
+
+        /** @var TenantUser $user */
+        $user = $request->user();
+        if (! $this->isStaff($user)) {
+            throw new AuthorizationException('حضور الحصة المباشرة متاح للمدرسين فقط.');
+        }
+        ScopeResolver::authorize($user, 'meetings.view', $meeting, 'لا يمكنك عرض حضور حصة مباشرة خارج نطاقك.');
+
+        $expected = Student::with('user')
+            ->where(function ($q) use ($meeting) {
+                if ($meeting->course_id) {
+                    $q->whereIn('id', Enrollment::where('course_id', $meeting->course_id)->where('status', 'active')->select('student_id'));
+                }
+                $classId = $meeting->session?->class_id;
+                if ($classId) {
+                    $q->orWhereHas('classes', fn ($c) => $c->where('classes.id', $classId));
+                }
+                if (! $meeting->course_id && ! $classId) {
+                    $q->whereRaw('1 = 0');
+                }
+            })
+            ->get();
+
+        $joins = MeetingAttendance::where('meeting_id', $meeting->id)->get()->keyBy('student_id');
+
+        $rows = $expected->map(fn (Student $student) => [
+            'student_id' => $student->id,
+            'name' => $student->user?->name,
+            'student_code' => $student->student_code,
+            'attended' => $joins->has($student->id),
+            'first_joined_at' => $joins->get($student->id)?->first_joined_at,
+            'join_count' => $joins->get($student->id)?->join_count ?? 0,
+        ])->values();
+
+        return ApiResponse::success([
+            'meeting_id' => $meeting->id,
+            'summary' => [
+                'expected' => $rows->count(),
+                'attended' => $rows->where('attended', true)->count(),
+            ],
+            'students' => $rows,
+        ]);
+    }
+
+    private function recordAttendance(Meeting $meeting, string $studentId): void
+    {
+        $now = now();
+        $existing = MeetingAttendance::where('meeting_id', $meeting->id)->where('student_id', $studentId)->first();
+
+        if ($existing) {
+            $existing->update(['last_joined_at' => $now, 'join_count' => $existing->join_count + 1]);
+
+            return;
+        }
+
+        try {
+            MeetingAttendance::create([
+                'meeting_id' => $meeting->id,
+                'student_id' => $studentId,
+                'first_joined_at' => $now,
+                'last_joined_at' => $now,
+                'join_count' => 1,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // A parallel join already counted this student.
+        }
+    }
+
+    /**
+     * Staff see the lives they host and the lives of courses / class sessions in their scope.
+     */
+    private function limitToStaffScope(Builder $query, TenantUser $user): void
+    {
+        if ($user->permissionScope('meetings.view') === 'tenant') {
+            return;
+        }
+
+        $courseIds = ScopeResolver::scopeCourses(Course::query(), $user, 'meetings.view')->select('id');
+        $classIds = ScopeResolver::scopeClasses(SchoolClass::query(), $user, 'meetings.view')->select('id');
+
+        $query->where(function ($q) use ($user, $courseIds, $classIds) {
+            $q->whereIn('course_id', $courseIds)
+                ->orWhereIn('session_id', ClassSession::whereIn('class_id', $classIds)->select('id'));
+            if ($user->staff) {
+                $q->orWhere('host_staff_id', $user->staff->id);
+            }
+        });
     }
 }

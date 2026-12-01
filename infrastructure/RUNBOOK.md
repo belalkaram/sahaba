@@ -429,6 +429,20 @@ docker compose -f infrastructure/docker-compose.yml logs -f --tail=50
 
 ---
 
+## 11. Upload limits
+
+Lesson materials accept PDF and Microsoft Office files up to **100MB** (owner decision 2026-12-01). All three layers must allow it, or the upload fails before Laravel sees it:
+
+| Layer | Setting | Value |
+|---|---|---|
+| Laravel | `LessonMaterialController::MAX_FILE_KB` | 102400 (100MB) |
+| nginx | `location ~ ^/api/v1/lessons/[^/]+/materials$` in `infrastructure/nginx/api.sahabaplatform.com.conf` | `client_max_body_size 110M` (other routes stay at 50M) |
+| PHP-FPM 8.4 (aaPanel → PHP 8.4 → Configuration) | `upload_max_filesize` / `post_max_size` | `100M` / `110M` |
+
+After changing nginx: `nginx -t && nginx -s reload`. After changing PHP: restart PHP-FPM 8.4. Check with `php-fpm84 -i | grep -E "upload_max_filesize|post_max_size"` (CLI `php -i` reads a different ini).
+
+---
+
 ## Contacts
 
 | Role | Contact |

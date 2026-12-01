@@ -2,7 +2,7 @@
  * Live Meetings & Media Domain API Service
  */
 import { apiClient } from './api-client';
-import type { Meeting, MediaAsset } from '../types';
+import type { Meeting, MeetingAttendanceReport, MediaAsset } from '../types';
 
 export interface CreateMeetingPayload {
   title: string;
@@ -54,6 +54,12 @@ export const integrationApi = {
   async getMeetingJoinUrl(id: string): Promise<string> {
     const res = await apiClient.get<{ join_url: string }>(`/meetings/${id}/join`);
     return res.data.join_url;
+  },
+
+  /** Who attended a live (staff only). */
+  async getMeetingAttendance(id: string): Promise<MeetingAttendanceReport> {
+    const res = await apiClient.get<MeetingAttendanceReport>(`/meetings/${id}/attendance`);
+    return res.data;
   },
 
   /**

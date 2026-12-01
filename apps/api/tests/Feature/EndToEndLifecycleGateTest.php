@@ -332,6 +332,7 @@ class EndToEndLifecycleGateTest extends TestCase
 
         $createMeetingRes = $this->postJson('/api/v1/meetings', [
             'title' => 'Live Review: Vectors & Mechanics',
+            'course_id' => $course->id,
             'provider' => 'mock',
             'duration_minutes' => 60,
             'idempotency_key' => 'e2e-meet-'.$runId,

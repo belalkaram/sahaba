@@ -321,7 +321,7 @@ return [
         'attendance.correct' => [
             'module' => 'offline',
             'label' => 'تصحيح وتعديل حالات الحضور السابقة',
-            'scopes' => ['own', 'branch', 'tenant'],
+            'scopes' => ['own', 'assigned', 'branch', 'tenant'],
         ],
         'attendance.scan' => [
             'module' => 'offline',
@@ -833,6 +833,7 @@ return [
                 'attendance.view' => 'assigned',
                 'attendance.record' => 'assigned',
                 'attendance.scan' => 'assigned',
+                'attendance.correct' => 'assigned',
                 'homework_checks.record' => 'assigned',
                 'offline_scores.record' => 'assigned',
                 'assignments.view' => 'assigned',

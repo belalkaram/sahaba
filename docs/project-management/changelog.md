@@ -11,6 +11,20 @@ All notable changes to this project will be documented in this file.
 - CI: one backend job on `postgres:16` (Pint + PHPUnit) replaces the SQLite job and the separate Postgres job; E2E runs on its own `lms_e2e` database. Docker API image: no SQLite packages.
 - Docs: ADR-011 (supersedes the SQLite part of ADR-002), DATABASE-PORTABILITY local setup + tests, operating rules.
 
+## [Security] - 2026-12-02 — Resource-scope authorization and data-integrity fixes from the production-readiness audit (AUD-1..8)
+
+- **Scope enforcement**: `tenant.can:` only proves a permission exists; controllers now also prove the resource is in the caller's scope (`ScopeResolver::authorize()`, all scopes incl. `assigned`/`branch`/`linked`). A teacher can no longer edit, delete, re-roster, schedule or cancel another teacher's classes/sessions, or correct/delete their attendance; students/parents no longer see other students' rosters, session detail or attendance reports. Class update/delete now require `classes.update`.
+- **Assistant**: gets `attendance.correct` (scope `assigned`) — owner decision 2026-12-01.
+- **QR**: an absent student who scans is recorded `late` (with a change record); a concurrent duplicate scan returns "already recorded" instead of 500.
+- **Lives**: a live needs a course or class session; the creator is the host; create/cancel/attendance are ownership-checked; staff lists are scoped; class-session lives are for class members; unlinked lives are closed to students. New live attendance (`meeting_attendances`, `GET /meetings/{id}/attendance`, panel on `/teacher/meetings`); the page no longer swallows load errors.
+- **Enrollment / assessments**: on-behalf enrollment is staff-only and in scope; draft courses refused; new `course.scope` middleware on every `/courses/{courseId}/…` assessment route (also closes teachers editing/grading other teachers' exams and assignments). Staff content access (lessons, materials, exams) now follows course scope.
+- **Payments**: amount always = package price; one pending request per student/package/month (409 `PAYMENT_ALREADY_PENDING`); approval/rejection and exam submit run in a `tenant`-connection transaction with row locks (they ran on the control connection before).
+- **Self-registration**: one open request per person per academy (`already_pending`); a mobile/email that already has an account is refused (`already_registered`). Applying to other academies is still allowed.
+- **Materials**: PDF / Word / Excel / PowerPoint only, up to 100MB, server-side MIME, audit-logged; nginx allows 110M on the upload route only. PHP-FPM limits must be set on the server (RUNBOOK §11).
+- `docs/backend/openapi.yaml` regenerated (new `GET /meetings/{id}/attendance`, `classes.update` on class update/delete).
+- **Analytics**: per-course attendance rate no longer filters on the missing `classes.course_id` (threw on Postgres, silently wrong on SQLite); it is `null` until classes are linked to courses (REV-10).
+- Tests: full API suite **429/429 on Postgres** (HEAD `9488584` + these changes). Earlier: audit suite 34/34; full API suite 428/428 on SQLite (isolated worktree, HEAD + these changes) and 427/428 on Postgres before the analytics fix, 63/63 on the affected tests after it; web `tsc` clean, unit 38/38. Old fixtures updated to the approved rules (lives linked to a course, students enrolled before exams, assistant assigned to the class). Not run: browser/E2E. Report: `docs/audit/2026-12-01-production-readiness/README.md` §8.
+
 ## [Changed] - 2026-12-01 — API production security hardening (`api.sahabaplatform.com`)
 
 - **Root & debug surface**: `GET /` now returns exact `{"status":"ok"}` JSON (no Laravel welcome page, no version/details); removed `/up` Blade health route; disabled `local` disk `serve` routes (`storage/{path}`); `ProductionConfigCheck` (`lms:config:check`) now checks `APP_DEBUG=false` and non-wildcard CORS in production.

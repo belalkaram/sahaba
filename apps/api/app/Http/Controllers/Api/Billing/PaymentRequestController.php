@@ -9,11 +9,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Package;
 use App\Models\PaymentRequest;
 use App\Models\PlatformPricing;
+use App\Models\Student;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -82,32 +84,59 @@ class PaymentRequestController extends Controller
         $tenant = $tenantContext->getTenant();
         $pricing = PlatformPricing::getForTenant($tenant?->id);
 
-        $proofPath = null;
-        if ($request->hasFile('proof')) {
-            $tenantSlug = $tenant ? $tenant->slug : 'default';
-            $proofPath = $request->file('proof')->store('tenants/'.$tenantSlug.'/proofs', 'local');
-        }
-
         // A student can only pay for a package the academy is offering.
         $package = Package::where('status', 'active')->findOrFail($validated['package_id']);
-        $amount = isset($validated['amount']) ? (float) $validated['amount'] : (float) $package->price;
+        // The student pays the package price; the amount is never taken from the request (owner decision
+        // 2026-12-01: for the student a package is a fixed amount — instalments are set up by the teacher).
+        $amount = (float) $package->price;
         $currency = $package->currency ?? $pricing->currency ?? 'SAR';
         $periodMonth = $validated['period_month'] ?? now()->format('Y-m');
 
-        $paymentRequest = PaymentRequest::create([
-            'student_id' => $user->student->id,
-            'package_id' => $package?->id,
-            'period_month' => $periodMonth,
-            'amount' => $amount,
-            'currency' => $currency,
-            'payment_method' => $validated['payment_method'],
-            'sender_phone' => $validated['sender_phone'] ?? null,
-            'reference_code' => $validated['reference_code'] ?? null,
-            'proof_url' => $validated['proof_url'] ?? null,
-            'proof_path' => $proofPath,
-            'status' => 'pending',
-            'submitted_at' => now(),
-        ]);
+        $studentId = $user->student->id;
+
+        // One open request per student, package and month: checked under a lock on the student row so two
+        // quick submits cannot both pass, and before the proof file is stored.
+        $paymentRequest = DB::connection('tenant')->transaction(function () use ($request, $validated, $tenant, $package, $amount, $currency, $periodMonth, $studentId) {
+            Student::whereKey($studentId)->lockForUpdate()->first();
+
+            $pending = PaymentRequest::where('student_id', $studentId)
+                ->where('package_id', $package->id)
+                ->where('period_month', $periodMonth)
+                ->where('status', 'pending')
+                ->exists();
+            if ($pending) {
+                return null;
+            }
+
+            $proofPath = null;
+            if ($request->hasFile('proof')) {
+                $tenantSlug = $tenant ? $tenant->slug : 'default';
+                $proofPath = $request->file('proof')->store('tenants/'.$tenantSlug.'/proofs', 'local');
+            }
+
+            return PaymentRequest::create([
+                'student_id' => $studentId,
+                'package_id' => $package->id,
+                'period_month' => $periodMonth,
+                'amount' => $amount,
+                'currency' => $currency,
+                'payment_method' => $validated['payment_method'],
+                'sender_phone' => $validated['sender_phone'] ?? null,
+                'reference_code' => $validated['reference_code'] ?? null,
+                'proof_url' => $validated['proof_url'] ?? null,
+                'proof_path' => $proofPath,
+                'status' => 'pending',
+                'submitted_at' => now(),
+            ]);
+        });
+
+        if ($paymentRequest === null) {
+            return ApiResponse::error(
+                'PAYMENT_ALREADY_PENDING',
+                'عندك طلب دفع لنفس الباقة ونفس الشهر قيد المراجعة.',
+                Response::HTTP_CONFLICT
+            );
+        }
 
         $notifier = app(NotificationService::class);
         $notifier->send(

@@ -62,8 +62,8 @@ class StudentRegistrationService
             }
 
             try {
-                $reference = $this->runner->run($tenant, fn () => $this->createRequest($data));
-                $results[] = ['slug' => $slug, 'name' => $tenant->name, 'status' => 'submitted', 'reference_code' => $reference];
+                $outcome = $this->runner->run($tenant, fn () => $this->createRequest($data));
+                $results[] = ['slug' => $slug, 'name' => $tenant->name, 'status' => $outcome['status'], 'reference_code' => $outcome['reference']];
             } catch (Throwable $e) {
                 // No applicant data in the log line.
                 Log::warning('registration.submit_failed', ['tenant' => $slug, 'exception' => $e::class]);
@@ -84,7 +84,39 @@ class StudentRegistrationService
         });
     }
 
-    protected function createRequest(array $data): string
+    /**
+     * One academy, one open application per person (R-AUD-3). The same national ID may still apply to other
+     * academies and teachers (owner decision 2026-12-01): every check here runs inside this tenant only.
+     *
+     * @return array{status: 'submitted'|'already_pending'|'already_registered', reference: string|null}
+     */
+    protected function createRequest(array $data): array
+    {
+        return DB::connection('tenant')->transaction(function () use ($data) {
+            $nationalIdHash = SaudiRules::hashNationalId($data['national_id']);
+
+            // An account with this mobile or email already exists here: approval could never create it.
+            $taken = TenantUser::where('phone', $data['student_phone'])
+                ->when(! empty($data['email']), fn ($q) => $q->orWhere('email', $data['email']))
+                ->exists();
+            if ($taken) {
+                return ['status' => 'already_registered', 'reference' => null];
+            }
+
+            // Serialise concurrent submits for the same person, then refuse a second open application.
+            $pending = StudentRegistrationRequest::where('status', 'pending')
+                ->where(fn ($q) => $q->where('national_id_hash', $nationalIdHash)->orWhere('student_phone', $data['student_phone']))
+                ->lockForUpdate()
+                ->exists();
+            if ($pending) {
+                return ['status' => 'already_pending', 'reference' => null];
+            }
+
+            return ['status' => 'submitted', 'reference' => $this->storeRequest($data, $nationalIdHash)];
+        });
+    }
+
+    private function storeRequest(array $data, string $nationalIdHash): string
     {
         $reference = 'REG-'.strtoupper(Str::random(8));
         while (StudentRegistrationRequest::where('reference_code', $reference)->exists()) {
@@ -95,7 +127,7 @@ class StudentRegistrationService
             'reference_code' => $reference,
             'full_name' => $data['full_name'],
             'national_id' => $data['national_id'],
-            'national_id_hash' => SaudiRules::hashNationalId($data['national_id']),
+            'national_id_hash' => $nationalIdHash,
             'region' => $data['region'],
             'governorate' => $data['governorate'],
             'address' => $data['address'],

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Course;
 use App\Models\Meeting;
 use App\Models\Permission;
 use App\Models\Role;
@@ -87,7 +88,11 @@ class GoogleServicesIntegrationTest extends TestCase
 
         $token = TenantToken::createTokenFor($teacherUser)['plainTextToken'];
 
+        // A live belongs to a course (owner decision 2026-12-01).
+        $course = Course::create(['title' => 'Math', 'status' => 'published', 'is_free' => true]);
+
         return [
+            'courseId' => $course->id,
             'tenant' => $tenant,
             'token' => $token,
             'headers' => [
@@ -119,6 +124,7 @@ class GoogleServicesIntegrationTest extends TestCase
 
         $res = $this->postJson('/api/v1/meetings', [
             'title' => 'Live Math Session via Google Meet',
+            'course_id' => $setup['courseId'],
             'provider' => 'google_meet',
             'duration_minutes' => 60,
         ], $setup['headers']);
@@ -133,6 +139,7 @@ class GoogleServicesIntegrationTest extends TestCase
 
         $res = $this->postJson('/api/v1/meetings', [
             'title' => 'Custom Google Meet Lecture',
+            'course_id' => $setup['courseId'],
             'provider' => 'google_meet',
             'meeting_code' => 'https://meet.google.com/xyz-pqrs-uvw',
             'duration_minutes' => 45,

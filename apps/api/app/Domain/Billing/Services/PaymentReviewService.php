@@ -38,7 +38,15 @@ class PaymentReviewService
             throw new \DomainException('This payment request has already been processed (current status: '.$paymentRequest->status.').');
         }
 
-        $result = DB::transaction(function () use ($paymentRequest, $reviewer, $notes, $periodMonth) {
+        $result = DB::connection('tenant')->transaction(function () use ($paymentRequest, $reviewer, $notes, $periodMonth) {
+            // The tenant models live on the `tenant` connection, so the transaction must too (R-AUD-2).
+            // Re-read the request under a row lock: two reviewers clicking at once cannot both grant access.
+            $locked = PaymentRequest::whereKey($paymentRequest->id)->lockForUpdate()->first();
+            if (! $locked || ! $locked->isPending()) {
+                throw new \DomainException('This payment request has already been processed (current status: '.($locked->status ?? 'missing').').');
+            }
+            $paymentRequest->setRawAttributes($locked->getAttributes(), true);
+
             $isPlatform = ($reviewer instanceof PlatformUser) || is_string($reviewer);
             $tenantUserId = ($reviewer instanceof TenantUser) ? $reviewer->id : null;
             $platformUserId = ($reviewer instanceof PlatformUser) ? (string) $reviewer->id : (is_string($reviewer) ? $reviewer : null);
@@ -187,7 +195,15 @@ class PaymentReviewService
             throw new \DomainException('This payment request has already been processed (current status: '.$paymentRequest->status.').');
         }
 
-        $result = DB::transaction(function () use ($paymentRequest, $reviewer, $reason) {
+        $result = DB::connection('tenant')->transaction(function () use ($paymentRequest, $reviewer, $reason) {
+            // The tenant models live on the `tenant` connection, so the transaction must too (R-AUD-2).
+            // Re-read the request under a row lock: two reviewers clicking at once cannot both grant access.
+            $locked = PaymentRequest::whereKey($paymentRequest->id)->lockForUpdate()->first();
+            if (! $locked || ! $locked->isPending()) {
+                throw new \DomainException('This payment request has already been processed (current status: '.($locked->status ?? 'missing').').');
+            }
+            $paymentRequest->setRawAttributes($locked->getAttributes(), true);
+
             $isPlatform = ($reviewer instanceof PlatformUser) || is_string($reviewer);
             $tenantUserId = ($reviewer instanceof TenantUser) ? $reviewer->id : null;
             $platformUserId = ($reviewer instanceof PlatformUser) ? (string) $reviewer->id : (is_string($reviewer) ? $reviewer : null);

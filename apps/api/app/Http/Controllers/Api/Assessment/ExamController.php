@@ -613,7 +613,7 @@ class ExamController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        return DB::transaction(function () use ($exam, $attemptId, $user, $validated) {
+        return DB::connection('tenant')->transaction(function () use ($exam, $attemptId, $user, $validated) {
             $attempt = ExamAttempt::where('exam_id', $exam->id)->lockForUpdate()->findOrFail($attemptId);
 
             if ($attempt->student_id !== $user->student?->id) {
@@ -758,7 +758,7 @@ class ExamController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        return DB::transaction(function () use ($exam, $attemptId, $user) {
+        return DB::connection('tenant')->transaction(function () use ($exam, $attemptId, $user) {
             /** @var ExamAttempt $attempt */
             $attempt = ExamAttempt::where('exam_id', $exam->id)
                 ->lockForUpdate()

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Package;
 use App\Models\PaymentRequest;
@@ -197,8 +198,11 @@ class SecurityContainmentR0Test extends TestCase
             'title' => 'Test Course',
             'code' => 'TC-001',
             'description' => 'Test',
-            'status' => 'active',
+            'status' => 'published',
+            'is_free' => true,
         ]);
+        // Exam lists are for enrolled students only (R-AUD-1).
+        Enrollment::create(['student_id' => $student->id, 'course_id' => $course->id, 'status' => 'active', 'enrolled_at' => now()]);
 
         $exam = Exam::create([
             'course_id' => $course->id,

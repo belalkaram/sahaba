@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Assignment;
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Permission;
 use App\Models\Role;
@@ -145,7 +146,10 @@ class AssessmentGateTest extends TestCase
             'title' => 'Biology 101',
             'code' => 'BIO-101',
             'status' => 'published',
+            'is_free' => true,
         ]);
+        // Assignments and exams are for enrolled students only (R-AUD-1).
+        Enrollment::create(['student_id' => $studentProfile->id, 'course_id' => $course->id, 'status' => 'active', 'enrolled_at' => now()]);
 
         // -------------------------------------------------------------
         // 2. Provision Tenant B (Al-Manar Institute)
