@@ -85,6 +85,17 @@ class StudentRegistrationTest extends TestCase
     /** Guards against tests creating schemas/tables on a real Postgres configured in .env (no DB access here). */
     public function test_the_test_suite_never_uses_a_remote_tenant_store(): void
     {
+        // The "Backend CI on PostgreSQL" job runs the suite on purpose against its own throwaway Postgres
+        // service (LMS_TEST_ENGINE=pgsql in ci.yml). There the guard checks that it is that local service.
+        if (getenv('LMS_TEST_ENGINE') === 'pgsql') {
+            $this->assertSame('pgsql', config('database.default'));
+            $this->assertContains(config('database.connections.pgsql.host'), ['127.0.0.1', 'localhost']);
+            $this->assertEmpty(config('database.connections.pgsql.url'));
+            $this->assertEmpty(config('database.connections.tenant.url'));
+
+            return;
+        }
+
         $this->assertSame('sqlite', config('database.connections.tenant.driver'));
         $this->assertEmpty(config('database.connections.tenant.url'));
         $this->assertSame('sqlite', config('database.default'));
