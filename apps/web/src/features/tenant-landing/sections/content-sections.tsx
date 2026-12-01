@@ -63,11 +63,11 @@ export function ContactSection({ contact }: { contact: Content['contact'] }) {
   if (contact.whatsapp) rows.push({ icon: <MessageCircle size={16} aria-hidden />, label: 'واتساب', value: contact.whatsapp, href: `https://wa.me/${contact.whatsapp.replace(/\D/g, '')}` });
   if (contact.email) rows.push({ icon: <Mail size={16} aria-hidden />, label: 'البريد', value: contact.email, href: `mailto:${contact.email}` });
   if (contact.address) rows.push({ icon: <MapPin size={16} aria-hidden />, label: 'العنوان', value: contact.address });
-  if (contact.map_url && /^https:\/\//.test(contact.map_url)) rows.push({ icon: <MapIcon size={16} aria-hidden />, label: 'الخريطة', value: 'افتح الموقع على الخريطة', href: contact.map_url });
+  if (contact.map_url && /^https:\/\//.test(contact.map_url)) rows.push({ icon: <MapIcon size={16} aria-hidden />, label: 'الخريطة', value: 'شوف الموقع على الخريطة', href: contact.map_url });
   if (rows.length === 0) return null;
   return (
     <section>
-      <SectionTitle title="تواصل معنا" />
+      <SectionTitle title="كلّمنا" />
       <ul className="grid gap-3 sm:grid-cols-2">
         {rows.map((r) => (
           <li key={r.label} className="tl-card flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm">

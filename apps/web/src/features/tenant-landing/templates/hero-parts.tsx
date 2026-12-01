@@ -6,11 +6,12 @@
  */
 import React from 'react';
 import Link from 'next/link';
-import { Building2, MapPin, MonitorPlay } from 'lucide-react';
+import { Building2, MapPin, MonitorPlay, UserRound } from 'lucide-react';
 import type { AcademyProfile } from '../../../lib/public-api';
 import { academyKind } from '../../landing/showcase';
 import { formatNumber } from '../../../lib/format';
 import { cn } from '../../../lib/cn';
+import { tenantWording } from '../../../lib/tenant-wording';
 
 export interface HeroStats {
   courses: number | null;
@@ -26,11 +27,12 @@ export interface HeroProps {
 }
 
 export function heroLinks(academy: AcademyProfile) {
+  const w = tenantWording(academy);
   return {
     courses: `/a/${academy.slug}/courses`,
     join: academy.accepts_registrations
-      ? { href: `/register?academy=${encodeURIComponent(academy.slug)}`, label: 'سجّل في هذه الأكاديمية' }
-      : { href: `/login?tenant=${encodeURIComponent(academy.slug)}`, label: 'لدي حساب — تسجيل الدخول' },
+      ? { href: `/register?academy=${encodeURIComponent(academy.slug)}`, label: w.isTeacher ? 'سجّل مع المعلم' : `سجّل في ${w.the}` }
+      : { href: `/login?tenant=${encodeURIComponent(academy.slug)}`, label: 'عندي حساب — تسجيل الدخول' },
   };
 }
 
@@ -39,7 +41,7 @@ export function HeroMeta({ academy, className, chipClassName }: { academy: Acade
   return (
     <p className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-sm', className)}>
       <span className={cn('inline-flex items-center gap-1.5', chipClassName)}>
-        <Building2 size={13} aria-hidden />
+        {tenantWording(academy).isTeacher ? <UserRound size={13} aria-hidden /> : <Building2 size={13} aria-hidden />}
         {academyKind(academy)}
       </span>
       {academy.city && (
@@ -60,11 +62,10 @@ export function HeroMeta({ academy, className, chipClassName }: { academy: Acade
 }
 
 /** The stat entries to show; free courses only when there are some. */
-export function statItems(stats: HeroStats): Array<{ label: string; value: number | null }> {
-  const items = [
-    { label: 'مقرر منشور', value: stats.courses },
-    { label: 'معلم', value: stats.teachers },
-  ];
+export function statItems(stats: HeroStats, academy?: AcademyProfile): Array<{ label: string; value: number | null }> {
+  const items = [{ label: 'مقرر منشور', value: stats.courses }];
+  // An independent teacher is the only teacher: a teacher count says nothing.
+  if (!tenantWording(academy).isTeacher) items.push({ label: 'معلم', value: stats.teachers });
   if (stats.free !== null && stats.free > 0) items.push({ label: 'مقرر مجاني', value: stats.free });
   return items;
 }
@@ -81,7 +82,8 @@ export function HeroLogo({ academy, className }: { academy: AcademyProfile; clas
 
 export function JoinNote({ academy, className }: { academy: AcademyProfile; className?: string }) {
   if (!academy.accepts_registrations) return null;
-  return <p className={cn('text-xs', className)}>التسجيل يُراجع من الأكاديمية قبل تفعيل الحساب.</p>;
+  const w = tenantWording(academy);
+  return <p className={cn('text-xs', className)}>{w.the} {w.g('تراجع', 'يراجع')} طلبك قبل ما يتفعّل حسابك.</p>;
 }
 
 export { Link };

@@ -18,6 +18,7 @@ import {
   type PendingUpload,
 } from '../api';
 
+import { Select } from '../../../components/ui/select';
 type Mode = 'upload' | 'link';
 
 const inputClass =
@@ -128,17 +129,17 @@ export function DriveVideoForm({ courses, onCreated, onCancel }: {
           </label>
           <label className="block text-xs font-semibold text-fg-muted">
             المقرر
-            <select value={courseId} onChange={(e) => { setCourseId(e.target.value); setLessonId(''); }} className={`mt-1 ${inputClass}`}>
+            <Select className="mt-1" aria-label="المقرر" value={courseId} onChange={(e) => { setCourseId(e.target.value); setLessonId(''); }}>
               <option value="">— اختياري —</option>
               {courses.map((c) => <option key={c.id} value={c.id}>{c.code} - {c.title}</option>)}
-            </select>
+            </Select>
           </label>
           <label className="block text-xs font-semibold text-fg-muted">
             الدرس
-            <select value={lessonId} onChange={(e) => setLessonId(e.target.value)} disabled={lessons.length === 0} className={`mt-1 ${inputClass} disabled:opacity-50`}>
+            <Select className="mt-1" aria-label="الدرس" value={lessonId} onChange={(e) => setLessonId(e.target.value)} disabled={lessons.length === 0}>
               <option value="">— اختياري —</option>
               {lessons.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
-            </select>
+            </Select>
           </label>
         </div>
 

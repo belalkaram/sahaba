@@ -16,6 +16,7 @@ import { ThemeSwitcher } from '../../../../components/layout/theme-switcher';
 import { buttonClasses } from '../../../../components/ui/button-styles';
 import { cn } from '../../../../lib/cn';
 
+import { tenantWording } from '../../../../lib/tenant-wording';
 export function BeaconHeader() {
   const academy = useAcademy();
   const pathname = usePathname();
@@ -25,7 +26,7 @@ export function BeaconHeader() {
   const links = [
     { href: base, label: 'الرئيسية', exact: true },
     { href: `${base}/courses`, label: 'المقررات' },
-    { href: `${base}/teachers`, label: 'المدرسون' },
+    { href: `${base}/teachers`, label: tenantWording(academy).isTeacher ? 'عن المعلم' : 'المعلمين' },
   ];
   const isActive = (l: (typeof links)[number]) =>
     l.exact ? pathname === l.href : pathname.startsWith(l.href);
@@ -62,7 +63,7 @@ export function BeaconHeader() {
         {/* Nav links — immediately after logo (bar pattern) */}
         <nav
           className="hidden flex-1 items-center gap-0.5 md:flex"
-          aria-label="التنقل في صفحة الأكاديمية"
+          aria-label="التنقل في الصفحة"
         >
           {links.map((l) => (
             <Link
@@ -110,7 +111,7 @@ export function BeaconHeader() {
       {open && (
         <nav
           className="border-t-2 border-primary bg-surface px-4 pb-5 pt-2 md:hidden"
-          aria-label="التنقل في صفحة الأكاديمية"
+          aria-label="التنقل في الصفحة"
         >
           {links.map((l) => (
             <Link

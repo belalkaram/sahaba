@@ -12,6 +12,8 @@ import { BuildingIcon, CalendarIcon, ClockIcon, PlusIcon, QrCodeIcon, SearchIcon
 import { X } from 'lucide-react';
 import { formatDateTime } from '../../../../lib/format';
 import { partial } from '../../../../lib/partial-failure';
+import { Select } from '../../../../components/ui/select';
+import { DatePicker } from '../../../../components/ui/date-picker';
 export default function TeacherClassDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -497,21 +499,17 @@ export default function TeacherClassDetailPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-secondary mb-1">تاريخ وموعد البدء</label>
-                <input aria-label="تاريخ وموعد البدء"
-                  type="datetime-local"
+                <DatePicker withTime aria-label="تاريخ وموعد البدء"
                   value={sessionStartsAt}
-                  onChange={(e) => setSessionStartsAt(e.target.value)}
-                  className="w-full bg-background border border-border rounded-lg px-3.5 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                />
+                  onChange={(e) => setSessionStartsAt(e.target.value)} />
               </div>
 
               {classrooms.length > 0 && (
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1">القاعة التدريبية</label>
-                  <select aria-label="القاعة التدريبية"
+                  <Select className="w-full" aria-label="القاعة التدريبية"
                     value={sessionClassroomId}
                     onChange={(e) => setSessionClassroomId(e.target.value)}
-                    className="w-full bg-surface border border-border rounded-lg px-3.5 py-2 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
                   >
                     <option className="bg-surface text-fg py-1.5" value="">بدون تحديد قاعة</option>
                     {classrooms.map((room) => (
@@ -519,34 +517,32 @@ export default function TeacherClassDetailPage() {
                         {room.name} (سعة {room.capacity} طالب)
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1">أسلوب الحضور</label>
-                  <select aria-label="أسلوب الحضور"
+                  <Select className="w-full" aria-label="أسلوب الحضور"
                     value={sessionMode}
                     onChange={(e) => setSessionMode(e.target.value as 'both' | 'qr' | 'manual')}
-                    className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
                   >
                     <option className="bg-surface text-fg py-1.5" value="both">QR ويدوي معاً</option>
                     <option className="bg-surface text-fg py-1.5" value="qr">مسح QR فقط</option>
                     <option className="bg-surface text-fg py-1.5" value="manual">تسجيل يدوي فقط</option>
-                  </select>
+                  </Select>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1">نافذة التوقيت</label>
-                  <select aria-label="نافذة التوقيت"
+                  <Select className="w-full" aria-label="نافذة التوقيت"
                     value={sessionTimingMode}
                     onChange={(e) => setSessionTimingMode(e.target.value as 'scheduled' | 'open')}
-                    className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
                   >
                     <option className="bg-surface text-fg py-1.5" value="scheduled">مجدولة (فترة سماح 30 د)</option>
                     <option className="bg-surface text-fg py-1.5" value="open">مفتوحة (أي وقت)</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
 

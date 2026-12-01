@@ -57,10 +57,10 @@ export default async function AcademyLayout({
     return (
       <div className="grid min-h-screen place-items-center bg-surface-sunken px-4 text-center">
         <div className="max-w-sm space-y-4">
-          <h1 className="text-2xl font-bold text-fg">تعذّر تحميل صفحة الأكاديمية</h1>
-          <p className="text-fg-muted">تحقق من الاتصال ثم أعد المحاولة.</p>
+          <h1 className="text-2xl font-bold text-fg">ما قدرنا نحمّل الصفحة</h1>
+          <p className="text-fg-muted">تأكد من الاتصال وجرّب مرة ثانية.</p>
           <Link href="/" className={buttonClasses('primary', 'md')}>
-            العودة إلى الرئيسية
+            ارجع للرئيسية
           </Link>
         </div>
       </div>

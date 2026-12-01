@@ -7,6 +7,7 @@ import type { Course } from '../../../types';
 import { BookOpenIcon, ClockIcon, SearchIcon, PlusIcon, EditIcon } from '../../../components/icons';
 
 import { X } from 'lucide-react';
+import { Select } from '../../../components/ui/select';
 export default function TeacherCoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
@@ -352,15 +353,14 @@ export default function TeacherCoursesPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1">المستوى</label>
-                  <select aria-label="المستوى"
+                  <Select className="w-full" aria-label="المستوى"
                     value={newLevel}
                     onChange={(e) => setNewLevel(e.target.value as 'beginner' | 'intermediate' | 'advanced')}
-                    className="w-full bg-surface border border-border rounded-lg px-3.5 py-2 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
                   >
                     <option className="bg-surface text-fg py-1.5" value="beginner">مبتدئ</option>
                     <option className="bg-surface text-fg py-1.5" value="intermediate">متوسط</option>
                     <option className="bg-surface text-fg py-1.5" value="advanced">متقدم</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
 

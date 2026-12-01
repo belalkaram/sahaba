@@ -11,6 +11,7 @@ import { Check, GraduationCap, Presentation, Users, UserPlus } from 'lucide-reac
 import { IconBack } from '../../../../components/icons/directional';
 import { partial } from '../../../../lib/partial-failure';
 
+import { Select } from '../../../../components/ui/select';
 export default function NewUserPage() {
   const router = useRouter();
   const [persona, setPersona] = useState<'student' | 'staff' | 'parent'>('student');
@@ -334,11 +335,10 @@ export default function NewUserPage() {
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
                     الصف / المرحلة الدراسية
                   </label>
-                  <select
+                  <Select className="w-full"
                     aria-label="الصف / المرحلة الدراسية"
                     value={gradeLevel}
                     onChange={(e) => setGradeLevel(e.target.value)}
-                    className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer"
                   >
                     <option className="bg-surface text-fg py-1.5" value="الصف الأول الثانوي">الصف الأول الثانوي</option>
                     <option className="bg-surface text-fg py-1.5" value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
@@ -347,18 +347,17 @@ export default function NewUserPage() {
                     <option className="bg-surface text-fg py-1.5" value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
                     <option className="bg-surface text-fg py-1.5" value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
                     <option className="bg-surface text-fg py-1.5" value="أخرى">أخرى</option>
-                  </select>
+                  </Select>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
                     الفرع المنتسب إليه
                   </label>
-                  <select
+                  <Select className="w-full"
                     aria-label="الفرع المنتسب إليه"
                     value={studentBranchId}
                     onChange={(e) => setStudentBranchId(e.target.value)}
-                    className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer"
                   >
                     <option className="bg-surface text-fg py-1.5" value="">بدون فرع محدد (الفرع الرئيسي)</option>
                     {branches.map((b) => (
@@ -366,7 +365,7 @@ export default function NewUserPage() {
                         {b.name} ({b.code})
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
 
@@ -414,12 +413,11 @@ export default function NewUserPage() {
                       <label className="block text-xs font-semibold text-secondary mb-1">
                         اختيار ولي الأمر *
                       </label>
-                      <select
+                      <Select className="w-full"
                         aria-label="اختيار ولي الأمر"
                         value={selectedParentId}
                         onChange={(e) => setSelectedParentId(e.target.value)}
                         required={parentMode === 'existing'}
-                        className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary"
                       >
                         <option value="">-- اختر ولي الأمر من القائمة --</option>
                         {parentsList.map((p) => (
@@ -427,23 +425,22 @@ export default function NewUserPage() {
                             {p.user.name} ({p.user.phone || 'بدون هاتف'})
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
 
                     <div>
                       <label className="block text-xs font-semibold text-secondary mb-1">
                         صلة القرابة
                       </label>
-                      <select
+                      <Select className="w-full"
                         aria-label="صلة القرابة"
                         value={relationType}
                         onChange={(e) => setRelationType(e.target.value)}
-                        className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary"
                       >
                         <option value="father">أب (Father)</option>
                         <option value="mother">أم (Mother)</option>
                         <option value="guardian">ولي أمر / وصي (Guardian)</option>
-                      </select>
+                      </Select>
                     </div>
                   </div>
                 ) : (
@@ -481,16 +478,15 @@ export default function NewUserPage() {
                       <label className="block text-xs font-semibold text-secondary mb-1">
                         صلة القرابة
                       </label>
-                      <select
+                      <Select className="w-full"
                         aria-label="صلة القرابة"
                         value={relationType}
                         onChange={(e) => setRelationType(e.target.value)}
-                        className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary"
                       >
                         <option value="father">أب (Father)</option>
                         <option value="mother">أم (Mother)</option>
                         <option value="guardian">ولي أمر / وصي (Guardian)</option>
-                      </select>
+                      </Select>
                     </div>
                   </div>
                 )}
@@ -507,18 +503,17 @@ export default function NewUserPage() {
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
                     نوع الكادر الوظيفي *
                   </label>
-                  <select
+                  <Select className="w-full"
                     aria-label="نوع الكادر الوظيفي"
                     value={staffType}
                     onChange={(e) => setStaffType(e.target.value)}
-                    className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer"
                   >
                     <option className="bg-surface text-fg py-1.5" value="teacher">معلم (Teacher)</option>
                     <option className="bg-surface text-fg py-1.5" value="teaching_assistant">مساعد تدريس (Teaching Assistant)</option>
                     <option className="bg-surface text-fg py-1.5" value="supervisor">مشرف تربوي (Supervisor)</option>
                     <option className="bg-surface text-fg py-1.5" value="finance">مسؤول مالي (Finance)</option>
                     <option className="bg-surface text-fg py-1.5" value="admin">مدير إداري (Admin)</option>
-                  </select>
+                  </Select>
                 </div>
 
                 <div>

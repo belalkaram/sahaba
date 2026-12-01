@@ -14,6 +14,7 @@ import { AwardIcon, CheckCircleIcon, RefreshCwIcon, UserIcon } from '../../../co
 import { ChartColumn, Star } from 'lucide-react';
 import { formatDate, formatPercent } from '../../../lib/format';
 import { AtRiskCard } from '../../../features/analytics/at-risk-card';
+import { Select } from '../../../components/ui/select';
 export default function TeacherAnalyticsPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [selectedStudentId, setSelectedStudentId] = useState<string>('');
@@ -153,18 +154,17 @@ export default function TeacherAnalyticsPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="px-3 py-1.5 rounded-md border border-border bg-surface-sunken text-fg text-xs focus:outline-none focus:ring-1 focus:ring-primary w-48 sm:w-56"
                 />
-                <select
+                <Select className="w-full min-w-0 sm:w-72"
                   aria-label="اختر الطالب"
                   value={selectedStudentId}
                   onChange={(e) => setSelectedStudentId(e.target.value)}
-                  className="w-full max-w-full min-w-0 sm:w-auto px-3 py-1.5 rounded-md border border-border bg-surface text-fg text-xs font-semibold focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer"
                 >
                   {filteredStudents.map((s) => (
                     <option className="bg-surface text-fg py-1.5" key={s.id} value={s.id}>
                       {s.user?.name || s.student_code} ({s.student_code || s.grade_level || 'طالب'})
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
           </Card>

@@ -8,6 +8,7 @@ import type { Tenant } from '../../../types';
 import { platformApi } from '../../../lib/platform-api';
 import { Layers, ArrowUpRight, CheckCircle2, ShieldAlert } from 'lucide-react';
 
+import { Select } from '../../../components/ui/select';
 export interface TenantModulesModalProps {
   tenant: Tenant | null;
   isOpen: boolean;
@@ -137,17 +138,16 @@ export const TenantModulesModal: React.FC<TenantModulesModalProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <select
+              <Select
                 aria-label="نوع المؤسسة للترقية"
                 value={upgradeKind}
                 onChange={(e) => setUpgradeKind(e.target.value)}
-                className="bg-surface border border-border rounded-md px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
               >
                 <option className="bg-surface text-fg py-1.5" value="center">مركز تعليمي / سنتر (Center)</option>
                 <option className="bg-surface text-fg py-1.5" value="academy">أكاديمية تعليمية (Academy)</option>
                 <option className="bg-surface text-fg py-1.5" value="school">مدرسة (School)</option>
                 <option className="bg-surface text-fg py-1.5" value="institute">معهد (Institute)</option>
-              </select>
+              </Select>
 
               <Button
                 size="sm"

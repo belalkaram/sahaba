@@ -15,6 +15,7 @@ import { apiClient, ApiError } from '../../lib/api-client';
 import { TriangleAlert } from 'lucide-react';
 import { IconNext } from '../../components/icons/directional';
 import { PublicPage } from '../../components/layout/public-chrome';
+import { Select } from '../../components/ui/select';
 interface RegistrationSuccessData {
   message: string;
   tenant: {
@@ -181,14 +182,13 @@ export default function RegisterSchoolPage() {
                     <label className="block text-xs font-semibold text-secondary mb-1.5">
                       أنا... *
                     </label>
-                    <select aria-label="نوع الحساب"
+                    <Select className="w-full" aria-label="نوع الحساب"
                       value={formData.institutionType}
                       onChange={(e) => setFormData({ ...formData, institutionType: e.target.value })}
-                      className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
                     >
                       <option className="bg-surface text-fg py-1.5" value="individual_teacher">معلم مستقل</option>
                       <option className="bg-surface text-fg py-1.5" value="organization">مؤسسة تعليمية (مركز، أكاديمية، مدرسة...)</option>
-                    </select>
+                    </Select>
                   </div>
 
                   {formData.institutionType === 'organization' && (
@@ -196,16 +196,15 @@ export default function RegisterSchoolPage() {
                       <label className="block text-xs font-semibold text-secondary mb-1.5">
                         نوع المؤسسة *
                       </label>
-                      <select aria-label="نوع المؤسسة"
+                      <Select className="w-full" aria-label="نوع المؤسسة"
                         value={formData.organizationKind}
                         onChange={(e) => setFormData({ ...formData, organizationKind: e.target.value })}
-                        className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
                       >
                         <option className="bg-surface text-fg py-1.5" value="center">مركز تعليمي</option>
                         <option className="bg-surface text-fg py-1.5" value="academy">أكاديمية</option>
                         <option className="bg-surface text-fg py-1.5" value="school">مدرسة</option>
                         <option className="bg-surface text-fg py-1.5" value="institute">معهد</option>
-                      </select>
+                      </Select>
                     </div>
                   )}
 

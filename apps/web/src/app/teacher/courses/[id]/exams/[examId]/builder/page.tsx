@@ -15,6 +15,8 @@ import { formatNumber } from '../../../../../../../lib/format';
 import { QuestionMediaFields, EMPTY_MEDIA_CHANGES, applyMediaChanges, hasMediaChanges, type MediaChanges } from '../../../../../../../features/assessment/question-media-fields';
 import { ModelAnswerReleasePanel } from '../../../../../../../features/assessment/model-answer-release-panel';
 import { partial } from '../../../../../../../lib/partial-failure';
+import { Select } from '../../../../../../../components/ui/select';
+import { DatePicker } from '../../../../../../../components/ui/date-picker';
 interface PageProps {
   params: Promise<{
     id: string;
@@ -761,35 +763,31 @@ export default function ExamBuilderPage({ params }: PageProps) {
 
                 <div className="border-t border-border pt-3">
                   <label className="block font-bold text-secondary mb-1">عرض النتائج والإجابات للطلاب</label>
-                  <select aria-label="عرض النتائج والإجابات للطلاب"
+                  <Select className="w-full" aria-label="عرض النتائج والإجابات للطلاب"
                     value={showResults}
                     onChange={(e: any) => setShowResults(e.target.value)}
-                    className="w-full px-3 py-2 rounded-md border border-border bg-surface text-fg text-xs focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
+                   
                   >
                     <option className="bg-surface text-fg py-1.5" value="after_publish">فقط بعد اعتماد ونشر الدرجات من المعلم</option>
                     <option className="bg-surface text-fg py-1.5" value="after_submit">مباشرة فور تسليم الامتحان</option>
                     <option className="bg-surface text-fg py-1.5" value="never">حجب التفاصيل (إظهار المجموع فقط)</option>
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="border-t border-border pt-3 grid grid-cols-1 gap-2">
                   <div>
                     <label className="block font-bold text-secondary mb-1">تاريخ ووقت الفتح (اختياري)</label>
-                    <input aria-label="تاريخ ووقت الفتح (اختياري)"
-                      type="datetime-local"
+                    <DatePicker withTime aria-label="تاريخ ووقت الفتح (اختياري)"
+                     
                       value={opensAt}
-                      onChange={(e) => setOpensAt(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-md border border-border bg-background text-xs"
-                    />
+                      onChange={(e) => setOpensAt(e.target.value)} />
                   </div>
                   <div>
                     <label className="block font-bold text-secondary mb-1">تاريخ ووقت الإغلاق النهائي</label>
-                    <input aria-label="تاريخ ووقت الإغلاق النهائي"
-                      type="datetime-local"
+                    <DatePicker withTime aria-label="تاريخ ووقت الإغلاق النهائي"
+                     
                       value={closesAt}
-                      onChange={(e) => setClosesAt(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-md border border-border bg-background text-xs"
-                    />
+                      onChange={(e) => setClosesAt(e.target.value)} />
                   </div>
                 </div>
 
@@ -854,17 +852,17 @@ export default function ExamBuilderPage({ params }: PageProps) {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-secondary mb-1">نوع السؤال</label>
-                  <select aria-label="نوع السؤال"
+                  <Select className="w-full" aria-label="نوع السؤال"
                     value={qType}
                     onChange={(e: any) => setQType(e.target.value)}
-                    className="w-full px-3 py-2 rounded-md border border-border bg-surface text-fg text-xs focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
+                   
                   >
                     <option className="bg-surface text-fg py-1.5" value="multiple_choice">اختيار من متعدد (إجابة واحدة)</option>
                     <option className="bg-surface text-fg py-1.5" value="multiple_select">اختيار متعدد الإجابات</option>
                     <option className="bg-surface text-fg py-1.5" value="true_false">صح أو خطأ</option>
                     <option className="bg-surface text-fg py-1.5" value="short_answer">إجابة قصيرة (تصحيح آلي)</option>
                     <option className="bg-surface text-fg py-1.5" value="essay">سؤال مقالي (تصحيح يدوي)</option>
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="block font-bold text-secondary mb-1">الدرجة المخصصة</label>
@@ -1070,20 +1068,20 @@ export default function ExamBuilderPage({ params }: PageProps) {
               <div className="space-y-4 text-xs">
                 <div>
                   <label className="block font-bold text-secondary mb-1">اختر بنك الأسئلة:</label>
-                  <select aria-label="اختر بنك الأسئلة:"
+                  <Select className="w-full" aria-label="اختر بنك الأسئلة:"
                     value={selectedBankId}
                     onChange={(e) => {
                       setSelectedBankId(e.target.value);
                       loadBankQuestions(e.target.value);
                     }}
-                    className="w-full px-3 py-2 rounded-md border border-border bg-surface text-fg text-xs font-bold focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer"
+                   
                   >
                     {questionBanks.map((b) => (
                       <option className="bg-surface text-fg py-1.5" key={b.id} value={b.id}>
                         {b.title} ({b.questions_count ?? 0} سؤال)
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="space-y-2 border-t border-border pt-3">

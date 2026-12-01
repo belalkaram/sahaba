@@ -7,20 +7,23 @@ import type { LoadState } from './use-public-data';
 import type { PublicCourse, PublicTeacher } from '../../lib/public-api';
 import { EmptyState } from '../../components/ui/empty-state';
 import { ErrorState } from '../../components/ui/error-state';
+import { useAcademy } from './academy-context';
+import { tenantWording } from '../../lib/tenant-wording';
 
 /** Renders loading / error / empty / ready for a public list so each state is explicit. */
 function ListState<T>({ state, empty, children }: { state: LoadState<T[]>; empty: React.ReactNode; children: (items: T[]) => React.ReactNode }) {
   if (state.status === 'loading') return <GridSkeleton />;
-  if (state.status === 'error') return <ErrorState title="تعذّر تحميل القائمة" description="تحقق من الاتصال ثم أعد المحاولة." onRetry={state.retry} />;
+  if (state.status === 'error') return <ErrorState title="ما قدرنا نحمّل القائمة" description="تأكد من الاتصال وجرّب مرة ثانية." onRetry={state.retry} />;
   if (state.status === 'not_found') return <>{empty}</>;
   return state.data.length === 0 ? <>{empty}</> : <>{children(state.data)}</>;
 }
 
 export function CourseList({ state, slug }: { state: LoadState<PublicCourse[]>; slug: string }) {
+  const w = tenantWording(useAcademy());
   return (
     <ListState
       state={state}
-      empty={<EmptyState icon={<BookOpen size={20} aria-hidden />} title="لا توجد مقررات معروضة بعد" description="ستظهر هنا المقررات المنشورة التي تختار الأكاديمية عرضها للزوار." />}
+      empty={<EmptyState icon={<BookOpen size={20} aria-hidden />} title="ما فيه مقررات معروضة للحين" description={`هنا بتطلع المقررات اللي ${w.g('تختار', 'يختار')} ${w.the} ${w.g('تعرضها', 'يعرضها')} للزوار.`} />}
     >
       {(courses) => (
         <CardGrid>
@@ -37,7 +40,7 @@ export function TeacherList({ state, slug }: { state: LoadState<PublicTeacher[]>
   return (
     <ListState
       state={state}
-      empty={<EmptyState icon={<Users size={20} aria-hidden />} title="لا يوجد مدرسون معروضون بعد" description="سيظهر هنا المدرسون الذين فعّلوا عرض ملفهم العام." />}
+      empty={<EmptyState icon={<Users size={20} aria-hidden />} title="ما فيه معلمين معروضين للحين" description="هنا بيطلعون المعلمين اللي فعّلوا عرض ملفهم العام." />}
     >
       {(teachers) => (
         <CardGrid className="lg:grid-cols-4">

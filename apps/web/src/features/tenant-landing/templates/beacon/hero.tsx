@@ -38,7 +38,7 @@ export function BeaconHero({ academy, stats, showStats }: HeroProps) {
           <HeroLogo academy={academy} className="relative h-16 w-16 bg-white p-2" />
           {showStats ? (
             <dl className="relative divide-y divide-white/25">
-              {statItems(stats).map((s, i) => (
+              {statItems(stats, academy).map((s, i) => (
                 <div key={s.label} className="flex items-baseline justify-between gap-4 py-3">
                   <dt className="flex items-baseline gap-3 text-sm text-white/80">
                     <span className="font-mono text-xs text-white/60">{String(i + 1).padStart(2, '0')}</span>

@@ -11,6 +11,7 @@ import { buttonClasses } from '../../components/ui/button-styles';
 import { BRAND } from '../../config/brand';
 import { cn } from '../../lib/cn';
 
+import { tenantWording } from '../../lib/tenant-wording';
 /** Header + footer for an academy's public landing pages. Links are evenly spread in the middle track. */
 export function AcademyChrome({ children }: { children: React.ReactNode }) {
   const academy = useAcademy();
@@ -21,7 +22,7 @@ export function AcademyChrome({ children }: { children: React.ReactNode }) {
   const links = [
     { href: base, label: 'الرئيسية', exact: true },
     { href: `${base}/courses`, label: 'المقررات' },
-    { href: `${base}/teachers`, label: 'المدرسون' },
+    { href: `${base}/teachers`, label: tenantWording(academy).isTeacher ? 'عن المعلم' : 'المعلمين' },
   ];
   const isActive = (l: (typeof links)[number]) => (l.exact ? pathname === l.href : pathname.startsWith(l.href));
   const loginHref = `/login?tenant=${encodeURIComponent(academy.slug)}`;
@@ -39,7 +40,7 @@ export function AcademyChrome({ children }: { children: React.ReactNode }) {
             <span className="truncate font-display text-lg text-fg">{academy.name}</span>
           </Link>
 
-          <nav className="hidden items-center justify-center gap-1 md:flex" aria-label="التنقل في صفحة الأكاديمية">
+          <nav className="hidden items-center justify-center gap-1 md:flex" aria-label="التنقل في الصفحة">
             {links.map((l) => (
               <Link
                 key={l.href}
@@ -72,7 +73,7 @@ export function AcademyChrome({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         {open && (
-          <nav className="grid gap-1 border-t border-border px-4 pb-4 pt-2 md:hidden" aria-label="التنقل في صفحة الأكاديمية">
+          <nav className="grid gap-1 border-t border-border px-4 pb-4 pt-2 md:hidden" aria-label="التنقل في الصفحة">
             {links.map((l) => (
               <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-md px-3 py-3 text-base font-medium text-fg hover:bg-surface-muted">
                 {l.label}

@@ -2,20 +2,14 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Building2, GraduationCap, MapPin, Sparkles, Users } from 'lucide-react';
+import { Building2, GraduationCap, MapPin, Sparkles, UserRound, Users } from 'lucide-react';
 import { publicApi, type DirectoryAcademy, type DirectoryTeacher } from '../../lib/public-api';
 import { SectionHeading } from './story-sections';
 import { Badge } from '../../components/ui/badge';
 import { buttonClasses } from '../../components/ui/button-styles';
 import { IconNext } from '../../components/icons/directional';
 import { formatNumber } from '../../lib/format';
-
-const KIND_LABELS: Record<string, string> = {
-  center: 'مركز',
-  academy: 'أكاديمية',
-  school: 'مدرسة',
-  institute: 'معهد',
-};
+import { tenantWording } from '../../lib/tenant-wording';
 
 /** Remote image that falls back to `children` if the file is missing or fails to load. */
 export function SafeImage({
@@ -40,18 +34,18 @@ export function SafeImage({
 }
 
 export function academyKind(academy: Pick<DirectoryAcademy, 'type' | 'organization_kind'>): string {
-  if (academy.type === 'individual_teacher') return 'مدرس مستقل';
-  return KIND_LABELS[academy.organization_kind ?? ''] ?? 'أكاديمية';
+  return tenantWording(academy).kind;
 }
 
 /** Academy card used on the landing rail and in the full directory. */
 export function AcademyCard({ academy }: { academy: DirectoryAcademy }) {
+  const w = tenantWording(academy);
   return (
     <article className="group flex h-full min-w-0 flex-col rounded-xl border border-border bg-surface p-5 shadow-xs transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md">
       <div className="mb-4 flex items-start gap-3">
         <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-surface-muted">
           <SafeImage src={academy.logo_url} width={56} height={56} className="h-full w-full object-contain p-1.5">
-            <Building2 size={22} className="text-fg-subtle" aria-hidden />
+            {w.isTeacher ? <UserRound size={22} className="text-fg-subtle" aria-hidden /> : <Building2 size={22} className="text-fg-subtle" aria-hidden />}
           </SafeImage>
         </span>
         <div className="min-w-0 flex-1">
@@ -59,7 +53,7 @@ export function AcademyCard({ academy }: { academy: DirectoryAcademy }) {
             <h3 className="truncate text-base font-bold text-fg transition-colors group-hover:text-primary">{academy.name}</h3>
             {academy.is_featured && (
               <Badge variant="accent" size="sm" icon={<Sparkles size={11} aria-hidden />}>
-                مميّزة
+                {w.featured}
               </Badge>
             )}
           </div>
@@ -87,7 +81,7 @@ export function AcademyCard({ academy }: { academy: DirectoryAcademy }) {
               <GraduationCap size={13} aria-hidden /> {formatNumber(academy.courses_count)} مقرر
             </span>
           )}
-          {academy.teachers_count !== null && (
+          {academy.teachers_count !== null && !w.isTeacher && (
             <span className="inline-flex items-center gap-1">
               <Users size={13} aria-hidden /> {formatNumber(academy.teachers_count)} معلم
             </span>
@@ -188,12 +182,12 @@ export function AcademiesSection({ initial }: { initial: DirectoryAcademy[] | nu
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <SectionHeading
             eyebrow="معنا على سحابة"
-            title="أكاديميات ومراكز تدرّس عليها الحين"
-            description="ادخل صفحة أي أكاديمية وشوف مقرراتها ومعلمينها وكيف تسجّل فيها."
+            title="أكاديميات ومراكز ومعلمين مستقلين يدرّسون عليها الحين"
+            description="ادخل صفحة أي واحد منهم وشوف مقرراته ومعلمينه وكيف تسجّل عنده."
             align="start"
           />
           <Link href="/academies" className={buttonClasses('secondary', 'md', 'mb-12 shrink-0')} data-reveal>
-            كل الأكاديميات
+            تصفّح الدليل كامل
             <IconNext size={16} />
           </Link>
         </div>

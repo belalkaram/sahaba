@@ -149,7 +149,9 @@ test('report: request in the UI, then it becomes ready', async ({ page }) => {
   await signIn(page, f.users.owner);
   await page.goto('/admin/reports');
   await settled(page);
-  await page.getByLabel('الطالب').selectOption({ index: 1 });
+  // Shared Select (react-select, ADR-010): open the combobox and pick the first student.
+  await page.getByRole('combobox', { name: 'الطالب' }).click();
+  await page.getByRole('option').first().click();
   await page.getByRole('button', { name: 'طلب التقرير' }).click();
   // Requires a queue worker, or QUEUE_CONNECTION=sync on the API under test.
   await expect(page.locator('main ul').getByText(/جاهز|في الانتظار|قيد الإعداد/).first()).toBeVisible();

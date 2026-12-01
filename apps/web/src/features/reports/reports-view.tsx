@@ -136,7 +136,8 @@ export function ReportsView({ types }: { types: ReportTypeOption[] }) {
               label={option.parameter.label}
               value={target}
               onChange={(e) => setTarget(e.target.value)}
-              options={[{ value: '', label: 'اختر…' }, ...option.parameter.options]}
+              placeholder="اختار…"
+              options={option.parameter.options}
             />
           )}
           <Select

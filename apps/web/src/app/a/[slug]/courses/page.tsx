@@ -32,9 +32,9 @@ export default function AcademyCoursesPage() {
 
   return (
     <div className="mx-auto max-w-[var(--content-max)] px-4 py-12 sm:px-6">
-      <SectionTitle title="المقررات" subtitle="اختر المقرر المناسب وتعرّف على محتواه ومدرّسه." />
+      <SectionTitle title="المقررات" subtitle="اختار المقرر اللي يناسبك، وتعرّف على محتواه ومعلمه." />
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث باسم المقرر…" aria-label="بحث في المقررات" className="sm:max-w-sm" />
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="دوّر باسم المقرر…" aria-label="بحث في المقررات" className="sm:max-w-sm" />
         <div className="flex flex-wrap gap-2" role="group" aria-label="تصفية حسب المستوى">
           {LEVELS.map((l) => (
             <button

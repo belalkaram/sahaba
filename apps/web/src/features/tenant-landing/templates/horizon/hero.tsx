@@ -23,7 +23,7 @@ export function HorizonHero({ academy, stats, showStats }: HeroProps) {
 
         {showStats && (
           <dl className="mb-10 flex flex-wrap gap-x-10 gap-y-3 text-fg-muted">
-            {statItems(stats).map((s) => (
+            {statItems(stats, academy).map((s) => (
               <div key={s.label} className="flex items-baseline gap-2">
                 <dt className="text-sm">{s.label}</dt>
                 <dd className="order-first font-display text-2xl font-light text-fg tabular">{statValue(s.value)}</dd>

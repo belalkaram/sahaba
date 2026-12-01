@@ -9,6 +9,7 @@ import { adminApi, type Branch, type Classroom } from '../../../lib/admin-api';
 
 import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import { formatNumber } from '../../../lib/format';
+import { Select } from '../../../components/ui/select';
 export default function BranchesPage() {
   const [branches, setBranches] = useState<Branch[]>([]);
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
@@ -534,18 +535,17 @@ export default function BranchesPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-secondary mb-1">نوع القاعة</label>
-                <select aria-label="نوع القاعة"
+                <Select className="w-full" aria-label="نوع القاعة"
                   value={classroomFormData.room_type}
                   onChange={(e) =>
                     setClassroomFormData({ ...classroomFormData, room_type: e.target.value })
                   }
-                  className="w-full bg-surface border border-border rounded-md px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer"
                 >
                   <option className="bg-surface text-fg py-1.5" value="قاعة تدريس عامة">قاعة تدريس عامة</option>
                   <option className="bg-surface text-fg py-1.5" value="مختبر حاسوب">مختبر حاسوب</option>
                   <option className="bg-surface text-fg py-1.5" value="مدرج محاضرات كبير">مدرج محاضرات كبير</option>
                   <option className="bg-surface text-fg py-1.5" value="قاعة ورش عمل وتدريب">قاعة ورش عمل وتدريب</option>
-                </select>
+                </Select>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">

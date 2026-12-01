@@ -11,6 +11,7 @@ import type { Tenant } from '../../../types';
 import { School, ShieldCheck, X } from 'lucide-react';
 import { IconBack } from '../../../components/icons/directional';
 import { formatDateTime, formatNumber } from '../../../lib/format';
+import { Select } from '../../../components/ui/select';
 export default function SupportSessionsPage() {
   const [sessions, setSessions] = useState<SupportSessionRecord[]>([]);
   const [tenants, setTenants] = useState<Tenant[]>([]);
@@ -244,11 +245,11 @@ export default function SupportSessionsPage() {
                 <label className="block text-xs font-semibold text-secondary mb-1.5">
                   اختر المؤسسة المستهدفة *
                 </label>
-                <select aria-label="اختر المؤسسة المستهدفة"
+                <Select className="w-full" aria-label="اختر المؤسسة المستهدفة"
                   required
                   value={selectedTenantId}
                   onChange={(e) => setSelectedTenantId(e.target.value)}
-                  className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-warning focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer"
+                 
                 >
                   <option className="bg-surface text-fg py-1.5" value="">-- اختر مدرسة / مؤسسة --</option>
                   {tenants.map((t) => (
@@ -256,7 +257,7 @@ export default function SupportSessionsPage() {
                       {t.name} ({t.slug})
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>

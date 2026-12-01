@@ -3,10 +3,10 @@
 import React from 'react';
 import { Modal } from '../../../components/ui/modal';
 import { Button } from '../../../components/ui/button';
-import { Input } from '../../../components/ui/input';
 import { CredentialItem, IssueCredentialResponse } from '../../../lib/credentials-api';
 import type { Student } from '../../../types';
 
+import { DatePicker } from '../../../components/ui/date-picker';
 const REPLACEMENT_REASONS = [
   'شراء جهاز جديد للطالب',
   'عطل أو تلف في الجهاز القديم',
@@ -88,13 +88,11 @@ export const IssueCredentialModal: React.FC<IssueCredentialModalProps> = ({
           </div>
         ) : (
           <div className="space-y-3">
-            <Input
+            <DatePicker
               label="تاريخ انتهاء الصلاحية (اختياري)"
-              type="date"
               value={expiresAt}
               onChange={(e) => onExpiresAtChange(e.target.value)}
-              helperText="اتركه فارغاً ليكون الكود صالحاً طوال فترة الفصل الدراسي"
-            />
+              helperText="اتركه فارغاً ليكون الكود صالحاً طوال فترة الفصل الدراسي" />
             <p className="text-xs text-fg-muted leading-relaxed">
               تنبيه: إصدار كود جديد يقوم بتعطيل أي كود نشط سابق للطالب لضمان عدم وجود أجهزة متعددة متزامنة.
             </p>

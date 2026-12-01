@@ -6,6 +6,8 @@ import type { CourseOption } from '../../../lib/assessment-overview-api';
 import { Card } from '../../../components/ui/card';
 import { describeCreateError } from '../create-exam-form';
 
+import { Select } from '../../../components/ui/select';
+import { DatePicker } from '../../../components/ui/date-picker';
 const FIELD = 'w-full bg-surface border border-border rounded-md px-3 py-2 text-xs text-fg focus:outline-none focus:ring-1 focus:ring-primary';
 const LABEL = 'block text-xs font-semibold text-fg-muted mb-1';
 
@@ -53,13 +55,13 @@ export function CreateAssignmentForm({ courses, onCancel, onCreated }: CreateAss
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <label className={LABEL}>المقرر الدراسي</label>
-            <select aria-label="مقرر الواجب" value={courseId} onChange={(e) => setCourseId(e.target.value)} className={`${FIELD} cursor-pointer font-medium`}>
+            <Select aria-label="مقرر الواجب" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
               {courses.map((c) => (
                 <option className="bg-surface text-fg py-1.5" key={c.id} value={c.id}>
                   {c.title} ({c.code})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label className={LABEL}>عنوان الواجب</label>
@@ -71,7 +73,7 @@ export function CreateAssignmentForm({ courses, onCancel, onCreated }: CreateAss
           </div>
           <div>
             <label className={LABEL}>آخر موعد للتسليم (اختياري)</label>
-            <input aria-label="آخر موعد للتسليم" type="datetime-local" value={dueAt} onChange={(e) => setDueAt(e.target.value)} className={FIELD} />
+            <DatePicker withTime aria-label="آخر موعد للتسليم" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
           </div>
         </div>
 

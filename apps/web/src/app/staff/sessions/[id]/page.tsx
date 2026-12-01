@@ -34,6 +34,7 @@ import { StatCard } from '../../../../components/ui/stat-card';
 import { formatDateTime, formatNumber, formatPercent } from '../../../../lib/format';
 import { partial } from '../../../../lib/partial-failure';
 
+import { Select } from '../../../../components/ui/select';
 type TabKey = 'attendance' | 'homework' | 'scores';
 
 export default function StaffSessionWorkspacePage() {
@@ -643,11 +644,10 @@ export default function StaffSessionWorkspacePage() {
               <label htmlFor="assessment-select" className="text-xs font-bold text-fg whitespace-nowrap">
                 اختر الاختبار الورقي:
               </label>
-              <select
+              <Select
                 id="assessment-select"
                 value={selectedAssessmentId}
                 onChange={(e) => handleSelectAssessment(e.target.value)}
-                className="px-3 py-2 text-xs rounded-md border border-border bg-surface text-fg focus:outline-none focus:border-primary focus:shadow-[var(--focus-ring)] transition-colors cursor-pointer font-medium"
               >
                 {assessments.length === 0 && <option className="bg-surface text-fg py-1.5" value="">لا توجد اختبارات ورقية حتى الآن</option>}
                 {assessments.map((a) => (
@@ -655,7 +655,7 @@ export default function StaffSessionWorkspacePage() {
                     {a.title} ({formatNumber(a.max_score)} درجة)
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div className="flex items-center gap-2">

@@ -3,6 +3,7 @@ export * from './button';
 export * from './card';
 export * from './input';
 export * from './select';
+export * from './date-picker';
 export * from './modal';
 export * from './drawer';
 export * from './tabs';

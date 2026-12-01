@@ -2,10 +2,10 @@
 
 import React from 'react';
 import { FilterBar } from '../../../components/ui/filter-bar';
-import { Input } from '../../../components/ui/input';
 import { Select, type SelectOption } from '../../../components/ui/select';
 import { EMPTY_FILTERS, type CourseOption, type OverviewFilterValues } from '../../../lib/assessment-overview-api';
 
+import { DatePicker } from '../../../components/ui/date-picker';
 interface OverviewFiltersProps {
   value: OverviewFilterValues;
   onChange: (next: OverviewFilterValues) => void;
@@ -56,11 +56,11 @@ export function OverviewFilters({ value, onChange, courses, statusOptions, needs
       </div>
       <label className={`${dateBox} flex items-center gap-2 text-xs text-fg-muted`} title={dateHint}>
         <span className="shrink-0">من</span>
-        <Input type="date" aria-label={`من تاريخ (${dateHint})`} value={value.date_from} max={value.date_to || undefined} onChange={(e) => set({ date_from: e.target.value })} />
+        <DatePicker aria-label={`من تاريخ (${dateHint})`} value={value.date_from} max={value.date_to || undefined} onChange={(e) => set({ date_from: e.target.value })} />
       </label>
       <label className={`${dateBox} flex items-center gap-2 text-xs text-fg-muted`} title={dateHint}>
         <span className="shrink-0">إلى</span>
-        <Input type="date" aria-label={`إلى تاريخ (${dateHint})`} value={value.date_to} min={value.date_from || undefined} onChange={(e) => set({ date_to: e.target.value })} />
+        <DatePicker aria-label={`إلى تاريخ (${dateHint})`} value={value.date_to} min={value.date_from || undefined} onChange={(e) => set({ date_to: e.target.value })} />
       </label>
     </FilterBar>
   );

@@ -18,6 +18,7 @@ import { ThemeSwitcher } from '../../../../components/layout/theme-switcher';
 import { buttonClasses } from '../../../../components/ui/button-styles';
 import { cn } from '../../../../lib/cn';
 
+import { tenantWording } from '../../../../lib/tenant-wording';
 export function HorizonHeader() {
   const academy = useAcademy();
   const pathname = usePathname();
@@ -34,7 +35,7 @@ export function HorizonHeader() {
   const links = [
     { href: base, label: 'الرئيسية', exact: true },
     { href: `${base}/courses`, label: 'المقررات' },
-    { href: `${base}/teachers`, label: 'المدرسون' },
+    { href: `${base}/teachers`, label: tenantWording(academy).isTeacher ? 'عن المعلم' : 'المعلمين' },
   ];
   const isActive = (l: (typeof links)[number]) =>
     l.exact ? pathname === l.href : pathname.startsWith(l.href);
@@ -73,7 +74,7 @@ export function HorizonHeader() {
         <div className="hidden items-center gap-1 md:flex">
           <nav
             className="flex items-center gap-1"
-            aria-label="التنقل في صفحة الأكاديمية"
+            aria-label="التنقل في الصفحة"
           >
             {links.map((l) => (
               <Link
@@ -124,7 +125,7 @@ export function HorizonHeader() {
       {open && (
         <nav
           className="border-t border-border/50 bg-surface px-6 pb-6 pt-4 md:hidden"
-          aria-label="التنقل في صفحة الأكاديمية"
+          aria-label="التنقل في الصفحة"
         >
           <div className="space-y-0.5">
             {links.map((l) => (
