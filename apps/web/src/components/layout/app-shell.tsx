@@ -274,8 +274,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
     );
   };
 
+  // The shell is its own scroll container: Chrome always draws the page (viewport) scrollbar on
+  // the right, next to the RTL sidebar, and its appearance pushed the sidebar. An element scroller
+  // follows dir="rtl", so the scrollbar sits on the left; a stable gutter keeps the layout still.
   return (
-    <div className="relative isolate flex min-h-screen flex-col text-fg">
+    <div data-app-scroll className="relative isolate flex h-dvh flex-col overflow-y-auto text-fg [scrollbar-gutter:stable]">
       <div className="ambient" aria-hidden><i /><i /><i /></div>
       <SupportSessionBanner />
 

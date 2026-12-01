@@ -2,12 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Changed] - 2026-12-01 — Dashboard scrollbar on the left, sidebar no longer shifts (UI-SCROLL-1)
+
+- Chrome draws the page (viewport) scrollbar on the right even in RTL, next to the sidebar, and its appearance shifted the sidebar. The app shell is now its own scroll container (`data-app-scroll`, `h-dvh overflow-y-auto`, `scrollbar-gutter: stable`), so the scrollbar follows `dir="rtl"` and sits on the left, and the layout does not move when it appears.
+- Dialogs, drawers and the mobile sheet lock that container instead of `body`.
+- Public pages (landing etc.) keep the normal page scroll.
+- Checked: tsc. Not checked in the browser.
+
 ## [Changed] - 2026-12-01 — Public site copy rewritten in Saudi dialect (COPY-SA-1)
 
 - All public marketing text rewritten in a friendly Saudi dialect: landing (`features/landing/content.ts` + section components), header/footer, about, pricing, contact, register-school, academies, teachers, directory, privacy, terms, and `BRAND.descriptionAr`. Layout, keys, links and the `sample: true` markers are unchanged.
 - Removed claims the product does not back: "free trial of all features" (register-school), "separate encryption keys" and "start free" (about). English labels in brackets on register-school were removed.
 - Privacy/terms: tone only, same legal meaning (they still need a legal review before launch).
 - Kept the strings e2e `flows.spec.ts` looks for on /contact (الاسم، البريد الإلكتروني، نص الاستفسار، إرسال الرسالة، وصلت رسالتك) and the "تسجيل الدخول" button.
+
+## [Fixed] - 2026-12-01 — No localhost / SQLite left in the production paths (PROD-ENV-1)
+
+- Super admin → المؤسسات: the domain column showed a made-up `<slug>.localhost` and the database column a made-up `tenant_<slug>.sqlite` for every academy. Both now show the real data the API already returned (`domains[]`, `database_config.connection_identifier` + status).
+- "نسخ الرابط" copied `http://<slug>.localhost:3000/login`. It now copies `<current site>/login?tenant=<slug>` (the login page already reads `?tenant=`). The tenant search also matches domains.
+- New-academy modal: the custom-domain placeholder no longer suggests `.localhost`.
+- API: provisioning stored every academy's default domain as `<slug>.localhost`. It is now `<slug>.<platform.tenant_subdomain_base>` (`TENANT_SUBDOMAIN_BASE`, default = WEB_APP_URL host without `www.`: `sahabaplatform.com` in production, `localhost` locally). Same for the demo seeders (`App\Tenancy\TenantSubdomain`).
+- New `php artisan lms:tenants:replace-dev-domains [--apply]`: rewrites domains already stored as `<slug>.localhost` (dry run by default, refuses while the base is still localhost, audit entry per row).
+- New `php artisan lms:config:check`: fails when APP_URL, WEB_APP_URL, the Google OAuth redirect or the subdomain base point at localhost, or when the control/tenant database is not PostgreSQL. The deploy runs it after `config:cache` as a warning (never blocks).
+- Config fallbacks: tenant DB driver and queue batching/failed-jobs default to `pgsql` (were `sqlite`); `GOOGLE_REDIRECT_URI` defaults to `${APP_URL}/api/v1/integrations/google/callback` (was `http://localhost:8000/...`). Tests still pin SQLite in phpunit.xml.
+- Kept on purpose (development only): LAN/localhost fallbacks in `apps/web/src/lib/api-client.ts` and `server-api-base.ts` (production builds get `NEXT_PUBLIC_API_URL` / `API_INTERNAL_URL` from the deploy), `allowedDevOrigins` in next.config.ts, the SQLite test suite, and `lms:db:copy-from-sqlite` (one-way migration tool).
+- Runbook: infrastructure/RUNBOOK.md "No localhost / SQLite in production". Tests: tests/Feature/TenantDevDomainCleanupTest.php.
 
 ## [Fixed] - 2026-11-30 — Web deploy always restarts the app and verifies the live build (DEPLOY-1)
 

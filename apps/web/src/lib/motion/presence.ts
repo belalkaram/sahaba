@@ -71,11 +71,13 @@ export function useDialogFocus(isOpen: boolean, panel: React.RefObject<HTMLEleme
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    // Lock the app shell's own scroller when there is one, else the body.
+    const scroller = document.querySelector<HTMLElement>('[data-app-scroll]') ?? document.body;
+    const overflow = scroller.style.overflow;
+    scroller.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
+      scroller.style.overflow = overflow;
       previous?.focus?.({ preventScroll: true });
     };
   }, [isOpen, panel, onClose]);
