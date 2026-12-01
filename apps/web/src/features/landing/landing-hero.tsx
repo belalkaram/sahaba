@@ -49,7 +49,7 @@ export function LandingHero() {
           </div>
 
           <ul data-hero-cta style={{ animationDelay: '0.54s' }} className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm text-fg-muted">
-            {['بيانات كل أكاديمية في قاعدة مستقلة', 'حضور بالرمز من الجوال', 'تقارير لولي الأمر'].map((item) => (
+            {['بيانات كل أكاديمية في قاعدتها', 'التحضير بمسحة جوال', 'ولي الأمر يدري أول بأول'].map((item) => (
               <li key={item} className="flex items-center gap-1.5">
                 <CheckCircle2 size={15} className="shrink-0 text-primary" aria-hidden />
                 {item}
@@ -84,7 +84,7 @@ function HeroPreview() {
 
         <div className="relative mt-20 space-y-3 rounded-lg border border-border bg-surface p-4 text-fg shadow-lg sm:mt-24">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-bold">تابع التعلّم</span>
+            <span className="text-sm font-bold">كمّل من حيث وقفت</span>
             <Badge variant="brand" size="sm">
               الدرس ٤ من ١٢
             </Badge>
@@ -94,7 +94,7 @@ function HeroPreview() {
             <span data-hero-progress className="block h-full w-[38%] rounded-full bg-primary" />
           </div>
           <div className="flex items-center gap-2 pt-1 text-sm font-semibold text-primary">
-            <PlayCircle size={18} aria-hidden /> متابعة المشاهدة
+            <PlayCircle size={18} aria-hidden /> كمّل المشاهدة
           </div>
         </div>
 
@@ -108,7 +108,7 @@ function HeroPreview() {
         className="-start-2 top-14 sm:-start-8"
         tone="bg-success-subtle text-success"
         icon={<CalendarCheck size={18} aria-hidden />}
-        title="تم تسجيل حضورك"
+        title="تسجّل حضورك ✓"
         subtitle="حصة الفيزياء — ٤:٣٠ م"
         delay="0.55s"
       />
@@ -116,7 +116,7 @@ function HeroPreview() {
         className="-end-2 bottom-20 sm:-end-6"
         tone="bg-accent-subtle text-accent"
         icon={<TrendingUp size={18} aria-hidden />}
-        title="درجة جديدة"
+        title="نزلت درجتك!"
         subtitle="اختبار الوحدة الثالثة: ٩٢٪"
         delay="0.68s"
       />
@@ -125,7 +125,7 @@ function HeroPreview() {
         style={{ animationDelay: '0.8s' }}
         className="absolute -start-4 bottom-6 hidden items-center gap-2 rounded-full border border-border bg-surface-raised px-3 py-1.5 text-xs font-semibold text-fg shadow-md sm:flex"
       >
-        <ShieldCheck size={14} className="text-primary" aria-hidden /> بيانات كل أكاديمية معزولة
+        <ShieldCheck size={14} className="text-primary" aria-hidden /> بياناتك معزولة ومحفوظة
       </div>
     </div>
   );

@@ -82,7 +82,7 @@ export function TrustStrip({ stats, academies }: { stats: PublicStats | null; ac
 
         <div className="flex w-full flex-col items-center gap-4 border-t border-border-subtle pt-7" data-reveal>
           <p className="text-sm text-fg-muted">
-            {academies.length > 0 ? 'أكاديميات ومراكز تعمل على سحابة' : 'تثق بنا مراكز وأكاديميات في أنحاء المملكة'}
+            {academies.length > 0 ? 'أكاديميات ومراكز شغّالة على سحابة' : 'مراكز وأكاديميات من كل مناطق المملكة واثقين فينا'}
           </p>
           <ul className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
             {academies.length > 0
@@ -110,8 +110,8 @@ export function TrustStrip({ stats, academies }: { stats: PublicStats | null; ac
 
 /** Illustrative numbers shown only while the platform has nothing real to report (OD-21). */
 const LANDING_SAMPLE_STATS = [
-  { value: '+١٢٠', label: 'مركز وأكاديمية' },
-  { value: '+٣٨ ألف', label: 'طالب نشط' },
-  { value: '٩٨٪', label: 'نسبة حضور مسجّلة رقمياً' },
-  { value: '٤٫٨ / ٥', label: 'متوسط رضا المعلمين' },
+  { value: '+١٢٠', label: 'مركز وأكاديمية معنا' },
+  { value: '+٣٨ ألف', label: 'طالب يتعلّم كل يوم' },
+  { value: '٩٨٪', label: 'من الحضور يتسجّل رقمي' },
+  { value: '٤٫٨ / ٥', label: 'رضا المعلمين عن المنصة' },
 ];

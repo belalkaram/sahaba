@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Changed] - 2026-12-01 — Public site copy rewritten in Saudi dialect (COPY-SA-1)
+
+- All public marketing text rewritten in a friendly Saudi dialect: landing (`features/landing/content.ts` + section components), header/footer, about, pricing, contact, register-school, academies, teachers, directory, privacy, terms, and `BRAND.descriptionAr`. Layout, keys, links and the `sample: true` markers are unchanged.
+- Removed claims the product does not back: "free trial of all features" (register-school), "separate encryption keys" and "start free" (about). English labels in brackets on register-school were removed.
+- Privacy/terms: tone only, same legal meaning (they still need a legal review before launch).
+- Kept the strings e2e `flows.spec.ts` looks for on /contact (الاسم، البريد الإلكتروني، نص الاستفسار، إرسال الرسالة، وصلت رسالتك) and the "تسجيل الدخول" button.
+
 ## [Fixed] - 2026-11-30 — Web deploy always restarts the app and verifies the live build (DEPLOY-1)
 
 - Incident: after the MOB-1 deploy the live site lost its CSS (500 on `/_next/static/*`). The deploy synced the new build but skipped the Next.js restart because `pm2` was not on the SSH shell PATH, and the step was silent.

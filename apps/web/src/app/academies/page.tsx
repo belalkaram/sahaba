@@ -9,7 +9,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'الأكاديميات',
-  description: 'تصفّح المراكز والأكاديميات والمدرسين المستقلين الذين يعملون على منصة سحابة.',
+  description: 'شوف المراكز والأكاديميات والمدرسين المستقلين اللي شغّالين على منصة سحابة.',
 };
 
 /** Public directory of academies that opted into being listed (OD-40). */
@@ -22,7 +22,7 @@ export default async function AcademiesPage() {
         <header className="mb-10 max-w-2xl">
           <h1 className="heading-accent font-display text-3xl sm:text-4xl">الأكاديميات على سحابة</h1>
           <p className="mt-3 text-base leading-relaxed text-fg-muted">
-            مراكز وأكاديميات ومدرسون مستقلون اختاروا الظهور في الدليل. افتح صفحة أي منهم لتصفّح مقرراته ومعلميه وطريقة التسجيل.
+            مراكز وأكاديميات ومدرسين مستقلين اختاروا يطلعون في الدليل. افتح صفحة أي واحد منهم وشوف مقرراته ومعلمينه وكيف تسجّل عنده.
           </p>
         </header>
         <DirectoryView kind="academies" initial={initial} />

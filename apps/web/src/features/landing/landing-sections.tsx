@@ -79,9 +79,9 @@ export function RoleFeatures() {
     <section id="features" className="scroll-mt-24 py-20 lg:py-28" data-reveal-group>
       <div className="mx-auto max-w-[var(--content-max)] px-4 sm:px-6">
         <SectionHeading
-          eyebrow="لكل دور تجربته"
-          title="منصة واحدة، أربع تجارب مصمّمة بعناية"
-          description="كل مستخدم يرى ما يحتاجه فقط — بلا ازدحام وبلا تعقيد."
+          eyebrow="كل واحد وتجربته"
+          title="منصة وحدة، وأربع تجارب مفصّلة على المقاس"
+          description="كل مستخدم يشوف اللي يحتاجه وبس — لا زحمة ولا تعقيد."
         />
         <div className="mb-10 flex justify-center" data-reveal>
           <Tabs
@@ -141,7 +141,7 @@ export function HowItWorks() {
   return (
     <section id="how" className="scroll-mt-24 bg-surface py-20 lg:py-28" data-reveal-group>
       <div className="mx-auto max-w-[var(--content-max)] px-4 sm:px-6">
-        <SectionHeading eyebrow="ابدأ خلال يوم واحد" title="ثلاث خطوات وتنطلق أكاديميتك" />
+        <SectionHeading eyebrow="تبدأ في يوم واحد" title="ثلاث خطوات وأكاديميتك شغّالة" />
         {/* Three steps side by side at every width (right to left in RTL); compact on phones. */}
         <ol className="relative grid grid-cols-3 gap-3 sm:gap-8">
           <span className="absolute inset-x-[16%] top-5 h-px bg-border-strong sm:top-7" aria-hidden />
@@ -164,7 +164,7 @@ export function Testimonials() {
   return (
     <section className="py-20 lg:py-28" data-reveal-group>
       <div className="mx-auto max-w-[var(--content-max)] px-4 sm:px-6">
-        <SectionHeading eyebrow="من الميدان" title="ماذا يقول مستخدمو سحابة" />
+        <SectionHeading eyebrow="من أهل الميدان" title="وش يقولون اللي جرّبوا سحابة" />
         <div className="grid gap-5 md:grid-cols-3">
           {TESTIMONIALS.map((t) => (
             <figure key={t.name} className="flex flex-col rounded-lg border border-border bg-surface p-6 shadow-sm" data-reveal>
@@ -190,7 +190,7 @@ export function Faq() {
   return (
     <section id="faq" className="scroll-mt-24 bg-surface py-20 lg:py-28" data-reveal-group>
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <SectionHeading eyebrow="أسئلة شائعة" title="كل ما تودّ معرفته" />
+        <SectionHeading eyebrow="أسئلتكم" title="عندك سؤال؟ أكيد جوابه هنا" />
         <div className="divide-y divide-border rounded-lg border border-border" data-reveal>
           {FAQ.map((item, i) => (
             <div key={item.q}>
@@ -227,15 +227,15 @@ export function FinalCta() {
       <div className="relative mx-auto max-w-[var(--content-max)] overflow-hidden rounded-2xl bg-gradient-brand px-6 py-14 text-center text-white shadow-xl sm:px-12" data-reveal>
         <span className="pattern-overlay [background-color:rgba(255,255,255,0.10)]" aria-hidden />
         <div className="relative mx-auto max-w-2xl space-y-5">
-          <h2 className="font-display text-3xl sm:text-4xl">جاهز تنقل أكاديميتك إلى سحابة؟</h2>
-          <p className="text-base text-white/75">سجّل مؤسستك الآن، وابدأ بإضافة معلميك وطلابك في دقائق.</p>
+          <h2 className="font-display text-3xl sm:text-4xl">جاهز تنقل أكاديميتك لسحابة؟</h2>
+          <p className="text-base text-white/75">سجّل مؤسستك الحين، وضيف معلمينك وطلابك في دقايق.</p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link href="/register-school" className={buttonClasses('ghost', 'lg', 'bg-white! text-[var(--emerald-800)]! shadow-md hover:bg-white/90!')}>
               سجّل أكاديميتك
               <IconNext size={18} />
             </Link>
             <Link href="/contact" className={buttonClasses('ghost', 'lg', 'text-white hover:bg-white/10 hover:text-white')}>
-              تحدّث مع فريقنا
+              كلّم فريقنا
             </Link>
           </div>
         </div>
