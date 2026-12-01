@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Fixed] - 2026-12-01 — Web restart is its own deploy step (DEPLOY-2)
+
+- The ssh-deploy action can report success when its after-script did not run (the 2026-12-01 deploy kept the old build running until the verify step caught it). `deploy-web` now restarts `sahaba-web` in a separate **Restart web app** step over plain `ssh` (`set -euo pipefail`, pm2 searched in the known paths), so a failed restart fails the deploy before the verify step.
+- Runbook updated. Not run yet: takes effect on the next merge to main.
+
+## [Changed] - 2026-12-01 — Login: back to home link
+
+- /login top bar has "العودة إلى الرئيسية" (back arrow, links to /) beside the theme toggle. Checked in the browser.
+
+## [Changed] - 2026-12-01 — Dashboard scrollbar on the left, sidebar no longer shifts (UI-SCROLL-1)
+
+- Chrome draws the page (viewport) scrollbar on the right even in RTL, next to the sidebar, and its appearance shifted the sidebar. The app shell is now its own scroll container (`data-app-scroll`, `h-dvh overflow-y-auto`, `scrollbar-gutter: stable`), so the scrollbar follows `dir="rtl"` and sits on the left, and the layout does not move when it appears.
+- Dialogs, drawers and the mobile sheet lock that container instead of `body`.
+- Public pages (landing etc.) keep the normal page scroll.
+- Checked: tsc. Not checked in the browser.
+
 ## [Changed] - 2026-12-01 — One dropdown and one date picker everywhere; teacher vs organization wording (UI-SELECT-1, UI-DATE-1, COPY-SA-2)
 
 - New libraries (ADR-010): `react-select` behind `components/ui/select.tsx`, and `@daypicker/react` + `date-fns` + `@floating-ui/react` behind the new `components/ui/date-picker.tsx`.
@@ -19,17 +35,6 @@ All notable changes to this project will be documented in this file.
   - An academy is never called «معلم», and an independent teacher is never called «أكاديمية». Gender agreement follows the kind (أكاديمية/مدرسة vs مركز/معهد/معلم).
   - Applied to the landing academy cards (no teacher count for an independent teacher, person icon) and to the academy public pages: hero join button and note, stats, nav «عن المعلم» / «المعلمين», teachers section, closing call-to-action, empty states.
 - e2e: the reports flow now opens the combobox instead of `selectOption()`.
-
-## [Changed] - 2026-12-01 — Login: back to home link
-
-- /login top bar has "العودة إلى الرئيسية" (back arrow, links to /) beside the theme toggle. Checked in the browser.
-
-## [Changed] - 2026-12-01 — Dashboard scrollbar on the left, sidebar no longer shifts (UI-SCROLL-1)
-
-- Chrome draws the page (viewport) scrollbar on the right even in RTL, next to the sidebar, and its appearance shifted the sidebar. The app shell is now its own scroll container (`data-app-scroll`, `h-dvh overflow-y-auto`, `scrollbar-gutter: stable`), so the scrollbar follows `dir="rtl"` and sits on the left, and the layout does not move when it appears.
-- Dialogs, drawers and the mobile sheet lock that container instead of `body`.
-- Public pages (landing etc.) keep the normal page scroll.
-- Checked: tsc. Not checked in the browser.
 
 ## [Changed] - 2026-12-01 — Public site copy rewritten in Saudi dialect (COPY-SA-1)
 

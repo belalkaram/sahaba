@@ -87,6 +87,27 @@ docker exec lms_api php artisan lms:health-report
 docker exec lms_api php artisan lms:tenant-audit
 ```
 
+### No localhost / SQLite in production (VPS, 2026-12-01)
+
+The live server (`/www/wwwroot/api.sahabaplatform.com`) must run on PostgreSQL with real URLs. The API `.env` needs:
+
+```bash
+APP_URL=https://api.sahabaplatform.com
+WEB_APP_URL=https://sahabaplatform.com
+DB_CONNECTION=pgsql   # + DB_URL or DB_HOST/DB_DATABASE/DB_USERNAME/DB_PASSWORD
+# GOOGLE_REDIRECT_URI may be left unset: it defaults to ${APP_URL}/api/v1/integrations/google/callback
+```
+
+Then, on the server:
+
+```bash
+cd /www/wwwroot/api.sahabaplatform.com
+php artisan config:cache
+php artisan lms:config:check                           # every line must be OK (the deploy prints it as a warning)
+php artisan lms:tenants:replace-dev-domains            # dry run: lists <slug>.localhost domains already stored
+php artisan lms:tenants:replace-dev-domains --apply    # rewrites them to <slug>.sahabaplatform.com (audited)
+```
+
 ---
 
 ## 3. Health Monitoring
@@ -316,6 +337,10 @@ docker compose -f infrastructure/docker-compose.yml restart worker
 **Prevention (in the workflow now):**
 - The restart step looks for `pm2` in the usual server paths and **fails the deploy** if it cannot restart the app.
 - A final step, *Verify the live site serves this build*, checks that the live site serves the new build id and that every CSS/JS file the home page references answers `200`; otherwise the deploy turns red.
+
+### Incident 2026-12-01 — same symptom, restart skipped by the deploy action
+
+The deploy action reported success but its after-script never ran, so the old build kept running. The new verify step turned the deploy red; re-running the web job fixed it. The restart is now its own step (**Restart web app**) using plain `ssh` with `set -euo pipefail`, so any failure fails the deploy.
 
 ## 7. Rollback Procedure
 
