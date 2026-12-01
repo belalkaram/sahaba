@@ -92,4 +92,4 @@ php artisan test            # uses lms_test (phpunit.xml) + DB_USERNAME/DB_PASSW
 
 - Backup tests call `pg_dump`/`pg_restore`: on Windows add `C:\Program Files\PostgreSQL8in` to `PATH`.
 - Two runs at the same time need two databases: `createdb -U lms lms_test_b`, then `DB_DATABASE=lms_test_b php artisan test`.
-- CI runs the same suite on a `postgres:16` service (`.github/workflows/ci.yml`).
+- CI runs the same suite on a `postgres:18` service (`.github/workflows/ci.yml`).

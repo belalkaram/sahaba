@@ -33,7 +33,7 @@ The owner installed PostgreSQL locally and asked for SQLite to be removed comple
   - `tests/TestCase.php` refuses to start on any other database, so `RefreshDatabase` can never empty `lms` or production.
   - `tearDown` drops every tenant schema a test created.
   - `StudentRegistrationTest` guards that the run is local, disposable and Postgres.
-- **CI:** one backend job on a `postgres:16` service (Pint + PHPUnit). E2E uses its own `lms_e2e` database.
+- **CI:** one backend job on a `postgres:18` service (Pint + PHPUnit). E2E uses its own `lms_e2e` database.
 - **Docker:** the API image no longer installs `sqlite-dev`, `sqlite-libs` or `pdo_sqlite`.
 
 ## Consequences

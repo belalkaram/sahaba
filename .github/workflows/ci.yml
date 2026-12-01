@@ -13,11 +13,11 @@ env:
 jobs:
   # ── 1. Backend CI (PostgreSQL only, ADR-011) ─────────────────────────────────
   backend:
-    name: Backend CI (PHP 8.4 + PostgreSQL 16)
+    name: Backend CI (PHP 8.4 + PostgreSQL 18)
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: lms
           POSTGRES_PASSWORD: lms
@@ -115,7 +115,7 @@ jobs:
     needs: [backend, frontend]
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: lms
           POSTGRES_PASSWORD: lms
