@@ -49,7 +49,7 @@ export default function StudentImportPage() {
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!file) {
-      setUploadError('يرجى اختيار ملف CSV أولاً.');
+      setUploadError('اختار ملف CSV أول.');
       return;
     }
 
@@ -70,7 +70,7 @@ export default function StudentImportPage() {
       if (fileInputRef.current) fileInputRef.current.value = '';
       await loadHistory();
     } catch (err: unknown) {
-      setUploadError(err instanceof Error ? err.message : 'فشل رفع ومعالجة ملف الاستيراد.');
+      setUploadError(err instanceof Error ? err.message : 'ما قدرنا نرفع الملف ونعالجه.');
     } finally {
       setUploading(false);
     }
@@ -83,15 +83,15 @@ export default function StudentImportPage() {
         <div className="flex items-center gap-2 mb-1">
           <Link href="/admin/users" className="text-xs text-secondary hover:text-fg">
             
- <IconBack size={16} /> العودة لإدارة المستخدمين
+ <IconBack size={16} /> ارجع للمستخدمين
  </Link>
         </div>
         <h1 className="text-2xl font-bold text-fg tracking-tight flex items-center gap-2">
           <UsersIcon size={24} className="text-primary" />
-          الاستيراد الجماعي للطلاب (Bulk CSV Import)
+          استيراد الطلاب من ملف
         </h1>
         <p className="text-sm text-secondary mt-1">
-          رفع ومعالجة ملفات CSV لإضافة دفعات كبيرة من الطلاب مع توليد أكوادهم وربط أولياء أمورهم تلقائياً.
+          ارفع ملف CSV وضيف طلاب كثير مرة وحدة، وأكوادهم تطلع وأولياء أمورهم ينربطون لحالهم.
         </p>
       </div>
 
@@ -100,7 +100,7 @@ export default function StudentImportPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-2">
             <span className="text-xl"><FileText size={24} strokeWidth={1.75} aria-hidden /></span>
-            <h2 className="text-sm font-bold text-fg">متطلبات ملف الـ CSV وتنسيق الأعمدة</h2>
+            <h2 className="text-sm font-bold text-fg">شكل ملف الـ CSV والأعمدة</h2>
           </div>
           <button
             type="button"
@@ -120,12 +120,12 @@ export default function StudentImportPage() {
             className="px-3 py-1.5 bg-card border border-border hover:bg-background text-primary rounded-md text-xs font-medium transition-colors"
           >
             
- <Download size={16} strokeWidth={1.75} aria-hidden /> تحميل ملف نموذج تجريبي (Sample CSV)
+ <Download size={16} strokeWidth={1.75} aria-hidden /> نزّل ملف نموذج
  </button>
         </div>
 
         <p className="text-xs text-secondary leading-relaxed mb-3">
-          يجب أن يحتوي السطر الأول على ترويسات الأعمدة التالية بالضبط باللغة الإنجليزية:
+          السطر الأول لازم يكون فيه أسماء الأعمدة هذي بالإنجليزي بالضبط:
         </p>
 
         <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center text-xs font-mono">
@@ -135,7 +135,7 @@ export default function StudentImportPage() {
           </div>
           <div className="p-2 bg-background rounded-sm border border-border">
             <span className="text-fg font-bold block">phone</span>
-            <span className="text-secondary text-xs">رقم هاتف الطالب</span>
+            <span className="text-secondary text-xs">جوال الطالب</span>
           </div>
           <div className="p-2 bg-background rounded-sm border border-border">
             <span className="text-fg font-bold block">email</span>
@@ -151,7 +151,7 @@ export default function StudentImportPage() {
           </div>
           <div className="p-2 bg-background rounded-sm border border-border">
             <span className="text-fg font-bold block">parent_phone *</span>
-            <span className="text-secondary text-xs">هاتف ولي الأمر (إلزامي)</span>
+            <span className="text-secondary text-xs">جوال ولي الأمر (إلزامي)</span>
           </div>
         </div>
       </Card>
@@ -172,12 +172,12 @@ export default function StudentImportPage() {
             />
             <div className="text-4xl mb-3"><Upload size={32} strokeWidth={1.75} aria-hidden /></div>
             <div className="text-sm font-bold text-fg mb-1">
-              {file ? file.name : 'انقر لاختيار ملف الـ CSV أو اسحبه هنا'}
+              {file ? file.name : 'اضغط واختار ملف الـ CSV أو اسحبه هنا'}
             </div>
             <p className="text-xs text-secondary">
               {file
                 ? `حجم الملف: ${formatNumber(file.size / 1024, 1)} كيلوبايت`
-                : 'يدعم صيغة CSV ذات الفواصل القياسية أو علامات الفاصلة المنقوطة'}
+                : 'يقبل CSV بالفاصلة العادية أو الفاصلة المنقوطة'}
             </p>
           </div>
 
@@ -193,7 +193,7 @@ export default function StudentImportPage() {
               disabled={uploading || !file}
               className="px-6 py-2.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-primary-fg transition-all shadow-lg shadow-primary/30 disabled:opacity-50"
             >
-              {uploading ? 'جارٍ رفع ومعالجة الملف...' : 'بدء عملية الاستيراد الآن'}
+              {uploading ? 'نرفع الملف ونعالجه...' : 'ابدأ الاستيراد'}
             </button>
           </div>
         </form>
@@ -205,10 +205,10 @@ export default function StudentImportPage() {
           <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2 text-primary font-bold text-sm">
               <CheckCircleIcon size={20} />
-              <span>نتائج معالجة الملف ({currentImportResult.file_name})</span>
+              <span>نتيجة الملف ({currentImportResult.file_name})</span>
             </div>
             <Badge variant={currentImportResult.status === 'completed' ? 'success' : 'danger'}>
-              {currentImportResult.status === 'completed' ? 'اكتملت المعالجة' : 'فشل الاستيراد'}
+              {currentImportResult.status === 'completed' ? 'خلصت المعالجة' : 'ما نجح الاستيراد'}
             </Badge>
           </div>
 
@@ -220,13 +220,13 @@ export default function StudentImportPage() {
               </span>
             </div>
             <div className="p-3 bg-primary/10 rounded-md border border-primary/20">
-              <span className="text-xs text-primary block">تم استيرادهم بنجاح</span>
+              <span className="text-xs text-primary block">انضافوا</span>
               <span className="text-xl font-bold text-primary mt-1 block">
                 {currentImportResult.imported_count}
               </span>
             </div>
             <div className="p-3 bg-danger/10 rounded-md border border-danger/20">
-              <span className="text-xs text-danger block">صفوف غير مقبولة (أخطاء)</span>
+              <span className="text-xs text-danger block">صفوف فيها أخطاء</span>
               <span className="text-xl font-bold text-danger mt-1 block">
                 {currentImportResult.failed_count}
               </span>
@@ -238,7 +238,7 @@ export default function StudentImportPage() {
             currentImportResult.summary_log.failed.length > 0 && (
               <div className="space-y-2 pt-2">
                 <h3 className="text-xs font-bold text-danger">
-                  تفاصيل الأخطاء والصفوف غير المقبولة:
+                  تفاصيل الأخطاء:
                 </h3>
                 <div className="max-h-56 overflow-y-auto space-y-1.5">
                   {currentImportResult.summary_log.failed.map((f, i) => (
@@ -263,12 +263,12 @@ export default function StudentImportPage() {
 
       {/* Past Imports History */}
       <Card className="p-6">
-        <h2 className="text-base font-bold text-fg mb-4">سجل عمليات الاستيراد السابقة</h2>
+        <h2 className="text-base font-bold text-fg mb-4">الاستيرادات اللي قبل</h2>
         {loadingHistory ? (
-          <DataState state="loading" message="جارٍ تحميل السجل..." />
+          <DataState state="loading" message="نجيب السجل..." />
         ) : importsHistory.length === 0 ? (
           <div className="py-8 text-center text-secondary text-xs">
-            لا توجد عمليات استيراد سابقة مسجلة.
+            ما فيه استيرادات قبل.
           </div>
         ) : (
           <div tabIndex={0} className="overflow-x-auto">
@@ -278,7 +278,7 @@ export default function StudentImportPage() {
                   <th className="pb-3 px-3">اسم الملف</th>
                   <th className="pb-3 px-3">التاريخ والوقت</th>
                   <th className="pb-3 px-3">إجمالي الصفوف</th>
-                  <th className="pb-3 px-3">المستورد بنجاح</th>
+                  <th className="pb-3 px-3">انضافوا</th>
                   <th className="pb-3 px-3">الأخطاء</th>
                   <th className="pb-3 px-3">الحالة</th>
                 </tr>

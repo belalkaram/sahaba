@@ -77,9 +77,9 @@ export const StudentProgressWidget: React.FC<StudentProgressWidgetProps> = ({
             <BarChartIcon size={18} />
           </div>
           <div>
-            <h2 className="text-base font-bold text-fg">تقدمك الأكاديمي الشامل</h2>
+            <h2 className="text-base font-bold text-fg">وين وصلت</h2>
             <p className="text-xs text-fg-muted mt-0.5">
-              مؤشرات إتمام الدروس، معدل الحضور، ومتوسط درجات التقييمات
+              دروسك المكتملة، وحضورك، ومتوسط درجاتك
             </p>
           </div>
         </div>
@@ -96,7 +96,7 @@ export const StudentProgressWidget: React.FC<StudentProgressWidgetProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="p-3 rounded-md bg-surface-raised/50 border border-border">
           <div className="flex items-center justify-between text-xs text-fg-muted mb-1">
-            <span>إجمالي الدروس المنجزة</span>
+            <span>الدروس اللي خلّصتها</span>
             <CheckCircleIcon size={14} className="text-success" />
           </div>
           <div className="flex items-baseline gap-2">
@@ -116,14 +116,14 @@ export const StudentProgressWidget: React.FC<StudentProgressWidgetProps> = ({
 
         <div className="p-3 rounded-md bg-surface-raised/50 border border-border">
           <div className="flex items-center justify-between text-xs text-fg-muted mb-1">
-            <span>نسبة إتمام المناهج</span>
+            <span>كم خلّصت من المقررات</span>
             <GraduationCapIcon size={14} className="text-primary" />
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-xl font-bold text-fg">
               {formatPercent(progressStats.overallCurriculumPercent)}
             </span>
-            <span className="text-xs text-fg-muted">مكتمل حتى الآن</span>
+            <span className="text-xs text-fg-muted">خلّصته للحين</span>
           </div>
           <div className="mt-2">
             <ProgressBar
@@ -136,7 +136,7 @@ export const StudentProgressWidget: React.FC<StudentProgressWidgetProps> = ({
 
         <div className="p-3 rounded-md bg-surface-raised/50 border border-border">
           <div className="flex items-center justify-between text-xs text-fg-muted mb-1">
-            <span>معدل الحضور والتفاعل</span>
+            <span>حضورك</span>
             <ClockIcon size={14} className="text-info" />
           </div>
           <div className="flex items-baseline gap-2">
@@ -158,7 +158,7 @@ export const StudentProgressWidget: React.FC<StudentProgressWidgetProps> = ({
       {/* Per Course Breakdown */}
       {progressStats.coursesBreakdown.length > 0 && (
         <div className="space-y-3 pt-2">
-          <h3 className="text-xs font-bold text-fg">تفصيل التقدم حسب المقرر:</h3>
+          <h3 className="text-xs font-bold text-fg">تقدّمك في كل مقرر:</h3>
           <div className="space-y-2.5">
             {progressStats.coursesBreakdown.map((item) => (
               <div

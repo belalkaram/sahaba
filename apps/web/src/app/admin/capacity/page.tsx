@@ -18,8 +18,8 @@ import { useToast } from '../../../components/ui/toast';
 import { formatDateTime, formatNumber, normalizeDigits } from '../../../lib/format';
 
 const STATUS = {
-  pending: { label: 'قيد مراجعة إدارة المنصة', variant: 'warning' },
-  approved: { label: 'تمت الموافقة', variant: 'success' },
+  pending: { label: 'عند إدارة المنصة للمراجعة', variant: 'warning' },
+  approved: { label: 'انقبل', variant: 'success' },
   rejected: { label: 'مرفوض', variant: 'danger' },
 } as const;
 
@@ -54,22 +54,22 @@ export default function CapacityPage() {
     const found: Record<string, string> = {};
     const seatsN = Number(normalizeDigits(seats));
     const amountN = Number(normalizeDigits(amount));
-    if (!Number.isInteger(seatsN) || seatsN < 1) found.seats = 'اكتب عدداً صحيحاً من ١ فأكثر.';
-    if (!amount.trim() || Number.isNaN(amountN) || amountN < 0) found.amount = 'اكتب المبلغ الذي حوّلته.';
-    if (!proof) found.proof = 'أرفق صورة أو ملف إثبات التحويل.';
+    if (!Number.isInteger(seatsN) || seatsN < 1) found.seats = 'اكتب رقم صحيح من ١ وفوق.';
+    if (!amount.trim() || Number.isNaN(amountN) || amountN < 0) found.amount = 'اكتب المبلغ اللي حوّلته.';
+    if (!proof) found.proof = 'ارفع صورة أو ملف إثبات التحويل.';
     setErrors(found);
     if (Object.keys(found).length || !proof) return;
     setSending(true);
     try {
       await capacityApi.request({ seats: seatsN, amount: amountN, proof, note: note.trim() || undefined });
-      toast.success('أُرسل الطلب', 'ستراجع إدارة المنصة التحويل وتضيف المقاعد.');
+      toast.success('انرسل الطلب', 'إدارة المنصة بتراجع التحويل وتضيف المقاعد.');
       setSeats('');
       setAmount('');
       setNote('');
       setProof(null);
       void fetchAll();
     } catch (err) {
-      toast.danger('تعذّر إرسال الطلب', err instanceof ApiError ? err.message : undefined);
+      toast.danger('ما قدرنا نرسل الطلب', err instanceof ApiError ? err.message : undefined);
     } finally {
       setSending(false);
     }
@@ -82,7 +82,7 @@ export default function CapacityPage() {
     <div className="space-y-6">
       <PageHeader
         title="السعة: الطلاب والأكواد"
-        description="كل طالب = كود واحد يعمل على جهاز واحد. كود إضافي لجهاز ثانٍ يأخذ مقعداً إضافياً. لزيادة العدد اطلب من إدارة المنصة بعد التحويل."
+        description="كل طالب = كود واحد على جهاز واحد. وإذا يبي جهاز ثاني فهذا مقعد زيادة. تبي تزوّد؟ حوّل واطلب من إدارة المنصة."
         breadcrumbs={[{ label: 'لوحة المؤسسة', href: '/admin' }, { label: 'السعة' }]}
       />
 
@@ -102,22 +102,22 @@ export default function CapacityPage() {
             </div>
             {load.capacity.available === 0 && (
               <p role="alert" className="mt-3 rounded-md border border-danger/30 bg-danger-subtle p-3 text-sm text-danger-subtle-fg">
-                اكتمل العدد: لا يمكن إضافة طالب أو إصدار كود لجهاز إضافي حتى توافق إدارة المنصة على زيادة.
+                المقاعد خلصت: ما تقدر تضيف طالب أو تطلّع كود لجهاز زيادة لين توافق إدارة المنصة على الزيادة.
               </p>
             )}
           </Card>
 
           {load.pending ? (
             <Card>
-              <CardHeader title="طلب زيادة قيد المراجعة" icon={<Send size={18} aria-hidden />} />
+              <CardHeader title="عندك طلب زيادة تحت المراجعة" icon={<Send size={18} aria-hidden />} />
               <p className="text-sm text-fg">
-                طلبت {formatNumber(load.pending.seats_requested)} مقعداً بتاريخ {load.pending.created_at ? formatDateTime(load.pending.created_at) : '—'}. ستصلك الزيادة فور موافقة إدارة المنصة.
+                طلبت {formatNumber(load.pending.seats_requested)} مقعداً بتاريخ {load.pending.created_at ? formatDateTime(load.pending.created_at) : '—'}. الزيادة بتوصلك أول ما توافق إدارة المنصة.
               </p>
             </Card>
           ) : (
             <form onSubmit={submit} noValidate>
               <Card>
-                <CardHeader title="طلب زيادة السعة" description="الدفع حالياً بالتحويل البنكي اليدوي. حوّل المبلغ ثم أرفق الإثبات." icon={<KeyRound size={18} aria-hidden />} />
+                <CardHeader title="زوّد السعة" description="الدفع حالياً بتحويل بنكي. حوّل المبلغ وارفع الإثبات." icon={<KeyRound size={18} aria-hidden />} />
                 {load.transfer && (load.transfer.iban || load.transfer.bank_name) && (
                   <div className="mb-4 space-y-1 rounded-md border border-border bg-surface-sunken p-3 text-sm">
                     <p className="flex items-center gap-2 font-semibold text-fg">
@@ -134,16 +134,16 @@ export default function CapacityPage() {
                   </div>
                 )}
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Input label="عدد المقاعد المطلوبة" inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} error={errors.seats} required />
-                  <Input label="المبلغ المحوَّل (ر.س)" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount} required />
+                  <Input label="كم مقعد تبي؟" inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} error={errors.seats} required />
+                  <Input label="المبلغ اللي حوّلته (ر.س)" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount} required />
                 </div>
                 <div className="mt-4 space-y-4">
-                  <FileUpload label="إثبات التحويل" accept="image/jpeg,image/png,image/webp,application/pdf" maxSizeMB={5} selectedFile={proof} onFileSelect={setProof} onClear={() => setProof(null)} error={errors.proof} helperText="صورة أو PDF حتى ٥ ميجابايت." />
+                  <FileUpload label="إثبات التحويل" accept="image/jpeg,image/png,image/webp,application/pdf" maxSizeMB={5} selectedFile={proof} onFileSelect={setProof} onClear={() => setProof(null)} error={errors.proof} helperText="صورة أو PDF لين ٥ ميجابايت." />
                   <Textarea label="ملاحظة (اختياري)" rows={2} value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} />
                 </div>
                 <div className="mt-4 flex justify-end">
                   <Button type="submit" isLoading={sending}>
-                    <Send size={16} aria-hidden /> إرسال الطلب
+                    <Send size={16} aria-hidden /> أرسل الطلب
                   </Button>
                 </div>
               </Card>
@@ -153,7 +153,7 @@ export default function CapacityPage() {
           <Card>
             <CardHeader title="سجل الطلبات" />
             {load.history.length === 0 ? (
-              <p className="text-sm text-fg-muted">لا توجد طلبات سابقة.</p>
+              <p className="text-sm text-fg-muted">ما فيه طلبات قبل.</p>
             ) : (
               <ul className="divide-y divide-border">
                 {load.history.map((r) => (

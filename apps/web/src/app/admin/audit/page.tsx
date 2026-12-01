@@ -16,7 +16,7 @@ export default function AdminAuditPage() {
     <div className="space-y-6">
       <PageHeader
         title="سجل التدقيق"
-        description="كل الإجراءات الحساسة داخل مؤسستك: من نفّذها ومتى وعلى ماذا."
+        description="كل حركة حساسة في مؤسستك: مين سوّاها، ومتى، وعلى وش."
         breadcrumbs={[{ label: 'لوحة المؤسسة', href: '/admin' }, { label: 'سجل التدقيق' }]}
       />
       <AuditLogView load={loadAudit} />

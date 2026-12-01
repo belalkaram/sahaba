@@ -47,11 +47,11 @@ export default function StudentSubscriptionsPage() {
 
   const getEntitlementDescription = (key: string) => {
     if (key === 'all_courses' || key === 'ONLINE_ACCESS') {
-      return 'وصول كامل وشامل لجميع المقررات التعليمية والمحاضرات على المنصة';
+      return 'تدخل كل المقررات والمحاضرات على المنصة';
     }
     if (key.startsWith('course:')) {
       const courseId = key.replace('course:', '');
-      return `صلاحية وصول لمحتوى المقرر الدراسي (#${courseId.slice(0, 8)})`;
+      return `تدخل محتوى المقرر (#${courseId.slice(0, 8)})`;
     }
     return `صلاحية نظام: ${key}`;
   };
@@ -60,19 +60,19 @@ export default function StudentSubscriptionsPage() {
     <div className="space-y-8 pb-12 text-start">
       {/* Header */}
       <PageHeader
-        title="اشتراكاتي وصلاحياتي الأكاديمية"
-        subtitle="استعرض الاشتراكات النشطة في الباقات وصلاحيات الوصول الممنوحة لحسابك."
+        title="اشتراكاتي"
+        subtitle="شوف باقاتك النشطة، ووش تقدر تدخل من محتوى."
         actions={
           <Link href="/student/plans">
             <Button variant="primary" size="sm">
-              ترقية أو تجديد الاشتراك
+              رقّي أو جدّد اشتراكك
             </Button>
           </Link>
         }
       />
 
       {!loading && loadFailed ? (
-        <DataState state="error" message="تعذر تحميل اشتراكاتك. هذا لا يعني أن اشتراكك أُلغي." onRetry={() => setReloadKey((k) => k + 1)} />
+        <DataState state="error" message="ما قدرنا نحمّل اشتراكاتك. لا تشيل هم، هذا ما يعني إن اشتراكك انلغى." onRetry={() => setReloadKey((k) => k + 1)} />
       ) : loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <SkeletonCard />
@@ -81,10 +81,10 @@ export default function StudentSubscriptionsPage() {
       ) : subscriptions.length === 0 && entitlements.length === 0 ? (
         <Card className="p-12 text-center bg-surface border border-border shadow-xs">
           <EmptyState
-            title="لا توجد اشتراكات أو صلاحيات مفعلة حالياً"
-            description="حسابك لا يحتوي على أي باقة نشطة. يمكنك تصفح الباقات المتاحة والاشتراك للوصول للمحتوى الدراسي."
+            title="ما عندك اشتراكات مفعّلة حالياً"
+            description="ما عندك باقة نشطة. تصفّح الباقات المتاحة واشترك عشان توصل للمحتوى."
             action={{
-              label: 'استعراض باقات الاشتراك',
+              label: 'تصفّح الباقات',
               onClick: () => {
                 window.location.href = '/student/plans';
               },
@@ -97,12 +97,12 @@ export default function StudentSubscriptionsPage() {
           <div className="space-y-4">
             <h2 className="text-base font-bold text-fg flex items-center gap-2">
               <CreditCardIcon size={18} className="text-primary" />
-              <span>الباقات والاشتراكات النشطة:</span>
+              <span>باقاتك النشطة:</span>
             </h2>
 
             {subscriptions.length === 0 ? (
               <Card className="p-6 text-center text-xs text-fg-muted bg-surface border border-border shadow-xs">
-                لا توجد باقات تجارية نشطة، ولكن قد تمتلك صلاحيات وصول فردية أو منح دراسية أدناه.
+                ما عندك باقة مدفوعة نشطة، بس يمكن عندك صلاحيات فردية أو منح تحت.
               </Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -126,7 +126,7 @@ export default function StudentSubscriptionsPage() {
                           )}
                         </div>
                         <Badge variant={isActive ? 'success' : 'neutral'}>
-                          {isActive ? 'نشط وساري' : sub.status}
+                          {isActive ? 'نشط' : sub.status}
                         </Badge>
                       </div>
 
@@ -146,7 +146,7 @@ export default function StudentSubscriptionsPage() {
                           <span className="text-fg font-medium">
                             {sub.ends_at
                               ? formatDate(sub.ends_at)
-                              : 'مستمر / غير محدد'}
+                              : 'مفتوح'}
                           </span>
                         </div>
                       </div>
@@ -155,7 +155,7 @@ export default function StudentSubscriptionsPage() {
                       {sub.package?.entitlements && sub.package.entitlements.length > 0 && (
                         <div className="space-y-1.5 pt-2 border-t border-border text-xs">
                           <span className="text-fg-muted font-medium block">
-                            الصلاحيات المشمولة بالباقة:
+                            وش تشمل الباقة:
                           </span>
                           <div className="flex flex-wrap gap-1.5">
                             {sub.package.entitlements.map((e, idx) => (
@@ -180,7 +180,7 @@ export default function StudentSubscriptionsPage() {
           <div className="space-y-4">
             <h2 className="text-base font-bold text-fg flex items-center gap-2">
               <ShieldIcon size={18} className="text-success" />
-              <span>الصلاحيات وحقوق الوصول الفعلية (Entitlements):</span>
+              <span>وش تقدر تدخل فعلياً:</span>
             </h2>
 
             <Card className="overflow-hidden bg-surface border border-border shadow-xs">
@@ -188,8 +188,8 @@ export default function StudentSubscriptionsPage() {
                 <table className="w-full text-start text-xs">
                   <thead className="bg-surface-raised border-b border-border text-fg-muted">
                     <tr>
-                      <th className="py-3 px-4 font-semibold">مفتاح الصلاحية (Key)</th>
-                      <th className="py-3 px-4 font-semibold">الوصف ونطاق الوصول</th>
+                      <th className="py-3 px-4 font-semibold">الصلاحية</th>
+                      <th className="py-3 px-4 font-semibold">الوصف</th>
                       <th className="py-3 px-4 font-semibold">تاريخ الصلاحية</th>
                       <th className="py-3 px-4 font-semibold">الحالة</th>
                       <th className="py-3 px-4 font-semibold text-center">إجراء</th>
@@ -216,11 +216,11 @@ export default function StudentSubscriptionsPage() {
                               {formatDate(ent.expires_at)}
                             </span>
                           ) : (
-                            <span className="text-success font-medium">دائم / غير محدد</span>
+                            <span className="text-success font-medium">دائم</span>
                           )}
                         </td>
                         <td className="py-3.5 px-4">
-                          <Badge variant="success">صالح ونشط</Badge>
+                          <Badge variant="success">نشط</Badge>
                         </td>
                         <td className="py-3.5 px-4 text-center">
                           <Link href="/student/courses">

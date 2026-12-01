@@ -21,7 +21,7 @@ export default function ParentReportsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="تقارير الأبناء" description="اطلب تقريراً أكاديمياً لأحد أبنائك، ثم نزّله أو اطبعه." />
+      <PageHeader title="تقارير عيالي" description="اطلب تقرير لأي واحد من عيالك، وبعدين نزّله أو اطبعه." />
       {failed ? (
         <ErrorState />
       ) : children ? (

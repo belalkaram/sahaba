@@ -68,8 +68,8 @@ export default function TenantAdminDashboardPage() {
     <div className="space-y-6 text-start">
       {/* Header */}
       <PageHeader
-        title={`لوحة الإدارة التنفيذية — ${tenant?.name || 'الأكاديمية'}`}
-        description="إدارة شؤون المنظومة الأكاديمية، متابعة التحصيلات المالية، اشتراكات الطلاب، ومراقبة سجل العمليات الإدارية."
+        title={`لوحة الإدارة — ${tenant?.name || 'الأكاديمية'}`}
+        description="كل شي في مؤسستك قدامك: الطلاب، والدفعات، والاشتراكات، وسجل العمليات."
         actions={
           <div className="flex items-center gap-2">
             <Link
@@ -77,14 +77,14 @@ export default function TenantAdminDashboardPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors shadow-xs"
             >
               <PlusIcon size={14} />
-              <span>إضافة مستخدم جديد</span>
+              <span>مستخدم جديد</span>
             </Link>
             <Link
               href="/admin/packages"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-raised transition-colors"
             >
               <CreditCardIcon size={14} />
-              <span>إدارة الباقات</span>
+              <span>الباقات</span>
             </Link>
           </div>
         }
@@ -96,7 +96,7 @@ export default function TenantAdminDashboardPage() {
           <div className="flex items-center gap-2.5">
             <AlertCircleIcon size={18} className="text-amber shrink-0" />
             <span>
-              يوجد <strong className="font-bold font-mono">{formatNumber(pendingPayments.length)}</strong> إيصالات سداد معلقة بانتظار المراجعة والاعتماد المالي بقيمة إجمالية{' '}
+              عندك <strong className="font-bold font-mono">{formatNumber(pendingPayments.length)}</strong> إيصالات دفع تنتظر مراجعتك، مجموعها{' '}
               <strong className="font-bold font-mono">{formatCurrency(totalPendingRevenue)}</strong>.
             </span>
           </div>
@@ -104,7 +104,7 @@ export default function TenantAdminDashboardPage() {
             href="/teacher/payments"
             className="px-3.5 py-1.5 rounded-md bg-amber text-amber-fg text-xs font-bold shrink-0 hover:opacity-90 transition-opacity"
           >
-            مراجعة الإيصالات الآن
+            راجع الإيصالات الحين
           </Link>
         </div>
       )}
@@ -114,7 +114,7 @@ export default function TenantAdminDashboardPage() {
         <StatCard
           title="الطلاب المسجلون"
           value={activeStudentsCount}
-          subtitle={`إجمالي ${students.length} طالب بالمنظومة`}
+          subtitle={`إجمالي ${students.length} طالب`}
           icon={<UsersIcon size={18} />}
           variant="default"
         />
@@ -126,7 +126,7 @@ export default function TenantAdminDashboardPage() {
           variant="emerald"
         />
         <StatCard
-          title="الإيرادات المعتمدة"
+          title="الإيرادات"
           value={`${formatCurrency(totalApprovedRevenue)}`}
           subtitle={`${approvedPayments.length} عمليات دفع مكتملة`}
           icon={<CreditCardIcon size={18} />}
@@ -135,7 +135,7 @@ export default function TenantAdminDashboardPage() {
         <StatCard
           title="الجلسات المجدولة"
           value={sessions.length}
-          subtitle="حصص حضورية ومحاضرات"
+          subtitle="حصص ومحاضرات"
           icon={<CalendarIcon size={18} />}
           variant="lime"
         />
@@ -149,7 +149,7 @@ export default function TenantAdminDashboardPage() {
           <Card className="p-6 bg-surface border border-border shadow-xs space-y-4">
             <h3 className="text-sm font-bold text-fg border-b border-border pb-3 flex items-center gap-2">
               <ShieldIcon size={16} className="text-primary" />
-              <span>أدوات الإدارة والتهيئة السريعة</span>
+              <span>اختصارات الإدارة</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -162,7 +162,7 @@ export default function TenantAdminDashboardPage() {
                   <IconNext size={13} className="text-fg-muted" />
                 </div>
                 <p className="text-xs text-fg-muted">
-                  حسابات الطلاب والمعلمين وأولياء الأمور وضبط كلمات المرور.
+                  حسابات الطلاب والمعلمين وأولياء الأمور، وكلمات المرور.
                 </p>
               </Link>
 
@@ -175,7 +175,7 @@ export default function TenantAdminDashboardPage() {
                   <IconNext size={13} className="text-fg-muted" />
                 </div>
                 <p className="text-xs text-fg-muted">
-                  كتالوج الصلاحيات وتخصيص مستويات الوصول ونطاقات الأمان.
+                  مين يقدر يسوي وش، وحدود كل دور.
                 </p>
               </Link>
 
@@ -188,7 +188,7 @@ export default function TenantAdminDashboardPage() {
                   <IconNext size={13} className="text-fg-muted" />
                 </div>
                 <p className="text-xs text-fg-muted">
-                  مراكز التعلم والقاعات وسعات الاستيعاب وجداول الحصص.
+                  فروعك وقاعاتك وسعتها وجداول الحصص.
                 </p>
               </Link>
 
@@ -201,7 +201,7 @@ export default function TenantAdminDashboardPage() {
                   <IconNext size={13} className="text-fg-muted" />
                 </div>
                 <p className="text-xs text-fg-muted">
-                  خطط الأسعار ومحددات الاستحقاق وفترات التجديد.
+                  الأسعار، ووش تشمل كل باقة، ومتى تتجدد.
                 </p>
               </Link>
 
@@ -214,7 +214,7 @@ export default function TenantAdminDashboardPage() {
                   <IconNext size={13} className="text-fg-muted" />
                 </div>
                 <p className="text-xs text-fg-muted">
-                  الهوية البصرية والألوان والشعار ووسائل تسجيل الدخول.
+                  الشعار والألوان وطرق تسجيل الدخول.
                 </p>
               </Link>
 
@@ -223,11 +223,11 @@ export default function TenantAdminDashboardPage() {
                 className="p-4 rounded-md bg-surface-sunken border border-border hover:border-primary/40 transition-all space-y-1.5 block group"
               >
                 <div className="font-bold text-fg group-hover:text-primary transition-colors flex items-center justify-between">
-                  <span>الربط والتكامل الخارجي</span>
+                  <span>الربط مع خدمات ثانية</span>
                   <IconNext size={13} className="text-fg-muted" />
                 </div>
                 <p className="text-xs text-fg-muted">
-                  حالة اتصال Google Workspace والبريد الإلكتروني والتخزين.
+                  ربط Google Workspace والإيميل والتخزين.
                 </p>
               </Link>
             </div>
@@ -239,20 +239,20 @@ export default function TenantAdminDashboardPage() {
               <div>
                 <h3 className="text-sm font-bold text-fg flex items-center gap-2">
                   <CreditCardIcon size={16} className="text-primary" />
-                  <span>باقات الاشتراك الأكاديمي النشطة</span>
+                  <span>الباقات النشطة</span>
                 </h3>
                 <p className="text-xs text-fg-muted mt-0.5">
-                  الباقات المتاحة للطلبة للتسجيل والاشتراك بالمقررات.
+                  الباقات اللي يقدر الطلاب يشتركون فيها.
                 </p>
               </div>
               <Link href="/admin/packages" className="text-xs text-primary font-semibold hover:underline">
-                إدارة الباقات
+                الباقات
               </Link>
             </div>
 
             {packages.length === 0 ? (
               <div className="py-6 text-center text-xs text-fg-muted">
-                لا توجد باقات منشأة حتى الآن. يمكنك إنشاء أول باقة لتفعيل الاشتراكات.
+                للحين ما فيه باقات. سوّ أول باقة عشان تبدأ الاشتراكات.
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -283,18 +283,18 @@ export default function TenantAdminDashboardPage() {
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h3 className="text-sm font-bold text-fg flex items-center gap-2">
                 <FileTextIcon size={16} className="text-primary" />
-                <span>سجل العمليات والرقابة (Audit)</span>
+                <span>سجل العمليات</span>
               </h3>
               <Link href="/admin/audit" className="text-xs text-primary font-semibold hover:underline">
-                عرض الكل
+                شوف الكل
               </Link>
             </div>
 
             {loading ? (
-              <div className="py-8 text-center text-xs text-fg-muted">جارٍ تحميل سجل العمليات...</div>
+              <div className="py-8 text-center text-xs text-fg-muted">نجيب السجل...</div>
             ) : auditLogs.length === 0 ? (
               <div className="py-8 text-center text-xs text-fg-muted">
-                لا توجد سجلات تدقيق حديثة مسجلة.
+                ما فيه عمليات جديدة.
               </div>
             ) : (
               <div className="space-y-3">
@@ -332,7 +332,7 @@ export default function TenantAdminDashboardPage() {
                 href="/admin/audit"
                 className="w-full flex items-center justify-center gap-2 py-2 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors shadow-xs"
               >
-                <span>فتح مركز الرقابة وسجل التدقيق</span>
+                <span>افتح سجل التدقيق</span>
                 <IconNext size={12}  />
               </Link>
             </div>
@@ -342,10 +342,10 @@ export default function TenantAdminDashboardPage() {
           <Card className="p-4 bg-surface border border-border shadow-xs text-xs space-y-2">
             <h5 className="font-bold text-fg flex items-center gap-1.5">
               <ShieldIcon size={14} className="text-primary" />
-              <span>محدد الأمان §13:</span>
+              <span>للأمان:</span>
             </h5>
             <p className="text-fg-muted leading-relaxed text-xs">
-              جميع عمليات الوصول والتعديل على بيانات المستأجر والطلاب يتم تسجيلها بشكل غير قابل للتعديل (Append-Only) لضمان الامتثال والمساءلة.
+              كل دخول أو تعديل على بيانات مؤسستك وطلابك يتسجّل، وما أحد يقدر يعدّل السجل.
             </p>
           </Card>
         </div>

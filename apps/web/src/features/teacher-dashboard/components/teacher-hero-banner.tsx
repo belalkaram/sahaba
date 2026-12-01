@@ -15,25 +15,25 @@ export const TeacherHeroBanner: React.FC<TeacherHeroBannerProps> = ({ name }) =>
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center text-sm font-semibold text-accent">
-              بوابة الكادر التعليمي
+              لوحة المعلم
             </span>
           </div>
           <h1 className="mt-3 font-display text-3xl sm:text-5xl leading-tight text-fg-strong">
-            مرحباً بك، {name}  
+            يا هلا، {name}  
  </h1>
           <p className="mt-3 text-sm sm:text-base text-fg-muted max-w-xl leading-relaxed">
-            متابعة الحصص الدراسية، تسجيل حضور الطلاب بالباركود الآمن، وتدقيق الواجبات والمدفوعات.
+            تابع حصصك، حضّر طلابك بالكود، وراجع الواجبات والمدفوعات.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <Link href="/teacher/courses" className="btn-primary flex h-[var(--control-h-lg)] items-center justify-center gap-2 rounded-full px-7 font-bold text-sm transition-[filter] hover:brightness-105">
               <BookOpenIcon size={16} />
-              إدارة المقررات
+              مقرراتي
             </Link>
           <Link href="/teacher/students" className="flex h-[var(--control-h-lg)] items-center justify-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-7 font-semibold text-sm text-fg shadow-[var(--glass-highlight)] hover:bg-surface-raised transition-colors">
               <UsersIcon size={16} />
-              سجل الطلاب
+              طلابي
             </Link>
         </div>
       </div>

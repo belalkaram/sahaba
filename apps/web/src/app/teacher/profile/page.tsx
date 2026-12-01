@@ -52,25 +52,25 @@ export default function TeacherProfilePage() {
     setNotice(null);
     try {
       await staffProfileApi.update(staffId, { headline: headline.trim() || null, public_bio: bio.trim() || null, is_public: isPublic });
-      setNotice({ type: 'success', text: 'تم حفظ ملفك العام.' });
+      setNotice({ type: 'success', text: 'انحفظ ملفك العام.' });
       await load();
     } catch {
-      setNotice({ type: 'error', text: 'تعذّر حفظ الملف. حاول مرة أخرى.' });
+      setNotice({ type: 'error', text: 'ما قدرنا ناحفظ الملف. جرّب مرة ثانية.' });
     } finally {
       setSaving(false);
     }
   };
 
   if (!staffId) {
-    return <ErrorState title="لا يوجد ملف مدرس" description="هذا الحساب غير مرتبط بملف مدرس." />;
+    return <ErrorState title="ما فيه ملف معلم" description="هذا الحساب مو مربوط بملف معلم." />;
   }
   if (loadError) {
-    return <ErrorState title="تعذّر تحميل الملف" description="تحقق من الاتصال ثم أعد المحاولة." onRetry={load} />;
+    return <ErrorState title="ما قدرنا نحمّل الملف" description="تأكد من الاتصال وجرّب مرة ثانية." onRetry={load} />;
   }
 
   return (
     <div className="space-y-6">
-      <PageHeader title="ملفي العام" subtitle="صورتك ونبذتك كما تظهر للزوار في صفحة مدرسي الأكاديمية. لا تظهر بيانات التواصل أبدًا." />
+      <PageHeader title="ملفي العام" subtitle="صورتك ونبذتك زي ما يشوفها الزوار في صفحة المعلمين. بيانات تواصلك ما تطلع أبداً." />
 
       <Card className="max-w-2xl space-y-6 p-6">
         <ImageUploader
@@ -95,7 +95,7 @@ export default function TeacherProfilePage() {
             <label htmlFor="headline" className="mb-1 block text-sm font-medium text-fg">
               العنوان المختصر
             </label>
-            <Input id="headline" value={headline} maxLength={160} onChange={(e) => setHeadline(e.target.value)} placeholder="مثال: مدرس الفيزياء — خبرة ١٠ سنوات" />
+            <Input id="headline" value={headline} maxLength={160} onChange={(e) => setHeadline(e.target.value)} placeholder="مثلاً: معلم فيزياء — خبرة ١٠ سنين" />
           </div>
           <div>
             <label htmlFor="bio" className="mb-1 block text-sm font-medium text-fg">
@@ -114,23 +114,23 @@ export default function TeacherProfilePage() {
                   await staffProfileApi.update(staffId, { is_public: checked });
                   setNotice({
                     type: 'success',
-                    text: checked ? 'ملفك أصبح ظاهراً للعامة في صفحة مدرسي الأكاديمية وفي دليل المنصة.' : 'تم إخفاء ملفك عن العامة بنجاح.'
+                    text: checked ? 'ملفك صار ظاهر للناس في صفحة المعلمين وفي دليل المنصة.' : 'خبّينا ملفك عن الناس.'
                   });
                   await load();
                 } catch {
                   setIsPublic(!checked);
-                  setNotice({ type: 'error', text: 'تعذّر تحديث حالة ظهور الملف. حاول مرة أخرى.' });
+                  setNotice({ type: 'error', text: 'ما قدرنا نغيّر ظهور ملفك. جرّب مرة ثانية.' });
                 }
               }}
-              label="إظهار ملفي في صفحة مدرسي الأكاديمية ودليل المنصة"
-              description="عند التفعيل يظهر اسمك وصورتك ونبذتك في صفحة مدرسي الأكاديمية وقسم المدرسين في الصفحة الرئيسية."
+              label="طلّع ملفي في صفحة المعلمين ودليل المنصة"
+              description="إذا فعّلته، اسمك وصورتك ونبذتك بتطلع في صفحة المعلمين وفي قسم المعلمين بالصفحة الرئيسية."
             />
 
             <div className="flex flex-wrap items-center gap-3 pr-8">
               <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                 isPublic ? 'bg-success/15 text-success border border-success/30' : 'bg-muted text-secondary border border-border'
               }`}>
-                {isPublic ? '● ملفك ظاهر للعامة' : '○ ملفك مخفي عن العامة'}
+                {isPublic ? '● ملفك ظاهر للناس' : '○ ملفك مخفي عن الناس'}
               </span>
               {tenant?.slug && isPublic && (
                 <Link
@@ -152,11 +152,11 @@ export default function TeacherProfilePage() {
 
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" variant="primary" isLoading={saving} disabled={saving}>
-              حفظ الملف
+              احفظ الملف
             </Button>
             {tenant?.slug && (
               <Link href={`/a/${tenant.slug}/teachers`} target="_blank" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-                معاينة الصفحة العامة <ExternalLink size={14} aria-hidden />
+                شوف صفحتك العامة <ExternalLink size={14} aria-hidden />
               </Link>
             )}
           </div>

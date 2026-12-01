@@ -22,25 +22,25 @@ export const PaymentStats: React.FC<PaymentStatsProps> = ({ payments }) => {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <StatCard
-        title="بانتظار المراجعة"
+        title="تنتظر المراجعة"
         value={pendingCount}
-        subtitle="معاملات تتطلب التحقق البنكي"
+        subtitle="تحويلات تبي تتأكد منها"
         icon={<Hourglass size={20} strokeWidth={1.75} aria-hidden />}
       />
       <StatCard
-        title="معاملات معتمدة"
+        title="انعتمدت"
         value={approvedCount}
-        subtitle="تم تفعيل اشتراكاتهم بنجاح"
+        subtitle="اشتراكاتهم تفعّلت"
         icon={<Check size={20} strokeWidth={1.75} aria-hidden />}
       />
       <StatCard
-        title="معاملات مرفوضة"
+        title="انرفضت"
         value={rejectedCount}
-        subtitle="حوالات غير مطابقة أو مكررة"
+        subtitle="تحويلات ما تطابق أو مكررة"
         icon={<X size={20} strokeWidth={1.75} aria-hidden />}
       />
       <StatCard
-        title="إجمالي التحصيلات"
+        title="مجموع اللي انحصّل"
         value={`${formatCurrency(totalCollected)}`}
         subtitle="صافي المبالغ المعتمدة"
         icon={<Banknote size={20} strokeWidth={1.75} aria-hidden />}

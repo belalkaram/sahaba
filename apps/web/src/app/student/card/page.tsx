@@ -37,7 +37,7 @@ export default function StudentCardPage() {
           dark: '#0f172a',
           light: '#ffffff',
         },
-      }).catch(() => setError('تعذر رسم رمز البطاقة المطبوعة.'));
+      }).catch(() => setError('ما قدرنا نجهّز كود البطاقة للطباعة.'));
     }
   }, [showPrintCard, data?.student.student_code]);
 
@@ -58,7 +58,7 @@ export default function StudentCardPage() {
     } catch (err: unknown) {
       if (!isMountedRef.current) return;
       const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'تعذر تحميل رمز بطاقة الحضور.');
+      setError(e.response?.data?.message || 'ما قدرنا نحمّل كود الحضور.');
     } finally {
       if (isMountedRef.current) {
         setLoading(false);
@@ -85,7 +85,7 @@ export default function StudentCardPage() {
           dark: '#0f172a',
           light: '#ffffff',
         },
-      }).catch(() => setError('تعذر رسم رمز QR. اضغط إعادة المحاولة.'));
+      }).catch(() => setError('ما قدرنا نجهّز كود QR. اضغط «جرّب مرة ثانية».'));
     }
   }, [data?.token]);
 
@@ -120,10 +120,10 @@ export default function StudentCardPage() {
       <div className="text-center space-y-1">
         <h1 className="text-xl font-bold text-fg flex items-center justify-center gap-2">
           <QrCodeIcon size={24} className="text-primary" />
-          بطاقة الطالب الذكية
+          بطاقتي
         </h1>
         <p className="text-xs text-fg-muted">
-          أبرز هذا الرمز عند دخول القاعة لتسجيل حضورك في الحصص والمجموعات الحضورية.
+          طلّع هذا الكود وأنت داخل القاعة عشان ينسجّل حضورك.
         </p>
       </div>
 
@@ -131,7 +131,7 @@ export default function StudentCardPage() {
       <div className="p-3 rounded-sm bg-primary-subtle border border-primary/20 flex items-center gap-2.5 text-xs text-fg">
         <SparklesIcon size={18} className="text-primary shrink-0" />
         <span className="leading-relaxed">
-          <strong>تلميح:</strong> يُفضل رفع سطوع شاشة هاتفك لتسهيل قراءة الرمز عبر ماسح الكاميرا في السنتر.
+          <strong>تلميح:</strong> ارفع سطوع شاشة جوالك عشان الكاميرا تقرأ الكود بسرعة.
         </span>
       </div>
 
@@ -144,7 +144,7 @@ export default function StudentCardPage() {
               onClick={() => fetchToken(true)}
               className="px-4 py-1.5 rounded-xs bg-danger text-danger-fg text-xs font-bold hover:bg-danger-hover transition-colors"
             >
-              إعادة المحاولة
+              جرّب مرة ثانية
             </button>
           </div>
         </div>
@@ -175,7 +175,7 @@ export default function StudentCardPage() {
           <div className="flex items-center justify-center gap-2 pt-0.5">
             <button
               onClick={handleCopyCode}
-              title="انقر لنسخ الكود"
+              title="اضغط وانسخ الكود"
               className="font-mono text-xs font-bold text-primary px-2.5 py-0.5 rounded-xs bg-primary-subtle border border-primary/20 hover:bg-primary/20 transition-colors flex items-center gap-1.5"
             >
               <span>{data?.student.student_code || '---'}</span>
@@ -194,7 +194,7 @@ export default function StudentCardPage() {
           {loading ? (
             <div className="text-center text-xs text-fg-muted space-y-2">
               <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full" />
-              <p>جارٍ توليد الرمز الآمن...</p>
+              <p>نجهّز لك الكود...</p>
             </div>
           ) : (
             <canvas ref={canvasRef} className="rounded-xs" />
@@ -203,7 +203,7 @@ export default function StudentCardPage() {
           {refreshing && (
             <div className="absolute inset-0 bg-fg/80 backdrop-blur-[1px] rounded-sm flex items-center justify-center text-xs font-semibold text-primary gap-2">
               <RefreshCwIcon size={16} className="animate-spin" />
-              جارٍ التحديث...
+              نحدّث...
             </div>
           )}
         </div>
@@ -211,7 +211,7 @@ export default function StudentCardPage() {
         {/* Countdown Ring / Progress Bar */}
         <div className="space-y-2 pt-1">
           <div className="flex items-center justify-between text-xs text-fg-muted">
-            <span>صلاحية الرمز المؤقت:</span>
+            <span>الكود صالح لمدة:</span>
             <span className="font-mono font-bold text-fg">{secondsRemaining} ثانية</span>
           </div>
 
@@ -225,7 +225,7 @@ export default function StudentCardPage() {
           </div>
 
           <p className="text-xs text-fg-muted">
-            يتجدد الرمز تلقائياً كل 60 ثانية لحماية حسابك ومنع تداول الصور الثابتة.
+            الكود يتجدد كل ٦٠ ثانية عشان يحمي حسابك، فما ينفع أحد يصوّره ويستخدمه.
           </p>
         </div>
 
@@ -237,7 +237,7 @@ export default function StudentCardPage() {
             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xs bg-primary text-primary-fg font-semibold text-xs hover:bg-primary-hover transition-colors shadow-xs disabled:opacity-50"
           >
             <RefreshCwIcon size={14} className={refreshing ? 'animate-spin' : ''} />
-            {refreshing ? 'جارٍ التحديث...' : 'تحديث الرمز الآن'}
+            {refreshing ? 'نحدّث...' : 'جدّد الكود الحين'}
           </button>
 
           <button
@@ -246,7 +246,7 @@ export default function StudentCardPage() {
             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xs bg-surface-raised border border-border text-fg font-semibold text-xs hover:bg-surface-sunken transition-colors"
           >
             <Printer size={14} />
-            <span>معاينة وطباعة بطاقة الطالب الورقية</span>
+            <span>شوف بطاقتك الورقية واطبعها</span>
           </button>
         </div>
       </div>
@@ -269,7 +269,7 @@ export default function StudentCardPage() {
               <div className="flex justify-center p-2 bg-surface rounded-sm border border-border shadow-sm mx-auto w-fit">
                 <canvas ref={printCanvasRef} />
               </div>
-              <p className="text-xs text-fg-muted">بطاقة دخول وحضور الطالب الرسمية</p>
+              <p className="text-xs text-fg-muted">بطاقة الدخول والحضور</p>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -286,7 +286,7 @@ export default function StudentCardPage() {
                 className="px-4 py-2 bg-primary text-primary-fg rounded-md text-xs font-bold hover:bg-primary flex items-center gap-1.5 shadow-sm"
               >
                 <Printer size={14} />
-                <span>طباعة الكارت</span>
+                <span>اطبع البطاقة</span>
               </button>
             </div>
           </div>
@@ -300,7 +300,7 @@ export default function StudentCardPage() {
           className="text-xs font-semibold text-primary hover:underline"
         >
           
- عرض سجل حضوري وغيابي في المجموعات <IconNext size={16} />
+ شوف سجل حضوري وغيابي <IconNext size={16} />
  </Link>
       </div>
     </div>

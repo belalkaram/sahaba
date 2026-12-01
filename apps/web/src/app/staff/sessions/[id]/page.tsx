@@ -121,7 +121,7 @@ export default function StaffSessionWorkspacePage() {
       }
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'تعذر تحميل بيانات الحصة.');
+      setError(e.response?.data?.message || 'ما قدرنا نحمّل بيانات الحصة.');
     } finally {
       setLoading(false);
     }
@@ -168,7 +168,7 @@ export default function StaffSessionWorkspacePage() {
       if (repData) setReport(repData);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'تعذر تسجيل الحضور.');
+      alert(e.response?.data?.message || 'ما قدرنا نسجّل الحضور.');
     }
   };
 
@@ -208,10 +208,10 @@ export default function StaffSessionWorkspacePage() {
       }
       const updated = await offlineApi.getHomeworkChecks(sessionId);
       setHomeworkChecks(updated);
-      alert('تم حفظ تقييم الواجبات بنجاح.');
+      alert('اناحفظ تقييم الواجبات.');
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'تعذر حفظ الواجبات.');
+      alert(e.response?.data?.message || 'ما قدرنا نحفظ الواجبات.');
     } finally {
       setSavingHw(false);
     }
@@ -244,10 +244,10 @@ export default function StaffSessionWorkspacePage() {
       await offlineApi.recordOfflineScores(selectedAssessmentId, payload);
       const updated = await offlineApi.getOfflineAssessment(selectedAssessmentId);
       setSelectedAssessment(updated);
-      alert('تم رصد الدرجات وحفظها في كشف درجات الطلاب بنجاح.');
+      alert('انرصدت الدرجات وانحفظت في كشف الطلاب.');
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'تعذر رصد الدرجات.');
+      alert(e.response?.data?.message || 'ما قدرنا نرصد الدرجات.');
     } finally {
       setSavingScores(false);
     }
@@ -275,7 +275,7 @@ export default function StaffSessionWorkspacePage() {
       setSelectedAssessment(created);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'تعذر إنشاء الاختبار الورقي.');
+      alert(e.response?.data?.message || 'ما قدرنا نسوّي الاختبار الورقي.');
     } finally {
       setCreatingAssessment(false);
     }
@@ -285,7 +285,7 @@ export default function StaffSessionWorkspacePage() {
     return (
       <div className="p-8 text-center text-fg-muted">
         <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent" />
-        <p className="mt-3 text-sm font-medium">جاري تحميل مساحة عمل الحصة...</p>
+        <p className="mt-3 text-sm font-medium">نجهّز الحصة...</p>
       </div>
     );
   }
@@ -295,13 +295,13 @@ export default function StaffSessionWorkspacePage() {
       <div className="p-6 max-w-lg mx-auto">
         <Card className="p-6 text-center border-danger/30 bg-danger-subtle">
           <AlertCircle className="w-10 h-10 text-danger mx-auto mb-3" />
-          <h2 className="text-lg font-bold text-fg mb-1">خطأ في التحميل</h2>
-          <p className="text-sm text-fg-subtle mb-4">{error || 'لم يتم العثور على الحصة المطلوبة.'}</p>
+          <h2 className="text-lg font-bold text-fg mb-1">ما قدرنا نحمّل</h2>
+          <p className="text-sm text-fg-subtle mb-4">{error || 'ما لقينا الحصة.'}</p>
           <Link
             href="/staff/attendance/scan"
             className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-fg rounded-sm text-sm font-medium hover:bg-primary"
           >
-            العودة لحصص اليوم
+            ارجع لحصص اليوم
           </Link>
         </Card>
       </div>
@@ -350,7 +350,7 @@ export default function StaffSessionWorkspacePage() {
               session.status === 'in_progress' ? 'brand' : session.status === 'completed' ? 'neutral' : 'warning'
             }
           >
-            {session.status === 'in_progress' ? 'قيد التقدم' : session.status === 'completed' ? 'مكتملة' : 'مجدولة'}
+            {session.status === 'in_progress' ? 'شغّالة' : session.status === 'completed' ? 'مكتملة' : 'مجدولة'}
           </Badge>
         </div>
       </div>
@@ -446,13 +446,13 @@ export default function StaffSessionWorkspacePage() {
           {/* Student Roster Card */}
           <Card className="p-0 overflow-hidden border-border">
             <div className="p-4 bg-surface-muted border-b border-border flex items-center justify-between">
-              <h2 className="text-sm font-bold text-fg">سجل طلاب الحصة ({classStudents.length})</h2>
+              <h2 className="text-sm font-bold text-fg">طلاب الحصة ({classStudents.length})</h2>
               <Link
                 href={`/staff/attendance/scan/${session.id}`}
                 className="text-xs text-primary font-bold hover:underline inline-flex items-center gap-1"
               >
                 <Camera className="w-3.5 h-3.5" />
-                <span>فتح الماسح المباشر</span>
+                <span>افتح الماسح</span>
               </Link>
             </div>
 
@@ -525,9 +525,9 @@ export default function StaffSessionWorkspacePage() {
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 bg-surface p-4 rounded-md border border-border">
             <div>
-              <h2 className="text-sm font-bold text-fg">متابعة حل الواجب للحصة</h2>
+              <h2 className="text-sm font-bold text-fg">مين حل الواجب؟</h2>
               <p className="text-xs text-fg-muted">
-                اضغط على زر التقييم لكل طالب (تم، جزئي، لم يحل، غائب) مع إمكانية إضافة ملاحظة.
+                حدد لكل طالب (تم، جزئي، ما حل، غايب)، وتقدر تضيف ملاحظة.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -536,7 +536,7 @@ export default function StaffSessionWorkspacePage() {
                 onClick={handleMarkAllHwDone}
                 className="px-3 py-2 bg-surface-muted text-fg rounded-md text-xs font-bold hover:bg-border"
               >
-                تحديد الكل كـ «تم»
+                حدد الكل «تم»
               </button>
               <button
                 type="button"
@@ -545,7 +545,7 @@ export default function StaffSessionWorkspacePage() {
                 className="px-4 py-2 bg-primary text-primary-fg rounded-md text-xs font-bold hover:bg-primary flex items-center gap-1.5 shadow-sm disabled:opacity-50"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>{savingHw ? 'جاري الحفظ...' : 'حفظ تقييم الواجب'}</span>
+                <span>{savingHw ? 'نحفظ...' : 'احفظ تقييم الواجب'}</span>
               </button>
             </div>
           </div>
@@ -604,7 +604,7 @@ export default function StaffSessionWorkspacePage() {
                       }`}
                     >
                       <X className="w-3 h-3" />
-                      <span>لم يُحل</span>
+                      <span>ما حل</span>
                     </button>
                     <button
                       type="button"
@@ -623,7 +623,7 @@ export default function StaffSessionWorkspacePage() {
                   <div className="sm:w-64">
                     <input
                       type="text"
-                      placeholder="ملاحظة حول الواجب..."
+                      placeholder="ملاحظة على الواجب..."
                       value={currentHw.note}
                       onChange={(e) => handleSetHwNote(student.id, e.target.value)}
                       className="w-full px-3 py-1.5 text-xs rounded-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
@@ -642,14 +642,14 @@ export default function StaffSessionWorkspacePage() {
           <div className="flex flex-wrap items-center justify-between gap-3 bg-surface p-4 rounded-md border border-border">
             <div className="flex items-center gap-3">
               <label htmlFor="assessment-select" className="text-xs font-bold text-fg whitespace-nowrap">
-                اختر الاختبار الورقي:
+                اختار الاختبار الورقي:
               </label>
               <Select
                 id="assessment-select"
                 value={selectedAssessmentId}
                 onChange={(e) => handleSelectAssessment(e.target.value)}
               >
-                {assessments.length === 0 && <option className="bg-surface text-fg py-1.5" value="">لا توجد اختبارات ورقية حتى الآن</option>}
+                {assessments.length === 0 && <option className="bg-surface text-fg py-1.5" value="">للحين ما فيه اختبارات ورقية</option>}
                 {assessments.map((a) => (
                   <option className="bg-surface text-fg py-1.5" key={a.id} value={a.id}>
                     {a.title} ({formatNumber(a.max_score)} درجة)
@@ -675,7 +675,7 @@ export default function StaffSessionWorkspacePage() {
                   className="px-4 py-2 bg-primary text-primary-fg rounded-md text-xs font-bold hover:bg-primary flex items-center gap-1.5 shadow-sm disabled:opacity-50"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  <span>{savingScores ? 'جاري الرصد...' : 'رصد وحفظ الدرجات'}</span>
+                  <span>{savingScores ? 'نرصد...' : 'ارصد واحفظ الدرجات'}</span>
                 </button>
               )}
             </div>
@@ -774,7 +774,7 @@ export default function StaffSessionWorkspacePage() {
                     <div className="sm:w-56">
                       <input
                         type="text"
-                        placeholder="ملاحظات الدرجة..."
+                        placeholder="ملاحظة على الدرجة..."
                         value={currentScore.notes}
                         onChange={(e) => {
                           const val = e.target.value;
@@ -796,9 +796,9 @@ export default function StaffSessionWorkspacePage() {
           ) : (
             <Card className="p-8 text-center border-border">
               <FileSpreadsheet className="w-12 h-12 text-fg mx-auto mb-3" />
-              <h3 className="text-sm font-bold text-fg mb-1">لا يوجد اختبار ورقي محدد</h3>
+              <h3 className="text-sm font-bold text-fg mb-1">ما اخترت اختبار ورقي</h3>
               <p className="text-xs text-fg-muted mb-4">
-                أنشئ كويز ورقي لرصد الدرجات اليدوية لطلاب هذه الحصة.
+                سوّ كويز ورقي عشان ترصد درجات طلاب هذه الحصة يدوي.
               </p>
               <button
                 type="button"
@@ -806,7 +806,7 @@ export default function StaffSessionWorkspacePage() {
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-accent text-accent-fg rounded-md text-xs font-bold hover:bg-accent shadow-sm"
               >
                 <Plus className="w-4 h-4" />
-                <span>إنشاء كويز ورقي الآن</span>
+                <span>سوّ كويز ورقي الحين</span>
               </button>
             </Card>
           )}
@@ -818,7 +818,7 @@ export default function StaffSessionWorkspacePage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface-sunken/40 backdrop-blur-sm">
           <div className="bg-surface rounded-lg max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-border">
-              <h3 className="text-base font-bold text-fg">إنشاء كويز / اختبار ورقي</h3>
+              <h3 className="text-base font-bold text-fg">كويز أو اختبار ورقي جديد</h3>
               <button
                 type="button"
                 onClick={() => setIsNewAssessmentOpen(false)}
@@ -834,7 +834,7 @@ export default function StaffSessionWorkspacePage() {
                 <input
                   type="text"
                   required
-                  placeholder="مثال: كويز الأسبوع الأول - قانون نيوتن"
+                  placeholder="مثلاً: كويز الأسبوع الأول - قانون نيوتن"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   className="w-full px-3 py-2 text-sm rounded-md border border-border focus:outline-none focus:ring-2 focus:ring-primary"
@@ -855,10 +855,10 @@ export default function StaffSessionWorkspacePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-fg mb-1">وصف أو تفاصيل إضافية</label>
+                <label className="block text-xs font-bold text-fg mb-1">وصف أو تفاصيل</label>
                 <textarea
                   rows={2}
-                  placeholder="ملاحظات حول الاختبار الورقي..."
+                  placeholder="ملاحظات على الاختبار..."
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   className="w-full px-3 py-2 text-sm rounded-md border border-border focus:outline-none focus:ring-2 focus:ring-primary"
@@ -878,7 +878,7 @@ export default function StaffSessionWorkspacePage() {
                   disabled={creatingAssessment}
                   className="px-4 py-2 bg-primary text-primary-fg rounded-md text-xs font-bold hover:bg-primary disabled:opacity-50"
                 >
-                  {creatingAssessment ? 'جاري الإنشاء...' : 'إنشاء الاختبار'}
+                  {creatingAssessment ? 'نسوّيه...' : 'سوّ الاختبار'}
                 </button>
               </div>
             </form>

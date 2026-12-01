@@ -37,14 +37,14 @@ export const CredentialsStudentSidebar: React.FC<CredentialsStudentSidebarProps>
   return (
     <Card className="p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-bold text-fg">اختر الطالب لعرض أجهزته</h3>
+        <h3 className="text-xs font-bold text-fg">اختار طالب وشوف أجهزته</h3>
         <span className="text-xs text-fg-muted font-mono">{formatNumber(students.length)} طالب</span>
       </div>
 
       <SearchInput
         value={search}
         onChange={onSearchChange}
-        placeholder="بحث باسم أو كود الطالب..."
+        placeholder="دوّر بالاسم أو الكود..."
       />
 
       <div className="max-h-[500px] overflow-y-auto space-y-1.5 divide-y divide-border">
@@ -55,7 +55,7 @@ export const CredentialsStudentSidebar: React.FC<CredentialsStudentSidebarProps>
             <Skeleton className="h-10 w-full" />
           </div>
         ) : filtered.length === 0 ? (
-          <p className="text-xs text-fg-muted text-center py-6">لم يتم العثور على أي طالب</p>
+          <p className="text-xs text-fg-muted text-center py-6">ما لقينا طالب</p>
         ) : (
           filtered.map((s) => {
             const isSelected = s.id === selectedStudentId;

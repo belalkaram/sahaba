@@ -115,10 +115,10 @@ export default function StudentDashboardPage() {
     return {
       courseTitle: firstCourse.title,
       courseCode: firstCourse.code,
-      lessonTitle: firstLesson ? firstLesson.title : 'لا توجد دروس حالياً',
+      lessonTitle: firstLesson ? firstLesson.title : 'ما فيه دروس حالياً',
       lessonDuration: firstLesson?.duration_minutes ? `${firstLesson.duration_minutes} دقيقة` : 'غير محدد',
       progressPercentage: Number(snapshot?.lesson_completion_rate ?? 0),
-      lastWatchedTime: snapshot?.last_activity_at ? formatRelative(snapshot.last_activity_at) : 'لا يوجد نشاط بعد',
+      lastWatchedTime: snapshot?.last_activity_at ? formatRelative(snapshot.last_activity_at) : 'ما فيه نشاط للحين',
     };
   }, [firstCourse, firstLesson, snapshot]);
 
@@ -134,7 +134,7 @@ export default function StudentDashboardPage() {
           title: a.item.title,
           courseTitle: a.course.title,
           type: 'assignment' as const,
-          dueText: `متبقي ${hours} ساعة`,
+          dueText: `باقي ${hours} ساعة`,
           dueHoursRemaining: hours,
           link: '/student/assignments',
         };

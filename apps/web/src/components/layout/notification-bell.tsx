@@ -95,13 +95,13 @@ export function NotificationBell() {
             {unread > 0 && (
               <button type="button" onClick={markAll} className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
                 <CheckCheck size={14} aria-hidden />
-                تحديد الكل كمقروء
+                علّم الكل مقروء
               </button>
             )}
           </div>
           <ul className="max-h-80 overflow-y-auto">
-            {failed && <li className="px-4 py-6 text-center text-sm text-fg-muted">تعذّر تحميل الإشعارات.</li>}
-            {!failed && items.length === 0 && <li className="px-4 py-6 text-center text-sm text-fg-muted">لا توجد إشعارات.</li>}
+            {failed && <li className="px-4 py-6 text-center text-sm text-fg-muted">ما قدرنا نحمّل التنبيهات.</li>}
+            {!failed && items.length === 0 && <li className="px-4 py-6 text-center text-sm text-fg-muted">ما فيه تنبيهات.</li>}
             {items.map((n) => (
               <li key={n.id} className={cn('border-b border-border-subtle last:border-0', !n.read_at && 'bg-primary-subtle/50')}>
                 <Link href={notificationHref(n)} onClick={() => setOpen(false)} className="block px-4 py-3 transition-colors hover:bg-surface-muted">
@@ -112,7 +112,7 @@ export function NotificationBell() {
             ))}
           </ul>
           <Link href="/notifications" onClick={() => setOpen(false)} className="block border-t border-border-subtle px-4 py-2.5 text-center text-sm font-semibold text-primary hover:bg-surface-muted">
-            عرض كل الإشعارات
+            شوف كل التنبيهات
           </Link>
         </div>
       )}

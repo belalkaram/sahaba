@@ -117,13 +117,13 @@ class SheetBoundary extends React.Component<{ onClose: () => void; children: Rea
     if (!this.state.failed) return this.props.children;
     return (
       <div role="alert" className="space-y-3 px-2 py-6 text-center text-sm text-fg-muted">
-        <p>تعذّر عرض القائمة.</p>
+        <p>ما قدرنا نعرض القائمة.</p>
         <button
           type="button"
           onClick={() => window.location.reload()}
           className="rounded-full bg-primary-subtle px-4 py-2 font-semibold text-primary-subtle-fg"
         >
-          إعادة تحميل الصفحة
+          حدّث الصفحة
         </button>
       </div>
     );

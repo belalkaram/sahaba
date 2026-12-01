@@ -66,7 +66,7 @@ export default function StudentAssignmentsPage() {
       setSubmittingId(assignmentId);
       setSubmissionContent('');
     } catch (err) {
-      toast.danger('تعذّر فتح الواجب', err instanceof ApiError ? err.message : 'حاول مرة أخرى بعد قليل.');
+      toast.danger('ما قدرنا نفتح الواجب', err instanceof ApiError ? err.message : 'جرّب مرة ثانية بعد شوي.');
     } finally {
       setOpeningId(null);
     }
@@ -76,12 +76,12 @@ export default function StudentAssignmentsPage() {
     if (!submissionContent.trim()) return;
     try {
       await assessmentApi.submitAssignment(courseId, assignmentId, submissionContent);
-      setSuccessMsg('تم تسليم الواجب بنجاح وإرساله للمعلم للتقييم!');
+      setSuccessMsg('تم! سلّمت الواجب ووصل للمعلم عشان يصححه.');
       setSubmittingId(null);
       setSubmissionContent('');
       loadAssignments();
     } catch {
-      alert('حدث خطأ أثناء تسليم الواجب.');
+      alert('صار خطأ وأنت تسلّم الواجب، جرّب مرة ثانية.');
     }
   };
 
@@ -89,8 +89,8 @@ export default function StudentAssignmentsPage() {
     <div className="space-y-6 text-start">
       {/* Header */}
       <PageHeader
-        title="الواجبات والتكليفات المدرسية"
-        subtitle="تابع الواجبات المستحقة، ارفع الإجابات والحلول، واطلع على ملاحظات المعلم."
+        title="واجباتي"
+        subtitle="تابع واجباتك المطلوبة، ارفع حلولك، وشوف ملاحظات المعلم عليها."
         actions={
           <Badge variant="success">إجمالي الواجبات: {formatNumber(assignments.length)}</Badge>
         }
@@ -106,13 +106,13 @@ export default function StudentAssignmentsPage() {
       {loading ? (
         <div className="py-16 text-center text-fg-muted text-sm">
           <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-          <p>جارٍ تحميل الواجبات...</p>
+          <p>نجيب واجباتك...</p>
         </div>
       ) : assignments.length === 0 ? (
         <EmptyState
           icon={<NotebookPen size={20} strokeWidth={1.75} aria-hidden />}
-          title="لا توجد واجبات حالياً"
-          description="لا توجد واجبات دراسية مطلوبة في مقرراتك في الوقت الحالي."
+          title="ما عندك واجبات حالياً"
+          description="مرتاح! ما فيه واجبات مطلوبة منك في مقرراتك الحين."
         />
       ) : (
         <div className="space-y-4">
@@ -162,7 +162,7 @@ export default function StudentAssignmentsPage() {
                     questions={questions}
                     onCancel={() => setSubmittingId(null)}
                     onSubmitted={() => {
-                      setSuccessMsg('تم تسليم الواجب بنجاح! صُحّحت الأسئلة الموضوعية فورًا وستظهر الدرجة النهائية بعد مراجعة المعلم.');
+                      setSuccessMsg('سلّمت الواجب! الأسئلة الموضوعية انصحّحت على طول، ودرجتك النهائية بتطلع بعد ما يراجعها المعلم.');
                       setSubmittingId(null);
                       loadAssignments();
                     }}
@@ -173,7 +173,7 @@ export default function StudentAssignmentsPage() {
                       rows={3}
                       value={submissionContent}
                       onChange={(e) => setSubmissionContent(e.target.value)}
-                      placeholder="اكتب إجابتك أو ملخص الحل هنا..."
+                      placeholder="اكتب إجابتك أو ملخص حلّك هنا..."
                       className="w-full bg-surface-sunken border border-border rounded-md p-3 text-xs text-fg placeholder:text-fg-muted focus:outline-none focus:ring-2 focus:ring-primary"
                     />
                     <div className="flex items-center gap-2 justify-end">
@@ -199,7 +199,7 @@ export default function StudentAssignmentsPage() {
                     className="inline-flex items-center gap-2 text-xs font-semibold text-primary hover:text-primary-hover transition-colors"
                   >
                     
- {openingId === item.id ? 'جارٍ التحميل…' : 'تسليم الواجب الآن'} <IconNext size={16} />
+ {openingId === item.id ? 'لحظات…' : 'سلّم الواجب الحين'} <IconNext size={16} />
  </button>
                   <Link href={`/student/model-answers/assignments/${course.id}/${item.id}`} className={buttonClasses('ghost', 'sm')}>
                     الحل النموذجي

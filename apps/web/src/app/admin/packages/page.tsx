@@ -58,7 +58,7 @@ export default function AdminPackagesPage() {
       setPackages(pkgs);
       setCourses(crs);
     } catch {
-      setFeedback({ type: 'error', text: 'فشل في تحميل الباقات أو المقررات من الخادم.' });
+      setFeedback({ type: 'error', text: 'ما قدرنا نحمّل الباقات أو المقررات.' });
     } finally {
       setLoading(false);
     }
@@ -122,16 +122,16 @@ export default function AdminPackagesPage() {
     try {
       if (editingPackage) {
         await billingApi.updatePackage(editingPackage.id, formData);
-        setFeedback({ type: 'success', text: `تم تحديث الباقة "${formData.name}" بنجاح.` });
+        setFeedback({ type: 'success', text: `تحدّثت الباقة "${formData.name}" بنجاح.` });
         setEditingPackage(null);
       } else {
         await billingApi.createPackage(formData);
-        setFeedback({ type: 'success', text: `تم إنشاء الباقة الجديدة "${formData.name}" بنجاح.` });
+        setFeedback({ type: 'success', text: `انضافت الباقة الجديدة "${formData.name}" بنجاح.` });
         setIsCreateModalOpen(false);
       }
       await loadData();
     } catch {
-      setFeedback({ type: 'error', text: 'حدث خطأ أثناء حفظ الباقة. يرجى المحاولة لاحقاً.' });
+      setFeedback({ type: 'error', text: 'صار خطأ وإحنا نحفظ الباقة. جرّب بعد شوي.' });
     } finally {
       setIsSubmitting(false);
     }
@@ -142,11 +142,11 @@ export default function AdminPackagesPage() {
     setIsSubmitting(true);
     try {
       await billingApi.archivePackage(archivingPackage.id);
-      setFeedback({ type: 'success', text: `تم أرشفة الباقة "${archivingPackage.name}" بنجاح.` });
+      setFeedback({ type: 'success', text: `انأرشفت الباقة "${archivingPackage.name}" بنجاح.` });
       setArchivingPackage(null);
       await loadData();
     } catch {
-      setFeedback({ type: 'error', text: 'فشل أرشفة الباقة.' });
+      setFeedback({ type: 'error', text: 'ما قدرنا نأرشف الباقة.' });
     } finally {
       setIsSubmitting(false);
     }
@@ -155,15 +155,15 @@ export default function AdminPackagesPage() {
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="إدارة الباقات والاشتراكات"
-        description="تحديد خطط الاشتراكات الشهرية والسنوية والترم الدراسي وربط الصلاحيات الأكاديمية."
+        title="الباقات والاشتراكات"
+        description="سوّ باقاتك (شهري، ترم، سنوي) وحدد وش يدخل فيها كل طالب."
         breadcrumbs={[
           { label: 'لوحة التحكم', href: '/admin/dashboard' },
           { label: 'الباقات والأسعار' },
         ]}
         actions={
           <Button variant="primary" onClick={openCreateModal}>
-            إنشاء باقة جديدة
+            باقة جديدة
           </Button>
         }
       />
@@ -188,7 +188,7 @@ export default function AdminPackagesPage() {
           <Tabs
             tabs={[
               { id: 'active', label: 'الباقات النشطة' },
-              { id: 'all', label: 'جميع الباقات' },
+              { id: 'all', label: 'كل الباقات' },
               { id: 'archived', label: 'المؤرشفة' },
             ]}
             activeTab={statusFilter}
@@ -198,7 +198,7 @@ export default function AdminPackagesPage() {
           <FilterBar
             searchValue={search}
             onSearchChange={setSearch}
-            searchPlaceholder="بحث باسم الباقة أو الكود..."
+            searchPlaceholder="دوّر باسم الباقة أو الكود..."
           />
         </div>
 
@@ -229,9 +229,9 @@ export default function AdminPackagesPage() {
         isOpen={Boolean(archivingPackage)}
         onClose={() => setArchivingPackage(null)}
         onConfirm={handleArchive}
-        title="تأكيد أرشفة الباقة"
-        description={`هل أنت متأكد من رغبتك في أرشفة الباقة "${archivingPackage?.name}"؟ لن يتمكن الطلاب الجدد من الاشتراك فيها.`}
-        confirmText="تأكيد الأرشفة"
+        title="تأرشف الباقة؟"
+        description={`متأكد تبي تأرشف الباقة "${archivingPackage?.name}"؟ الطلاب الجدد ما بيقدرون يشتركون فيها.`}
+        confirmText="أكّد الأرشفة"
         isLoading={isSubmitting}
       />
     </div>

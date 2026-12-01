@@ -53,7 +53,7 @@ export default function TeacherCredentialsPage() {
         setSelectedStudentId(data[0].id);
       }
     } catch {
-      setFeedback({ type: 'error', text: 'تعذر تحميل قائمة الطلاب من الخادم.' });
+      setFeedback({ type: 'error', text: 'ما قدرنا نحمّل قائمة الطلاب.' });
     } finally {
       setLoadingStudents(false);
     }
@@ -70,7 +70,7 @@ export default function TeacherCredentialsPage() {
       const list = await credentialsApi.getStudentCredentials(studentId);
       setCredentials(list);
     } catch {
-      setFeedback({ type: 'error', text: 'تعذر تحميل سجل الأجهزة والأكواد لهذا الطالب.' });
+      setFeedback({ type: 'error', text: 'ما قدرنا نحمّل أجهزة وأكواد هذا الطالب.' });
     } finally {
       setLoadingCreds(false);
     }
@@ -87,7 +87,7 @@ export default function TeacherCredentialsPage() {
   const copyToClipboard = (text: string) => {
     if (navigator?.clipboard) {
       navigator.clipboard.writeText(text);
-      setFeedback({ type: 'success', text: `تم نسخ كود الدخول إلى الحافظة بنجاح.` });
+      setFeedback({ type: 'success', text: `انتسخ كود الدخول.` });
     }
   };
 
@@ -100,10 +100,10 @@ export default function TeacherCredentialsPage() {
         issueExpiresAt ? issueExpiresAt : undefined
       );
       setIssuedResult(res);
-      setFeedback({ type: 'success', text: 'تم إنشاء وإصدار كود الدخول بنجاح.' });
+      setFeedback({ type: 'success', text: 'طلع كود الدخول.' });
       await loadStudentCredentials(selectedStudentId);
     } catch {
-      setFeedback({ type: 'error', text: 'فشل إصدار كود الدخول.' });
+      setFeedback({ type: 'error', text: 'ما قدرنا نطلّع كود الدخول.' });
     } finally {
       setIsIssuing(false);
     }
@@ -114,11 +114,11 @@ export default function TeacherCredentialsPage() {
     setIsReplacing(true);
     try {
       await credentialsApi.replaceDevice(replacingCred.id, replaceReason.trim());
-      setFeedback({ type: 'success', text: 'تم فك ارتباط الجهاز. يرتبط الجهاز الجديد عند دخول الطالب التالي.' });
+      setFeedback({ type: 'success', text: 'انفك ربط الجهاز. الجهاز الجديد بينربط أول ما يدخل الطالب.' });
       setReplacingCred(null);
       await loadStudentCredentials(selectedStudentId);
     } catch {
-      setFeedback({ type: 'error', text: 'فشل استبدال الجهاز المقترن.' });
+      setFeedback({ type: 'error', text: 'ما قدرنا نغيّر الجهاز.' });
     } finally {
       setIsReplacing(false);
     }
@@ -129,11 +129,11 @@ export default function TeacherCredentialsPage() {
     setIsRevoking(true);
     try {
       await credentialsApi.revoke(revokingCred.id, revokeReason.trim());
-      setFeedback({ type: 'success', text: 'تم تعطيل كود الدخول بنجاح.' });
+      setFeedback({ type: 'success', text: 'توقف كود الدخول.' });
       setRevokingCred(null);
       await loadStudentCredentials(selectedStudentId);
     } catch {
-      setFeedback({ type: 'error', text: 'فشل تعطيل كود الدخول.' });
+      setFeedback({ type: 'error', text: 'ما قدرنا نوقف كود الدخول.' });
     } finally {
       setIsRevoking(false);
     }
@@ -142,8 +142,8 @@ export default function TeacherCredentialsPage() {
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="أكواد الدخول وإدارة الأجهزة المقترنة"
-        description="التحكم في تراخيص الأجهزة وبصمة الدخول الرقمية لمنع مشاركة الحسابات وحماية المحتوى."
+        title="أكواد الدخول والأجهزة"
+        description="تحكّم في أكواد الطلاب وأجهزتهم، عشان ما تنشارك الحسابات ويبقى المحتوى محمي."
         breadcrumbs={[
           { label: 'لوحة التحكم', href: '/teacher/dashboard' },
           { label: 'أكواد الدخول والأجهزة' },
@@ -158,7 +158,7 @@ export default function TeacherCredentialsPage() {
             }}
             disabled={!selectedStudentId}
           >
-            إصدار كود جديد للطالب
+            طلّع كود جديد للطالب
           </Button>
         }
       />
@@ -195,10 +195,10 @@ export default function TeacherCredentialsPage() {
             <div className="flex items-center justify-between pb-4 border-b border-border mb-4">
               <div>
                 <h3 className="text-sm font-bold text-fg">
-                  الأكواد والأجهزة المرتبطة: {currentStudent?.user?.name || 'اختر طالباً'}
+                  الأكواد والأجهزة المربوطة: {currentStudent?.user?.name || 'اختار طالب'}
                 </h3>
                 <p className="text-xs text-fg-muted mt-0.5">
-                  كود الدخول صالح لجهاز واحد فقط ببصمة رقمية مشفرة.
+                  كود الدخول يشتغل على جهاز واحد بس.
                 </p>
               </div>
             </div>

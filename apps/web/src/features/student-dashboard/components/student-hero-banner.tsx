@@ -62,7 +62,7 @@ export const StudentHeroBanner: React.FC<StudentHeroBannerProps> = ({
       }
     } catch {
       tab?.close();
-      setJoinError('تعذّر فتح المحاضرة الآن. حاول مرة أخرى بعد لحظات.');
+      setJoinError('ما قدرنا نفتح الحصة الحين. جرّب بعد شوي.');
     } finally {
       setJoining(false);
     }
@@ -79,10 +79,10 @@ export const StudentHeroBanner: React.FC<StudentHeroBannerProps> = ({
             <span className="text-xs text-fg-muted font-mono">{studentCode}</span>
           </div>
           <h1 className="mt-3 font-display text-3xl sm:text-5xl leading-tight text-fg-strong">
-            أهلاً بك، {name}  
+            يا هلا، {name}  
  </h1>
           <p className="mt-3 text-sm sm:text-base text-fg-muted max-w-xl leading-relaxed">
-            منصتك الأكاديمية المتكاملة: استكمل دروسك المسجلة، تابع حصصك المباشرة، وحقق أعلى الدرجات.
+            كمّل دروسك، تابع حصصك المباشرة، وخلّ درجاتك فوق.
           </p>
         </div>
 
@@ -98,12 +98,12 @@ export const StudentHeroBanner: React.FC<StudentHeroBannerProps> = ({
             >
               <span className="h-2 w-2 rounded-full bg-[var(--live-dot)] shadow-[0_0_8px_var(--live-dot)]" aria-hidden />
               <VideoIcon size={16} />
-              {joining ? 'جارٍ فتح المحاضرة…' : 'دخول المحاضرة المباشرة'}
+              {joining ? 'نفتح الحصة…' : 'ادخل الحصة المباشرة'}
             </button>
           )}
           <Link href="/student/courses" className="flex h-[var(--control-h-lg)] items-center justify-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-7 font-semibold text-sm text-fg shadow-[var(--glass-highlight)] hover:bg-surface-raised transition-colors">
               <BookOpenIcon size={16} />
-              استعراض المقررات
+              شوف مقرراتي
             </Link>
           {joinError && (
             <p role="alert" className="w-full text-sm text-danger">

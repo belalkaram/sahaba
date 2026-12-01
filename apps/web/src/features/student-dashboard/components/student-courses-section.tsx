@@ -121,13 +121,13 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-fg">الكورسات والمناهج المشترك بها</h2>
+            <h2 className="text-lg font-bold text-fg">كورساتي</h2>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary/20">
               بيانات حقيقية
             </span>
           </div>
           <p className="text-xs text-fg-muted mt-0.5">
-            تابع كورساتك الحالية، استكمل متطلبات التخرج، واحتفل بالكورسات المكتملة
+            تابع كورساتك، وكمّل اللي باقي، وافرح باللي خلّصته
           </p>
         </div>
 
@@ -142,7 +142,7 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
                 : 'text-fg-muted hover:text-fg'
             }`}
           >
-            جميع الكورسات ({counts.all})
+            كل الكورسات ({counts.all})
           </button>
           <button
             type="button"
@@ -153,7 +153,7 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
                 : 'text-fg-muted hover:text-fg'
             }`}
           >
-            كورساتك الحالية ({counts.inProgress})
+            شغّال عليها ({counts.inProgress})
           </button>
           <button
             type="button"
@@ -164,7 +164,7 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
                 : 'text-fg-muted hover:text-fg'
             }`}
           >
-            كورسات مكتملة ({counts.completed})
+            خلّصتها ({counts.completed})
           </button>
         </div>
       </div>
@@ -179,7 +179,7 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
               percent: 0,
               isCompleted: false,
             };
-            const teacherName = course.teacher?.user?.name || 'مدرس المادة';
+            const teacherName = course.teacher?.user?.name || 'معلم المادة';
             const firstLesson = course.lessons?.[0];
 
             return (
@@ -195,16 +195,16 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
                     {info.isCompleted ? (
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-success bg-success-subtle px-2 py-0.5 rounded-full border border-success/20">
                         <CheckCircleIcon size={12} />
-                        مكتمل بنجاح
+                        خلّصته
                       </span>
                     ) : info.percent > 0 ? (
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary bg-primary-subtle px-2 py-0.5 rounded-full">
                         <PlayIcon size={11} />
-                        قيد التقدم ({formatPercent(info.percent)})
+                        شغّال عليه ({formatPercent(info.percent)})
                       </span>
                     ) : (
                       <span className="text-xs font-medium text-fg-muted bg-surface-raised px-2 py-0.5 rounded-full">
-                        لم تبدأ بعد
+                        ما بدأت للحين
                       </span>
                     )}
                   </div>
@@ -257,12 +257,12 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
                       {info.isCompleted ? (
                         <>
                           <CheckCircleIcon size={13} />
-                          <span>مراجعة الكورس</span>
+                          <span>راجع الكورس</span>
                         </>
                       ) : (
                         <>
                           <PlayIcon size={13} />
-                          <span>متابعة التعلم</span>
+                          <span>كمّل التعلّم</span>
                         </>
                       )}
                     </button>
@@ -283,7 +283,7 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
                           savedAt: new Date().toISOString(),
                         })
                       }
-                      title={isSaved(firstLesson.id) ? 'إزالة من المحفوظات' : 'حفظ درس من هذا المقرر'}
+                      title={isSaved(firstLesson.id) ? 'شيله من المحفوظات' : 'احفظ درس من هذا المقرر'}
                       className={`p-2 rounded-md border transition-colors ${
                         isSaved(firstLesson.id)
                           ? 'border-warning/30 bg-warning-subtle text-warning'
@@ -309,15 +309,15 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
           </div>
           <h3 className="text-sm font-bold text-fg">
             {activeTab === 'completed'
-              ? 'لا توجد كورسات مكتملة بعد'
+              ? 'للحين ما خلّصت أي كورس'
               : activeTab === 'in_progress'
-              ? 'لا توجد كورسات قيد التقدم'
-              : 'لم تشترك في أي مقرر حتى الآن'}
+              ? 'ما فيه كورسات شغّال عليها'
+              : 'للحين ما اشتركت في أي مقرر'}
           </h3>
           <p className="text-xs text-fg-muted mt-1 max-w-sm mx-auto">
             {activeTab === 'completed'
-              ? 'استمر في استكمال دروسك واختباراتك لتظهر المقررات المكتملة هنا بشهادات إتمامك.'
-              : 'يمكنك استعراض دليل المناهج المتاحة والاشتراك في مقررات دراسية جديدة.'}
+              ? 'كمّل دروسك واختباراتك، والمقررات اللي تخلّصها بتطلع هنا مع شهاداتها.'
+              : 'تصفّح المقررات المتاحة واشترك في الجديد.'}
           </p>
           <div className="mt-4">
             <Link href="/student/courses">
@@ -326,7 +326,7 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors"
               >
                 <BookOpenIcon size={14} />
-                <span>دليل المقررات الدراسية</span>
+                <span>تصفّح المقررات</span>
               </button>
             </Link>
           </div>

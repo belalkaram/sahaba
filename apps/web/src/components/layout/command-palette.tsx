@@ -85,11 +85,11 @@ export function CommandPalette({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="اكتب اسم الصفحة…"
             className="h-14 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-fg-subtle"
-            aria-label="ابحث عن صفحة"
+            aria-label="دوّر على صفحة"
           />
         </div>
         <ul className="max-h-80 overflow-y-auto p-2" role="listbox">
-          {results.length === 0 && <li className="px-3 py-8 text-center text-sm text-fg-muted">لا توجد صفحة بهذا الاسم</li>}
+          {results.length === 0 && <li className="px-3 py-8 text-center text-sm text-fg-muted">ما فيه صفحة بهذا الاسم</li>}
           {results.map((item, i) => {
             const Icon = navIcon(item.iconName);
             return (

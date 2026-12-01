@@ -14,7 +14,7 @@ export interface SearchInputProps {
 export const SearchInput: React.FC<SearchInputProps> = ({
   value,
   onChange,
-  placeholder = 'بحث...',
+  placeholder = 'دوّر...',
   debounceMs = 300,
   className = '',
 }) => {
@@ -55,7 +55,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
             onChange('');
           }}
           className="absolute end-2.5 text-xs text-fg-subtle hover:text-fg p-0.5 rounded-full"
-          aria-label="مسح البحث"
+          aria-label="امسح البحث"
         >
           
  <X size={16} strokeWidth={1.75} aria-hidden />

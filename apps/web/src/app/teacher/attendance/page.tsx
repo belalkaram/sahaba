@@ -85,13 +85,13 @@ export default function TeacherAttendancePage() {
         attendance_mode: 'manual',
       });
       setRecordSuccess(
-        `تم تحديث حالة الحضور إلى: ${
+        `تغيّرت حالة الحضور إلى: ${
           status === 'present' ? 'حاضر' : status === 'late' ? 'متأخر' : 'غائب'
         }`
       );
       setTimeout(() => setRecordSuccess(null), 3000);
     } catch {
-      alert('حدث خطأ أثناء رصد الحضور.');
+      alert('صار خطأ وإحنا نرصد الحضور.');
     }
   };
 
@@ -103,17 +103,17 @@ export default function TeacherAttendancePage() {
     try {
       const res = await attendanceApi.scanQr(activeQrSession.id, scannedCode.trim());
       const newStudent: CheckedInStudent = {
-        name: res.student?.name || (res.student as any)?.user?.name || 'طالب غير معروف',
+        name: res.student?.name || (res.student as any)?.user?.name || 'طالب مو معروف',
         code: res.student?.student_code || scannedCode.trim(),
         time: formatTime(new Date()),
         mode: 'مسح إلكتروني QR',
       };
       setLiveAttendees((prev) => [newStudent, ...prev]);
-      setRecordSuccess(`تم تسجيل حضور الطالب ${newStudent.name} بنجاح!`);
+      setRecordSuccess(`انسجّل حضور ${newStudent.name} بنجاح!`);
       setScannedCode('');
       setTimeout(() => setRecordSuccess(null), 3000);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل تسجيل كود الحضور');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نسجّل كود الحضور');
     } finally {
       setIsScanning(false);
     }
@@ -124,8 +124,8 @@ export default function TeacherAttendancePage() {
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="كشوف وسجلات حضور الطلاب"
-        description="تسجيل الحضور اليدوي والرقمي عبر الباركود الآمن وربط الغيابات بالحصص الدراسية."
+        title="حضور الطلاب"
+        description="سجّل الحضور يدوي أو بالكود، وكل غياب ينربط بحصته."
         breadcrumbs={[
           { label: 'لوحة التحكم', href: '/teacher/dashboard' },
           { label: 'الحصص والحضور' },
@@ -138,7 +138,7 @@ export default function TeacherAttendancePage() {
               className="flex items-center gap-2"
             >
               <QrCodeIcon size={16} />
-              <span>فتح مسح QR السريع</span>
+              <span>افتح مسح QR</span>
             </Button>
           )
         }
@@ -153,13 +153,13 @@ export default function TeacherAttendancePage() {
       <Card className="p-4 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Select
-            label="اختر الفصل / المجموعة"
+            label="اختار الفصل أو المجموعة"
             value={selectedClassId}
             onChange={(e) => handleClassChange(e.target.value)}
             options={classes.map((c) => ({ value: c.id, label: c.name }))}
           />
           <Select
-            label="اختر الجلسة الدراسية"
+            label="اختار الحصة"
             value={selectedSessionId}
             onChange={(e) => setSelectedSessionId(e.target.value)}
             options={sessions.map((s) => ({

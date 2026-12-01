@@ -6,11 +6,11 @@ import { Button } from '../../../components/ui/button';
 import { PaymentRequestItem } from '../../../lib/billing-api';
 
 const REJECTION_PRESETS = [
-  'إيصال التحويل غير واضح أو غير مقروء',
-  'المبلغ المحول غير مطابق لسعر الباقة المحددة',
-  'الرقم المرجعي مكرر أو غير موجود بكشف الحساب البنكي',
-  'اسم المحول غير متطابق مع بيانات الطالب المسجلة',
-  'صورة الإيصال منتهية الصلاحية أو قديمة',
+  'الإيصال مو واضح أو ما ينقرا',
+  'المبلغ المحوّل ما يطابق سعر الباقة',
+  'الرقم المرجعي مكرر أو مو موجود في كشف الحساب',
+  'اسم اللي حوّل ما يطابق بيانات الطالب',
+  'الإيصال قديم',
 ];
 
 export interface PaymentApprovalModalProps {
@@ -34,8 +34,8 @@ export const PaymentApprovalModal: React.FC<PaymentApprovalModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="تأكيد اعتماد التحويل وتفعيل الباقة"
-      subtitle="سيتم ترقية حساب الطالب وتفعيل كافة الصلاحيات المرتبطة بالباقة فوراً."
+      title="تعتمد التحويل وتفعّل الباقة؟"
+      subtitle="حساب الطالب بيترقّى وكل صلاحيات الباقة بتتفعّل على طول."
       size="md"
       footer={
         <div className="flex items-center justify-end gap-3 w-full">
@@ -43,7 +43,7 @@ export const PaymentApprovalModal: React.FC<PaymentApprovalModalProps> = ({
             إلغاء
           </Button>
           <Button variant="primary" onClick={onConfirm} isLoading={isLoading}>
-            تأكيد الاعتماد وتفعيل الباقة
+            اعتمد وفعّل الباقة
           </Button>
         </div>
       }
@@ -67,13 +67,13 @@ export const PaymentApprovalModal: React.FC<PaymentApprovalModalProps> = ({
         </div>
 
         <p className="text-xs text-fg-muted leading-relaxed">
-          وفقاً لقواعد النظام، عند الضغط على تأكيد:
+          لما تضغط تأكيد:
           <br />
-          1. سيتم تحديث حالة المعاملة إلى <strong className="text-success">معتمدة</strong>.
+          ١. المعاملة بتصير <strong className="text-success">معتمدة</strong>.
           <br />
-          2. سيتم إنشاء سجل اشتراك نشط (Subscription) للطالب.
+          ٢. بينفتح للطالب اشتراك نشط.
           <br />
-          3. سيتم منح الصلاحيات (Entitlements) المحددة في الباقة تلقائياً دون أي تأخير.
+          ٣. صلاحيات الباقة بتتفعّل له على طول.
         </p>
       </div>
     </Modal>
@@ -105,8 +105,8 @@ export const PaymentRejectionModal: React.FC<PaymentRejectionModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="رفض طلب التحويل البنكي"
-      subtitle="يرجى تحديد سبب الرفض بدقة لإشعار الطالب وتمكينه من تصحيح الإيصال."
+      title="رفض التحويل"
+      subtitle="اكتب سبب الرفض بوضوح عشان يوصل للطالب ويصحّح الإيصال."
       size="md"
       footer={
         <div className="flex items-center justify-end gap-3 w-full">
@@ -119,7 +119,7 @@ export const PaymentRejectionModal: React.FC<PaymentRejectionModalProps> = ({
             isLoading={isLoading}
             disabled={!rejectionReason.trim()}
           >
-            تأكيد رفض الطلب
+            أكّد الرفض
           </Button>
         </div>
       }
@@ -127,7 +127,7 @@ export const PaymentRejectionModal: React.FC<PaymentRejectionModalProps> = ({
       <div className="space-y-4 py-2 text-start">
         <div>
           <label className="text-xs font-semibold text-fg block mb-2">
-            أسباب الرفض الشائعة (اضغط للاختيار السريع):
+            أسباب شائعة (اضغط واختار):
           </label>
           <div className="flex flex-wrap gap-1.5">
             {REJECTION_PRESETS.map((preset) => (
@@ -149,11 +149,11 @@ export const PaymentRejectionModal: React.FC<PaymentRejectionModalProps> = ({
 
         <div>
           <label className="text-xs font-semibold text-fg block mb-1.5">
-            نص سبب الرفض (يظهر للطالب):
+            سبب الرفض (يشوفه الطالب):
           </label>
-          <textarea aria-label="نص سبب الرفض (يظهر للطالب):"
+          <textarea aria-label="سبب الرفض (يشوفه الطالب):"
             className="w-full h-24 rounded-sm border border-border bg-surface px-3 py-2 text-xs text-fg placeholder:text-fg-subtle focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary resize-none"
-            placeholder="اكتب سبب رفض التحويل بالتفصيل..."
+            placeholder="اكتب السبب بالتفصيل..."
             value={rejectionReason}
             onChange={(e) => onReasonChange(e.target.value)}
           />

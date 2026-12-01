@@ -48,7 +48,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
         setContent(res.student_submission.content || '');
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || 'تعذر تحميل بيانات الواجب.');
+      setError(err.response?.data?.message || 'ما قدرنا نحمّل الواجب.');
     } finally {
       setLoading(false);
     }
@@ -63,7 +63,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
       const file = e.target.files[0];
       const maxMb = assignment?.max_file_size_mb || 20;
       if (file.size > maxMb * 1024 * 1024) {
-        alert(`حجم الملف يتجاوز الحد الأقصى المسموح به (${maxMb} ميجابايت).`);
+        alert(`الملف أكبر من المسموح (${maxMb} ميجابايت).`);
         e.target.value = '';
         return;
       }
@@ -74,7 +74,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!content.trim() && !selectedFile) {
-      alert('يرجى كتابة نص الإجابة أو إرفاق ملف للواجب.');
+      alert('اكتب إجابتك أو ارفع ملف الواجب.');
       return;
     }
 
@@ -87,9 +87,9 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
       });
       setSubmission(res);
       setSelectedFile(null);
-      setFeedback({ type: 'success', text: 'تم تسليم الواجب بنجاح وإرساله للمعلم للتصحيح!' });
+      setFeedback({ type: 'success', text: 'تم! سلّمت الواجب ووصل للمعلم عشان يصححه.' });
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err.response?.data?.message || 'فشل تسليم الواجب.' });
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'ما قدرنا نسلّم الواجب، جرّب مرة ثانية.' });
     } finally {
       setIsSubmitting(false);
     }
@@ -109,13 +109,13 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
         <div className="w-12 h-12 rounded-full bg-danger/10 text-danger flex items-center justify-center mx-auto">
           <AlertCircleIcon className="w-6 h-6" />
         </div>
-        <h2 className="font-bold text-foreground text-base">الواجب غير متاح</h2>
-        <p className="text-xs text-secondary leading-relaxed">{error || 'لم يتم العثور على الواجب المطلوب.'}</p>
+        <h2 className="font-bold text-foreground text-base">الواجب مو متاح</h2>
+        <p className="text-xs text-secondary leading-relaxed">{error || 'ما لقينا الواجب هذا.'}</p>
         <Link
           href={`/student/courses/${courseId}`}
           className="inline-block px-5 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors"
         >
-          العودة للمقرر
+          ارجع للمقرر
         </Link>
       </div>
     );
@@ -143,7 +143,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
           href={`/student/courses/${courseId}`}
           className="px-4 py-2 rounded-md border border-border text-xs font-bold hover:bg-background"
         >
-          العودة للمقرر
+          ارجع للمقرر
         </Link>
       </div>
 
@@ -161,7 +161,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
       {/* Assignment Overview Card */}
       <Card className="p-6 space-y-4">
         <div className="flex items-center justify-between border-b border-border pb-3">
-          <Badge variant="neutral">الدرجة المخصصة: {assignment.points_possible} درجة</Badge>
+          <Badge variant="neutral">الدرجة: {assignment.points_possible} درجة</Badge>
           {assignment.due_at && (
             <div className={`flex items-center gap-1.5 text-xs font-bold ${isPastDue ? 'text-danger' : 'text-warning'}`}>
               <ClockIcon className="w-4 h-4" />
@@ -175,7 +175,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
             {assignment.description}
           </div>
         ) : (
-          <p className="text-xs text-secondary italic">لا توجد تعليمات إضافية لهذا الواجب.</p>
+          <p className="text-xs text-secondary italic">ما فيه تعليمات زيادة لهذا الواجب.</p>
         )}
 
         {/* Policy Badges */}
@@ -184,12 +184,12 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
           {assignment.allow_late ? (
             <Badge variant="warning">مسموح بالتسليم المتأخر (مع خصم {formatPercent(assignment.late_penalty_percent)})</Badge>
           ) : (
-            <Badge variant="danger">غير مسموح بالتسليم بعد الموعد</Badge>
+            <Badge variant="danger">ما ينفع تسلّم بعد الموعد</Badge>
           )}
           {assignment.allow_resubmission ? (
-            <Badge variant="info">مسموح بإعادة التسليم</Badge>
+            <Badge variant="info">تقدر تعيد التسليم</Badge>
           ) : (
-            <Badge variant="neutral">تسليم لمرة واحدة فقط</Badge>
+            <Badge variant="neutral">تسليم مرة وحدة بس</Badge>
           )}
           <span className="text-xs font-medium">الحد الأقصى للملف: {assignment.max_file_size_mb || 20} MB ({assignment.allowed_file_types || 'pdf, docx, png'})</span>
         </div>
@@ -201,9 +201,9 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <CheckCircleIcon className="w-5 h-5 text-primary" />
-              <h3 className="font-bold text-foreground text-sm">تم تسليم الواجب بنجاح</h3>
+              <h3 className="font-bold text-foreground text-sm">سلّمت الواجب</h3>
               <Badge variant={submission.status === 'graded' ? 'success' : 'warning'}>
-                {submission.status === 'graded' ? 'تم التصحيح والاعتماد' : 'بانتظار تصحيح المعلم'}
+                {submission.status === 'graded' ? 'انصحّح' : 'ينتظر تصحيح المعلم'}
               </Badge>
               {submission.is_late && <Badge variant="danger">تسليم متأخر</Badge>}
             </div>
@@ -219,7 +219,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
           {submission.status === 'graded' && submission.score !== undefined && (
             <div className="p-4 rounded-lg bg-background border border-border flex items-center justify-between">
               <div>
-                <span className="text-xs text-secondary font-bold">الدرجة الممنوحة:</span>
+                <span className="text-xs text-secondary font-bold">درجتك:</span>
                 <div className="text-2xl font-black text-primary">
                   {submission.score} <span className="text-xs text-secondary font-normal">/ {assignment.points_possible}</span>
                 </div>
@@ -249,7 +249,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
                 rel="noreferrer"
                 className="px-3 py-1 rounded-sm bg-primary text-primary-fg font-bold"
               >
-                تحميل نسختي
+                نزّل نسختي
               </a>
             </div>
           )}
@@ -260,12 +260,12 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
       {canSubmit && (
         <Card className="p-6 space-y-4">
           <h3 className="font-bold text-foreground text-base border-b border-border pb-3">
-            {submission ? 'إعادة تسليم الواجب (تحديث الإجابة)' : 'تسليم الواجب'}
+            {submission ? 'عدّل إجابتك وسلّم مرة ثانية' : 'تسليم الواجب'}
           </h3>
 
           {isPastDue && !assignment.allow_late ? (
             <div className="p-4 rounded-lg bg-danger-subtle text-danger border border-danger/30 text-xs font-bold">
-              عفواً، لقد انتهى الموعد النهائي لتسليم هذا الواجب وغير مسموح بالتسليم المتأخر.
+              للأسف، موعد التسليم خلص وما ينفع التسليم المتأخر لهذا الواجب.
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
@@ -276,18 +276,18 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
               )}
 
               <div>
-                <label className="block font-bold text-secondary mb-1">إجابتك النصية (اختياري إذا أرفقت ملفاً):</label>
-                <textarea aria-label="إجابتك النصية (اختياري إذا أرفقت ملفاً):"
+                <label className="block font-bold text-secondary mb-1">إجابتك (اختياري إذا رفعت ملف):</label>
+                <textarea aria-label="إجابتك (اختياري إذا رفعت ملف):"
                   rows={5}
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
-                  placeholder="اكتب ردك أو تقريرك هنا..."
+                  placeholder="اكتب إجابتك هنا..."
                   className="w-full p-3.5 rounded-lg border border-border bg-background text-sm leading-relaxed outline-none focus:border-primary"
                 ></textarea>
               </div>
 
               <div>
-                <label className="block font-bold text-secondary mb-1">إرفاق ملف الواجب:</label>
+                <label className="block font-bold text-secondary mb-1">ارفع ملف الواجب:</label>
                 <div className="p-6 rounded-lg border-2 border-dashed border-border bg-background hover:bg-surface/50 text-center space-y-2 cursor-pointer relative">
                   <input
                     type="file"
@@ -296,7 +296,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
                   />
                   <UploadIcon className="w-8 h-8 text-primary mx-auto" />
                   <p className="font-bold text-foreground text-xs">
-                    {selectedFile ? selectedFile.name : 'انقر أو اسحب الملف هنا للرفع'}
+                    {selectedFile ? selectedFile.name : 'اضغط أو اسحب الملف هنا'}
                   </p>
                   <p className="text-xs text-secondary">
                     الامتدادات المدعومة: {assignment.allowed_file_types || 'pdf, docx, png, zip'} (أقصى حجم: {assignment.max_file_size_mb || 20} MB)
@@ -310,7 +310,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
                   disabled={isSubmitting}
                   className="px-6 py-2.5 rounded-md bg-primary text-primary-fg font-bold text-xs hover:bg-primary-hover transition-colors shadow-sm disabled:opacity-50 flex items-center gap-1.5"
                 >
-                  {isSubmitting ? 'جارٍ رفع وتسليم الواجب...' : 'تأكيد تسليم الواجب'}
+                  {isSubmitting ? 'نرفع الواجب ونسلّمه...' : 'أكّد التسليم'}
                 </button>
               </div>
             </form>

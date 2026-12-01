@@ -158,7 +158,7 @@ export default function StaffAttendanceSessionScannerPage() {
       setSession(sessData);
       if (repData) setReport(repData);
     } catch (err: unknown) {
-      setSessionError(err instanceof Error ? err.message : 'تعذر تحميل بيانات الجلسة.');
+      setSessionError(err instanceof Error ? err.message : 'ما قدرنا نحمّل بيانات الحصة.');
     } finally {
       setLoading(false);
     }
@@ -191,10 +191,10 @@ export default function StaffAttendanceSessionScannerPage() {
         setLastScanResult({
           type: resultType,
           title: isDuplicate
-            ? 'مسجل مسبقاً'
+            ? 'مسجّل من قبل'
             : studentStatus === 'late'
-            ? 'تم تسجيل الحضور (متأخر)'
-            : 'تم تسجيل الحضور بنجاح',
+            ? 'انسجّل حضوره (متأخر)'
+            : 'انسجّل حضوره',
           message: res.message,
           studentName: res.student.name,
           studentCode: res.student.student_code,
@@ -236,20 +236,20 @@ export default function StaffAttendanceSessionScannerPage() {
 
         // Standardized Arabic error messages
         if (errCode === 'QR_TOKEN_EXPIRED' || errCode === 'QR_EXPIRED') {
-          msg = 'رمز الـ QR منتهي الصلاحية، يرجى تحديث بطاقة الطالب.';
+          msg = 'كود الـ QR منتهي، خلّ الطالب يحدّث بطاقته.';
         } else if (errCode === 'STUDENT_NOT_IN_CLASS' || errCode === 'NOT_ENROLLED') {
-          msg = 'الطالب غير مسجل في هذه المجموعة أو الفصل.';
+          msg = 'الطالب مو مسجّل في هذه المجموعة.';
         } else if (errCode === 'SESSION_CLOSED') {
-          msg = 'الحصة منتهية أو ملغاة ولا يمكن تسجيل الحضور بها.';
+          msg = 'الحصة خلصت أو انلغت، وما ينفع نسجّل فيها حضور.';
         } else if (errCode === 'STUDENT_INACTIVE') {
-          msg = 'حساب الطالب غير نشط أو معلق.';
+          msg = 'حساب الطالب مو نشط أو معلّق.';
         } else if (!msg) {
-          msg = 'فشل التحقق من رمز الـ QR. يرجى المحاولة مجدداً.';
+          msg = 'ما قدرنا نتحقق من الكود. جرّب مرة ثانية.';
         }
 
         setLastScanResult({
           type: 'error',
-          title: 'فشل تسجيل الحضور',
+          title: 'ما قدرنا نسجّل الحضور',
           message: msg,
         });
       } finally {
@@ -284,7 +284,7 @@ export default function StaffAttendanceSessionScannerPage() {
     if (!undoRecordId) return;
     setIsUndoing(true);
     try {
-      await attendanceApi.deleteAttendanceRecord(undoRecordId, 'تراجع سريع خلال 30 ثانية');
+      await attendanceApi.deleteAttendanceRecord(undoRecordId, 'تقدر تتراجع خلال ٣٠ ثانية');
 
       // Remove from recent scans
       setRecentScans((prev) => prev.filter((s) => s.recordId !== undoRecordId));
@@ -297,7 +297,7 @@ export default function StaffAttendanceSessionScannerPage() {
         attendanceApi.getSessionReport(sessionId).then(setReport).catch(partial(undefined));
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل التراجع عن مسح الحضور.');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نتراجع عن المسح.');
     } finally {
       setIsUndoing(false);
     }
@@ -314,14 +314,14 @@ export default function StaffAttendanceSessionScannerPage() {
       await attendanceApi.recordAttendance(sessionId, {
         student_id: studentId,
         status,
-        notes: 'تسجيل يدوي من شاشة المسح',
+        notes: 'تسجيل يدوي',
       });
       playAudioFeedback('success');
       triggerHaptic('success');
       const rep = await attendanceApi.getSessionReport(sessionId);
       setReport(rep);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'تعذر تسجيل حضور الطالب يدويًا.');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نسجّل حضوره يدوي.');
     } finally {
       setManualRecordingId(null);
     }
@@ -337,7 +337,7 @@ export default function StaffAttendanceSessionScannerPage() {
       stopScanner();
       router.push('/teacher/attendance');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل إنهاء الحصة.');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نقفل الحصة.');
     } finally {
       setIsEnding(false);
     }
@@ -375,7 +375,7 @@ export default function StaffAttendanceSessionScannerPage() {
               className="text-danger border-danger/30 hover:bg-danger/10 gap-1 text-xs"
             >
               <LogOut size={14} />
-              <span>إنهاء الحصة</span>
+              <span>اقفل الحصة</span>
             </Button>
           </div>
         )}
@@ -420,7 +420,7 @@ export default function StaffAttendanceSessionScannerPage() {
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-danger/10 border border-danger/20">
-                <div className="text-xs text-danger">غائب / باقٍ</div>
+                <div className="text-xs text-danger">غايب / باقي</div>
                 <div className="text-base font-bold text-danger font-mono">
                   {formatNumber(
                     Math.max(
@@ -462,7 +462,7 @@ export default function StaffAttendanceSessionScannerPage() {
         {/* Camera Control Overlay */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-auto">
           <Badge variant="neutral" className="bg-black/60 text-white backdrop-blur-md text-xs">
-            {engine === 'native' ? 'ماسح فائق السرعة' : 'ماسح متوافق (ZXing)'}
+            {engine === 'native' ? 'ماسح سريع' : 'ماسح متوافق (ZXing)'}
           </Badge>
 
           <div className="flex items-center gap-2">
@@ -473,7 +473,7 @@ export default function StaffAttendanceSessionScannerPage() {
                 className={`p-2 rounded-full backdrop-blur-md text-white transition-all ${
                   isTorchOn ? 'bg-warning text-black' : 'bg-black/60 hover:bg-black/80'
                 }`}
-                title="تشغيل الفلاش"
+                title="شغّل الفلاش"
               >
                 <Flashlight size={16} />
               </button>
@@ -482,7 +482,7 @@ export default function StaffAttendanceSessionScannerPage() {
               type="button"
               onClick={flipCamera}
               className="p-2 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-md transition-all"
-              title="تبديل الكاميرا"
+              title="بدّل الكاميرا"
             >
               <RefreshCw size={16} />
             </button>
@@ -490,7 +490,7 @@ export default function StaffAttendanceSessionScannerPage() {
               type="button"
               onClick={isScanning ? stopScanner : startScanner}
               className="p-2 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-md transition-all"
-              title={isScanning ? 'إيقاف الكاميرا' : 'تشغيل الكاميرا'}
+              title={isScanning ? 'وقّف الكاميرا' : 'شغّل الكاميرا'}
             >
               {isScanning ? <CameraOff size={16} /> : <Camera size={16} />}
             </button>
@@ -578,7 +578,7 @@ export default function StaffAttendanceSessionScannerPage() {
                 : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
-            الحاضرون مؤخراً ({recentScans.length})
+            آخر الحاضرين ({recentScans.length})
           </button>
           <button
             type="button"
@@ -589,14 +589,14 @@ export default function StaffAttendanceSessionScannerPage() {
                 : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
-            سجل الجلسة الكامل ({report?.records?.length || 0})
+            سجل الحصة كامل ({report?.records?.length || 0})
           </button>
         </div>
 
         {activeTab === 'recent' ? (
           recentScans.length === 0 ? (
             <div className="p-6 text-center text-fg-muted text-xs bg-surface-sunken rounded-xl">
-              وجّه الكاميرا نحو بطاقة الطالب لمسح رمز الـ QR وتسجيل الحضور فوراً.
+              وجّه الكاميرا على بطاقة الطالب، وحضوره ينسجّل على طول.
             </div>
           ) : (
             <div className="space-y-2">
@@ -629,7 +629,7 @@ export default function StaffAttendanceSessionScannerPage() {
                         ? 'حاضر'
                         : s.status === 'late'
                         ? 'متأخر'
-                        : 'مسجل مسبقاً'}
+                        : 'مسجّل من قبل'}
                     </Badge>
                     <span className="text-xs font-mono text-fg-muted">{s.time}</span>
                   </div>
@@ -642,7 +642,7 @@ export default function StaffAttendanceSessionScannerPage() {
           <div className="space-y-2">
             {report?.records?.length === 0 ? (
               <div className="p-6 text-center text-fg-muted text-xs bg-surface-sunken rounded-xl">
-                لم يتم تسجيل أي حضور حتى الآن في هذه الحصة.
+                للحين ما انسجّل أي حضور في هذه الحصة.
               </div>
             ) : (
               report?.records?.map((rec) => (
@@ -695,22 +695,22 @@ export default function StaffAttendanceSessionScannerPage() {
       <Modal
         isOpen={isEndModalOpen}
         onClose={() => setIsEndModalOpen(false)}
-        title="إنهاء الحصة ورصد الغياب"
+        title="اقفل الحصة وارصد الغياب"
         size="md"
       >
         <div className="space-y-4 text-start">
           <p className="text-sm text-fg-muted">
-            هل أنت متأكد من رغبتك في إنهاء هذه الحصة الآن؟
+            متأكد تبي تقفل الحصة الحين؟
           </p>
 
           <div className="p-3 rounded-lg bg-warning/10 border border-warning/20 text-xs text-warning space-y-1">
             <div className="font-bold flex items-center gap-1.5">
               <AlertCircle size={14} />
-              <span>رصد تلقائي للغياب وإشعار أولياء الأمور:</span>
+              <span>الغياب ينرصد لحاله ويوصل لأولياء الأمور:</span>
             </div>
             <div>
-              سيتم تسجيل جميع الطلاب الذين لم يتم مسح بطاقاتهم كـ <strong>«غائب»</strong> تلقائيًا،
-              وإرسال إشعار غياب فوري لأولياء أمورهم.
+              كل طالب ما انمسحت بطاقته بينسجّل <strong>«غائب»</strong> تلقائي،
+              ويوصل تنبيه غياب لأولياء أمورهم على طول.
             </div>
           </div>
 
@@ -730,7 +730,7 @@ export default function StaffAttendanceSessionScannerPage() {
               disabled={isEnding}
               className="gap-1.5"
             >
-              {isEnding ? 'جاري الإغلاق...' : 'تأكيد إنهاء الحصة ورصد الغياب'}
+              {isEnding ? 'نقفلها...' : 'أكّد، اقفل الحصة وارصد الغياب'}
             </Button>
           </div>
         </div>

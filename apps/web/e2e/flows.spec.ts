@@ -241,8 +241,8 @@ test('payment request: the student uploads a proof in the UI and finance sees it
     mimeType: 'image/png',
     buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'),
   });
-  await page.getByRole('button', { name: 'إرسال طلب السداد للمراجعة' }).click();
-  await expect(page.getByText('تم استلام طلب السداد').first()).toBeVisible();
+  await page.getByRole('button', { name: 'أرسل طلب الدفع للمراجعة' }).click();
+  await expect(page.getByText('وصلنا طلب الدفع').first()).toBeVisible();
 
   await signIn(page, f.users.finance);
   await page.goto('/teacher/payments');

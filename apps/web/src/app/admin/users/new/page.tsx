@@ -78,7 +78,7 @@ export default function NewUserPage() {
       if (persona === 'student') {
         if (parentMode === 'existing') {
           if (!selectedParentId) {
-            throw new Error('يرجى اختيار ولي الأمر من القائمة.');
+            throw new Error('اختار ولي الأمر من القائمة.');
           }
           await adminApi.createStudent({
             name: name.trim(),
@@ -93,7 +93,7 @@ export default function NewUserPage() {
           });
         } else {
           if (!parentName.trim() || !parentPhone.trim()) {
-            throw new Error('بيانات ولي الأمر (الاسم ورقم الهاتف) إلزامية لربط الطالب (OD-33).');
+            throw new Error('لازم تكتب اسم ولي الأمر ورقم جواله عشان ينربط بالطالب.');
           }
           await adminApi.createStudent({
             name: name.trim(),
@@ -108,10 +108,10 @@ export default function NewUserPage() {
             relation_type: relationType,
           });
         }
-        setSuccessMessage('تم إنشاء حساب الطالب وربط ولي الأمر بنجاح!');
+        setSuccessMessage('انفتح حساب الطالب وانربط ولي أمره!');
       } else if (persona === 'staff') {
         if (!email.trim()) {
-          throw new Error('البريد الإلكتروني إلزامي للكادر التعليمي والإداري.');
+          throw new Error('الإيميل لازم للمعلمين والإداريين.');
         }
         await adminApi.createStaff({
           name: name.trim(),
@@ -123,10 +123,10 @@ export default function NewUserPage() {
           branch_ids: selectedBranchIds,
           bio: bio.trim() || null,
         });
-        setSuccessMessage('تم إنشاء حساب الكادر وتعيين الأدوار بنجاح!');
+        setSuccessMessage('انفتح الحساب وتحددت أدواره!');
       } else if (persona === 'parent') {
         if (!phone.trim()) {
-          throw new Error('رقم الهاتف إلزامي لحساب ولي الأمر.');
+          throw new Error('رقم الجوال لازم لحساب ولي الأمر.');
         }
         await adminApi.createParent({
           name: name.trim(),
@@ -136,14 +136,14 @@ export default function NewUserPage() {
           national_id: nationalId.trim() || null,
           address: address.trim() || null,
         });
-        setSuccessMessage('تم إنشاء حساب ولي الأمر بنجاح!');
+        setSuccessMessage('انفتح حساب ولي الأمر!');
       }
 
       setTimeout(() => {
         router.push('/admin/users');
       }, 1500);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'فشل إنشاء المستخدم. تحقق من البيانات وأعد المحاولة.');
+      setError(err instanceof Error ? err.message : 'ما قدرنا نفتح الحساب. تأكد من البيانات وجرّب مرة ثانية.');
     } finally {
       setSubmitting(false);
     }
@@ -155,7 +155,7 @@ export default function NewUserPage() {
       <div>
         <div className="flex items-center gap-2 mb-1">
           <Link href="/admin/users" className="text-xs text-secondary hover:text-fg">
-            <IconBack size={16} /> العودة لقائمة المستخدمين
+            <IconBack size={16} /> ارجع للمستخدمين
           </Link>
         </div>
         <h1 className="text-2xl font-bold text-fg tracking-tight flex items-center gap-2">
@@ -163,7 +163,7 @@ export default function NewUserPage() {
           إضافة مستخدم جديد
         </h1>
         <p className="text-sm text-secondary mt-1">
-          قم بتحديد نوع الحساب وتعبئة البيانات لإنشاء المستخدم ومنحه الصلاحيات المناسبة.
+          اختار نوع الحساب وعبّ بياناته، ونعطيه الصلاحيات المناسبة.
         </p>
       </div>
 
@@ -171,7 +171,7 @@ export default function NewUserPage() {
       {successMessage && (
         <div className="p-4 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs flex items-center gap-2 animate-in fade-in">
           <CheckCircleIcon size={18} />
-          <span>{successMessage} جارٍ التحويل لقائمة المستخدمين...</span>
+          <span>{successMessage} نرجعك للمستخدمين...</span>
         </div>
       )}
 
@@ -184,7 +184,7 @@ export default function NewUserPage() {
 
       {/* Persona Selection */}
       <Card className="p-6">
-        <h2 className="text-base font-bold text-fg mb-4">1. اختر نوع الحساب (Persona)</h2>
+        <h2 className="text-base font-bold text-fg mb-4">١. وش نوع الحساب؟</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <button
             type="button"
@@ -197,9 +197,9 @@ export default function NewUserPage() {
           >
             <div className="text-2xl mb-2"><GraduationCap size={24} strokeWidth={1.75} aria-hidden /></div>
             <div>
-              <div className="font-bold text-sm text-fg">طالب (Student)</div>
+              <div className="font-bold text-sm text-fg">طالب</div>
               <div className="text-xs text-secondary mt-0.5">
-                حساب تعليمي للدخول للمنصة ومتابعة الحصص والاختبارات
+                يدخل المنصة ويتابع حصصه واختباراته
               </div>
             </div>
           </button>
@@ -215,7 +215,7 @@ export default function NewUserPage() {
           >
             <div className="text-2xl mb-2"><Presentation size={24} strokeWidth={1.75} aria-hidden /></div>
             <div>
-              <div className="font-bold text-sm text-fg">كادر تعليمي / إداري (Staff)</div>
+              <div className="font-bold text-sm text-fg">معلم أو إداري</div>
               <div className="text-xs text-secondary mt-0.5">
                 معلم، مساعد، مشرف، محاسب، أو مدير فرع
               </div>
@@ -233,9 +233,9 @@ export default function NewUserPage() {
           >
             <div className="text-2xl mb-2"><Users size={24} strokeWidth={1.75} aria-hidden /></div>
             <div>
-              <div className="font-bold text-sm text-fg">ولي أمر (Parent)</div>
+              <div className="font-bold text-sm text-fg">ولي أمر</div>
               <div className="text-xs text-secondary mt-0.5">
-                متابعة الدرجات، الحضور والغياب، وإشعارات الواتساب للأبناء
+                يتابع درجات عياله وحضورهم، ويوصله تنبيه واتساب
               </div>
             </div>
           </button>
@@ -246,7 +246,7 @@ export default function NewUserPage() {
       <form onSubmit={handleSubmit}>
         <Card className="p-6 space-y-6">
           <h2 className="text-base font-bold text-fg border-b border-border pb-3">
-            2. البيانات الأساسية للحساب
+            ٢. البيانات الأساسية
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -258,7 +258,7 @@ export default function NewUserPage() {
                 aria-label="الاسم الكامل"
                 type="text"
                 required
-                placeholder="مثال: أحمد محمد علي"
+                placeholder="مثلاً: أحمد محمد العتيبي"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary"
@@ -299,12 +299,12 @@ export default function NewUserPage() {
 
             <div>
               <label className="block text-xs font-semibold text-secondary mb-1.5">
-                كلمة المرور الأولية (اختياري - يتم توليد كلمة مرور مؤقتة في حال تركها فارغة)
+                كلمة المرور (اختياري، إذا تركتها فاضية نطلّع وحدة مؤقتة)
               </label>
               <input
                 aria-label="كلمة المرور الأولية"
                 type="password"
-                placeholder="اتركها فارغة للتوليد التلقائي"
+                placeholder="خلّها فاضية ونطلّعها لك"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary font-mono"
@@ -315,11 +315,11 @@ export default function NewUserPage() {
           {/* Student Specific Fields */}
           {persona === 'student' && (
             <div className="space-y-4 pt-4 border-t border-border">
-              <h2 className="text-base font-bold text-fg">3. بيانات الملف الأكاديمي للطالب</h2>
+              <h2 className="text-base font-bold text-fg">٣. بيانات الطالب الدراسية</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    كود الطالب (اختياري - يولد تلقائياً)
+                    كود الطالب (اختياري، يطلع لحاله)
                   </label>
                   <input
                     aria-label="كود الطالب"
@@ -352,14 +352,14 @@ export default function NewUserPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    الفرع المنتسب إليه
+                    الفرع
                   </label>
                   <Select className="w-full"
-                    aria-label="الفرع المنتسب إليه"
+                    aria-label="الفرع"
                     value={studentBranchId}
                     onChange={(e) => setStudentBranchId(e.target.value)}
                   >
-                    <option className="bg-surface text-fg py-1.5" value="">بدون فرع محدد (الفرع الرئيسي)</option>
+                    <option className="bg-surface text-fg py-1.5" value="">بدون فرع (الفرع الرئيسي)</option>
                     {branches.map((b) => (
                       <option className="bg-surface text-fg py-1.5" key={b.id} value={b.id}>
                         {b.name} ({b.code})
@@ -375,10 +375,10 @@ export default function NewUserPage() {
                   <div>
                     <span className="text-xs font-bold text-primary block flex items-center gap-1.5">
                       <UserPlus size={16} strokeWidth={1.75} aria-hidden />
-                      ربط ولي أمر الطالب (إلزامي - OD-33) *
+                      ولي أمر الطالب (لازم) *
                     </span>
                     <span className="text-xs text-secondary mt-0.5 block">
-                      يجب ربط كل طالب بولي أمر لإرسال إشعارات الحضور والواجبات والدرجات ورسائل الواتساب
+                      كل طالب لازم ينربط بولي أمر، عشان توصله تنبيهات الحضور والواجبات والدرجات على الواتساب
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -391,7 +391,7 @@ export default function NewUserPage() {
                           : 'bg-card border border-border text-secondary hover:text-fg'
                       }`}
                     >
-                      تسجيل ولي أمر جديد
+                      ولي أمر جديد
                     </button>
                     <button
                       type="button"
@@ -402,7 +402,7 @@ export default function NewUserPage() {
                           : 'bg-card border border-border text-secondary hover:text-fg'
                       }`}
                     >
-                      اختيار ولي أمر مسجل
+                      ولي أمر مسجّل
                     </button>
                   </div>
                 </div>
@@ -419,10 +419,10 @@ export default function NewUserPage() {
                         onChange={(e) => setSelectedParentId(e.target.value)}
                         required={parentMode === 'existing'}
                       >
-                        <option value="">-- اختر ولي الأمر من القائمة --</option>
+                        <option value="">-- اختار ولي الأمر --</option>
                         {parentsList.map((p) => (
                           <option key={p.id} value={p.id}>
-                            {p.user.name} ({p.user.phone || 'بدون هاتف'})
+                            {p.user.name} ({p.user.phone || 'بدون جوال'})
                           </option>
                         ))}
                       </Select>
@@ -437,9 +437,9 @@ export default function NewUserPage() {
                         value={relationType}
                         onChange={(e) => setRelationType(e.target.value)}
                       >
-                        <option value="father">أب (Father)</option>
-                        <option value="mother">أم (Mother)</option>
-                        <option value="guardian">ولي أمر / وصي (Guardian)</option>
+                        <option value="father">أب</option>
+                        <option value="mother">أم</option>
+                        <option value="guardian">ولي أمر / وصي</option>
                       </Select>
                     </div>
                   </div>
@@ -453,7 +453,7 @@ export default function NewUserPage() {
                         aria-label="اسم ولي الأمر"
                         type="text"
                         required={parentMode === 'new'}
-                        placeholder="مثال: يوسف خليل"
+                        placeholder="مثلاً: يوسف الشهري"
                         value={parentName}
                         onChange={(e) => setParentName(e.target.value)}
                         className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary"
@@ -461,7 +461,7 @@ export default function NewUserPage() {
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-secondary mb-1">
-                        هاتف ولي الأمر (واتساب) *
+                        جوال ولي الأمر (واتساب) *
                       </label>
                       <input
                         aria-label="هاتف ولي الأمر"
@@ -483,9 +483,9 @@ export default function NewUserPage() {
                         value={relationType}
                         onChange={(e) => setRelationType(e.target.value)}
                       >
-                        <option value="father">أب (Father)</option>
-                        <option value="mother">أم (Mother)</option>
-                        <option value="guardian">ولي أمر / وصي (Guardian)</option>
+                        <option value="father">أب</option>
+                        <option value="mother">أم</option>
+                        <option value="guardian">ولي أمر / وصي</option>
                       </Select>
                     </div>
                   </div>
@@ -497,33 +497,33 @@ export default function NewUserPage() {
           {/* Staff Specific Fields */}
           {persona === 'staff' && (
             <div className="space-y-4 pt-4 border-t border-border">
-              <h2 className="text-base font-bold text-fg">3. تصنيف الكادر وتعيين الأدوار</h2>
+              <h2 className="text-base font-bold text-fg">٣. نوع الوظيفة والأدوار</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    نوع الكادر الوظيفي *
+                    الوظيفة *
                   </label>
                   <Select className="w-full"
                     aria-label="نوع الكادر الوظيفي"
                     value={staffType}
                     onChange={(e) => setStaffType(e.target.value)}
                   >
-                    <option className="bg-surface text-fg py-1.5" value="teacher">معلم (Teacher)</option>
-                    <option className="bg-surface text-fg py-1.5" value="teaching_assistant">مساعد تدريس (Teaching Assistant)</option>
-                    <option className="bg-surface text-fg py-1.5" value="supervisor">مشرف تربوي (Supervisor)</option>
-                    <option className="bg-surface text-fg py-1.5" value="finance">مسؤول مالي (Finance)</option>
-                    <option className="bg-surface text-fg py-1.5" value="admin">مدير إداري (Admin)</option>
+                    <option className="bg-surface text-fg py-1.5" value="teacher">معلم</option>
+                    <option className="bg-surface text-fg py-1.5" value="teaching_assistant">مساعد معلم</option>
+                    <option className="bg-surface text-fg py-1.5" value="supervisor">مشرف تربوي</option>
+                    <option className="bg-surface text-fg py-1.5" value="finance">مسؤول مالي</option>
+                    <option className="bg-surface text-fg py-1.5" value="admin">مدير إداري</option>
                   </Select>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    نبذة تعريفية (Bio)
+                    نبذة
                   </label>
                   <input
-                    aria-label="نبذة تعريفية (Bio)"
+                    aria-label="نبذة"
                     type="text"
-                    placeholder="مدرس أول لغة عربية وخبير المناهج..."
+                    placeholder="معلم أول لغة عربية وخبير مناهج..."
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary"
@@ -534,7 +534,7 @@ export default function NewUserPage() {
               {/* Roles Selection */}
               <div>
                 <label className="block text-xs font-semibold text-secondary mb-2">
-                  الأدوار والصلاحيات المسندة (Roles)
+                  الأدوار
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {roles.map((r) => {
@@ -562,7 +562,7 @@ export default function NewUserPage() {
               {branches.length > 0 && (
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-2">
-                    الفروع المعين عليها الكادر (Branch Scoping)
+                    الفروع اللي يشتغل فيها
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {branches.map((b) => {
@@ -592,14 +592,14 @@ export default function NewUserPage() {
           {/* Parent Specific Fields */}
           {persona === 'parent' && (
             <div className="space-y-4 pt-4 border-t border-border">
-              <h2 className="text-base font-bold text-fg">3. بيانات الهوية لولي الأمر</h2>
+              <h2 className="text-base font-bold text-fg">٣. بيانات هوية ولي الأمر</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    الرقم القومي / رقم الهوية
+                    رقم الهوية
                   </label>
                   <input
-                    aria-label="الرقم القومي / رقم الهوية"
+                    aria-label="رقم الهوية"
                     type="text"
                     placeholder="29801011234567"
                     value={nationalId}
@@ -611,12 +611,12 @@ export default function NewUserPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    العنوان / السكن
+                    العنوان
                   </label>
                   <input
-                    aria-label="العنوان / السكن"
+                    aria-label="العنوان"
                     type="text"
-                    placeholder="القاهرة، مدينة نصر"
+                    placeholder="الرياض، حي العليا"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary"
@@ -639,7 +639,7 @@ export default function NewUserPage() {
               disabled={submitting || !name.trim()}
               className="px-6 py-2.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-primary-fg transition-all shadow-lg shadow-primary/30 disabled:opacity-50"
             >
-              {submitting ? 'جارٍ إنشاء الحساب...' : 'حفظ وإنشاء الحساب'}
+              {submitting ? 'نفتح الحساب...' : 'احفظ وافتح الحساب'}
             </button>
           </div>
         </Card>

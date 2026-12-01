@@ -21,27 +21,27 @@ export const CredentialsStats: React.FC<CredentialsStatsProps> = ({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <StatCard
-        title="إجمالي الطلاب المسجلين"
+        title="عدد الطلاب"
         value={totalStudents}
-        subtitle="حسابات الطلاب في المؤسسة"
+        subtitle="حسابات الطلاب عندك"
         icon={<Users size={20} strokeWidth={1.75} aria-hidden />}
       />
       <StatCard
         title="الأكواد النشطة"
         value={activeCount}
-        subtitle="تراخيص صالحة لتسجيل الدخول"
+        subtitle="أكواد تشتغل"
         icon={<KeyRound size={20} strokeWidth={1.75} aria-hidden />}
       />
       <StatCard
-        title="أجهزة مقترنة"
+        title="أجهزة مربوطة"
         value={boundCount}
-        subtitle="أجهزة موثقة ببصمة رقمية"
+        subtitle="أجهزة مربوطة بالكود"
         icon={<Smartphone size={20} strokeWidth={1.75} aria-hidden />}
       />
       <StatCard
-        title="أكواد معطلة"
+        title="أكواد موقوفة"
         value={revokedCount}
-        subtitle="تم إلغاؤها أو استبدالها"
+        subtitle="انلغت أو تبدّلت"
         icon={<Ban size={20} strokeWidth={1.75} aria-hidden />}
       />
     </div>

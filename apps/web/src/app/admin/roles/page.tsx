@@ -108,7 +108,7 @@ export default function RolesPage() {
       setSelectedRole((prev) => (prev ? (data.roles.find((r) => r.id === prev.id) ?? null) : prev));
       setPageState('ready');
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : 'تعذر تحميل البيانات';
+      const msg = err instanceof ApiError ? err.message : 'ما قدرنا نحمّل البيانات';
       setErrorMessage(msg);
       setPageState('error');
     }
@@ -125,7 +125,7 @@ export default function RolesPage() {
       })
       .catch((err) => {
         if (!isMounted) return;
-        const msg = err instanceof ApiError ? err.message : 'تعذر تحميل البيانات';
+        const msg = err instanceof ApiError ? err.message : 'ما قدرنا نحمّل البيانات';
         setErrorMessage(msg);
         setPageState('error');
       });
@@ -152,7 +152,7 @@ export default function RolesPage() {
       setNewRoleLabel('');
       await reloadData();
     } catch (err) {
-      alert(err instanceof ApiError ? err.message : 'فشل إنشاء الدور');
+      alert(err instanceof ApiError ? err.message : 'ما قدرنا نسوّي الدور');
     } finally {
       setActionInProgress(false);
     }
@@ -177,7 +177,7 @@ export default function RolesPage() {
       });
       await reloadData();
     } catch (err) {
-      alert(err instanceof ApiError ? err.message : 'فشل تحديث الصلاحيات');
+      alert(err instanceof ApiError ? err.message : 'ما قدرنا نحدّث الصلاحيات');
     } finally {
       setActionInProgress(false);
     }
@@ -195,7 +195,7 @@ export default function RolesPage() {
       setSelectedRole(null);
       await reloadData();
     } catch (err) {
-      alert(err instanceof ApiError ? err.message : 'فشل حذف الدور');
+      alert(err instanceof ApiError ? err.message : 'ما قدرنا ناحذف الدور');
     } finally {
       setActionInProgress(false);
     }
@@ -223,9 +223,9 @@ export default function RolesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">إدارة الأدوار والصلاحيات</h1>
+          <h1 className="text-2xl font-bold">الأدوار والصلاحيات</h1>
           <p className="text-sm opacity-60 mt-1">
-            الأدوار النظامية لا يمكن تعديلها. الأدوار المخصصة قابلة للتعديل والحذف.
+            أدوار النظام ما تنعدّل. الأدوار اللي تسوّيها أنت تقدر تعدّلها وتحذفها.
           </p>
         </div>
         <Can permission="roles.create">
@@ -233,7 +233,7 @@ export default function RolesPage() {
             onClick={() => setIsCreating(true)}
             className="px-4 py-2 rounded-md bg-[var(--accent)] text-fg text-sm font-bold hover:opacity-90 transition-opacity"
           >
-            + إنشاء دور جديد
+            + دور جديد
           </button>
         </Can>
       </div>
@@ -241,7 +241,7 @@ export default function RolesPage() {
       {/* Create role form */}
       {isCreating && (
         <div className="rounded-lg border border-current/10 p-5 space-y-4 bg-[var(--card)]">
-          <h2 className="font-bold text-base">إنشاء دور مخصص جديد</h2>
+          <h2 className="font-bold text-base">دور جديد</h2>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold mb-1">المعرف (name)</label>
@@ -259,7 +259,7 @@ export default function RolesPage() {
                 type="text"
                 value={newRoleLabel}
                 onChange={(e) => setNewRoleLabel(e.target.value)}
-                placeholder="e.g. منسق المقررات"
+                placeholder="مثلاً: منسق المقررات"
                 className="w-full rounded-md border border-current/20 px-3 py-2 text-sm bg-transparent"
               />
             </div>
@@ -270,7 +270,7 @@ export default function RolesPage() {
               disabled={actionInProgress || !newRoleName.trim() || !newRoleLabel.trim()}
               className="px-4 py-2 rounded-md bg-[var(--accent)] text-fg text-sm font-bold disabled:opacity-50"
             >
-              {actionInProgress ? 'جاري الحفظ...' : 'حفظ'}
+              {actionInProgress ? 'نحفظ...' : 'حفظ'}
             </button>
             <button
               onClick={() => setIsCreating(false)}
@@ -312,7 +312,7 @@ export default function RolesPage() {
         <div className="rounded-lg border border-current/10 bg-[var(--card)] p-5">
           {!selectedRole ? (
             <div className="flex items-center justify-center h-40 opacity-40 text-sm">
-              اختر دوراً من القائمة لعرض وتعديل صلاحياته
+              اختار دور من القائمة عشان تشوف صلاحياته وتعدّلها
             </div>
           ) : (
             <div className="space-y-5">
@@ -330,7 +330,7 @@ export default function RolesPage() {
                           disabled={actionInProgress}
                           className="px-3 py-1.5 rounded-md bg-danger text-danger-fg text-xs font-bold disabled:opacity-50"
                         >
-                          {actionInProgress ? 'جاري الحذف...' : 'تأكيد الحذف'}
+                          {actionInProgress ? 'نحذف...' : 'أكّد الحذف'}
                         </button>
                         <button
                           onClick={() => setDeleteConfirmId(null)}
@@ -344,7 +344,7 @@ export default function RolesPage() {
                         onClick={() => setDeleteConfirmId(selectedRole.id)}
                         className="px-3 py-1.5 rounded-md border border-danger text-danger text-xs font-bold hover:bg-danger-subtle transition-colors"
                       >
-                        حذف الدور
+                        احذف الدور
                       </button>
                     )}
                   </Can>
@@ -354,7 +354,7 @@ export default function RolesPage() {
               {selectedRole.is_system && (
                 <div className="rounded-md bg-warning-subtle border border-warning/30 text-warning text-xs p-3 dark:bg-warning/20 dark:border-warning dark:text-warning">
                   
- <TriangleAlert size={16} strokeWidth={1.75} aria-hidden /> الأدوار النظامية لا يمكن تعديل صلاحياتها
+ <TriangleAlert size={16} strokeWidth={1.75} aria-hidden /> أدوار النظام ما تنعدّل صلاحياتها
  </div>
               )}
 

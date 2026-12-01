@@ -31,7 +31,7 @@ export default function StudentPlansPage() {
         const data = await billingApi.getPackages('active');
         setPackages(data);
       } catch {
-        setError('تعذر تحميل باقات الاشتراك. يرجى المحاولة لاحقاً.');
+        setError('ما قدرنا نحمّل الباقات. جرّب بعد شوي.');
       } finally {
         setLoading(false);
       }
@@ -53,11 +53,11 @@ export default function StudentPlansPage() {
 
   const getEntitlementLabel = (key: string) => {
     if (key === 'all_courses' || key === 'ONLINE_ACCESS') {
-      return 'صلاحية الوصول الشامل لجميع الكورسات والدروس المتاحة';
+      return 'تدخل كل الكورسات والدروس المتاحة';
     }
     if (key.startsWith('course:')) {
       const courseId = key.replace('course:', '');
-      return `الوصول الكامل لمحتوى المقرر (#${courseId.slice(0, 8)})`;
+      return `تدخل محتوى المقرر كامل (#${courseId.slice(0, 8)})`;
     }
     return `صلاحية: ${key}`;
   };
@@ -68,13 +68,13 @@ export default function StudentPlansPage() {
       <div className="text-center max-w-2xl mx-auto space-y-3">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-subtle border border-primary/20 text-primary text-xs font-semibold">
           <SparklesIcon size={14} />
-          <span>خطط وباقات الاشتراك للعام الدراسي</span>
+          <span>باقات الاشتراك</span>
         </div>
         <h1 className="text-3xl font-extrabold text-fg tracking-tight">
-          اختر الباقة المناسبة لاحتياجاتك التعليمية
+          اختار الباقة اللي تناسبك
         </h1>
         <p className="text-xs sm:text-sm text-fg-muted leading-relaxed">
-          اشتراكات مرنة تتيح لك مشاهدة الدروس المسجلة، حضور الحصص المباشرة، وحل الامتحانات وبنوك الأسئلة المعتمدة.
+          اشتراكات مرنة: تشوف الدروس المسجّلة، وتحضر الحصص المباشرة، وتحل الاختبارات وبنوك الأسئلة.
         </p>
       </div>
 
@@ -85,8 +85,8 @@ export default function StudentPlansPage() {
             <CheckCircleIcon size={18} />
           </div>
           <div>
-            <div className="font-semibold text-fg">تفعيل فوري ودقيق</div>
-            <div>يتم تفعيل الاشتراك بمجرد مراجعة التحويل</div>
+            <div className="font-semibold text-fg">تفعيل سريع</div>
+            <div>اشتراكك يتفعّل أول ما ينراجع التحويل</div>
           </div>
         </div>
 
@@ -96,7 +96,7 @@ export default function StudentPlansPage() {
           </div>
           <div>
             <div className="font-semibold text-fg">وسائل الدفع</div>
-            <div>تظهر وسائل الدفع التي تقبلها أكاديميتك عند اختيار الباقة.</div>
+            <div>وسائل الدفع اللي تقبلها أكاديميتك بتطلع لك لما تختار الباقة.</div>
           </div>
         </div>
 
@@ -105,8 +105,8 @@ export default function StudentPlansPage() {
             <ClockIcon size={18} />
           </div>
           <div>
-            <div className="font-semibold text-fg">دعم فني مستمر</div>
-            <div>متابعة ومساعدة للطلاب طوال فترة الاشتراك</div>
+            <div className="font-semibold text-fg">دعم معك على طول</div>
+            <div>نساعدك طول فترة اشتراكك</div>
           </div>
         </div>
       </div>
@@ -128,8 +128,8 @@ export default function StudentPlansPage() {
       ) : packages.length === 0 ? (
         <div className="max-w-md mx-auto">
           <EmptyState
-            title="لا توجد باقات متاحة حالياً"
-            description="لم يتم طرح باقات اشتراك جديدة في الوقت الحالي. يرجى مراجعة إدارة المركز أو المعلم."
+            title="ما فيه باقات متاحة حالياً"
+            description="للحين ما نزلت باقات. كلّم إدارة المركز أو معلمك."
           />
         </div>
       ) : (
@@ -149,7 +149,7 @@ export default function StudentPlansPage() {
                 {isFeatured && (
                   <div className="absolute -top-3 start-6">
                     <span className="px-3 py-0.5 rounded-full text-xs font-bold bg-primary text-primary-fg uppercase tracking-wider shadow-xs">
-                      الأكثر اختياراً
+                      الأكثر طلب
                     </span>
                   </div>
                 )}
@@ -190,7 +190,7 @@ export default function StudentPlansPage() {
                   {/* Entitlements / Benefits */}
                   <div className="space-y-2.5 pt-1">
                     <div className="text-xs font-semibold text-fg">
-                      المزايا والصلاحيات المشمولة:
+                      وش تشمل:
                     </div>
                     {pkg.entitlements && pkg.entitlements.length > 0 ? (
                       <ul className="space-y-2 text-xs text-fg-muted">
@@ -208,7 +208,7 @@ export default function StudentPlansPage() {
                         <span className="p-0.5 rounded-full bg-primary-subtle text-primary shrink-0">
                           <CheckIcon size={12} />
                         </span>
-                        <span>إمكانية الوصول للمقررات والدروس التدريبية الأساسية</span>
+                        <span>تدخل المقررات والدروس الأساسية</span>
                       </div>
                     )}
                   </div>
@@ -222,7 +222,7 @@ export default function StudentPlansPage() {
                       className="w-full flex items-center justify-center gap-2 py-2.5 font-semibold text-xs"
                     >
                       <CreditCardIcon size={16} />
-                      <span>اشترك الآن وسدد</span>
+                      <span>اشترك الحين وادفع</span>
                       <IconNext size={14}  />
                     </Button>
                   </Link>
@@ -235,13 +235,13 @@ export default function StudentPlansPage() {
 
       {/* Navigation shortcuts */}
       <div className="flex flex-wrap items-center justify-center gap-4 pt-6 text-xs text-fg-muted">
-        <span>لديك طلب دفع سابق؟</span>
+        <span>عندك طلب دفع من قبل؟</span>
         <Link href="/student/payments" className="text-primary hover:underline font-semibold">
-          متابعة حالة طلبات السداد
+          تابع طلبات الدفع
         </Link>
         <span>•</span>
         <Link href="/student/subscriptions" className="text-primary hover:underline font-semibold">
-          عرض اشتراكاتك وصلاحياتك النشطة
+          شوف اشتراكاتك النشطة
         </Link>
       </div>
     </div>

@@ -52,7 +52,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
         setCredentials(credsData);
       } catch (err: unknown) {
         const e = err as { response?: { data?: { message?: string } } };
-        setError(e.response?.data?.message || 'تعذر تحميل بيانات الطالب.');
+        setError(e.response?.data?.message || 'ما قدرنا نحمّل بيانات الطالب.');
       } finally {
         setLoading(false);
       }
@@ -65,7 +65,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
     return (
       <div className="py-24 text-center text-fg-muted text-sm">
         <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-        <p>جارٍ تحميل السجل الأكاديمي والتحليلي للطالب...</p>
+        <p>نجيب ملف الطالب...</p>
       </div>
     );
   }
@@ -76,14 +76,14 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
         <div className="w-12 h-12 rounded-full bg-danger/10 text-danger flex items-center justify-center mx-auto mb-4 font-bold text-lg">
           !
         </div>
-        <h3 className="text-base font-bold text-fg">تعذر فتح ملف الطالب</h3>
-        <p className="text-xs text-fg-muted mt-1.5">{error || 'الطالب المطلوب غير موجود أو لا تملك صلاحية الوصول إليه.'}</p>
+        <h3 className="text-base font-bold text-fg">ما قدرنا نفتح ملف الطالب</h3>
+        <p className="text-xs text-fg-muted mt-1.5">{error || 'الطالب مو موجود، أو ما عندك صلاحية تشوفه.'}</p>
         <Link
           href="/teacher/students"
           className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors"
         >
           <IconBack size={14} />
-          العودة لسجل الطلاب
+          ارجع للطلاب
         </Link>
       </div>
     );
@@ -114,7 +114,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
     <div className="space-y-5">
       <div>
         <h3 className="text-xs font-bold uppercase tracking-wider text-fg-muted mb-3">
-          مؤشرات الأداء التراكمي
+          مؤشرات الأداء
         </h3>
         <div className="space-y-3">
           <div>
@@ -144,7 +144,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
       </div>
 
       <div className="border-t border-border pt-4 space-y-2 text-xs">
-        <span className="text-fg-muted block text-xs font-semibold">بيانات الاتصال المعتمدة:</span>
+        <span className="text-fg-muted block text-xs font-semibold">بيانات التواصل:</span>
         <div className="flex justify-between py-1 border-b border-border">
           <span className="text-fg-muted">البريد:</span>
           <span className="text-fg font-mono" dir="ltr">{student.user?.email || '—'}</span>
@@ -167,7 +167,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
           className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-md bg-surface border border-border hover:bg-surface-raised text-fg text-xs font-semibold transition-colors"
         >
           <FileTextIcon size={14} />
-          <span>فتح التحليلات التراكمية</span>
+          <span>افتح التحليلات</span>
         </Link>
       </div>
     </div>
@@ -175,8 +175,8 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
 
   const tabs = [
     { id: 'overview', label: 'الملف الأكاديمي' },
-    { id: 'courses', label: 'المقررات المقيد بها', count: student.enrollments?.length ?? 0 },
-    { id: 'credentials', label: 'الأجهزة المصرح بها', count: credentials.length },
+    { id: 'courses', label: 'مقرراته', count: student.enrollments?.length ?? 0 },
+    { id: 'credentials', label: 'أجهزته', count: credentials.length },
     { id: 'parents', label: 'أولياء الأمور', count: student.parents?.length ?? 0 },
   ];
 
@@ -197,7 +197,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
           <Card className="p-5 bg-surface border border-border shadow-xs space-y-4">
             <h3 className="text-sm font-bold text-fg flex items-center gap-2">
               <UserIcon size={18} className="text-primary" />
-              <span>المعلومات الشخصية والأكاديمية</span>
+              <span>بياناته</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -206,7 +206,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
                 <span className="font-bold text-fg text-sm">{student.user?.name || 'طالب'}</span>
               </div>
               <div className="p-3.5 rounded-md bg-surface-raised border border-border">
-                <span className="text-fg-muted block mb-1">كود الطالب في النظام:</span>
+                <span className="text-fg-muted block mb-1">كود الطالب:</span>
                 <span className="font-mono font-bold text-primary text-sm">{student.student_code}</span>
               </div>
               <div className="p-3.5 rounded-md bg-surface-raised border border-border">
@@ -216,7 +216,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
               <div className="p-3.5 rounded-md bg-surface-raised border border-border">
                 <span className="text-fg-muted block mb-1">الحالة الأكاديمية:</span>
                 <span className="font-semibold text-fg">
-                  {student.status === 'active' ? 'منتظم ومفعل بالمنصة' : 'معلق أو غير مفعل'}
+                  {student.status === 'active' ? 'منتظم ومفعّل' : 'معلّق أو مو مفعّل'}
                 </span>
               </div>
             </div>
@@ -227,18 +227,18 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-fg flex items-center gap-2">
                 <BookOpenIcon size={18} className="text-primary" />
-                <span>المقررات المسجلة حديثاً</span>
+                <span>آخر مقررات سجّل فيها</span>
               </h3>
               <button
                 onClick={() => setActiveTab('courses')}
                 className="text-xs text-primary hover:underline font-semibold"
               >
-                عرض الكل ({student.enrollments?.length ?? 0}) <IconNext size={16} />
+                شوف الكل ({student.enrollments?.length ?? 0}) <IconNext size={16} />
  </button>
             </div>
 
             {(!student.enrollments || student.enrollments.length === 0) ? (
-              <p className="text-xs text-fg-muted py-4 text-center">الطالب غير مقيد بأي مقررات دراسية حالياً.</p>
+              <p className="text-xs text-fg-muted py-4 text-center">الطالب مو مسجّل في أي مقرر حالياً.</p>
             ) : (
               <div className="divide-y divide-border">
                 {student.enrollments.slice(0, 3).map((enr) => (
@@ -264,15 +264,15 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
       {activeTab === 'courses' && (
         <Card className="p-6 bg-surface border border-border shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-fg">قائمة المقررات المسجلة للطالب</h3>
+            <h3 className="text-sm font-bold text-fg">مقررات الطالب</h3>
             <span className="text-xs text-fg-muted font-mono">{student.enrollments?.length ?? 0} مقررات</span>
           </div>
 
           {(!student.enrollments || student.enrollments.length === 0) ? (
             <EmptyState
               icon={<BookOpen size={20} strokeWidth={1.75} aria-hidden />}
-              title="لا توجد مقررات مقيدة"
-              description="لم يتم قيد هذا الطالب في أي مقرر دراسي حتى الآن."
+              title="ما فيه مقررات"
+              description="للحين ما انسجّل هذا الطالب في أي مقرر."
             />
           ) : (
             <div className="space-y-3">
@@ -304,7 +304,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
                         href={`/teacher/courses/${enr.course.id}`}
                         className="px-3 py-1.5 rounded-sm border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-raised transition-colors"
                       >
-                        معاينة المقرر
+                        شوف المقرر
                       </Link>
                     )}
                   </div>
@@ -320,24 +320,24 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
         <Card className="p-6 bg-surface border border-border shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-fg">أجهزة الدخول والاعتماد الموثقة</h3>
+              <h3 className="text-sm font-bold text-fg">أجهزة الدخول</h3>
               <p className="text-xs text-fg-muted mt-0.5">
-                تطابق تام مع محددات الحماية §64 وقفل الحساب على جهاز معتمد واحد فقط.
+                الحساب مقفول على جهاز واحد بس.
               </p>
             </div>
             <Link
               href="/teacher/credentials"
               className="px-3 py-1.5 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors shadow-xs"
             >
-              إدارة الأكواد والأجهزة
+              الأكواد والأجهزة
             </Link>
           </div>
 
           {credentials.length === 0 ? (
             <EmptyState
               icon={<KeyRound size={20} strokeWidth={1.75} aria-hidden />}
-              title="لا توجد بيانات اعتماد أو أجهزة"
-              description="لم يتم ربط أجهزة أو إصدار كود دخول مسجل لهذا الطالب بعد."
+              title="ما فيه أكواد أو أجهزة"
+              description="للحين ما طلع كود دخول ولا انربط جهاز لهذا الطالب."
             />
           ) : (
             <div className="space-y-3">
@@ -361,11 +361,11 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
                       </div>
                       <div className="text-xs text-fg-muted mt-1 space-y-0.5">
                         <div>
-                          الجهاز المقيد:{' '}
+                          الجهاز المربوط:{' '}
                           <strong className="text-fg font-mono">
                             {cred.device_binding?.device_fingerprint
                               ? `${cred.device_binding.device_name || 'جهاز'} (${cred.device_binding.device_fingerprint.slice(0, 16)}...)`
-                              : 'لم يتم ربط جهاز بعد'}
+                              : 'ما انربط جهاز للحين'}
                           </strong>
                         </div>
                         {cred.device_binding?.last_used_at && (
@@ -379,7 +379,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
 
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-fg-muted font-mono">
-                      {cred.activated_at ? `مفعّل منذ: ${formatDate(cred.activated_at)}` : 'لم يفعّل بعد'}
+                      {cred.activated_at ? `مفعّل منذ: ${formatDate(cred.activated_at)}` : 'ما تفعّل للحين'}
                     </span>
                   </div>
                 </div>
@@ -393,15 +393,15 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
       {activeTab === 'parents' && (
         <Card className="p-6 bg-surface border border-border shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-fg">بيانات أولياء الأمور المرتبطين</h3>
+            <h3 className="text-sm font-bold text-fg">أولياء الأمور المربوطين</h3>
             <span className="text-xs text-fg-muted font-mono">{student.parents?.length ?? 0}</span>
           </div>
 
           {(!student.parents || student.parents.length === 0) ? (
             <EmptyState
               icon={<Users size={20} strokeWidth={1.75} aria-hidden />}
-              title="لا يوجد أولياء أمور مرتبطين"
-              description="لم يتم ربط حساب ولي أمر بهذا الطالب حتى الآن."
+              title="ما فيه أولياء أمور مربوطين"
+              description="للحين ما انربط ولي أمر بهذا الطالب."
             />
           ) : (
             <div className="space-y-3">
@@ -424,7 +424,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
                     </div>
                   </div>
 
-                  <Badge variant="info">صلة قرابة معتمدة</Badge>
+                  <Badge variant="info">صلة القرابة</Badge>
                 </div>
               ))}
             </div>

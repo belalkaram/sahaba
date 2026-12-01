@@ -13,8 +13,8 @@ export interface ErrorStateProps {
 }
 
 export const ErrorState: React.FC<ErrorStateProps> = ({
-  title = 'حدث خطأ غير متوقع',
-  description = 'تعذر إكمال العملية المطلوبة. يرجى المحاولة مرة أخرى أو التواصل مع الدعم الفني.',
+  title = 'صار خطأ ما توقعناه',
+  description = 'ما قدرنا نكمّل. جرّب مرة ثانية، أو كلّم الدعم الفني.',
   error,
   onRetry,
   className = '',
@@ -38,7 +38,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
       )}
       {onRetry && (
         <Button variant="primary" size="sm" onClick={onRetry}>
-          إعادة المحاولة
+          جرّب مرة ثانية
         </Button>
       )}
     </div>

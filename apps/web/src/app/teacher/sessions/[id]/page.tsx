@@ -16,7 +16,7 @@ export default function TeacherSessionRedirect() {
 
   return (
     <div className="p-8 text-center text-fg-muted text-sm font-medium">
-      جاري التحويل إلى مساحة عمل الحصة الموحدة...
+      نوديك للحصة...
     </div>
   );
 }

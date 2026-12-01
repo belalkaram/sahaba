@@ -41,7 +41,7 @@ export function AtRiskCard() {
     <Card>
       <CardHeader
         icon={<TriangleAlert size={20} strokeWidth={1.75} aria-hidden />}
-        title="طلاب بحاجة إلى متابعة"
+        title="طلاب يبون متابعة"
         description={
           data
             ? `حضور أقل من ${formatPercent(data.thresholds.attendance_below)} أو معدل أقل من ${formatPercent(data.thresholds.score_below)}`
@@ -49,8 +49,8 @@ export function AtRiskCard() {
         }
       />
       {state === 'loading' && <Skeleton className="h-24 w-full" />}
-      {state === 'error' && <p className="text-sm text-danger">تعذّر تحميل القائمة.</p>}
-      {state === 'ready' && data?.students.length === 0 && <p className="text-sm text-fg-muted">لا يوجد طلاب تحت الحدود المحددة حالياً.</p>}
+      {state === 'error' && <p className="text-sm text-danger">ما قدرنا نحمّل القائمة.</p>}
+      {state === 'ready' && data?.students.length === 0 && <p className="text-sm text-fg-muted">ما فيه طلاب تحت الحد حالياً.</p>}
       {state === 'ready' && !!data?.students.length && (
         <div tabIndex={0} className="overflow-x-auto">
           <p className="mb-2 text-xs text-fg-subtle">{formatNumber(data.students.length)} طالب</p>

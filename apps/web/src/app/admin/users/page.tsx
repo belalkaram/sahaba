@@ -71,7 +71,7 @@ export default function AdminUsersPage() {
         setUnlinkedStudents(res.students || []);
         setUnlinkedCount((res.students || []).length);
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'فشل تحميل قائمة الطلاب بدون ولي أمر');
+        setError(err instanceof Error ? err.message : 'ما قدرنا نحمّل الطلاب اللي بدون ولي أمر');
       } finally {
         setLoading(false);
       }
@@ -90,7 +90,7 @@ export default function AdminUsersPage() {
       setUsers(res.users);
       setMeta(res.meta);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'فشل تحميل قائمة المستخدمين');
+      setError(err instanceof Error ? err.message : 'ما قدرنا نحمّل المستخدمين');
     } finally {
       setLoading(false);
     }
@@ -108,7 +108,7 @@ export default function AdminUsersPage() {
       const res = await adminApi.resetPassword(resetModalUser.id);
       setResetResult({ temporary_password: res.temporary_password });
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل إعادة تعيين كلمة المرور');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نغيّر كلمة المرور');
     } finally {
       setIsResetting(false);
     }
@@ -128,10 +128,10 @@ export default function AdminUsersPage() {
           )
         );
       } catch (err: unknown) {
-        alert(err instanceof Error ? err.message : 'فشل تغيير حالة الطالب');
+        alert(err instanceof Error ? err.message : 'ما قدرنا نغيّر حالة الطالب');
       }
     } else {
-      alert('إيقاف/تفعيل هذا النوع من المستخدمين غير مدعوم مباشرة، يرجى التعديل من صفحة المستخدم.');
+      alert('إيقاف أو تفعيل هذا النوع يكون من صفحة المستخدم نفسه.');
     }
   };
 
@@ -153,7 +153,7 @@ export default function AdminUsersPage() {
           }))
       );
     } catch {
-      setLinkError('فشل تحميل قائمة الطلاب للاختيار.');
+      setLinkError('ما قدرنا نحمّل الطلاب.');
     }
   };
 
@@ -172,14 +172,14 @@ export default function AdminUsersPage() {
       await fetchUsers();
       await fetchUnlinkedStudents();
     } catch (err: unknown) {
-      setLinkError(err instanceof Error ? err.message : 'فشل ربط الطالب بولي الأمر.');
+      setLinkError(err instanceof Error ? err.message : 'ما قدرنا نربط الطالب بولي الأمر.');
     } finally {
       setIsLinkingChild(false);
     }
   };
 
   const handleUnlinkChild = async (parentId: string, studentId: string, studentName: string) => {
-    if (!confirm(`هل أنت متأكد من فك ربط الطالب "${studentName}" من ولي الأمر هذا؟`)) {
+    if (!confirm(`متأكد تبي تفك ربط الطالب "${studentName}" من ولي الأمر هذا؟`)) {
       return;
     }
 
@@ -188,7 +188,7 @@ export default function AdminUsersPage() {
       await fetchUsers();
       await fetchUnlinkedStudents();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل فك ربط الطالب.');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نفك ربط الطالب.');
     }
   };
 
@@ -197,7 +197,7 @@ export default function AdminUsersPage() {
       await adminApi.setParentWhatsAppOptIn(parentId, !currentOptIn);
       await fetchUsers();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل تحديث حالة الواتساب.');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نغيّر حالة الواتساب.');
     }
   };
 
@@ -229,7 +229,7 @@ export default function AdminUsersPage() {
     try {
       if (parentLinkMode === 'existing') {
         if (!selectedParentId) {
-          throw new Error('يرجى اختيار ولي الأمر من القائمة.');
+          throw new Error('اختار ولي الأمر من القائمة.');
         }
         await adminApi.linkParentChild(selectedParentId, {
           student_id: linkParentStudent.id,
@@ -237,7 +237,7 @@ export default function AdminUsersPage() {
         });
       } else {
         if (!newParentName.trim() || !newParentPhone.trim()) {
-          throw new Error('اسم ورقم هاتف ولي الأمر مطلوبان.');
+          throw new Error('لازم اسم ولي الأمر ورقم جواله.');
         }
         await adminApi.createParent({
           name: newParentName.trim(),
@@ -255,7 +255,7 @@ export default function AdminUsersPage() {
       await fetchUnlinkedStudents();
       await fetchUsers();
     } catch (err: unknown) {
-      setParentLinkError(err instanceof Error ? err.message : 'فشل ربط ولي الأمر.');
+      setParentLinkError(err instanceof Error ? err.message : 'ما قدرنا نربط ولي الأمر.');
     } finally {
       setIsLinkingParent(false);
     }
@@ -263,7 +263,7 @@ export default function AdminUsersPage() {
 
   const personaLabels: Record<string, string> = {
     student: 'طالب',
-    staff: 'كادر تعليمي / إداري',
+    staff: 'معلم أو إداري',
     parent: 'ولي أمر',
   };
 
@@ -274,10 +274,10 @@ export default function AdminUsersPage() {
         <div>
           <h1 className="text-2xl font-bold text-fg tracking-tight flex items-center gap-2">
             <UsersIcon size={24} className="text-primary" />
-            إدارة المستخدمين والحسابات
+            المستخدمين
           </h1>
           <p className="text-sm text-secondary mt-1">
-            إدارة جميع حسابات الطلاب، المعلمين، المشرفين، وأولياء الأمور وروابط الأسر (OD-33).
+            كل حسابات الطلاب والمعلمين والمشرفين وأولياء الأمور، ومين مربوط بمين.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -286,14 +286,14 @@ export default function AdminUsersPage() {
             className="inline-flex items-center gap-2 bg-card border border-border hover:bg-card/80 text-fg font-medium px-4 py-2.5 rounded-lg text-xs transition-all"
           >
             <Import size={16} strokeWidth={1.75} aria-hidden />
-            <span>استيراد جماعي (CSV)</span>
+            <span>استيراد من ملف (CSV)</span>
           </Link>
           <Link
             href="/admin/users/new"
             className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-medium px-4 py-2.5 rounded-lg text-xs transition-all shadow-lg shadow-primary/30 active:scale-95"
           >
             <Plus size={16} strokeWidth={1.75} aria-hidden />
-            <span>إضافة مستخدم جديد</span>
+            <span>مستخدم جديد</span>
           </Link>
         </div>
       </div>
@@ -340,7 +340,7 @@ export default function AdminUsersPage() {
                   : 'text-secondary hover:text-fg'
               }`}
             >
-              الكادر الإداري والتعليمي
+              المعلمين والإداريين
             </button>
             <button
               onClick={() => {
@@ -388,13 +388,13 @@ export default function AdminUsersPage() {
               >
                 <option className="bg-surface text-fg py-1.5" value="all">كل الحالات</option>
                 <option className="bg-surface text-fg py-1.5" value="active">نشط فقط</option>
-                <option className="bg-surface text-fg py-1.5" value="suspended">موقوف مؤقتاً</option>
+                <option className="bg-surface text-fg py-1.5" value="suspended">موقوف</option>
               </Select>
 
               <div className="w-56">
                 <input
                   type="text"
-                  placeholder="بحث بالاسم أو الهاتف أو البريد..."
+                  placeholder="دوّر بالاسم أو الجوال أو الإيميل..."
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
@@ -411,7 +411,7 @@ export default function AdminUsersPage() {
       {/* Main Table */}
       <Card className="p-6">
         {loading ? (
-          <DataState state="loading" message="جارٍ تحميل بيانات المستخدمين..." />
+          <DataState state="loading" message="نجيب المستخدمين..." />
         ) : error ? (
           <DataState state="error" message={error} onRetry={fetchUsers} />
         ) : personaTab === 'unlinked' ? (
@@ -421,17 +421,17 @@ export default function AdminUsersPage() {
               <AlertTriangle className="text-warning shrink-0 mt-0.5" size={18} />
               <div>
                 <span className="font-bold block text-warning mb-1">
-                  قائمة الطلاب غير المربوطين بولي أمر (OD-33)
+                  طلاب بدون ولي أمر
                 </span>
                 <p className="text-secondary leading-relaxed">
-                  بناءً على المتطلبات الصارمة لمنصة الصحابة، يجب ربط كل طالب بولي أمر لاستلام إشعارات الحضور والواجبات والدرجات ورسائل الواتساب. يمكنك ربط كل طالب بولي أمر مسجل مسبقاً أو تسجيل ولي أمر جديد مباشرة.
+                  في سحابة، كل طالب لازم يكون مربوط بولي أمر عشان توصله تنبيهات الحضور والواجبات والدرجات على الواتساب. اربط الطالب بولي أمر مسجّل، أو سجّل ولي أمر جديد على طول.
                 </p>
               </div>
             </div>
 
             {unlinkedStudents.length === 0 ? (
               <div className="text-center py-12 text-secondary text-xs">
-                ممتاز! جميع الطلاب في المؤسسة مربوطون بأولياء أمورهم.
+                كفو! كل الطلاب مربوطين بأولياء أمورهم.
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -478,7 +478,7 @@ export default function AdminUsersPage() {
           </div>
         ) : users.length === 0 ? (
           <div className="text-center py-12 text-secondary text-xs">
-            لم يتم العثور على أي مستخدمين يطابقون خيارات البحث الحالية.
+            ما لقينا مستخدمين يطابقون بحثك.
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -487,7 +487,7 @@ export default function AdminUsersPage() {
                 <tr className="border-b border-border text-secondary font-semibold">
                   <th className="py-3 px-3">المستخدم</th>
                   <th className="py-3 px-3">النوع</th>
-                  <th className="py-3 px-3">بيانات الربط والأسرة (OD-33)</th>
+                  <th className="py-3 px-3">الأسرة</th>
                   <th className="py-3 px-3">الحالة</th>
                   <th className="py-3 px-3 text-center">الإجراءات</th>
                 </tr>
@@ -503,7 +503,7 @@ export default function AdminUsersPage() {
                       <td className="py-4 px-3">
                         <div className="font-semibold text-fg text-sm">{user.name}</div>
                         <div className="text-secondary text-xs font-mono mt-0.5">
-                          {user.email || user.phone || 'بدون بيانات اتصال'}
+                          {user.email || user.phone || 'بدون بيانات تواصل'}
                         </div>
                       </td>
                       <td className="py-4 px-3">
@@ -531,7 +531,7 @@ export default function AdminUsersPage() {
                                 <span className="text-xs text-secondary">ولي الأمر:</span>
                                 {user.parents.map((p) => (
                                   <span key={p.id} className="text-xs text-fg font-medium bg-surface px-1.5 py-0.5 rounded-xs border border-border">
-                                    {p.name} ({p.phone || 'بدون هاتف'})
+                                    {p.name} ({p.phone || 'بدون جوال'})
                                   </span>
                                 ))}
                               </div>
@@ -566,7 +566,7 @@ export default function AdminUsersPage() {
                                       ? 'bg-primary/10 border-primary/30 text-primary hover:bg-primary/20'
                                       : 'bg-muted border-border text-secondary hover:text-fg'
                                   }`}
-                                  title="تغيير موافقة استقبال إشعارات الواتساب"
+                                  title="تشغيل أو إيقاف تنبيهات الواتساب"
                                 >
                                   <MessageSquare size={12} />
                                   <span>{parentOptIn ? 'الواتساب: مفعّل' : 'الواتساب: معطّل'}</span>
@@ -578,7 +578,7 @@ export default function AdminUsersPage() {
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className="text-xs text-secondary">الأبناء:</span>
                               {linkedStudents.length === 0 ? (
-                                <span className="text-xs text-secondary">لا يوجد أبناء مربوطون حالياً</span>
+                                <span className="text-xs text-secondary">ما فيه عيال مربوطين حالياً</span>
                               ) : (
                                 linkedStudents.map((child: any) => (
                                   <span
@@ -591,7 +591,7 @@ export default function AdminUsersPage() {
                                         type="button"
                                         onClick={() => handleUnlinkChild(user.parent!.id, child.id, child.user?.name || child.name)}
                                         className="text-danger hover:text-danger-hover p-0.5 rounded-xs"
-                                        title="فك ربط الطالب من ولي الأمر"
+                                        title="فك ربط الطالب"
                                       >
                                         <Unlink size={12} />
                                       </button>
@@ -645,7 +645,7 @@ export default function AdminUsersPage() {
                             href={`/admin/users/${user.id}`}
                             className="px-2.5 py-1 bg-card border border-border hover:bg-background text-secondary hover:text-fg rounded-sm text-xs font-medium transition-colors"
                           >
-                            عرض الملف
+                            شوف الملف
                           </Link>
                           <button
                             onClick={() => {
@@ -653,7 +653,7 @@ export default function AdminUsersPage() {
                               setResetResult(null);
                             }}
                             className="px-2.5 py-1 bg-warning/10 border border-warning/20 hover:bg-warning/20 text-warning rounded-sm text-xs font-medium transition-colors inline-flex items-center gap-1"
-                            title="إعادة تعيين كلمة المرور"
+                            title="كلمة مرور جديدة"
                           >
                             <KeyRound size={14} strokeWidth={1.75} aria-hidden />
                             <span>كلمة المرور</span>
@@ -739,7 +739,7 @@ export default function AdminUsersPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-secondary mb-1">
-                  اختر الطالب المراد ربطه *
+                  اختار الطالب *
                 </label>
                 <Select className="w-full"
                   aria-label="اختر الطالب"
@@ -747,7 +747,7 @@ export default function AdminUsersPage() {
                   value={selectedStudentId}
                   onChange={(e) => setSelectedStudentId(e.target.value)}
                 >
-                  <option value="">-- اختر طالباً من القائمة --</option>
+                  <option value="">-- اختار طالب --</option>
                   {allStudents.map((st) => (
                     <option key={st.id} value={st.id}>
                       {st.name} ({st.student_code})
@@ -765,9 +765,9 @@ export default function AdminUsersPage() {
                   value={linkRelationType}
                   onChange={(e) => setLinkRelationType(e.target.value)}
                 >
-                  <option value="father">أب (Father)</option>
-                  <option value="mother">أم (Mother)</option>
-                  <option value="guardian">ولي أمر / وصي (Guardian)</option>
+                  <option value="father">أب</option>
+                  <option value="mother">أم</option>
+                  <option value="guardian">ولي أمر / وصي</option>
                 </Select>
               </div>
 
@@ -784,7 +784,7 @@ export default function AdminUsersPage() {
                   disabled={isLinkingChild || !selectedStudentId}
                   className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-primary-fg transition-all disabled:opacity-50"
                 >
-                  {isLinkingChild ? 'جارٍ الربط...' : 'تأكيد الربط'}
+                  {isLinkingChild ? 'نربط...' : 'أكّد الربط'}
                 </button>
               </div>
             </form>
@@ -833,7 +833,7 @@ export default function AdminUsersPage() {
                       : 'text-secondary hover:text-fg'
                   }`}
                 >
-                  تسجيل ولي أمر جديد
+                  ولي أمر جديد
                 </button>
                 <button
                   type="button"
@@ -844,14 +844,14 @@ export default function AdminUsersPage() {
                       : 'text-secondary hover:text-fg'
                   }`}
                 >
-                  اختيار ولي أمر مسجل
+                  ولي أمر مسجّل
                 </button>
               </div>
 
               {parentLinkMode === 'existing' ? (
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1">
-                    اختر ولي الأمر من القائمة *
+                    اختار ولي الأمر *
                   </label>
                   <Select className="w-full"
                     aria-label="اختر ولي الأمر"
@@ -859,10 +859,10 @@ export default function AdminUsersPage() {
                     value={selectedParentId}
                     onChange={(e) => setSelectedParentId(e.target.value)}
                   >
-                    <option value="">-- اختر ولي أمر مسجل --</option>
+                    <option value="">-- اختار ولي أمر --</option>
                     {parentsList.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.user.name} ({p.user.phone || 'بدون هاتف'})
+                        {p.user.name} ({p.user.phone || 'بدون جوال'})
                       </option>
                     ))}
                   </Select>
@@ -877,7 +877,7 @@ export default function AdminUsersPage() {
                       aria-label="اسم ولي الأمر"
                       type="text"
                       required
-                      placeholder="مثال: يوسف خليل"
+                      placeholder="مثلاً: يوسف الشهري"
                       value={newParentName}
                       onChange={(e) => setNewParentName(e.target.value)}
                       className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary"
@@ -885,7 +885,7 @@ export default function AdminUsersPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-secondary mb-1">
-                      رقم هاتف ولي الأمر (واتساب) *
+                      جوال ولي الأمر (واتساب) *
                     </label>
                     <input
                       aria-label="رقم هاتف ولي الأمر"
@@ -910,9 +910,9 @@ export default function AdminUsersPage() {
                   value={newRelationType}
                   onChange={(e) => setNewRelationType(e.target.value)}
                 >
-                  <option value="father">أب (Father)</option>
-                  <option value="mother">أم (Mother)</option>
-                  <option value="guardian">ولي أمر / وصي (Guardian)</option>
+                  <option value="father">أب</option>
+                  <option value="mother">أم</option>
+                  <option value="guardian">ولي أمر / وصي</option>
                 </Select>
               </div>
 
@@ -929,7 +929,7 @@ export default function AdminUsersPage() {
                   disabled={isLinkingParent}
                   className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-primary-fg transition-all disabled:opacity-50"
                 >
-                  {isLinkingParent ? 'جارٍ الحفظ...' : 'حفظ وربط ولي الأمر'}
+                  {isLinkingParent ? 'نحفظ...' : 'احفظ واربط ولي الأمر'}
                 </button>
               </div>
             </form>
@@ -947,7 +947,7 @@ export default function AdminUsersPage() {
                   <ShieldIcon size={20} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-fg">إعادة تعيين كلمة المرور</h3>
+                  <h3 className="text-base font-bold text-fg">كلمة مرور جديدة</h3>
                   <p className="text-xs text-secondary mt-0.5">{resetModalUser.name}</p>
                 </div>
               </div>
@@ -967,7 +967,7 @@ export default function AdminUsersPage() {
               {!resetResult ? (
                 <>
                   <p className="text-xs text-secondary leading-relaxed">
-                    سيتم توليد كلمة مرور مؤقتة صالحة للاستخدام الفوري لهذا المستخدم. يمكنك نسخها وتسليمها له مباشرة.
+                    بنطلّع كلمة مرور مؤقتة يقدر يستخدمها على طول. انسخها وعطه إياها.
                   </p>
                   <div className="p-3 bg-background rounded-md border border-border text-xs space-y-1">
                     <div>
@@ -975,7 +975,7 @@ export default function AdminUsersPage() {
                       <span className="text-fg font-medium">{resetModalUser.name}</span>
                     </div>
                     <div>
-                      <span className="text-secondary">البريد / الهاتف: </span>
+                      <span className="text-secondary">الإيميل / الجوال: </span>
                       <span className="text-fg font-mono">
                         {resetModalUser.email || resetModalUser.phone || '—'}
                       </span>
@@ -986,14 +986,14 @@ export default function AdminUsersPage() {
                 <div className="space-y-3">
                   <div className="p-4 bg-primary/10 border border-primary/20 rounded-md text-center space-y-2">
                     <p className="text-xs text-primary font-semibold">
-                      تم توليد كلمة المرور المؤقتة بنجاح:
+                      هذي كلمة المرور المؤقتة:
                     </p>
                     <div className="text-lg font-mono font-bold text-fg bg-background/80 py-2 px-3 rounded-sm border border-border select-all">
                       {resetResult.temporary_password}
                     </div>
                   </div>
                   <p className="text-xs text-secondary text-center">
-                    يرجى تزويد المستخدم بهذه الكلمة ومطالبته بتغييرها عند تسجيل الدخول الأول.
+                    عطها المستخدم، وقل له يغيّرها أول ما يدخل.
                   </p>
                 </div>
               )}
@@ -1015,7 +1015,7 @@ export default function AdminUsersPage() {
                     onClick={handleResetPassword}
                     className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-warning hover:bg-warning text-warning-fg transition-all disabled:opacity-50"
                   >
-                    {isResetting ? 'جارٍ التوليد...' : 'توليد كلمة المرور الآن'}
+                    {isResetting ? 'نطلّعها...' : 'طلّع كلمة المرور'}
                   </button>
                 </>
               ) : (
@@ -1027,7 +1027,7 @@ export default function AdminUsersPage() {
                   }}
                   className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-primary text-primary-fg"
                 >
-                  تم الانتهاء
+                  تم
                 </button>
               )}
             </div>

@@ -56,7 +56,7 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
       setAssignment(a.assignment);
       setQuestions(q);
     } catch {
-      setFeedback({ type: 'error', text: 'تعذّر تحميل الواجب.' });
+      setFeedback({ type: 'error', text: 'ما قدرنا نحمّل الواجب.' });
     } finally {
       setLoading(false);
     }
@@ -102,35 +102,35 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
         try {
           await applyMediaChanges(courseId, 'assignments', assignmentId, saved.id, media);
         } catch {
-          setFeedback({ type: 'error', text: 'حُفظ السؤال لكن تعذّر رفع الصورة. افتح السؤال وأعد المحاولة.' });
+          setFeedback({ type: 'error', text: 'اناحفظ السؤال بس الصورة ما ارتفعت. افتح السؤال وجرّب مرة ثانية.' });
         }
       }
       setOpen(false);
       await load();
     } catch (err) {
-      setFeedback({ type: 'error', text: err instanceof ApiError ? err.message : 'فشل حفظ السؤال.' });
+      setFeedback({ type: 'error', text: err instanceof ApiError ? err.message : 'ما قدرنا ناحفظ السؤال.' });
     } finally {
       setSaving(false);
     }
   };
 
   const remove = async (q: AssignmentQuestion) => {
-    if (!confirm('هل أنت متأكد من حذف هذا السؤال؟')) return;
+    if (!confirm('متأكد تبي تحذف السؤال؟')) return;
     try {
       await assessmentApi.deleteAssignmentQuestion(courseId, assignmentId, q.id);
       await load();
     } catch {
-      setFeedback({ type: 'error', text: 'فشل حذف السؤال.' });
+      setFeedback({ type: 'error', text: 'ما قدرنا نحذف السؤال.' });
     }
   };
 
-  if (loading) return <p className="py-16 text-center text-sm text-fg-muted">جارٍ التحميل…</p>;
+  if (loading) return <p className="py-16 text-center text-sm text-fg-muted">لحظات…</p>;
 
   return (
     <div className="space-y-6 text-start">
       <PageHeader
         title={assignment?.title ?? 'الواجب'}
-        subtitle="أسئلة الواجب (اختيارية: يمكن للواجب أن يبقى تسليم نص أو ملف). تُصحَّح الأسئلة الموضوعية تلقائيًا ويراجع المعلم المقالية."
+        subtitle="أسئلة الواجب (اختيارية، تقدر تخليه تسليم نص أو ملف). الأسئلة الموضوعية تنصحّح لحالها، والمقالية تصححها أنت."
         actions={
           <div className="flex items-center gap-2">
             <Badge variant="info">{formatNumber(questions.length)} سؤال</Badge>
@@ -149,12 +149,12 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
 
       <div className="flex justify-end">
         <button type="button" onClick={() => openForm(null)} className={buttonClasses('primary', 'md')}>
-          إضافة سؤال
+          ضيف سؤال
         </button>
       </div>
 
       {questions.length === 0 ? (
-        <Card className="p-8 text-center text-sm text-fg-muted">لا توجد أسئلة بعد. أضف أسئلة لتصبح إجابة الواجب داخل المنصة، أو اتركه بدونها ليسلّم الطلبة نصًا أو ملفًا.</Card>
+        <Card className="p-8 text-center text-sm text-fg-muted">ما فيه أسئلة للحين. ضيف أسئلة عشان الطلاب يجاوبون داخل المنصة، أو خلّه بدونها ويسلّمون نص أو ملف.</Card>
       ) : (
         <ol className="space-y-3">
           {questions.map((q, i) => (
@@ -232,7 +232,7 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
                     </div>
                   ))}
                   <button type="button" onClick={() => setOptions((prev) => [...prev, `خيار ${prev.length + 1}`])} className={buttonClasses('secondary', 'sm')}>
-                    إضافة خيار
+                    ضيف خيار
                   </button>
                 </div>
               )}
@@ -241,7 +241,7 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
                 <div>
                   <label className="mb-1 block font-bold text-secondary">الإجابة الصحيحة</label>
                   <Select className="w-full" aria-label="الإجابة الصحيحة" value={correct} onChange={(e) => setCorrect(e.target.value)}>
-                    <option value="">— اختر —</option>
+                    <option value="">— اختار —</option>
                     {options.filter((o) => o.trim()).map((o) => (
                       <option key={o} value={o}>
                         {o}
@@ -254,7 +254,7 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
                 <div>
                   <label className="mb-1 block font-bold text-secondary">الإجابة الصحيحة</label>
                   <Select className="w-full" aria-label="الإجابة الصحيحة" value={correct} onChange={(e) => setCorrect(e.target.value)}>
-                    <option value="">— اختر —</option>
+                    <option value="">— اختار —</option>
                     <option value="true">صح</option>
                     <option value="false">خطأ</option>
                   </Select>
@@ -267,15 +267,15 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
                     <input aria-label="الإجابة الصحيحة" value={correct} onChange={(e) => setCorrect(e.target.value)} className="w-full rounded-md border border-border bg-background px-3 py-2" />
                   </div>
                   <div>
-                    <label className="mb-1 block font-bold text-secondary">إجابات مقبولة أخرى (مفصولة بفاصلة)</label>
+                    <label className="mb-1 block font-bold text-secondary">إجابات ثانية مقبولة (افصلها بفاصلة)</label>
                     <input aria-label="إجابات مقبولة أخرى" value={acceptable} onChange={(e) => setAcceptable(e.target.value)} className="w-full rounded-md border border-border bg-background px-3 py-2" />
                   </div>
                 </div>
               )}
-              {type === 'essay' && <p className="rounded-md bg-surface-muted p-2 text-fg-muted">السؤال المقالي تصحّحه أنت يدويًا بعد التسليم.</p>}
+              {type === 'essay' && <p className="rounded-md bg-surface-muted p-2 text-fg-muted">السؤال المقالي تصححه أنت بعد التسليم.</p>}
 
               <div>
-                <label className="mb-1 block font-bold text-secondary">الحل النموذجي (يظهر للطالب فقط عندما تتيحه له)</label>
+                <label className="mb-1 block font-bold text-secondary">الحل النموذجي (ما يشوفه الطالب إلا إذا سمحت له)</label>
                 <textarea aria-label="الحل النموذجي" rows={3} value={modelAnswer} onChange={(e) => setModelAnswer(e.target.value)} className="w-full rounded-md border border-border bg-background p-2.5" />
               </div>
               <div>
@@ -290,7 +290,7 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
                   إلغاء
                 </button>
                 <button type="submit" disabled={saving} className={buttonClasses('primary', 'md')}>
-                  {saving ? 'جارٍ الحفظ…' : 'حفظ السؤال'}
+                  {saving ? 'نحفظ…' : 'احفظ السؤال'}
                 </button>
               </div>
             </form>

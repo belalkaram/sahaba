@@ -16,9 +16,9 @@ import { cn } from '../../../lib/cn';
 
 type Filter = 'pending' | 'approved' | 'rejected';
 const TABS: { value: Filter; label: string }[] = [
-  { value: 'pending', label: 'بانتظار القرار' },
-  { value: 'approved', label: 'المقبولة' },
-  { value: 'rejected', label: 'المرفوضة' },
+  { value: 'pending', label: 'تنتظر قرارك' },
+  { value: 'approved', label: 'اللي انقبلت' },
+  { value: 'rejected', label: 'اللي انرفضت' },
 ];
 
 type Load = { s: 'loading' } | { s: 'forbidden' } | { s: 'error' } | { s: 'ready'; items: RegistrationRequestItem[]; lastPage: number };
@@ -60,21 +60,21 @@ export default function RegistrationRequestsPage() {
     } catch (err) {
       setActionError(
         err instanceof ApiError && err.status === 422
-          ? `تعذّر القبول: ${Object.values(err.details ?? {}).flat().join(' ') || 'بيانات مكررة'}. راجع الحساب الموجود أو ارفض الطلب.`
+          ? `ما قدرنا نقبل الطلب: ${Object.values(err.details ?? {}).flat().join(' ') || 'بيانات مكررة'}. راجع الحساب الموجود أو ارفض الطلب.`
           : err instanceof ApiError && err.status === 409
-            ? 'تم البتّ في هذا الطلب مسبقًا.'
-            : 'تعذّر تنفيذ الإجراء. حاول مرة أخرى.',
+            ? 'هذا الطلب انحسم من قبل.'
+            : 'ما قدرنا ننفّذ الطلب. جرّب مرة ثانية.',
       );
     } finally {
       setBusyId(null);
     }
   };
 
-  if (load.s === 'forbidden') return <Forbidden title="غير مصرح" description="قبول طلبات التسجيل يتطلب صلاحية إدارة الطلاب على مستوى المؤسسة." />;
+  if (load.s === 'forbidden') return <Forbidden title="ما عندك صلاحية" description="قبول طلبات التسجيل يبي له صلاحية إدارة الطلاب في المؤسسة." />;
 
   return (
     <div className="space-y-6">
-      <PageHeader title="طلبات التسجيل" subtitle="طلبات الطلاب الراغبين بالانضمام إليك. عند القبول يُنشأ حساب الطالب ويُربط بولي أمره برقم جواله." />
+      <PageHeader title="طلبات التسجيل" subtitle="هنا طلبات الطلاب اللي يبون ينضمون لك. أول ما تقبل، ينفتح حساب الطالب وينربط بولي أمره برقم جواله." />
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="حالة الطلبات">
         {TABS.map((t) => (
@@ -95,9 +95,9 @@ export default function RegistrationRequestsPage() {
       </div>
 
       {load.s === 'loading' && <div className="h-48 animate-pulse rounded-xl bg-surface-muted" aria-busy="true" />}
-      {load.s === 'error' && <ErrorState title="تعذّر تحميل الطلبات" description="تحقق من الاتصال ثم أعد المحاولة." onRetry={() => void refresh()} />}
+      {load.s === 'error' && <ErrorState title="ما قدرنا نحمّل الطلبات" description="تأكد من الاتصال وجرّب مرة ثانية." onRetry={() => void refresh()} />}
       {load.s === 'ready' && load.items.length === 0 && (
-        <EmptyState icon={<UserPlus size={20} aria-hidden />} title="لا توجد طلبات" description={filter === 'pending' ? 'لا توجد طلبات تسجيل بانتظار قرارك. فعّل استقبال الطلبات من إعدادات المؤسسة لتظهر في صفحة التسجيل.' : 'لا توجد طلبات في هذه الحالة.'} />
+        <EmptyState icon={<UserPlus size={20} aria-hidden />} title="ما فيه طلبات" description={filter === 'pending' ? 'ما فيه طلبات تنتظرك. فعّل استقبال الطلبات من إعدادات المؤسسة عشان تطلع في صفحة التسجيل.' : 'ما فيه طلبات هنا.'} />
       )}
       {load.s === 'ready' && load.items.length > 0 && (
         <div className="space-y-4">
@@ -127,15 +127,15 @@ export default function RegistrationRequestsPage() {
           <>
             <Button variant="secondary" onClick={() => setDecision(null)} disabled={Boolean(busyId)}>إلغاء</Button>
             <Button variant={decision?.kind === 'approve' ? 'primary' : 'danger'} onClick={confirm} isLoading={Boolean(busyId)} disabled={Boolean(busyId)}>
-              {decision?.kind === 'approve' ? 'قبول وإنشاء الحساب' : 'تأكيد الرفض'}
+              {decision?.kind === 'approve' ? 'اقبل وافتح الحساب' : 'أكّد الرفض'}
             </Button>
           </>
         }
       >
         <p className="text-sm text-fg-muted">
           {decision?.kind === 'approve'
-            ? 'سيُنشأ حساب الطالب ويدخل برقم جواله وكلمة المرور التي اختارها، ويُربط ولي الأمر برقم جواله.'
-            : 'لن يُنشأ حساب، ولا يمكن التراجع عن الرفض.'}
+            ? 'بينفتح حساب الطالب ويدخل برقم جواله وكلمة المرور اللي اختارها، وينربط ولي الأمر برقم جواله.'
+            : 'ما بينفتح حساب، والرفض ما تقدر ترجع عنه.'}
         </p>
         <Textarea label="ملاحظة (اختياري)" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
         {actionError && <p role="alert" className="text-sm font-medium text-danger">{actionError}</p>}

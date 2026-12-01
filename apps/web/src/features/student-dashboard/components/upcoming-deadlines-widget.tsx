@@ -25,17 +25,17 @@ export const UpcomingDeadlinesWidget: React.FC<UpcomingDeadlinesWidgetProps> = (
       <div className="flex items-center justify-between pb-3 border-b border-border">
         <div className="flex items-center gap-2">
           <ClockIcon size={18} className="text-warning" />
-          <h3 className="text-sm font-bold text-fg">الواجبات والتكليفات القريبة</h3>
+          <h3 className="text-sm font-bold text-fg">واجبات قرب موعدها</h3>
         </div>
         <Link href="/student/assignments" className="text-xs text-primary hover:underline font-semibold">
-          عرض الكل
+          شوف الكل
         </Link>
       </div>
 
       {deadlines.length === 0 ? (
         <div className="text-center py-6 text-xs text-fg-muted">
           
- لا توجد مواعيد تسليم ملحة حالياً 
+ ما فيه تسليمات مستعجلة الحين 
  </div>
       ) : (
         <div className="space-y-2.5">

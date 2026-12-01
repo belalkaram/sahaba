@@ -34,10 +34,10 @@ export const CredentialsTable: React.FC<CredentialsTableProps> = ({
   if (credentials.length === 0) {
     return (
       <EmptyState
-        title="لا توجد أكواد دخول صادرة لهذا الطالب"
-        description="لم يتم إصدار بطاقة ترخيص أو كود دخول لهذا الطالب حتى الآن. يمكنك إصدار كود جديد فوراً."
+        title="للحين ما طلع كود لهذا الطالب"
+        description="هذا الطالب ما عنده كود دخول للحين. تقدر تطلّع له واحد الحين."
         action={{
-          label: 'إصدار كود دخول الآن',
+          label: 'طلّع كود الحين',
           onClick: onOpenIssueModal,
         }}
         icon={<KeyRound size={20} strokeWidth={1.75} aria-hidden />}
@@ -49,8 +49,8 @@ export const CredentialsTable: React.FC<CredentialsTableProps> = ({
     <div className="space-y-4">
       {credentials.map((cred) => {
         const isBindingActive = Boolean(cred.device_binding);
-        const deviceName = cred.device_binding?.device_name || 'جهاز غير معروف';
-        const fingerprint = cred.device_binding?.device_fingerprint || 'غير متوفر';
+        const deviceName = cred.device_binding?.device_name || 'جهاز مو معروف';
+        const fingerprint = cred.device_binding?.device_fingerprint || 'مو متوفر';
 
         return (
           <div
@@ -72,7 +72,7 @@ export const CredentialsTable: React.FC<CredentialsTableProps> = ({
                     onClick={() => onCopyCode(cred.credential_code)}
                     className="text-xs text-fg-muted hover:text-fg px-2.5 py-1 rounded-xs bg-surface-raised border border-border transition-colors"
                   >
-                    نسخ الكود
+                    انسخ الكود
                   </button>
                   <Badge
                     variant={
@@ -84,9 +84,9 @@ export const CredentialsTable: React.FC<CredentialsTableProps> = ({
                     }
                   >
                     {cred.status === 'active'
-                      ? 'نشط ومقترن'
+                      ? 'نشط ومربوط'
                       : cred.status === 'revoked'
-                      ? 'معطل (Revoked)'
+                      ? 'موقوف'
                       : 'معلق'}
                   </Badge>
                 </div>
@@ -95,9 +95,9 @@ export const CredentialsTable: React.FC<CredentialsTableProps> = ({
                 <div className="flex flex-wrap items-center gap-4 text-xs text-fg-muted">
                   <div className="flex items-center gap-1.5 bg-surface-raised border border-border px-3 py-1.5 rounded-sm">
                     <SmartphoneIcon size={16} className="text-primary" />
-                    <span>الجهاز المقترن:</span>
+                    <span>الجهاز المربوط:</span>
                     <span className="font-semibold text-fg">
-                      {isBindingActive ? deviceName : 'بانتظار تسجيل الدخول الأول'}
+                      {isBindingActive ? deviceName : 'ينتظر أول دخول'}
                     </span>
                   </div>
 
@@ -110,7 +110,7 @@ export const CredentialsTable: React.FC<CredentialsTableProps> = ({
 
                   {cred.issued_at && (
                     <span className="text-xs text-fg-subtle">
-                      صدر في: {formatDate(cred.issued_at)}
+                      طلع في: {formatDate(cred.issued_at)}
                     </span>
                   )}
                 </div>
@@ -118,7 +118,7 @@ export const CredentialsTable: React.FC<CredentialsTableProps> = ({
                 {/* Revocation reason if revoked */}
                 {cred.status === 'revoked' && cred.revocation_reason && (
                   <p className="text-xs text-danger bg-danger-subtle px-3 py-1 rounded-sm border border-danger/20 inline-block">
-                    سبب التعطيل: {cred.revocation_reason}
+                    سبب الإيقاف: {cred.revocation_reason}
                   </p>
                 )}
               </div>
@@ -131,14 +131,14 @@ export const CredentialsTable: React.FC<CredentialsTableProps> = ({
                     size="sm"
                     onClick={() => onReplaceDevice(cred)}
                   >
-                    استبدال الجهاز المقترن
+                    غيّر الجهاز
                   </Button>
                   <Button
                     variant="danger"
                     size="sm"
                     onClick={() => onRevoke(cred)}
                   >
-                    تعطيل الكود
+                    وقّف الكود
                   </Button>
                 </div>
               )}

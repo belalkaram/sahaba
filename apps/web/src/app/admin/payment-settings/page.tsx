@@ -15,7 +15,7 @@ import { billingApi, type PaymentMethod, type PaymentSettings } from '../../../l
 const METHODS: { id: PaymentMethod; label: string; hint: string }[] = [
   { id: 'bank_transfer', label: 'تحويل بنكي', hint: 'يحتاج رقم الآيبان.' },
   { id: 'instapay', label: 'إنستاباي', hint: 'يحتاج عنوان إنستاباي.' },
-  { id: 'cash', label: 'دفع نقدي لدى الأكاديمية', hint: 'يسجّل الطالب رقم الإيصال.' },
+  { id: 'cash', label: 'كاش في الأكاديمية', hint: 'الطالب يكتب رقم الإيصال.' },
 ];
 
 /** PAY-SET-1 — how students pay this academy for its packages. Nothing is enabled until the academy chooses. */
@@ -54,11 +54,11 @@ export default function PaymentSettingsPage() {
     setFieldErrors({});
     try {
       setSettings(await billingApi.updatePaymentSettings(settings));
-      setMessage({ ok: true, text: 'تم حفظ وسائل الدفع. يراها الطلاب الآن عند الدفع.' });
+      setMessage({ ok: true, text: 'انحفظت طرق الدفع، والطلاب يشوفونها الحين وقت الدفع.' });
     } catch (err) {
       const details = err instanceof ApiError ? (err.details as Record<string, string[]> | undefined) : undefined;
       if (details) setFieldErrors(Object.fromEntries(Object.entries(details).map(([k, v]) => [k, v[0]])));
-      setMessage({ ok: false, text: 'تعذّر الحفظ. راجع الحقول المطلوبة.' });
+      setMessage({ ok: false, text: 'ما قدرنا نحفظ. راجع الحقول المطلوبة.' });
     } finally {
       setSaving(false);
     }
@@ -67,16 +67,16 @@ export default function PaymentSettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="وسائل الدفع"
-        description="ما يظهر للطالب عند دفع قيمة باقة. لا تظهر أي وسيلة للطلاب قبل أن تحدّدها هنا."
-        breadcrumbs={[{ label: 'لوحة المؤسسة', href: '/admin' }, { label: 'وسائل الدفع' }]}
+        title="طرق الدفع"
+        description="اللي يشوفه الطالب وقت يدفع قيمة باقة. ما بتطلع له أي طريقة لين تحددها هنا."
+        breadcrumbs={[{ label: 'لوحة المؤسسة', href: '/admin' }, { label: 'طرق الدفع' }]}
       />
       {!settings ? (
         <Skeleton className="h-64 w-full" />
       ) : (
         <form onSubmit={save} className="space-y-6">
           <Card>
-            <CardHeader number="٠١" title="الوسائل المقبولة" />
+            <CardHeader number="٠١" title="الطرق المقبولة" />
             <div className="space-y-3">
               {METHODS.map((m) => (
                 <Checkbox
@@ -117,7 +117,7 @@ export default function PaymentSettingsPage() {
             <Card>
               <CardHeader number="٠٣" title="إنستاباي" />
               <Input
-                label="عنوان إنستاباي أو رقم الهاتف"
+                label="عنوان إنستاباي أو رقم الجوال"
                 required
                 dir="ltr"
                 value={settings.instapay_address ?? ''}
@@ -128,7 +128,7 @@ export default function PaymentSettingsPage() {
           )}
 
           <Card>
-            <CardHeader title="تعليمات للطالب" description="اختياري. تظهر للطالب أسفل بيانات الدفع." />
+            <CardHeader title="تعليمات للطالب" description="اختياري. تطلع للطالب تحت بيانات الدفع." />
             <Textarea value={settings.instructions ?? ''} onChange={(e) => set({ instructions: e.target.value })} rows={3} />
           </Card>
 
@@ -138,7 +138,7 @@ export default function PaymentSettingsPage() {
             </p>
           )}
           <Button type="submit" isLoading={saving}>
-            حفظ وسائل الدفع
+            احفظ طرق الدفع
           </Button>
         </form>
       )}

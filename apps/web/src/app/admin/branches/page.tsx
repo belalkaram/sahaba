@@ -50,7 +50,7 @@ export default function BranchesPage() {
         setSelectedBranch(data[0]);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'فشل تحميل الفروع');
+      setError(err instanceof Error ? err.message : 'ما قدرنا نحمّل الفروع');
     } finally {
       setLoading(false);
     }
@@ -114,12 +114,12 @@ export default function BranchesPage() {
       }
       setIsBranchModalOpen(false);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل حفظ الفرع');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نحفظ الفرع');
     }
   };
 
   const handleDeleteBranch = async (branchId: string) => {
-    if (!confirm('هل أنت متأكد من حذف هذا الفرع؟')) return;
+    if (!confirm('متأكد تبي تاحذف الفرع؟')) return;
     try {
       await adminApi.deleteBranch(branchId);
       setBranches((prev) => prev.filter((b) => b.id !== branchId));
@@ -127,7 +127,7 @@ export default function BranchesPage() {
         setSelectedBranch(branches.find((b) => b.id !== branchId) || null);
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل حذف الفرع');
+      alert(err instanceof Error ? err.message : 'ما قدرنا ناحذف الفرع');
     }
   };
 
@@ -168,17 +168,17 @@ export default function BranchesPage() {
       }
       setIsClassroomModalOpen(false);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل حفظ القاعة');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نحفظ القاعة');
     }
   };
 
   const handleDeleteClassroom = async (roomId: string) => {
-    if (!confirm('هل أنت متأكد من حذف هذه القاعة؟')) return;
+    if (!confirm('متأكد تبي تحذف القاعة؟')) return;
     try {
       await adminApi.deleteClassroom(roomId);
       setClassrooms((prev) => prev.filter((r) => r.id !== roomId));
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل حذف القاعة');
+      alert(err instanceof Error ? err.message : 'ما قدرنا نحذف القاعة');
     }
   };
 
@@ -189,10 +189,10 @@ export default function BranchesPage() {
         <div>
           <h1 className="text-2xl font-bold text-fg tracking-tight flex items-center gap-2">
             <CalendarIcon size={24} className="text-primary" />
-            إدارة الفروع والمقرات والقاعات (Branches & Classrooms)
+            الفروع والقاعات
           </h1>
           <p className="text-sm text-secondary mt-1">
-            إدارة المراكز التعليمية، الفروع الجغرافية، والقاعات الدراسية وسعتها الاستيعابية (Offline Module).
+            فروعك وقاعاتها وكم تشيل كل قاعة.
           </p>
         </div>
 
@@ -201,12 +201,12 @@ export default function BranchesPage() {
           className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-medium px-4 py-2.5 rounded-lg text-xs transition-all shadow-lg shadow-primary/30 active:scale-95"
         >
           <span><Plus size={16} strokeWidth={1.75} aria-hidden /></span>
-          <span>إضافة فرع جديد</span>
+          <span>فرع جديد</span>
         </button>
       </div>
 
       {loading ? (
-        <DataState state="loading" message="جارٍ تحميل الفروع والقاعات..." />
+        <DataState state="loading" message="نجيب الفروع والقاعات..." />
       ) : error ? (
         <DataState state="error" message={error} onRetry={loadBranches} />
       ) : (
@@ -219,7 +219,7 @@ export default function BranchesPage() {
 
             {branches.length === 0 ? (
               <Card className="p-6 text-center text-xs text-secondary">
-                لا توجد فروع مسجلة. انقر على &quot;إضافة فرع جديد&quot; للبدء.
+                ما فيه فروع للحين. اضغط &quot;فرع جديد&quot; وابدأ.
               </Card>
             ) : (
               <div className="space-y-2.5">
@@ -270,7 +270,7 @@ export default function BranchesPage() {
                               handleDeleteBranch(b.id);
                             }}
                             className="p-1 text-secondary hover:text-danger text-xs"
-                            title="حذف الفرع"
+                            title="احذف الفرع"
                           >
                             
  <Trash2 size={16} strokeWidth={1.75} aria-hidden />
@@ -297,7 +297,7 @@ export default function BranchesPage() {
                       </span>
                     </h2>
                     <p className="text-xs text-secondary mt-0.5">
-                      القاعات التدريسية والمختبرات المرتبطة بهذا الفرع
+                      القاعات والمختبرات في هذا الفرع
                     </p>
                   </div>
                   <button
@@ -305,16 +305,16 @@ export default function BranchesPage() {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary hover:bg-primary/90 text-primary-fg text-xs font-semibold shadow-md transition-all"
                   >
                     <span><Plus size={16} strokeWidth={1.75} aria-hidden /></span>
-                    <span>إضافة قاعة للفرع</span>
+                    <span>ضيف قاعة</span>
                   </button>
                 </div>
 
                 {loadingClassrooms ? (
-                  <DataState state="loading" message="جارٍ تحميل قاعات هذا الفرع..." />
+                  <DataState state="loading" message="نجيب القاعات..." />
                 ) : classrooms.length === 0 ? (
                   <DataState
                     state="empty"
-                    message="لا توجد قاعات مضافة لهذا الفرع بعد. يمكنك إضافة قاعة الآن."
+                    message="للحين ما فيه قاعات في هذا الفرع. ضيف قاعة الحين."
                   />
                 ) : (
                   <div tabIndex={0} className="overflow-x-auto">
@@ -323,7 +323,7 @@ export default function BranchesPage() {
                         <tr>
                           <th className="pb-3 px-3">اسم القاعة</th>
                           <th className="pb-3 px-3">الكود</th>
-                          <th className="pb-3 px-3">السعة الاستيعابية</th>
+                          <th className="pb-3 px-3">السعة</th>
                           <th className="pb-3 px-3">نوع القاعة</th>
                           <th className="pb-3 px-3">الحالة</th>
                           <th className="pb-3 px-3 text-center">الإجراءات</th>
@@ -376,7 +376,7 @@ export default function BranchesPage() {
               </Card>
             ) : (
               <Card className="p-8 text-center text-secondary text-sm">
-                اختر فرعاً من القائمة الجانبية لعرض قاعاته وإدارتها.
+                اختار فرع من القائمة عشان تشوف قاعاته.
               </Card>
             )}
           </div>
@@ -389,7 +389,7 @@ export default function BranchesPage() {
           <div className="relative w-full max-w-md bg-card border border-border rounded-xl shadow-xl p-6 overflow-hidden">
             <div className="flex items-center justify-between pb-4 border-b border-border">
               <h3 className="text-base font-bold text-fg">
-                {editingBranch ? 'تعديل بيانات الفرع' : 'إضافة فرع جديد'}
+                {editingBranch ? 'تعديل بيانات الفرع' : 'فرع جديد'}
               </h3>
               <button onClick={() => setIsBranchModalOpen(false)} className="text-secondary hover:text-fg p-1" aria-label="إغلاق">
                 
@@ -403,7 +403,7 @@ export default function BranchesPage() {
                 <input aria-label="اسم الفرع"
                   type="text"
                   required
-                  placeholder="مثال: فرع مدينة نصر"
+                  placeholder="مثلاً: فرع العليا"
                   value={branchFormData.name}
                   onChange={(e) => setBranchFormData({ ...branchFormData, name: e.target.value })}
                   className="w-full bg-background border border-border rounded-md px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary"
@@ -429,7 +429,7 @@ export default function BranchesPage() {
                 <label className="block text-xs font-semibold text-secondary mb-1">العنوان بالتفصيل</label>
                 <input aria-label="العنوان بالتفصيل"
                   type="text"
-                  placeholder="شارع عباس العقاد، عمارة 15"
+                  placeholder="طريق الملك فهد، مبنى ١٥"
                   value={branchFormData.address}
                   onChange={(e) => setBranchFormData({ ...branchFormData, address: e.target.value })}
                   className="w-full bg-background border border-border rounded-md px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary"
@@ -437,8 +437,8 @@ export default function BranchesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-secondary mb-1">رقم الهاتف</label>
-                <input aria-label="رقم الهاتف"
+                <label className="block text-xs font-semibold text-secondary mb-1">رقم الجوال</label>
+                <input aria-label="رقم الجوال"
                   type="tel"
                   placeholder="01012345678"
                   value={branchFormData.phone}
@@ -460,7 +460,7 @@ export default function BranchesPage() {
                   type="submit"
                   className="px-5 py-2 rounded-md text-xs font-semibold bg-primary text-primary-fg"
                 >
-                  {editingBranch ? 'تحديث الفرع' : 'إضافة الفرع'}
+                  {editingBranch ? 'احفظ الفرع' : 'ضيف الفرع'}
                 </button>
               </div>
             </form>
@@ -474,7 +474,7 @@ export default function BranchesPage() {
           <div className="relative w-full max-w-md bg-card border border-border rounded-xl shadow-xl p-6 overflow-hidden">
             <div className="flex items-center justify-between pb-4 border-b border-border">
               <h3 className="text-base font-bold text-fg">
-                {editingClassroom ? 'تعديل القاعة' : 'إضافة قاعة تدريسية'}
+                {editingClassroom ? 'تعديل القاعة' : 'قاعة جديدة'}
               </h3>
               <button
                 onClick={() => setIsClassroomModalOpen(false)}
@@ -491,7 +491,7 @@ export default function BranchesPage() {
                 <input aria-label="اسم القاعة"
                   type="text"
                   required
-                  placeholder="مثال: قاعة الخوارزمي 101"
+                  placeholder="مثلاً: قاعة الخوارزمي ١٠١"
                   value={classroomFormData.name}
                   onChange={(e) =>
                     setClassroomFormData({ ...classroomFormData, name: e.target.value })
@@ -560,7 +560,7 @@ export default function BranchesPage() {
                   type="submit"
                   className="px-5 py-2 rounded-md text-xs font-semibold bg-primary text-primary-fg"
                 >
-                  {editingClassroom ? 'تحديث القاعة' : 'إضافة القاعة'}
+                  {editingClassroom ? 'احفظ القاعة' : 'ضيف القاعة'}
                 </button>
               </div>
             </form>

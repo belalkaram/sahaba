@@ -122,12 +122,12 @@ export default function StudentAssessmentsPage() {
     <div className="space-y-6 max-w-5xl mx-auto pb-16 text-start">
       {/* Header */}
       <PageHeader
-        title="مركز الامتحانات والواجبات المدرسية"
-        subtitle="تابع جميع مواعيد التسليم، الامتحانات المفتوحة، ودرجاتك المعتمدة أولاً بأول."
+        title="اختباراتي وواجباتي"
+        subtitle="تابع مواعيد التسليم والاختبارات المفتوحة ودرجاتك أول بأول."
         actions={
           courses.length > 0 ? (
             <div className="flex items-center gap-2">
-              <span className="text-xs text-fg-muted font-bold shrink-0">تصفية بالمقرر:</span>
+              <span className="text-xs text-fg-muted font-bold shrink-0">المقرر:</span>
               <Select
                 aria-label="تصفية حسب المقرر"
                 value={selectedCourseId}
@@ -161,7 +161,7 @@ export default function StudentAssessmentsPage() {
             activeTab === 'open' ? 'bg-primary text-primary-fg shadow-xs' : 'text-fg-muted hover:text-fg hover:bg-surface-raised'
           }`}
         >
-          مفتوح ومتاح الآن
+          مفتوح الحين
         </button>
         <button
           onClick={() => setActiveTab('submitted')}
@@ -169,7 +169,7 @@ export default function StudentAssessmentsPage() {
             activeTab === 'submitted' ? 'bg-primary text-primary-fg shadow-xs' : 'text-fg-muted hover:text-fg hover:bg-surface-raised'
           }`}
         >
-          تم التسليم
+          سلّمته
         </button>
         <button
           onClick={() => setActiveTab('graded')}
@@ -177,7 +177,7 @@ export default function StudentAssessmentsPage() {
             activeTab === 'graded' ? 'bg-primary text-primary-fg shadow-xs' : 'text-fg-muted hover:text-fg hover:bg-surface-raised'
           }`}
         >
-          تم التصحيح والتقييم
+          انصحّح
         </button>
       </div>
 
@@ -185,8 +185,8 @@ export default function StudentAssessmentsPage() {
       {filteredItems.length === 0 ? (
         <EmptyState
           icon={<GraduationCap size={20} strokeWidth={1.75} aria-hidden />}
-          title="لا توجد تقييمات في هذا التبويب"
-          description="أنت متقدم في كافة مقرراتك الدراسية ولا توجد مهام معلقة هنا."
+          title="ما فيه شي هنا"
+          description="ما عليك شي معلّق في هذا القسم. كفو!"
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -195,7 +195,7 @@ export default function StudentAssessmentsPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Badge variant={item.type === 'exam' ? 'warning' : 'neutral'}>
-                    {item.type === 'exam' ? 'امتحان إلكتروني' : 'واجب دراسي'}
+                    {item.type === 'exam' ? 'اختبار إلكتروني' : 'واجب'}
                   </Badge>
                   <span className="text-xs font-bold text-fg-muted">{item.points} درجة</span>
                 </div>
@@ -236,7 +236,7 @@ export default function StudentAssessmentsPage() {
                   </div>
                 ) : (
                   <div className="text-xs text-fg-muted">
-                    {item.isCompleted ? 'بانتظار تصحيح المعلم' : 'متاح للبدء'}
+                    {item.isCompleted ? 'ينتظر تصحيح المعلم' : 'تقدر تبدأ'}
                   </div>
                 )}
 
@@ -245,7 +245,7 @@ export default function StudentAssessmentsPage() {
                     href={`/student/exams`}
                     className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors shadow-xs flex items-center gap-1.5"
                   >
-                    <span>بدء الامتحان</span>
+                    <span>ابدأ الاختبار</span>
                     <IconBack className="w-3.5 h-3.5 rotate-180" />
                   </Link>
                 ) : (
@@ -253,7 +253,7 @@ export default function StudentAssessmentsPage() {
                     href={`/student/assignments`}
                     className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors shadow-xs flex items-center gap-1.5"
                   >
-                    <span>{item.isCompleted ? 'عرض التسليم' : 'تسليم الواجب'}</span>
+                    <span>{item.isCompleted ? 'شوف تسليمك' : 'سلّم الواجب'}</span>
                     <IconBack className="w-3.5 h-3.5 rotate-180" />
                   </Link>
                 )}

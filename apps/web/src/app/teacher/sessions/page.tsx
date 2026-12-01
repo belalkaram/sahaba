@@ -24,7 +24,7 @@ export default function TeacherSessionsPage() {
       setSessions(data);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'تعذر تحميل قائمة الحصص والجلسات.');
+      setError(e.response?.data?.message || 'ما قدرنا نحمّل الحصص.');
     } finally {
       setLoading(false);
     }
@@ -52,10 +52,10 @@ export default function TeacherSessionsPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight flex items-center gap-2">
             <CalendarIcon size={24} className="text-primary" />
-            جدول الحصص والجلسات الحضورية
+            جدول الحصص
           </h1>
           <p className="text-sm text-secondary mt-1">
-            تابع مواعيد الجلسات الحضورية، ابدأ الحصص المباشرة، وافتح كشوف الحضور وماسح الـ QR الذكي.
+            تابع مواعيد حصصك، ابدأ الحصة، وافتح كشف الحضور أو ماسح الـ QR.
           </p>
         </div>
 
@@ -64,7 +64,7 @@ export default function TeacherSessionsPage() {
           className="inline-flex items-center gap-2 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-4 py-2.5 rounded-lg text-xs transition-opacity shadow-md shadow-primary/20 shrink-0"
         >
           <PlusIcon size={16} />
-          إدارة المجموعات وجدولة حصة
+          المجموعات وجدولة الحصص
         </Link>
       </div>
 
@@ -74,7 +74,7 @@ export default function TeacherSessionsPage() {
           <SearchIcon size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
           <input
             type="text"
-            placeholder="بحث بالعنوان أو اسم المجموعة..."
+            placeholder="دوّر بالعنوان أو اسم المجموعة..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-background border border-border rounded-lg ps-9 pe-3 py-2 text-xs text-foreground placeholder:text-secondary/60 focus:outline-none focus:ring-1 focus:ring-primary transition-all"
@@ -85,7 +85,7 @@ export default function TeacherSessionsPage() {
           {(
             [
               { key: 'all', label: 'الكل' },
-              { key: 'in_progress', label: 'جارية الآن' },
+              { key: 'in_progress', label: 'شغّالة الحين' },
               { key: 'scheduled', label: 'مجدولة' },
               { key: 'completed', label: 'منتهية' },
               { key: 'cancelled', label: 'ملغاة' },
@@ -117,7 +117,7 @@ export default function TeacherSessionsPage() {
       {loading && (
         <div className="py-20 text-center text-secondary text-sm">
           <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-          <p>جارٍ تحميل جدول الحصص...</p>
+          <p>نجيب جدول الحصص...</p>
         </div>
       )}
 
@@ -125,17 +125,17 @@ export default function TeacherSessionsPage() {
       {!loading && !error && filteredSessions.length === 0 && (
         <div className="p-12 text-center rounded-2xl bg-card border border-border space-y-3">
           <CalendarIcon size={40} className="mx-auto text-secondary/40" />
-          <h3 className="text-base font-bold text-foreground">لا توجد حصص مجدولة</h3>
+          <h3 className="text-base font-bold text-foreground">ما فيه حصص مجدولة</h3>
           <p className="text-xs text-secondary">
             {searchQuery || statusFilter !== 'all'
-              ? 'لا توجد جلسات تطابق معايير البحث.'
-              : 'يمكنك جدولة حصص جديدة من داخل أي مجموعة دراسية.'}
+              ? 'ما فيه حصص تطابق بحثك.'
+              : 'تقدر تجدول حصص جديدة من داخل أي مجموعة.'}
           </p>
           <Link
             href="/teacher/classes"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90"
           >
-            الانتقال للمجموعات الدراسية
+            روح للمجموعات
           </Link>
         </div>
       )}
@@ -164,7 +164,7 @@ export default function TeacherSessionsPage() {
                           : 'bg-primary/10 text-primary border border-primary/20'
                       }`}
                     >
-                      {isLive ? 'جارية الآن' : isDone ? 'منتهية' : 'مجدولة'}
+                      {isLive ? 'شغّالة الحين' : isDone ? 'منتهية' : 'مجدولة'}
                     </span>
 
                     {sess.classroom && (
@@ -208,7 +208,7 @@ export default function TeacherSessionsPage() {
                     <Link
                       href={`/teacher/attendance/scan/${sess.id}`}
                       className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border text-secondary hover:text-foreground hover:bg-background text-xs font-semibold transition-colors"
-                      title="فتح ماسح الكاميرا"
+                      title="افتح الماسح"
                     >
                       <QrCodeIcon size={14} />
                       الماسح

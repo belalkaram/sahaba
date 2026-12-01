@@ -20,14 +20,14 @@ export const StudentKpiGrid: React.FC<StudentKpiGridProps> = ({ snapshot }) => {
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       <StatCard
-        title="معدل الحضور التراكمي"
+        title="حضورك"
         value={pctValue(snapshot?.attendance_rate)}
-        subtitle="مستمد من سجل الحضور"
+        subtitle="من سجل الحضور"
         icon={<CalendarIcon size={20} />}
         variant="emerald"
       />
       <StatCard
-        title="إنجاز الواجبات الدراسية"
+        title="إنجاز الواجبات"
         value={pctValue(snapshot?.assignment_completion_rate)}
         subtitle="نسبة تسليم الواجبات"
         icon={<BookOpenIcon size={20} />}
@@ -36,14 +36,14 @@ export const StudentKpiGrid: React.FC<StudentKpiGridProps> = ({ snapshot }) => {
       <StatCard
         title="متوسط الاختبارات"
         value={pctValue(snapshot?.exam_average)}
-        subtitle="أداء التقييمات الشاملة"
+        subtitle="أداءك في الاختبارات"
         icon={<GraduationCapIcon size={20} />}
         variant="default"
       />
       <StatCard
-        title="المعدل العام المركب"
+        title="معدلك العام"
         value={pctValue(snapshot?.overall_score)}
-        subtitle="الأداء الأكاديمي العام"
+        subtitle="أداءك العام"
         icon={<AwardIcon size={20} />}
         variant="purple"
       />

@@ -43,7 +43,7 @@ export default function TenantSettingsPage() {
       setAuthMode(data.auth_mode || 'hybrid');
       setAcceptsRegistrations(Boolean(data.accepts_registrations));
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'فشل تحميل إعدادات المؤسسة');
+      setError(err instanceof Error ? err.message : 'ما قدرنا نحمّل إعدادات المؤسسة');
     } finally {
       setLoading(false);
     }
@@ -74,7 +74,7 @@ export default function TenantSettingsPage() {
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'فشل حفظ الإعدادات');
+      setError(err instanceof Error ? err.message : 'ما قدرنا نحفظ الإعدادات');
     } finally {
       setSaving(false);
     }
@@ -95,7 +95,7 @@ export default function TenantSettingsPage() {
   if (loading) {
     return (
       <div className="py-12">
-        <DataState state="loading" message="جارٍ تحميل إعدادات المؤسسة والهوية..." />
+        <DataState state="loading" message="نجيب الإعدادات..." />
       </div>
     );
   }
@@ -114,17 +114,17 @@ export default function TenantSettingsPage() {
       <div>
         <h1 className="text-2xl font-bold text-fg tracking-tight flex items-center gap-2">
           <ShieldIcon size={24} className="text-primary" />
-          إعدادات المؤسسة والهوية البصرية (Tenant Settings & Branding)
+          إعدادات المؤسسة وشكلها
         </h1>
         <p className="text-sm text-secondary mt-1">
-          تخصيص ألوان المنصة، الشعار، نمط المصادقة، والاطلاع على الميزات المفعلة لمؤسستك.
+          غيّر الألوان والشعار وطريقة الدخول، وشوف وش مفعّل عندك.
         </p>
       </div>
 
       {success && (
         <div className="p-4 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs flex items-center gap-2 animate-in fade-in">
           <CheckCircleIcon size={18} />
-          <span>تم حفظ وتحديث إعدادات المؤسسة بنجاح!</span>
+          <span>انحفظت الإعدادات!</span>
         </div>
       )}
 
@@ -141,7 +141,7 @@ export default function TenantSettingsPage() {
             {/* General Info */}
             <Card className="p-6 space-y-4">
               <h2 className="text-base font-bold text-fg border-b border-border pb-3">
-                1. البيانات العامة للمؤسسة
+                ١. بيانات المؤسسة
               </h2>
 
               <div className="space-y-4">
@@ -160,11 +160,11 @@ export default function TenantSettingsPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    الشعار اللفظي أو الوصف المختصر (Tagline)
+                    وصف قصير أو شعار نصي
                   </label>
-                  <input aria-label="الشعار اللفظي أو الوصف المختصر (Tagline)"
+                  <input aria-label="وصف قصير أو شعار نصي"
                     type="text"
-                    placeholder="مثال: منارة العلم نحو المستقبل"
+                    placeholder="مثلاً: منارة العلم نحو المستقبل"
                     value={tagline}
                     onChange={(e) => setTagline(e.target.value)}
                     className="w-full bg-background border border-border rounded-md px-3 py-2 text-xs text-fg focus:outline-none focus:border-primary"
@@ -173,12 +173,12 @@ export default function TenantSettingsPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    شعار المؤسسة (Upload Logo)
+                    شعار المؤسسة
                   </label>
                   <ImageUploader
                     shape="avatar"
-                    label="رفع شعار المؤسسة"
-                    hint="يظهر الشعار في الشريط الجانبي وصفحات الأكاديمية (JPG، PNG، WebP حتى ٣ ميجابايت)"
+                    label="ارفع الشعار"
+                    hint="الشعار يطلع في القائمة الجانبية وفي صفحتك العامة (JPG أو PNG أو WebP، لين ٣ ميجابايت)"
                     hasImage={Boolean(logoUrl)}
                     version={logoVersion}
                     loadCurrent={() => adminApi.tenantLogoBlob()}
@@ -201,9 +201,9 @@ export default function TenantSettingsPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    رابط الشعار (Logo URL)
+                    رابط الشعار
                   </label>
-                  <input aria-label="رابط الشعار (Logo URL)"
+                  <input aria-label="رابط الشعار"
                     type="url"
                     placeholder="https://example.com/logo.png"
                     value={logoUrl}
@@ -218,13 +218,13 @@ export default function TenantSettingsPage() {
             {/* Visual Branding & Colors */}
             <Card className="p-6 space-y-4">
               <h2 className="text-base font-bold text-fg border-b border-border pb-3">
-                2. الهوية البصرية والألوان (Branding Colors)
+                ٢. الألوان
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    اللون الأساسي (Primary Color)
+                    اللون الأساسي
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -246,7 +246,7 @@ export default function TenantSettingsPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    اللون الثانوي (Secondary Color)
+                    اللون الثانوي
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -271,7 +271,7 @@ export default function TenantSettingsPage() {
             {/* Authentication Mode */}
             <Card className="p-6 space-y-4">
               <h2 className="text-base font-bold text-fg border-b border-border pb-3">
-                3. نمط تسجيل دخول الطلاب (Authentication Mode)
+                ٣. كيف يدخل الطلاب؟
               </h2>
 
               <div className="space-y-3">
@@ -292,10 +292,10 @@ export default function TenantSettingsPage() {
                   />
                   <div>
                     <span className="font-bold text-xs text-fg block">
-                      نمط مختلط (Hybrid - موصى به)
+                      الثنين (ننصح فيه)
                     </span>
                     <span className="text-xs text-secondary">
-                      يسمح للطلاب بالدخول إما بكلمة المرور التقليدية أو عبر أكواد الدخول المطبوعة.
+                      الطالب يدخل بكلمة المرور أو بكود الدخول المطبوع.
                     </span>
                   </div>
                 </label>
@@ -317,10 +317,10 @@ export default function TenantSettingsPage() {
                   />
                   <div>
                     <span className="font-bold text-xs text-fg block">
-                      كلمة المرور فقط (Password Only)
+                      كلمة المرور بس
                     </span>
                     <span className="text-xs text-secondary">
-                      الدخول القياسي عبر البريد أو الهاتف وكلمة المرور.
+                      الدخول العادي بالإيميل أو الجوال مع كلمة المرور.
                     </span>
                   </div>
                 </label>
@@ -342,10 +342,10 @@ export default function TenantSettingsPage() {
                   />
                   <div>
                     <span className="font-bold text-xs text-fg block">
-                      أكواد الدخول السريعة (Coupons / QR Only)
+                      أكواد الدخول بس
                     </span>
                     <span className="text-xs text-secondary">
-                      مناسب للمراكز السريعة وللطلبة الصغار بالدخول عبر كود الطالب أو بطاقته المطبوعة.
+                      ينفع للطلاب الصغار: يدخلون بكود الطالب أو بطاقته المطبوعة.
                     </span>
                   </div>
                 </label>
@@ -358,7 +358,7 @@ export default function TenantSettingsPage() {
             {/* Live Branding Preview */}
             <Card className="p-5 space-y-4">
               <h2 className="text-sm font-bold text-fg border-b border-border pb-2">
-                معاينة حية للمظهر (Live Preview)
+                معاينة الشكل
               </h2>
 
               <div className="p-4 rounded-md border border-border bg-background space-y-3">
@@ -399,12 +399,12 @@ export default function TenantSettingsPage() {
             {/* Read-only Modules List */}
             <Card className="p-5 space-y-3">
               <div className="flex items-center justify-between border-b border-border pb-2">
-                <h2 className="text-sm font-bold text-fg">الأنظمة المفعلة لمؤسستك</h2>
+                <h2 className="text-sm font-bold text-fg">وش مفعّل عندك</h2>
                 <Badge variant="neutral">للقراءة فقط</Badge>
               </div>
 
               <p className="text-xs text-secondary leading-relaxed">
-                يتم تفعيل أو تعطيل الأنظمة والوحدات السحابية حصرياً عبر إدارة المنصة العليا (Platform
+                تفعيل أو إيقاف الأنظمة يكون من إدارة المنصة بس (Platform
                 Console).
               </p>
 
@@ -422,7 +422,7 @@ export default function TenantSettingsPage() {
                     </div>
                   ))
                 ) : (
-                  <div className="text-xs text-secondary py-2">لا توجد ميزات مفعلة حالياً.</div>
+                  <div className="text-xs text-secondary py-2">ما فيه شي مفعّل حالياً.</div>
                 )}
               </div>
             </Card>
@@ -433,8 +433,8 @@ export default function TenantSettingsPage() {
           <Switch
             checked={acceptsRegistrations}
             onChange={setAcceptsRegistrations}
-            label="استقبال طلبات تسجيل الطلاب من الصفحة العامة"
-            description="عند التفعيل تظهر مؤسستك في قائمة التسجيل، وتصلك الطلبات في صفحة «طلبات التسجيل» لتقبلها أو ترفضها."
+            label="استقبل طلبات تسجيل من صفحتك العامة"
+            description="إذا فعّلته، مؤسستك تطلع في قائمة التسجيل، والطلبات توصلك في «طلبات التسجيل» وتقبلها أو ترفضها."
           />
         </Card>
 
@@ -445,7 +445,7 @@ export default function TenantSettingsPage() {
             disabled={saving}
             className="px-6 py-2.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-primary-fg transition-all shadow-lg shadow-primary/30 disabled:opacity-50"
           >
-            {saving ? 'جارٍ حفظ الإعدادات...' : 'حفظ التعديلات'}
+            {saving ? 'نحفظ الإعدادات...' : 'احفظ التعديلات'}
           </button>
         </div>
       </form>

@@ -48,27 +48,27 @@ export default function StudentExamsPage() {
     <div className="space-y-6 text-start">
       <PageHeader
         title="الاختبارات الإلكترونية"
-        subtitle="يُجرى كل اختبار في صفحة مستقلة مؤمَّنة بوقت محدد وإجراءات صارمة."
+        subtitle="كل اختبار يفتح في صفحة مستقلة ومحمية، بوقت محدد وضوابط صارمة."
         actions={<Badge variant="success">إجمالي الاختبارات: {formatNumber(exams.length)}</Badge>}
       />
 
       <div className="flex items-start gap-3 rounded-lg border border-primary/25 bg-primary-subtle p-4 text-sm text-primary-subtle-fg">
         <ShieldCheck size={20} className="mt-0.5 shrink-0" aria-hidden />
         <p>
-          قبل البدء ستظهر لك تعليمات الاختبار، ثم يُفتح في وضع ملء الشاشة. الخروج منه أو مغادرة الصفحة يُسجَّل كمخالفة. جهّز جهازًا مشحونًا واتصالًا مستقرًا.
+          قبل ما تبدأ بتطلع لك تعليمات الاختبار، وبعدها يفتح على كامل الشاشة. لو طلعت منه أو تركت الصفحة تنحسب عليك مخالفة. تأكد إن جهازك مشحون والنت عندك ثابت.
         </p>
       </div>
 
       {loading ? (
         <div className="py-16 text-center text-sm text-fg-muted">
           <div className="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          <p>جارٍ التحميل...</p>
+          <p>لحظات...</p>
         </div>
       ) : exams.length === 0 ? (
         <EmptyState
           icon={<GraduationCap size={20} strokeWidth={1.75} aria-hidden />}
-          title="لا توجد اختبارات مجدولة"
-          description="لا توجد اختبارات إلكترونية مجدولة في مقرراتك حاليًا."
+          title="ما فيه اختبارات مجدولة"
+          description="ما عندك اختبارات إلكترونية مجدولة في مقرراتك حالياً."
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -84,14 +84,14 @@ export default function StudentExamsPage() {
                 <span className="flex items-center gap-1">
                   <ClockIcon size={14} /> المدة: {formatNumber(item.duration_minutes || 60)} دقيقة
                 </span>
-                {item.allow_split_sessions && <span className="rounded-xs bg-primary-subtle px-2 py-0.5 font-semibold text-primary">يُحَل على أكثر من جلسة</span>}
+                {item.allow_split_sessions && <span className="rounded-xs bg-primary-subtle px-2 py-0.5 font-semibold text-primary">تقدر تحلّه على أكثر من جلسة</span>}
                 <span className="flex items-center gap-1">
                   <AwardIcon size={14} className="text-primary" /> الدرجة: {formatNumber(item.total_points || 100)}
                 </span>
               </div>
               <div className="mt-auto border-t border-border pt-4">
                 <Link href={`/exam/${course.id}/${item.id}`} className={`${buttonClasses('primary', 'md')} mt-2 w-full`}>
-                  فتح صفحة الاختبار
+                  افتح الاختبار
                 </Link>
                 <Link href={`/student/model-answers/exams/${course.id}/${item.id}`} className={`${buttonClasses('ghost', 'sm')} mt-2 w-full`}>
                   الحل النموذجي
