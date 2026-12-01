@@ -41,7 +41,7 @@ class StudentController extends Controller
             'without_parent' => 'nullable|boolean',
             'search' => 'nullable|string|max:120',
             'page' => 'nullable|integer|min:1',
-            'per_page' => 'nullable|integer|min:1|max:100',
+            'per_page' => 'nullable|integer|min:1',
             'include' => 'nullable|string|in:analytics',
         ]);
 
@@ -74,7 +74,7 @@ class StudentController extends Controller
         // Progressive loading: with `page` / `per_page` the list is paged (max 100 per page) and the response keeps the
         // same `data.students` shape plus `meta.pagination`. Without them the legacy full list is returned.
         if (array_key_exists('page', $validated) || array_key_exists('per_page', $validated)) {
-            $perPage = (int) ($validated['per_page'] ?? 20);
+            $perPage = max(1, min(100, (int) ($validated['per_page'] ?? 20)));
             $page = $query->orderBy('created_at')->orderBy('id')->paginate($perPage);
             $students = $page->getCollection();
             $this->attachAnalytics($request, $user, $students);

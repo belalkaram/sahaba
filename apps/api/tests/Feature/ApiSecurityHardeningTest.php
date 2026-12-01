@@ -96,6 +96,14 @@ class ApiSecurityHardeningTest extends TestCase
 
     public function test_cors_allows_configured_site_origins_and_rejects_untrusted_origins(): void
     {
+        Config::set('cors.allowed_origins', [
+            'https://sahabaplatform.com',
+            'https://www.sahabaplatform.com',
+        ]);
+        Config::set('cors.allowed_origins_patterns', [
+            '#^https://([a-z0-9-]+\.)?sahabaplatform\.com$#',
+        ]);
+
         $allowed = $this->withHeaders([
             'Origin' => 'https://sahabaplatform.com',
             'Access-Control-Request-Method' => 'GET',
