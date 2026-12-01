@@ -49,6 +49,12 @@ All notable changes to this project will be documented in this file.
   - Left `apps/web/src/app/teacher/meetings/page.tsx` uncommitted (after fixing its `ناحفظ` typo) because it currently shares uncommitted meeting-attendance logic from the concurrent security/audit session (`apps/api`, `lib/integration-api.ts`, `types/index.ts`).
 - Checked: `tsc --noEmit` (0 errors) and web unit tests (38/38 passed). Not checked: Playwright e2e suite and browser walkthrough of the updated dashboard pages.
 
+## [Security] - 2026-12-01 — Upgrade Next.js 16.4.3 → 16.4.6
+
+- Upgraded `next` and `eslint-config-next` in `apps/web` from `16.4.3` to `16.4.6` to address the published Next.js security advisory (`npm install next@16.4.6 eslint-config-next@16.4.6`, lockfile updated).
+- Set `experimental.agentUpgrade` to `'security'` in `apps/web/next.config.ts`.
+- Checked in isolated worktree (`belal-next-security-upgrade`): `npx next --version` (`v16.4.6`), `tsc --noEmit` (0 errors), `npm test` (38/38 passed), `npm run lint` (0 errors), `npm run build` (passed). (`npm run lint:design` flagged the pre-existing `landing-hero.tsx:111` symbol already fixed in PR #11).
+
 ## [Fixed] - 2026-12-01 — Web restart is its own deploy step (DEPLOY-2)
 
 - The ssh-deploy action can report success when its after-script did not run (the 2026-12-01 deploy kept the old build running until the verify step caught it). `deploy-web` now restarts `sahaba-web` in a separate **Restart web app** step over plain `ssh` (`set -euo pipefail`, pm2 searched in the known paths), so a failed restart fails the deploy before the verify step.
