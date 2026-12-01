@@ -33,14 +33,9 @@ class PlatformTenantProvisioningSecurityTest extends TestCase
 
     protected function tearDown(): void
     {
-        // Clean up test sqlite database files
         $databases = DB::table('tenant_databases')->pluck('connection_identifier');
         foreach ($databases as $conn) {
             DB::disconnect($conn);
-            $file = database_path("tenants/{$conn}.sqlite");
-            if (file_exists($file)) {
-                @unlink($file);
-            }
         }
 
         parent::tearDown();

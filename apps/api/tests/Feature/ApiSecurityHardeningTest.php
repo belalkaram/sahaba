@@ -34,12 +34,6 @@ class ApiSecurityHardeningTest extends TestCase
     {
         if ($this->tenantConn !== '') {
             app(TenantDatabaseManager::class)->purgeConnection();
-            $dir = database_path('tenants');
-            if (is_dir($dir)) {
-                foreach (glob($dir.DIRECTORY_SEPARATOR.'sec_hard_*.sqlite') ?: [] as $file) {
-                    @unlink($file);
-                }
-            }
         }
 
         parent::tearDown();

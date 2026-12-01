@@ -295,7 +295,8 @@ export interface RegistrationPayload {
 export interface RegistrationResult {
   slug: string;
   name: string | null;
-  status: 'submitted' | 'unavailable' | 'failed';
+  /** already_pending: an open application exists here; already_registered: the mobile/email has an account here. */
+  status: 'submitted' | 'unavailable' | 'failed' | 'already_pending' | 'already_registered';
   reference_code: string | null;
 }
 

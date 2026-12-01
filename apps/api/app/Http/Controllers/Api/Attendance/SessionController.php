@@ -13,6 +13,7 @@ use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\ScopeResolver;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,7 +29,7 @@ class SessionController extends Controller
         $user = $request->user();
 
         $query = ClassSession::with(['schoolClass.teacher.user', 'classroom']);
-        $query = ScopeResolver::scopeSessions($query, $user, 'sessions.create');
+        $query = ScopeResolver::scopeSessions($query, $user, 'sessions.view');
 
         if ($request->filled('status')) {
             $query->where('status', $request->query('status'));
@@ -50,9 +51,10 @@ class SessionController extends Controller
     /**
      * List sessions of a class.
      */
-    public function index(string $classId): JsonResponse
+    public function index(Request $request, string $classId): JsonResponse
     {
         $class = SchoolClass::findOrFail($classId);
+        ScopeResolver::authorize($request->user(), 'sessions.view', $class, 'لا يمكنك عرض حصص فصل خارج نطاقك.');
         $sessions = $class->sessions()->with('classroom')->orderBy('starts_at', 'desc')->get();
 
         return ApiResponse::success(['sessions' => $sessions]);
@@ -64,6 +66,7 @@ class SessionController extends Controller
     public function store(Request $request, string $classId): JsonResponse
     {
         $class = SchoolClass::findOrFail($classId);
+        ScopeResolver::authorize($request->user(), 'sessions.create', $class, 'لا يمكنك إنشاء حصة في فصل مدرس آخر.');
 
         $validated = $request->validate([
             'title' => 'nullable|string|max:255',
@@ -100,8 +103,10 @@ class SessionController extends Controller
     /**
      * Show session details within a class.
      */
-    public function show(string $classId, string $id): JsonResponse
+    public function show(Request $request, string $classId, string $id): JsonResponse
     {
+        $this->authorizeRoster($request->user(), ClassSession::where('class_id', $classId)->findOrFail($id));
+
         $session = ClassSession::with([
             'classroom',
             'schoolClass.teacher.user',
@@ -119,8 +124,10 @@ class SessionController extends Controller
     /**
      * Standalone session lookup by ID (for scanner & live roster).
      */
-    public function showById(string $id): JsonResponse
+    public function showById(Request $request, string $id): JsonResponse
     {
+        $this->authorizeRoster($request->user(), ClassSession::findOrFail($id));
+
         $session = ClassSession::with([
             'classroom',
             'schoolClass.teacher.user',
@@ -139,6 +146,7 @@ class SessionController extends Controller
     public function start(Request $request, string $id): JsonResponse
     {
         $session = ClassSession::findOrFail($id);
+        ScopeResolver::authorize($request->user(), 'sessions.update', $session, 'لا يمكنك بدء حصة في فصل مدرس آخر.');
         $session->update([
             'status' => 'in_progress',
         ]);
@@ -157,6 +165,7 @@ class SessionController extends Controller
     public function end(Request $request, string $id): JsonResponse
     {
         $session = ClassSession::with('schoolClass.students.user')->findOrFail($id);
+        ScopeResolver::authorize($request->user(), 'sessions.update', $session, 'لا يمكنك إنهاء حصة في فصل مدرس آخر.');
         $session->update([
             'status' => 'completed',
             'ends_at' => $session->ends_at ?? now(),
@@ -219,6 +228,7 @@ class SessionController extends Controller
     public function cancel(Request $request, string $id): JsonResponse
     {
         $session = ClassSession::findOrFail($id);
+        ScopeResolver::authorize($request->user(), 'sessions.update', $session, 'لا يمكنك إلغاء حصة في فصل مدرس آخر.');
         $session->update([
             'status' => 'cancelled',
         ]);
@@ -243,5 +253,17 @@ class SessionController extends Controller
         $users = $class->students()->with('user')->get()->map(fn ($student) => $student->user);
 
         app(NotificationService::class)->send($event, $users, $params, '/student/attendance');
+    }
+
+    /**
+     * The session detail carries the class roster and every attendance record: staff in scope only (R-AUD-1).
+     */
+    private function authorizeRoster(TenantUser $user, ClassSession $session): void
+    {
+        if (ScopeResolver::isLearnerScope($user->permissionScope('sessions.view'))) {
+            throw new AuthorizationException('تفاصيل الحصة متاحة للمدرسين فقط.');
+        }
+
+        ScopeResolver::authorize($user, 'sessions.view', $session, 'لا يمكنك عرض حصة خارج نطاقك.');
     }
 }

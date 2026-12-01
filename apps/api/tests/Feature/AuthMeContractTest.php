@@ -83,12 +83,6 @@ class AuthMeContractTest extends TestCase
     protected function cleanupTenantDb(): void
     {
         app(TenantDatabaseManager::class)->purgeConnection();
-        $dir = database_path('tenants');
-        if (is_dir($dir)) {
-            foreach (glob($dir.DIRECTORY_SEPARATOR.'auth_contract_test_*.sqlite') as $file) {
-                @unlink($file);
-            }
-        }
     }
 
     public function test_owner_auth_me_contract_and_admin_experience(): void

@@ -5,9 +5,6 @@ use Pdo\Mysql;
 
 return [
 
-    // Relative to the app root. Empty = database/tenants.
-    'tenants_path' => env('TENANTS_PATH', ''),
-
     // One-round-trip tenant/token loaders on Postgres (App\Support\Database\PostgresFastPath). Set false to fall back.
     'fast_path' => env('DB_FAST_PATH', true),
 
@@ -36,23 +33,11 @@ return [
     |
     */
 
-    // pgsql only: provision new tenants by cloning a pre-migrated template schema (see
+    // Provision new tenants by cloning a pre-migrated template schema (see
     // TenantDatabaseManager::cloneFromTemplate). Set DB_TENANT_TEMPLATE=false to replay migrations instead.
     'tenant_template' => env('DB_TENANT_TEMPLATE', true),
 
     'connections' => [
-
-        'sqlite' => [
-            'driver' => 'sqlite',
-            'url' => env('DB_URL'),
-            'database' => env('DB_DATABASE', database_path('database.sqlite')),
-            'prefix' => '',
-            'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
-            'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
-        ],
 
         'mysql' => [
             'driver' => 'mysql',
@@ -116,12 +101,12 @@ return [
             'options' => env('DB_PERSISTENT', false) ? [PDO::ATTR_PERSISTENT => true] : [],
         ],
 
-        // Per-tenant data store. sqlite: file per tenant. pgsql: one schema per tenant inside the same
-        // database (search_path is set by TenantDatabaseManager). See docs/decisions/ADR-002.
+        // Per-tenant data store: one Postgres schema per tenant inside the same database (search_path is
+        // set by TenantDatabaseManager). PostgreSQL only, in every environment (ADR-002, ADR-011).
         // On Neon, point DB_TENANT_URL at the DIRECT (non-pooled) endpoint: search_path is a
         // session setting and is not reliable behind a transaction-mode pooler.
         'tenant' => [
-            'driver' => env('DB_TENANT_DRIVER', env('DB_CONNECTION', 'pgsql')),
+            'driver' => 'pgsql',
             'url' => env('DB_TENANT_URL', env('DB_URL')),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
@@ -134,11 +119,7 @@ return [
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
             'application_name' => env('DB_APP_NAME', 'lms').'-tenant',
-            // Persistent connections are a Postgres-only optimisation (a persistent sqlite handle would keep a
-            // deleted/recreated tenant file open across tests and requests).
-            'options' => (env('DB_PERSISTENT', false) && env('DB_TENANT_DRIVER', env('DB_CONNECTION', 'pgsql')) === 'pgsql')
-                ? [PDO::ATTR_PERSISTENT => true]
-                : [],
+            'options' => env('DB_PERSISTENT', false) ? [PDO::ATTR_PERSISTENT => true] : [],
             'foreign_key_constraints' => true,
         ],
 

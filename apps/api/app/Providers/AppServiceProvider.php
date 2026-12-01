@@ -72,9 +72,9 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Keep the pgsql tenant template schema in step with the tenant migrations automatically: after the
+     * Keep the tenant template schema in step with the tenant migrations automatically: after the
      * control-plane `php artisan migrate` (what every deploy runs) the template is brought up to date, so
-     * the cost is paid at deploy time and never during a school registration. No-op on sqlite/tests.
+     * the cost is paid at deploy time and never during a school registration.
      */
     protected function refreshTenantTemplateAfterMigrate(): void
     {

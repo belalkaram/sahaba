@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Assignment;
 use App\Models\AssignmentSubmission;
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\Permission;
@@ -113,6 +114,8 @@ class AssessmentLifecycleAndServerTimingTest extends TestCase
             'status' => 'published',
             'is_free' => true,
         ]);
+        // Exams and assignments are for enrolled students only (R-AUD-1).
+        Enrollment::create(['student_id' => $student->id, 'course_id' => $course->id, 'status' => 'active', 'enrolled_at' => now()]);
 
         return compact('tenant', 'teacherUser', 'staff', 'teacherToken', 'studentUser', 'student', 'studentToken', 'course');
     }

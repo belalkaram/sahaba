@@ -11,6 +11,7 @@ use App\Models\ClassSession;
 use App\Models\Role;
 use App\Models\SchoolClass;
 use App\Models\Staff;
+use App\Models\StaffAssignment;
 use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\TenantDatabase;
@@ -135,7 +136,7 @@ class SecureAttendanceQrAndLifecycleTest extends TestCase
             'status' => 'active',
         ]);
         $this->assistantUser->roles()->attach($assistantRole->id);
-        Staff::create(['user_id' => $this->assistantUser->id, 'staff_type' => 'assistant', 'status' => 'active']);
+        $assistantStaff = Staff::create(['user_id' => $this->assistantUser->id, 'staff_type' => 'assistant', 'status' => 'active']);
         $this->assistantToken = TenantToken::createTokenFor($this->assistantUser)['plainTextToken'];
 
         // Student A (Enrolled in class)
@@ -180,6 +181,9 @@ class SecureAttendanceQrAndLifecycleTest extends TestCase
             'code' => 'PHY-MEC-26',
             'status' => 'active',
         ]);
+        // The assistant works on this class (scope "assigned", R-AUD-1).
+        StaffAssignment::create(['staff_id' => $assistantStaff->id, 'assignable_type' => 'class', 'assignable_id' => $this->classA->id]);
+
         // Enroll Student A only
         $this->classA->students()->attach($this->studentA->id, ['id' => (string) Str::uuid(), 'status' => 'active']);
 
@@ -201,15 +205,6 @@ class SecureAttendanceQrAndLifecycleTest extends TestCase
         app(TenantDatabaseManager::class)->purgeConnection();
         DB::disconnect('tenant_'.$this->tenantA->slug);
         DB::disconnect('tenant_'.$this->tenantB->slug);
-
-        $pathA = database_path('tenants/tenant_'.$this->tenantA->slug.'.sqlite');
-        $pathB = database_path('tenants/tenant_'.$this->tenantB->slug.'.sqlite');
-        if (file_exists($pathA)) {
-            @unlink($pathA);
-        }
-        if (file_exists($pathB)) {
-            @unlink($pathB);
-        }
 
         parent::tearDown();
     }

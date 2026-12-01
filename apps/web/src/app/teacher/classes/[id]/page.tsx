@@ -14,6 +14,7 @@ import { formatDateTime } from '../../../../lib/format';
 import { partial } from '../../../../lib/partial-failure';
 import { Select } from '../../../../components/ui/select';
 import { DatePicker } from '../../../../components/ui/date-picker';
+import { AssistantsPanel } from '../../../../features/assistants/assistants-panel';
 export default function TeacherClassDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -227,6 +228,9 @@ export default function TeacherClassDetailPage() {
           </button>
         </div>
       </div>
+
+      {/* Assistants (AUD-9) */}
+      <AssistantsPanel target="classes" resourceId={classId} />
 
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-border pb-2">

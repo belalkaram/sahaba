@@ -54,8 +54,8 @@ jobs:
             php artisan route:cache
             php artisan view:cache
             php artisan queue:restart || true
-            # Reports any URL or database still pointing at localhost / SQLite (warning only, never blocks a deploy).
-            php artisan lms:config:check || echo "::warning::lms:config:check found localhost or SQLite settings in the server .env"
+            # Reports any URL still pointing at localhost, or a database that is not PostgreSQL (warning only, never blocks a deploy).
+            php artisan lms:config:check || echo "::warning::lms:config:check found localhost URLs or a non-PostgreSQL database in the server .env"
 
   deploy-web:
     name: Deploy Web (sahabaplatform.com)

@@ -82,12 +82,18 @@ class StudentRegistrationTest extends TestCase
         return $this->withHeaders(['X-Tenant-Slug' => $env['slug'], 'Authorization' => 'Bearer '.$env[$key]]);
     }
 
-    /** Guards against tests creating schemas/tables on a real Postgres configured in .env (no DB access here). */
-    public function test_the_test_suite_never_uses_a_remote_tenant_store(): void
+    /**
+     * Guards against tests creating schemas/tables in a real database: the suite runs only on a local,
+     * disposable PostgreSQL database whose name contains "_test" (ADR-011; TestCase refuses anything else).
+     */
+    public function test_the_test_suite_only_uses_a_local_disposable_postgres_database(): void
     {
-        $this->assertSame('sqlite', config('database.connections.tenant.driver'));
+        $this->assertSame('pgsql', config('database.default'));
+        $this->assertSame('pgsql', config('database.connections.tenant.driver'));
+        $this->assertStringContainsString('_test', (string) config('database.connections.pgsql.database'));
+        $this->assertContains(config('database.connections.pgsql.host'), ['127.0.0.1', 'localhost', '::1']);
+        $this->assertEmpty(config('database.connections.pgsql.url'));
         $this->assertEmpty(config('database.connections.tenant.url'));
-        $this->assertSame('sqlite', config('database.default'));
     }
 
     public function test_saudi_rules(): void

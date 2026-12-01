@@ -7,14 +7,14 @@ use Illuminate\Console\Command;
 
 /**
  * Lists the URLs and data stores this API is configured with and fails when any of them still points at a
- * development host (localhost / 127.0.0.1) or at SQLite. Run on the server after editing .env.
+ * development host (localhost / 127.0.0.1) or at a database that is not PostgreSQL. Run on the server after editing .env.
  * Prints hosts and drivers only - never credentials.
  */
 class ProductionConfigCheck extends Command
 {
     protected $signature = 'lms:config:check';
 
-    protected $description = 'Fail when URLs or databases still point at localhost or SQLite';
+    protected $description = 'Fail when URLs point at localhost or a database is not PostgreSQL';
 
     public function handle(): int
     {
@@ -47,7 +47,7 @@ class ProductionConfigCheck extends Command
         }
 
         if ($failed > 0) {
-            $this->error("{$failed} setting(s) still point at a development host or SQLite. Fix .env, then run php artisan config:cache.");
+            $this->error("{$failed} setting(s) still point at a development host or a non-PostgreSQL database. Fix .env, then run php artisan config:cache.");
 
             return self::FAILURE;
         }

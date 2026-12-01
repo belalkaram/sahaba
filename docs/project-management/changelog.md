@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Added] - 2026-12-02 — Teachers assign their own assistants to their classes and courses (AUD-9)
+
+- **API**: `GET/POST /classes/{id}/assistants`, `DELETE /classes/{id}/assistants/{staffId}` and the same under `/courses/{id}/…`. Route permission `classes.update` / `courses.update`, then `ScopeResolver::authorize()` on the class/course: a teacher (scope `own`) manages only their own; an admin (scope `tenant`) any. Only an active staff member of type `assistant` can be added (422 otherwise); re-adding is idempotent (200, no duplicate row, row lock on the class/course); every add/remove is audit-logged (`class|course.assistant_assigned|assistant_unassigned`). `GET` returns the assigned assistants and the active assistants still available. Admin `POST /staff/{id}/assignments` is unchanged.
+- **Web**: "المساعدين" panel (`src/features/assistants/`) on `/teacher/classes/[id]` and in the settings tab of `/teacher/courses/[id]`: add, remove with confirmation, explicit loading/error/empty states, hidden on 403.
+- Tests: `TeacherAssistantAssignmentTest` 9/9 on Postgres (`lms_aud9_test`, real catalog roles): own class ok, other teacher's class 403, non-assistant 422, assistant cannot self-assign, assigned assistant records + corrects attendance and the teacher sees it while an unassigned one gets 403, removal revokes access, courses, cross-tenant token 401. Full API suite 438/438 on Postgres (`belal` `4d7e951` + AUD-9). Web: `tsc` clean, ESLint 0 new warnings, design guard passed, unit 38/38. Not run: browser/E2E. Docs: `openapi.yaml`, audit report §9, tracker AUD-9.
+
+## [Changed] - 2026-12-02 — PostgreSQL only: SQLite removed from code, tests, CI and local setup (PG-ONLY-1, ADR-011)
+
+- Local development runs on PostgreSQL 18 (Laragon machine): role `lms`, database `lms` for the app, `lms_test` for tests. The SQLite files (`database/database.sqlite`, `database/tenants/*.sqlite`) are deleted; data starts fresh from migrations + seeders.
+- `TenantDatabaseManager` and `TenantBackupService`: SQLite paths removed; any tenant driver other than `pgsql` is refused (fail closed). Backups are `pg_dump`/`pg_restore` only.
+- `config/database.php`: `sqlite` connection, `TENANTS_PATH` and `DB_TENANT_DRIVER` removed; the tenant connection is always `pgsql`. `lms:db:copy-from-sqlite` deleted.
+- Tests: `phpunit.xml` uses PostgreSQL `lms_test` (forced `pgsql`, forced empty `DB_URL`/`DB_TENANT_URL`). `TestCase` refuses to run on a database whose name lacks `_test` and drops every schema a test created. SQLite file cleanup removed from ~50 test files. The remote-store guard now checks a local disposable Postgres database.
+- CI: one backend job on `postgres:18` (same major as local; the runner's pg_dump 17+ emits settings Postgres 16 rejects on restore) (Pint + PHPUnit) replaces the SQLite job and the separate Postgres job; E2E runs on its own `lms_e2e` database. Docker API image: no SQLite packages.
+- Docs: ADR-011 (supersedes the SQLite part of ADR-002), DATABASE-PORTABILITY local setup + tests, operating rules.
+
+## [Security] - 2026-12-02 — Resource-scope authorization and data-integrity fixes from the production-readiness audit (AUD-1..8)
+
+- **Scope enforcement**: `tenant.can:` only proves a permission exists; controllers now also prove the resource is in the caller's scope (`ScopeResolver::authorize()`, all scopes incl. `assigned`/`branch`/`linked`). A teacher can no longer edit, delete, re-roster, schedule or cancel another teacher's classes/sessions, or correct/delete their attendance; students/parents no longer see other students' rosters, session detail or attendance reports. Class update/delete now require `classes.update`.
+- **Assistant**: gets `attendance.correct` (scope `assigned`) — owner decision 2026-12-01.
+- **QR**: an absent student who scans is recorded `late` (with a change record); a concurrent duplicate scan returns "already recorded" instead of 500.
+- **Lives**: a live needs a course or class session; the creator is the host; create/cancel/attendance are ownership-checked; staff lists are scoped; class-session lives are for class members; unlinked lives are closed to students. New live attendance (`meeting_attendances`, `GET /meetings/{id}/attendance`, panel on `/teacher/meetings`); the page no longer swallows load errors.
+- **Enrollment / assessments**: on-behalf enrollment is staff-only and in scope; draft courses refused; new `course.scope` middleware on every `/courses/{courseId}/…` assessment route (also closes teachers editing/grading other teachers' exams and assignments). Staff content access (lessons, materials, exams) now follows course scope.
+- **Payments**: amount always = package price; one pending request per student/package/month (409 `PAYMENT_ALREADY_PENDING`); approval/rejection and exam submit run in a `tenant`-connection transaction with row locks (they ran on the control connection before).
+- **Self-registration**: one open request per person per academy (`already_pending`); a mobile/email that already has an account is refused (`already_registered`). Applying to other academies is still allowed.
+- **Materials**: PDF / Word / Excel / PowerPoint only, up to 100MB, server-side MIME, audit-logged; nginx allows 110M on the upload route only. PHP-FPM limits must be set on the server (RUNBOOK §11).
+- `docs/backend/openapi.yaml` regenerated (new `GET /meetings/{id}/attendance`, `classes.update` on class update/delete).
+- **Analytics**: per-course attendance rate no longer filters on the missing `classes.course_id` (threw on Postgres, silently wrong on SQLite); it is `null` until classes are linked to courses (REV-10).
+- Tests: full API suite **429/429 on Postgres** (HEAD `9488584` + these changes). Earlier: audit suite 34/34; full API suite 428/428 on SQLite (isolated worktree, HEAD + these changes) and 427/428 on Postgres before the analytics fix, 63/63 on the affected tests after it; web `tsc` clean, unit 38/38. Old fixtures updated to the approved rules (lives linked to a course, students enrolled before exams, assistant assigned to the class). Not run: browser/E2E. Report: `docs/audit/2026-12-01-production-readiness/README.md` §8.
+
 ## [Changed] - 2026-12-01 — API production security hardening (`api.sahabaplatform.com`)
 
 - **Root & debug surface**: `GET /` now returns exact `{"status":"ok"}` JSON (no Laravel welcome page, no version/details); removed `/up` Blade health route; disabled `local` disk `serve` routes (`storage/{path}`); `ProductionConfigCheck` (`lms:config:check`) now checks `APP_DEBUG=false` and non-wildcard CORS in production.
@@ -19,6 +48,12 @@ All notable changes to this project will be documented in this file.
   - Shared features: `features/registration/*` (flow, step fields, academy picker, review, status check, request card), `features/reports/*` + `lib/report-api.ts` (preserving e2e selectors), `features/audit/audit-log-view.tsx`, `features/google-drive/*`, `features/announcements/*` (composer, list, audience picker, recipients drawer), `features/assessment/*` (assignment solver, exam/assignment creation forms, model answers, overview cards, submissions modal), `features/attendance/*`, `features/packages/components/package-table.tsx`, `app/notifications/*`, and `app/error.tsx` (preserving the e2e heading).
   - Left `apps/web/src/app/teacher/meetings/page.tsx` uncommitted (after fixing its `ناحفظ` typo) because it currently shares uncommitted meeting-attendance logic from the concurrent security/audit session (`apps/api`, `lib/integration-api.ts`, `types/index.ts`).
 - Checked: `tsc --noEmit` (0 errors) and web unit tests (38/38 passed). Not checked: Playwright e2e suite and browser walkthrough of the updated dashboard pages.
+
+## [Security] - 2026-12-01 — Upgrade Next.js 16.4.3 → 16.4.6
+
+- Upgraded `next` and `eslint-config-next` in `apps/web` from `16.4.3` to `16.4.6` to address the published Next.js security advisory (`npm install next@16.4.6 eslint-config-next@16.4.6`, lockfile updated).
+- Set `experimental.agentUpgrade` to `'security'` in `apps/web/next.config.ts`.
+- Checked in isolated worktree (`belal-next-security-upgrade`): `npx next --version` (`v16.4.6`), `tsc --noEmit` (0 errors), `npm test` (38/38 passed), `npm run lint` (0 errors), `npm run build` (passed). (`npm run lint:design` flagged the pre-existing `landing-hero.tsx:111` symbol already fixed in PR #11).
 
 ## [Fixed] - 2026-12-01 — Web restart is its own deploy step (DEPLOY-2)
 

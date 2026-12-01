@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Meeting extends TenantModel
 {
@@ -48,5 +49,10 @@ class Meeting extends TenantModel
     public function host(): BelongsTo
     {
         return $this->belongsTo(Staff::class, 'host_staff_id');
+    }
+
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(MeetingAttendance::class, 'meeting_id');
     }
 }

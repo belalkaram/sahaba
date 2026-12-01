@@ -102,10 +102,6 @@ class NotificationEventsTest extends TestCase
     {
         // Windows cannot delete the file while the connection is open.
         DB::purge('tenant');
-        $path = database_path("tenants/{$this->conn}.sqlite");
-        if (file_exists($path)) {
-            @unlink($path);
-        }
         parent::tearDown();
     }
 

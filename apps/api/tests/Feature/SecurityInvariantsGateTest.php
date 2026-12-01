@@ -16,7 +16,6 @@ use App\Models\TenantToken;
 use App\Models\TenantUser;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -35,14 +34,6 @@ class SecurityInvariantsGateTest extends TestCase
     protected function tearDown(): void
     {
         $this->dbManager->purgeConnection();
-
-        $tenantDir = database_path('tenants');
-        if (File::isDirectory($tenantDir)) {
-            $files = File::glob($tenantDir.'/tenant_sec_*.sqlite');
-            foreach ($files as $file) {
-                @unlink($file);
-            }
-        }
 
         parent::tearDown();
     }

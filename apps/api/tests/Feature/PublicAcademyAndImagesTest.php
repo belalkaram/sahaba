@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\Permission;
@@ -79,6 +80,8 @@ class PublicAcademyAndImagesTest extends TestCase
             'status' => 'published',
             'is_free' => true,
         ]);
+        // Exams are for enrolled students only (R-AUD-1).
+        Enrollment::create(['student_id' => $student->id, 'course_id' => $course->id, 'status' => 'active', 'enrolled_at' => now()]);
 
         return [
             'slug' => $slug,

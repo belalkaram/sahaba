@@ -91,10 +91,6 @@ class ReportsAnalyticsMeetingsR8Test extends TestCase
     {
         // Windows cannot delete the file while the connection is open.
         DB::purge('tenant');
-        $path = database_path("tenants/{$this->conn}.sqlite");
-        if (file_exists($path)) {
-            @unlink($path);
-        }
         parent::tearDown();
     }
 
@@ -272,15 +268,16 @@ class ReportsAnalyticsMeetingsR8Test extends TestCase
     public function test_manual_link_is_labelled_and_invalid_links_are_rejected(): void
     {
         $headers = $this->headers($this->owner);
+        $courseId = Course::create(['title' => 'مقرر', 'status' => 'published', 'is_free' => true])->id;
 
-        $this->postJson('/api/v1/meetings', ['title' => 'بدون رابط'], $headers)
+        $this->postJson('/api/v1/meetings', ['title' => 'بدون رابط', 'course_id' => $courseId], $headers)
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'MEETING_LINK_REQUIRED');
 
-        $this->postJson('/api/v1/meetings', ['title' => 'رابط خطر', 'meet_url' => 'javascript:alert(1)'], $headers)
+        $this->postJson('/api/v1/meetings', ['title' => 'رابط خطر', 'meet_url' => 'javascript:alert(1)', 'course_id' => $courseId], $headers)
             ->assertStatus(502);
 
-        $this->postJson('/api/v1/meetings', ['title' => 'حصة', 'meet_url' => 'https://meet.google.com/abc-defg-hij'], $headers)
+        $this->postJson('/api/v1/meetings', ['title' => 'حصة', 'meet_url' => 'https://meet.google.com/abc-defg-hij', 'course_id' => $courseId], $headers)
             ->assertCreated()
             ->assertJsonPath('data.meeting.provider', 'manual')
             ->assertJsonPath('data.meeting.join_url', 'https://meet.google.com/abc-defg-hij');

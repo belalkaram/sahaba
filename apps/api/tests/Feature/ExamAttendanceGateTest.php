@@ -7,6 +7,7 @@ use App\Models\Branch;
 use App\Models\Classroom;
 use App\Models\ClassSession;
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Question;
 use App\Models\Role;
@@ -48,6 +49,8 @@ class ExamAttendanceGateTest extends TestCase
         $token = TenantToken::createTokenFor($studentUser)['plainTextToken'];
 
         $course = Course::create(['teacher_staff_id' => $staff->id, 'title' => 'Math', 'code' => 'M-'.Str::upper(Str::random(3)), 'status' => 'published', 'is_free' => true]);
+        // Exams are for enrolled students only (R-AUD-1).
+        Enrollment::create(['student_id' => $student->id, 'course_id' => $course->id, 'status' => 'active', 'enrolled_at' => now()]);
         $exam = Exam::create(['course_id' => $course->id, 'title' => 'Quiz', 'duration_minutes' => 15, 'total_points' => 10, 'max_attempts' => 3, 'status' => 'published', 'is_published' => true]);
         Question::create(['exam_id' => $exam->id, 'question_text' => '1+1?', 'question_type' => 'short_answer', 'points' => 10, 'correct_answer' => '2', 'sort_order' => 1]);
 

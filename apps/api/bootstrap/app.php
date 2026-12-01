@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureCourseInScope;
 use App\Http\Middleware\PlatformAuthenticate;
 use App\Http\Middleware\RequestCorrelationMiddleware;
 use App\Http\Middleware\SecurityHeadersMiddleware;
@@ -48,6 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant.auth' => TenantAuthenticate::class,
             'tenant.can' => TenantAuthorize::class,
             'tenant.module' => TenantModuleMiddleware::class, // R1-A5: Organization module gate
+            'course.scope' => EnsureCourseInScope::class,     // R-AUD-1: /courses/{courseId}/... is in the caller's scope
             'platform.auth' => PlatformAuthenticate::class,   // R0-1 interim; replaced by real platform tokens in R1-A9
         ]);
     })

@@ -166,6 +166,25 @@
 | REV | REV-14 | Operations phase: deploy, backups and restore drill, monitoring, S3 storage (OD-11), Redis queue (OD-12), SMTP, PDPL notice (OD-28) | release | TODO | no tracker row existed |
 | REV | REV-15 | Docs hygiene: duplicate ADR-002 numbering, missing ADR-003/005 files, `file:///` link, mojibake in this file, stale `current-state.md` and `release-evidence.json` | C-09 | TODO | `docs/decisions/` |
 
+### Production-readiness audit 2026-12-01 (AUD)
+
+> Evidence: `docs/audit/2026-12-01-production-readiness/README.md` (§8 = owner decisions + fixes), tests `apps/api/tests/Feature/Audit/ProductionReadinessAuditTest.php`.
+
+| Phase | Task | Title | Closes | Status | Evidence |
+|---|---|---|---|---|---|
+| AUD | AUD-1 | Resource scope on classes, sessions, attendance (all scopes, not only `own`) | ATT-01..03, CLS-01..07 | IMPLEMENTED | `ScopeResolver::authorize()`; audit tests att_01..06, cls_01..08 pass; uncommitted |
+| AUD | AUD-2 | Lives: course or session required, host = creator, ownership on create/cancel, staff list scoped, class-session lives for members only, live attendance | LIVE-01..03 | IMPLEMENTED | `MeetingController`, `meeting_attendances` migration, `GET /meetings/{id}/attendance`; live_01..06 pass; uncommitted |
+| AUD | AUD-3 | Enrollment on behalf = staff in scope; draft courses refused; course roster scoped | ENR-01..03 | IMPLEMENTED | `EnrollmentController`; enr_01..04 pass |
+| AUD | AUD-4 | `course.scope` middleware on all assessment routes (enrolled learners, staff in scope) | ASM-01..03 | IMPLEMENTED | `EnsureCourseInScope`; asm_01..03 pass; 6 test fixtures now enroll their students |
+| AUD | AUD-5 | Payments: server-side amount, one pending request per student/package/month, approval in a tenant transaction with row lock | PAY-01..02 | IMPLEMENTED | pay_01..02 pass; billing tests 25/25 |
+| AUD | AUD-6 | Exam submit/integrity transactions on the tenant connection | code finding | IMPLEMENTED | `ExamController`; no concurrency test (SQLite cannot reproduce) |
+| AUD | AUD-7 | Self-registration: one open request per person per academy; refuse a mobile/email that already has an account | REG-01..02 | IMPLEMENTED | reg_01..02 pass |
+| AUD | AUD-8 | Materials: PDF/Office only, 100MB, audit log; nginx 110M for that route | owner decision | IMPLEMENTED | mat_01..02 pass; server PHP-FPM limits not applied (RUNBOOK §11) |
+| AUD | AUD-12 | Per-course attendance analytics queried a missing `classes.course_id` (500 on Postgres) | code finding | IMPLEMENTED | `AnalyticsCalculationService` returns null per course until REV-10; test ana_01; Postgres 63/63 on affected tests |
+| AUD | AUD-9 | Teacher assigns their own assistants to classes/courses | owner decision | VERIFIED | `GET/POST/DELETE /{classes,courses}/{id}/assistants` (`AssistantAssignmentService`, scope via `classes.update`/`courses.update`, assistants only, audited); panel on teacher class page + course settings tab; `TeacherAssistantAssignmentTest` 9/9 on Postgres; UI not browser-tested; report §9 |
+| AUD | AUD-10 | Teacher-defined instalments | owner decision | TODO | not started |
+| AUD | AUD-11 | DB unique constraints on tenant user phone/email | code finding | TODO | needs a duplicate check on production data first |
+
 ## External prerequisites (owner action)
 
 | Needed for | What the owner must provide |

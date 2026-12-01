@@ -110,7 +110,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
       const formData = new FormData();
       formData.append('package_id', pkg.id);
       formData.append('period_month', periodMonth);
-      formData.append('amount', String(pkg.price));
+      // The server charges the package price; no amount is sent.
       formData.append('payment_method', paymentMethod);
       if (senderPhone.trim()) {
         formData.append('sender_phone', senderPhone.trim());
@@ -124,8 +124,12 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
 
       await billingApi.submitPaymentRequest(formData);
       setSuccess(true);
-    } catch {
-      setError('صار خطأ وأنت ترسل طلب الدفع. تأكد من البيانات وجرّب مرة ثانية.');
+    } catch (err) {
+      setError(
+        err instanceof ApiError && err.code === 'PAYMENT_ALREADY_PENDING'
+          ? 'عندك طلب دفع لنفس الباقة ونفس الشهر قيد المراجعة. انتظر رد الأكاديمية.'
+          : 'صار خطأ وأنت ترسل طلب الدفع. تأكد من البيانات وجرّب مرة ثانية.',
+      );
     } finally {
       setSubmitting(false);
     }

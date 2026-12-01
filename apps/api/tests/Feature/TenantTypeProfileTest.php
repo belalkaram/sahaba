@@ -12,7 +12,6 @@ use App\Models\TenantFeature;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -55,12 +54,6 @@ class TenantTypeProfileTest extends TestCase
     protected function cleanupTenantDbs(): void
     {
         app(TenantDatabaseManager::class)->purgeConnection();
-        $dir = database_path('tenants');
-        if (is_dir($dir)) {
-            foreach (glob($dir.DIRECTORY_SEPARATOR.'tenant_type_*.sqlite') as $file) {
-                @unlink($file);
-            }
-        }
     }
 
     protected function platformHeaders(): array

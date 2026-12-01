@@ -75,7 +75,7 @@ first one has about 5 TB), and the platform spreads uploads across them:
 3. Free space = limit − usage − active reservations. The first account with free space ≥ file size + margin
    (`GOOGLE_DRIVE_POOL_MARGIN_BYTES`, default 1 GiB) wins.
 4. Choosing the account and writing its reservation happen in one transaction that locks the account rows. On
-   PostgreSQL this uses `SELECT … FOR UPDATE`; SQLite serialises writes anyway. A concurrent upload therefore sees the
+   PostgreSQL this uses `SELECT … FOR UPDATE`. A concurrent upload therefore sees the
    space already reserved.
 5. If no account fits, the upload is refused before any byte is sent: `409 STORAGE_FULL`, plus an audit entry.
 6. A reservation is released when the upload completes, when it fails, or when it expires.

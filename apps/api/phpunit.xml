@@ -19,18 +19,18 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
-        <env name="TENANTS_PATH" value="storage/framework/testing/tenants"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:"/>
-        <env name="DB_URL" value=""/>
-        <!-- Never let tests reach a remote tenant store: .env may point DB_TENANT_URL at a real Postgres. -->
-        <env name="DB_TENANT_DRIVER" value="sqlite"/>
+        <!-- PostgreSQL only (ADR-011). Tests run on a dedicated, disposable database whose name contains
+             "_test" (local: lms_test; another name via the DB_DATABASE env var). URLs are forced empty so a
+             remote database configured in .env can never be reached; StudentRegistrationTest guards this. -->
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_DATABASE" value="lms_test"/>
+        <env name="DB_URL" value="" force="true"/>
+        <env name="DB_TENANT_URL" value="" force="true"/>
         <env name="DB_PERSISTENT" value="false"/>
-        <env name="DB_TENANT_URL" value=""/>
         <!-- ADR-006: seat quotas are tested explicitly in CapacityTest. -->
         <env name="CAPACITY_ENFORCED" value="false"/>
         <env name="MAIL_MAILER" value="array"/>

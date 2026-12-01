@@ -318,7 +318,7 @@ paths:
           description: Standard error envelope { error, meta }
     put:
       summary: "classes.update"
-      description: "Auth: tenant.auth. Permission: classes.create."
+      description: "Auth: tenant.auth. Permission: classes.update."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -328,12 +328,47 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "classes.destroy"
-      description: "Auth: tenant.auth. Permission: classes.create."
+      description: "Auth: tenant.auth. Permission: classes.update."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
         '200':
           description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /classes/{id}/assistants:
+    get:
+      summary: "classes.assistants.index"
+      description: "Auth: tenant.auth. Permission: classes.update (scope checked on the class). AUD-9: assigned assistants and the active assistants that can still be added. data: { assistants: [{staff_id, name, email, assigned_at}], candidates: [...] }."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    post:
+      summary: "classes.assistants.store"
+      description: "Auth: tenant.auth. Permission: classes.update (scope checked). AUD-9: body { staff_id }; only an active staff member of type assistant (else 422 VALIDATION_FAILED). 201 when added, 200 when already assigned. Audit: class.assistant_assigned."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201':
+          description: "Standard success envelope { data: { assistants }, meta }"
+        '200':
+          description: Already assigned (no change)
+        default:
+          description: Standard error envelope { error, meta }
+  /classes/{id}/assistants/{staffId}:
+    delete:
+      summary: "classes.assistants.destroy"
+      description: "Auth: tenant.auth. Permission: classes.update (scope checked). AUD-9: removes the assistant; 404 ASSISTANT_NOT_ASSIGNED when not assigned. Audit: class.assistant_unassigned."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: staffId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: "Standard success envelope { data: { assistants }, meta }"
         default:
           description: Standard error envelope { error, meta }
   /classes/{id}/students:
@@ -948,7 +983,7 @@ paths:
   /courses/{courseId}/question-banks:
     get:
       summary: "question_banks.index"
-      description: "Auth: tenant.auth."
+      description: "Auth: tenant.auth. Permission: exams.create."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
       responses:
@@ -969,7 +1004,7 @@ paths:
   /courses/{courseId}/question-banks/{bankId}:
     get:
       summary: "question_banks.show"
-      description: "Auth: tenant.auth."
+      description: "Auth: tenant.auth. Permission: exams.create."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: bankId, in: path, required: true, schema: { type: string } }
@@ -1161,6 +1196,41 @@ paths:
       responses:
         '200':
           description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /courses/{id}/assistants:
+    get:
+      summary: "courses.assistants.index"
+      description: "Auth: tenant.auth. Permission: courses.update (scope checked on the course). AUD-9: assigned assistants and the active assistants that can still be added. data: { assistants: [{staff_id, name, email, assigned_at}], candidates: [...] }."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    post:
+      summary: "courses.assistants.store"
+      description: "Auth: tenant.auth. Permission: courses.update (scope checked). AUD-9: body { staff_id }; only an active staff member of type assistant (else 422 VALIDATION_FAILED). 201 when added, 200 when already assigned. Audit: course.assistant_assigned."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201':
+          description: "Standard success envelope { data: { assistants }, meta }"
+        '200':
+          description: Already assigned (no change)
+        default:
+          description: Standard error envelope { error, meta }
+  /courses/{id}/assistants/{staffId}:
+    delete:
+      summary: "courses.assistants.destroy"
+      description: "Auth: tenant.auth. Permission: courses.update (scope checked). AUD-9: removes the assistant; 404 ASSISTANT_NOT_ASSIGNED when not assigned. Audit: course.assistant_unassigned."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: staffId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: "Standard success envelope { data: { assistants }, meta }"
         default:
           description: Standard error envelope { error, meta }
   /courses/{id}/cover:
@@ -1681,6 +1751,17 @@ paths:
   /meetings/{id}:
     get:
       summary: "meetings.show"
+      description: "Auth: tenant.auth. Permission: meetings.view."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /meetings/{id}/attendance:
+    get:
+      summary: "meetings.attendance"
       description: "Auth: tenant.auth. Permission: meetings.view."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }

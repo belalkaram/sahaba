@@ -6,7 +6,6 @@ use App\Models\Tenant;
 use App\Models\TenantDatabase;
 use App\Models\TenantDomain;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class WhiteLabelGateTest extends TestCase
@@ -56,13 +55,6 @@ class WhiteLabelGateTest extends TestCase
             'secondary_color' => '#ec4899',
             'brand_tagline' => 'منصة النور للتعليم المتميز',
         ]);
-
-        // Cleanup created tenant sqlite database file
-        $dbPath = database_path('tenants/tenant_al-noor.sqlite');
-        if (file_exists($dbPath)) {
-            DB::disconnect('tenant_al-noor');
-            @unlink($dbPath);
-        }
     }
 
     public function test_can_update_tenant_branding()

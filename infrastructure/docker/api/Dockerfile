@@ -32,8 +32,6 @@ RUN apk add --no-cache \
         libzip-dev \
         icu-dev \
         oniguruma-dev \
-        sqlite-dev \
-        sqlite-libs \
         postgresql-dev \
         postgresql-libs \
         postgresql-client \
@@ -41,7 +39,6 @@ RUN apk add --no-cache \
         pdo \
         pdo_pgsql \
         pgsql \
-        pdo_sqlite \
         mbstring \
         intl \
         zip \

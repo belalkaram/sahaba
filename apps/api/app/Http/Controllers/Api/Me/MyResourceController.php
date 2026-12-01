@@ -136,8 +136,7 @@ class MyResourceController extends Controller
             $query->whereDate('starts_at', $request->query('date'));
         }
 
-        // Validated + parsed: a strict database (Postgres) rejects malformed timestamps instead of
-        // silently string-comparing them like SQLite did.
+        // Validated + parsed: Postgres rejects malformed timestamps, so bad input must be a 422, not a 500.
         $filters = $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date'],

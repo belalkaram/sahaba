@@ -582,6 +582,20 @@ export interface Meeting {
   course?: Course;
 }
 
+/** Live attendance: students who took the join link from the platform (owner decision 2026-12-01). */
+export interface MeetingAttendanceReport {
+  meeting_id: string;
+  summary: { expected: number; attended: number };
+  students: Array<{
+    student_id: string;
+    name: string | null;
+    student_code: string | null;
+    attended: boolean;
+    first_joined_at: string | null;
+    join_count: number;
+  }>;
+}
+
 export interface MediaAsset {
   id: string;
   title: string;

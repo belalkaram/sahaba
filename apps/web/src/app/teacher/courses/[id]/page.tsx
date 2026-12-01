@@ -27,6 +27,13 @@ import { X } from 'lucide-react';
 import { IconExternal } from '../../../../components/icons/directional';
 import { formatDateTime, formatNumber, formatPercent } from '../../../../lib/format';
 import { partial } from '../../../../lib/partial-failure';
+import { ApiError } from '../../../../lib/api-client';
+import { AssistantsPanel } from '../../../../features/assistants/assistants-panel';
+
+/** Lesson materials: PDF and Microsoft Office files up to 100MB (owner decision 2026-12-01; the API enforces it too). */
+const MATERIAL_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
+const MATERIAL_ACCEPT = MATERIAL_EXTENSIONS.map((ext) => `.${ext}`).join(',');
+const MATERIAL_MAX_BYTES = 100 * 1024 * 1024;
 interface PageProps {
   params: Promise<{ id: string }>;
 }
@@ -196,6 +203,17 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
   const handleAddMaterial = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!targetLessonId || !materialTitle.trim()) return;
+    if (materialKind === 'file' && materialFile) {
+      const ext = materialFile.name.split('.').pop()?.toLowerCase() ?? '';
+      if (!MATERIAL_EXTENSIONS.includes(ext)) {
+        setFeedback({ type: 'error', text: 'نقبل ملفات PDF و Word و Excel و PowerPoint بس.' });
+        return;
+      }
+      if (materialFile.size > MATERIAL_MAX_BYTES) {
+        setFeedback({ type: 'error', text: 'حجم الملف لازم ما يزيد عن ١٠٠ ميجابايت.' });
+        return;
+      }
+    }
     try {
       setIsSubmitting(true);
       const formData = new FormData();
@@ -215,8 +233,15 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
       setTargetLessonId(null);
       setFeedback({ type: 'success', text: 'انضاف المرفق.' });
       loadCourseData();
-    } catch {
-      setFeedback({ type: 'error', text: 'صار خطأ وإحنا نرفع المرفق.' });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof ApiError && err.status === 413
+          ? 'الملف أكبر من الحد المسموح على السيرفر.'
+          : err instanceof ApiError && err.message
+            ? err.message
+            : 'صار خطأ وإحنا نرفع المرفق.',
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -617,7 +642,10 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
 
       {/* TAB 3: SETTINGS */}
       {activeTab === 'settings' && (
-        <Card className="p-6 rounded-xl max-w-2xl mx-auto space-y-6">
+        <div className="max-w-2xl mx-auto space-y-6">
+        {/* Assistants (AUD-9) */}
+        <AssistantsPanel target="courses" resourceId={id} />
+        <Card className="p-6 rounded-xl space-y-6">
           <form onSubmit={handleSaveSettings} className="space-y-4 text-xs">
             <h2 className="text-sm font-bold text-fg border-b border-border pb-3 flex items-center gap-2">
               <SettingsIcon size={16} className="text-primary" />
@@ -771,6 +799,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             </div>
           </form>
         </Card>
+        </div>
       )}
 
       {/* Modal: Add Module */}
@@ -922,7 +951,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             <label className="text-fg font-medium mb-1 block">نوع المرفق</label>
             <Select
               options={[
-                { value: 'file', label: 'ملف من جهازك (PDF / Word / صور لين 20MB)' },
+                { value: 'file', label: 'ملف من جهازك (PDF / Word / Excel / PowerPoint لين 100MB)' },
                 { value: 'link', label: 'رابط خارجي (Drive / Website)' },
               ]}
               value={materialKind}
@@ -936,6 +965,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
               <input aria-label="اختار الملف"
                 type="file"
                 required
+                accept={MATERIAL_ACCEPT}
                 onChange={(e) => setMaterialFile(e.target.files?.[0] || null)}
                 className="w-full rounded-md border border-border bg-background p-2 text-xs text-secondary"
               />

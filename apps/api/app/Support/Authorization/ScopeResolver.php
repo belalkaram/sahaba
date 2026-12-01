@@ -2,16 +2,21 @@
 
 namespace App\Support\Authorization;
 
+use App\Models\AttendanceRecord;
+use App\Models\ClassSession;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Meeting;
 use App\Models\OfflineAssessment;
 use App\Models\PaymentRequest;
 use App\Models\SchoolClass;
 use App\Models\StaffAssignment;
 use App\Models\Student;
 use App\Models\TenantUser;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 /**
  * ScopeResolver (R1-A4)
@@ -43,9 +48,8 @@ class ScopeResolver
         return match ($scope) {
             'tenant' => $query,
 
-            'branch' => $query->whereHas('classes.classroom', function ($q) use ($user) {
-                $branchIds = $user->staff?->branches()->pluck('branches.id') ?? collect();
-                $q->whereIn('branch_id', $branchIds);
+            'branch' => $query->whereHas('classes', function ($q) use ($user) {
+                $q->whereIn('classes.branch_id', self::staffBranchIds($user));
             }),
 
             'assigned' => $query->where(function ($q) use ($user) {
@@ -187,10 +191,7 @@ class ScopeResolver
         return match ($scope) {
             'tenant' => $query,
 
-            'branch' => $query->whereHas('classroom', function ($q) use ($user) {
-                $branchIds = $user->staff?->branches()->pluck('branches.id') ?? collect();
-                $q->whereIn('branch_id', $branchIds);
-            }),
+            'branch' => $query->whereIn('branch_id', self::staffBranchIds($user)),
 
             'assigned' => $query->where(function ($q) use ($user) {
                 $staff = $user->staff;
@@ -318,6 +319,36 @@ class ScopeResolver
     }
 
     /**
+     * Throw 403 unless the user's scope for $permission covers $resource (R-AUD-1).
+     *
+     * The `tenant.can:` middleware only proves the permission exists; this proves the resource is in scope.
+     *
+     * @throws AuthorizationException
+     */
+    public static function authorize(TenantUser $user, string $permission, Model $resource, ?string $message = null): void
+    {
+        if (! self::canAccess($user, $permission, $resource)) {
+            throw new AuthorizationException($message ?? 'هذا العنصر خارج نطاق صلاحياتك.');
+        }
+    }
+
+    /**
+     * Learner scopes (student / parent) never see other learners' data such as class rosters.
+     */
+    public static function isLearnerScope(?string $scope): bool
+    {
+        return in_array($scope, ['self', 'linked'], true);
+    }
+
+    /**
+     * @return Collection<int, string>
+     */
+    private static function staffBranchIds(TenantUser $user): Collection
+    {
+        return $user->staff?->branches()->pluck('branches.id') ?? collect();
+    }
+
+    /**
      * Check if a user can access or mutate a specific model instance.
      */
     public static function canAccess(TenantUser $user, string $permission, Model $resource): bool
@@ -334,12 +365,18 @@ class ScopeResolver
 
         if ($resource instanceof Course) {
             return match ($scope) {
-                'own' => $resource->teacher_staff_id === $user->staff?->id,
-                'assigned' => StaffAssignment::where('staff_id', $user->staff?->id)
+                'own' => $user->staff !== null && $resource->teacher_staff_id === $user->staff->id,
+                // Courses are not tied to a branch: a branch scope sees every course (same as scopeCourses).
+                'branch' => true,
+                'assigned' => $user->staff !== null && StaffAssignment::where('staff_id', $user->staff->id)
                     ->where('assignable_type', 'course')
                     ->where('assignable_id', $resource->id)
                     ->exists(),
-                'self' => Enrollment::where('student_id', $user->student?->id)
+                'self' => $user->student !== null && Enrollment::where('student_id', $user->student->id)
+                    ->where('course_id', $resource->id)
+                    ->where('status', 'active')
+                    ->exists(),
+                'linked' => $user->parentProfile !== null && Enrollment::whereIn('student_id', $user->parentProfile->students()->pluck('students.id'))
                     ->where('course_id', $resource->id)
                     ->where('status', 'active')
                     ->exists(),
@@ -349,20 +386,54 @@ class ScopeResolver
 
         if ($resource instanceof SchoolClass) {
             return match ($scope) {
-                'own' => $resource->teacher_staff_id === $user->staff?->id,
-                'assigned' => StaffAssignment::where('staff_id', $user->staff?->id)
+                'own' => $user->staff !== null && $resource->teacher_staff_id === $user->staff->id,
+                'assigned' => $user->staff !== null && StaffAssignment::where('staff_id', $user->staff->id)
                     ->where('assignable_type', 'class')
                     ->where('assignable_id', $resource->id)
                     ->exists(),
-                'self' => $resource->students()->where('students.id', $user->student?->id)->exists(),
+                'branch' => $resource->branch_id !== null
+                    && self::staffBranchIds($user)->contains($resource->branch_id),
+                'self' => $user->student !== null
+                    && $resource->students()->where('students.id', $user->student->id)->exists(),
+                'linked' => $user->parentProfile !== null
+                    && $resource->students()->whereIn('students.id', $user->parentProfile->students()->pluck('students.id'))->exists(),
                 default => false,
             };
         }
 
-        if ($resource instanceof \App\Models\ClassSession) {
+        if ($resource instanceof AttendanceRecord) {
+            $session = $resource->session;
+
+            return match ($scope) {
+                'self' => $user->student !== null && $resource->student_id === $user->student->id,
+                'linked' => $user->parentProfile?->students()->where('students.id', $resource->student_id)->exists() ?? false,
+                default => $session ? self::canAccess($user, $permission, $session) : false,
+            };
+        }
+
+        if ($resource instanceof ClassSession) {
             $class = $resource->schoolClass;
 
             return $class ? self::canAccess($user, $permission, $class) : false;
+        }
+
+        if ($resource instanceof Meeting) {
+            // The host always reaches their own live; otherwise the live follows its course or class session.
+            if (! self::isLearnerScope($scope) && $user->staff !== null && $resource->host_staff_id === $user->staff->id) {
+                return true;
+            }
+            if ($resource->course_id !== null) {
+                $course = $resource->course;
+
+                return $course ? self::canAccess($user, $permission, $course) : false;
+            }
+            if ($resource->session_id !== null) {
+                $session = $resource->session;
+
+                return $session ? self::canAccess($user, $permission, $session) : false;
+            }
+
+            return false;
         }
 
         if ($resource instanceof OfflineAssessment) {

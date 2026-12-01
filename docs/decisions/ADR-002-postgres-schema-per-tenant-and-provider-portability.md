@@ -34,13 +34,13 @@ The owner is hosting PostgreSQL temporarily on **Neon** and will probably move a
 
 **Option B.** The control plane stays in schema `public`. Each tenant gets schema `tenant_<slug>` (name sanitised and made injective by `TenantDatabaseManager::schemaName`). The `tenant` connection sets `search_path` to **only** that schema, so tenant queries can never read control-plane tables or another tenant's tables, and a request without tenant context still fails closed.
 
-SQLite remains supported (file per tenant) for local development and the fast test-suite. The driver is chosen only by `DB_CONNECTION` / `DB_TENANT_DRIVER`; no application code branches on the engine except `app/Tenancy/` (manager, backup service) — the single place that knows how a tenant store is created, dropped, measured and backed up.
+> **Superseded by ADR-011 (2026-12-02):** SQLite is no longer supported anywhere (local development and tests included). PostgreSQL is the only engine; `app/Tenancy/` (manager, backup service) is still the single place that knows how a tenant schema is created, dropped, measured and backed up.
 
 Provider portability is delivered by:
 
 - `DB_URL` (and optional `DB_TENANT_URL`): one connection string, any provider.
 - `php artisan lms:db:check`: proves connectivity, migrations and every tenant schema after any switch.
-- `php artisan lms:db:copy-from-sqlite`: one-way migration of legacy SQLite data.
+- `php artisan lms:db:copy-from-sqlite`: one-way migration of legacy data (removed by ADR-011 after the move).
 - Standard `pg_dump` / `pg_restore` for Postgres → Postgres moves (`docs/infrastructure/DATABASE-PORTABILITY.md`).
 - Backup/restore scripts and `TenantBackupService` use `pg_dump`/`pg_restore` only (no provider tooling).
 

@@ -50,26 +50,16 @@ class TenantDevDomainCleanupTest extends TestCase
         $this->artisan('lms:tenants:replace-dev-domains', ['--apply' => true])->assertFailed();
     }
 
-    public function test_config_check_fails_on_localhost_and_sqlite_and_passes_on_real_hosts(): void
+    public function test_config_check_fails_on_localhost_and_passes_on_real_hosts(): void
     {
-        // The test suite itself runs on SQLite and localhost, so the check must fail here.
+        // The test environment uses localhost URLs, so the check must fail here.
         $this->artisan('lms:config:check')->assertFailed();
 
         Config::set('app.url', 'https://api.sahabaplatform.com');
         Config::set('services.google.connect_return_url', 'https://sahabaplatform.com/admin/integrations');
         Config::set('services.google.redirect_uri', 'https://api.sahabaplatform.com/api/v1/integrations/google/callback');
         Config::set('platform.tenant_subdomain_base', 'sahabaplatform.com');
-        $default = config('database.default');
-        $tenantDriver = config('database.connections.tenant.driver');
-        Config::set('database.default', 'pgsql');
-        Config::set('database.connections.tenant.driver', 'pgsql');
 
-        try {
-            $this->artisan('lms:config:check')->assertSuccessful();
-        } finally {
-            // Teardown cleans tenant stores through these connections: give them back their test drivers.
-            Config::set('database.default', $default);
-            Config::set('database.connections.tenant.driver', $tenantDriver);
-        }
+        $this->artisan('lms:config:check')->assertSuccessful();
     }
 }
