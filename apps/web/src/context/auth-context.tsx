@@ -244,10 +244,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = useCallback(async () => {
     setIsLoading(true);
     await apiLogout();
-    setSession(null);
-    setIsLoading(false);
-    router.push('/login');
-  }, [router]);
+    // Full navigation, replacing the history entry: the URL resets to /login right away (no
+    // "sign in required" flash on the old dashboard URL), Back cannot return to the dashboard,
+    // and no in-memory state of the signed-in user survives.
+    window.location.replace('/login');
+  }, []);
 
   // ---------------------------------------------------------------------------
   // Derived values
