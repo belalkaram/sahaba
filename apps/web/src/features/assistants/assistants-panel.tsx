@@ -30,7 +30,8 @@ interface AssistantsPanelProps {
  * An assigned assistant then sees it and (for a class) records and corrects attendance; the teacher sees all of it.
  */
 export function AssistantsPanel({ target, resourceId }: AssistantsPanelProps) {
-  const noun = target === 'classes' ? 'المجموعة' : 'الدورة';
+  const noun = target === 'classes' ? 'المجموعة' : 'المقرر';
+  const toNoun = target === 'classes' ? 'للمجموعة' : 'للمقرر';
   const [state, setState] = useState<LoadState>('loading');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [assistants, setAssistants] = useState<AssistantEntry[]>([]);
@@ -38,7 +39,9 @@ export function AssistantsPanel({ target, resourceId }: AssistantsPanelProps) {
   const [selected, setSelected] = useState('');
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  // `toRemove` stays set while the dialog fades out, so its text does not blank; `confirmOpen` drives the dialog.
   const [toRemove, setToRemove] = useState<AssistantEntry | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   /** Fetches the listing; every state change happens after the request settles. */
   const load = useCallback(
@@ -92,10 +95,10 @@ export function AssistantsPanel({ target, resourceId }: AssistantsPanelProps) {
     setActionError(null);
     try {
       await assistantsApi.remove(target, resourceId, toRemove.staff_id);
-      setToRemove(null);
+      setConfirmOpen(false);
       await load();
     } catch (err: unknown) {
-      setToRemove(null);
+      setConfirmOpen(false);
       setActionError(describeError(err, 'ما قدرنا نشيل المساعد. جرّب مرة ثانية.'));
     } finally {
       setBusy(false);
@@ -138,7 +141,10 @@ export function AssistantsPanel({ target, resourceId }: AssistantsPanelProps) {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setToRemove(a)}
+                    onClick={() => {
+                      setToRemove(a);
+                      setConfirmOpen(true);
+                    }}
                     disabled={busy}
                     className={buttonClasses('ghost', 'sm') + ' text-danger'}
                   >
@@ -177,11 +183,11 @@ export function AssistantsPanel({ target, resourceId }: AssistantsPanelProps) {
       )}
 
       <ConfirmDialog
-        isOpen={toRemove !== null}
-        onClose={() => setToRemove(null)}
+        isOpen={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
         onConfirm={handleRemove}
         title="تشيل المساعد؟"
-        description={toRemove ? `${toRemove.name} ما راح يقدر يوصل لـ${noun} بعد ما تشيله.` : ''}
+        description={toRemove ? `${toRemove.name} ما راح يقدر يوصل ${toNoun} بعد ما تشيله.` : ''}
         confirmText="إيه، شيله"
         cancelText="لا، خلّه"
         isLoading={busy}

@@ -93,7 +93,7 @@ class AssistantAssignmentController extends Controller
     private function class(Request $request, string $id): SchoolClass
     {
         $class = SchoolClass::findOrFail($id);
-        ScopeResolver::authorize($request->user(), 'classes.update', $class, 'تقدر تدير مساعدين فصولك بس.');
+        ScopeResolver::authorize($request->user(), 'classes.update', $class, 'تقدر تدير مساعدين مجموعاتك بس.');
 
         return $class;
     }
@@ -101,7 +101,7 @@ class AssistantAssignmentController extends Controller
     private function course(Request $request, string $id): Course
     {
         $course = Course::findOrFail($id);
-        ScopeResolver::authorize($request->user(), 'courses.update', $course, 'تقدر تدير مساعدين دوراتك بس.');
+        ScopeResolver::authorize($request->user(), 'courses.update', $course, 'تقدر تدير مساعدين مقرراتك بس.');
 
         return $course;
     }
