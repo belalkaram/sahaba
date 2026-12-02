@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Fixed] - 2026-12-02 — Dashboard cards disappeared while scrolling on phones (UI-SCROLL-2)
+
+- On iPhone (light and dark), dashboard cards below the first screen did not paint while scrolling; only the top and bottom bars showed. Cause: UI-SCROLL-1 made the app shell an element scroller; iOS Safari drops backdrop-filter (glass) layers inside it.
+- The inner scroller (left scrollbar, stable gutter) now applies only to mouse devices (`hover:hover and pointer:fine`). Touch devices scroll the page normally. Dialog/sheet scroll lock picks whichever scroller is active.
+- Checked: tsc. Not checked on a real iPhone.
+
 ## [Changed] - 2026-12-02 — Mobile menu entry points
 
 - Dashboards (mobile): removed the top-bar menu button; the menu opens only from "المزيد" in the bottom bar.

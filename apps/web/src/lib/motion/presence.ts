@@ -72,7 +72,7 @@ export function useDialogFocus(isOpen: boolean, panel: React.RefObject<HTMLEleme
     };
     window.addEventListener('keydown', onKey);
     // Lock the app shell's own scroller when there is one, else the body.
-    const scroller = document.querySelector<HTMLElement>('[data-app-scroll]') ?? document.body;
+    const scroller = appScroller();
     const overflow = scroller.style.overflow;
     scroller.style.overflow = 'hidden';
     return () => {
@@ -81,4 +81,10 @@ export function useDialogFocus(isOpen: boolean, panel: React.RefObject<HTMLEleme
       previous?.focus?.({ preventScroll: true });
     };
   }, [isOpen, panel, onClose]);
+}
+
+/** The app shell's own scroller when it actually scrolls (mouse devices), else the body. */
+function appScroller(): HTMLElement {
+  const el = document.querySelector<HTMLElement>('[data-app-scroll]');
+  return el && getComputedStyle(el).overflowY === 'auto' ? el : document.body;
 }
