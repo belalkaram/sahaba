@@ -176,7 +176,7 @@ export default function StudentCardPage() {
             <button
               onClick={handleCopyCode}
               title="اضغط وانسخ الكود"
-              className="font-mono text-xs font-bold text-primary px-2.5 py-0.5 rounded-xs bg-primary-subtle border border-primary/20 hover:bg-primary/20 transition-colors flex items-center gap-1.5"
+              className="font-mono text-xs font-bold text-primary-subtle-fg px-2.5 py-0.5 rounded-xs bg-primary-subtle border border-primary/20 hover:bg-primary/20 transition-colors flex items-center gap-1.5"
             >
               <span>{data?.student.student_code || '---'}</span>
               {copied ? <CheckCircleIcon size={12} className="text-success" /> : null}

@@ -96,7 +96,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
 
   const statusBadge = (
     <div className="flex items-center gap-2">
-      <span className="font-mono text-xs font-bold text-primary px-2.5 py-0.5 rounded-sm bg-primary-subtle border border-primary/20">
+      <span className="font-mono text-xs font-bold text-primary-subtle-fg px-2.5 py-0.5 rounded-sm bg-primary-subtle border border-primary/20">
         {student.student_code}
       </span>
       {student.grade_level && (

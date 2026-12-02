@@ -320,7 +320,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
 
             {/* Brand row */}
             <div className={cn('flex h-[56px] shrink-0 items-center', collapsed ? 'justify-center px-2 pb-2' : 'px-4 pb-2')}>
-              <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={BRAND.nameAr}>
+              {/* Expanded, the visible «سحابة SAHABA» names the link (axe label-content-name-mismatch); collapsed, only the mark shows. */}
+              <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label={collapsed ? BRAND.nameAr : undefined}>
                 <BrandMark size={collapsed ? 36 : 42} decorative />
                 {!collapsed && (
                   <span className="leading-none">

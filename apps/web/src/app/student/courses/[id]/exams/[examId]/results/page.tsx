@@ -115,7 +115,7 @@ export default function StudentExamResultsPage({ params }: PageProps) {
       <Card className="p-8 text-center space-y-4 bg-gradient-to-b from-surface to-background border-border">
         <div
           className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto ${
-            isPassed ? 'bg-primary/10 text-primary' : 'bg-danger/10 text-danger'
+            isPassed ? 'bg-primary/10 text-primary-subtle-fg' : 'bg-danger/10 text-danger'
           }`}
         >
           {isPassed ? <CheckCircleIcon className="w-8 h-8" /> : <AlertCircleIcon className="w-8 h-8" />}
@@ -132,7 +132,7 @@ export default function StudentExamResultsPage({ params }: PageProps) {
         </div>
 
         {attempt?.feedback && (
-          <div className="max-w-md mx-auto p-3.5 rounded-md bg-primary/5 border border-primary/20 text-xs text-primary leading-relaxed">
+          <div className="max-w-md mx-auto p-3.5 rounded-md bg-primary/5 border border-primary/20 text-xs text-primary-subtle-fg leading-relaxed">
             <span className="font-bold">ملاحظات المعلم: </span>
             <span>{attempt.feedback}</span>
           </div>
@@ -207,7 +207,7 @@ export default function StudentExamResultsPage({ params }: PageProps) {
                     )}
 
                     {ans.feedback && (
-                      <div className="p-3 rounded-md bg-primary/5 text-primary border border-primary/20">
+                      <div className="p-3 rounded-md bg-primary/5 text-primary-subtle-fg border border-primary/20">
                         <span className="font-bold">ملاحظة المصحح: </span>
                         <span>{ans.feedback}</span>
                       </div>

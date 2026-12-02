@@ -137,7 +137,7 @@ export default function PlatformDashboardPage() {
             <h3 className="text-xl font-bold text-turquoise mt-1 uppercase">
               {health?.status ?? 'غير معروف'}
             </h3>
-            <span className="text-xs text-turquoise/80 flex items-center gap-1 mt-1 font-semibold">
+            <span className="text-xs text-fg-muted flex items-center gap-1 mt-1 font-semibold">
               <CheckCircleIcon size={12} /> {health ? (health.status === 'healthy' ? 'يعمل بشكل سليم' : 'يحتاج إلى فحص') : 'تعذّر الفحص'}
             </span>
           </div>
@@ -156,7 +156,7 @@ export default function PlatformDashboardPage() {
               {formatNumber(summary?.active_tenants ?? 0)} نشطة — {formatNumber(summary?.suspended_tenants ?? 0)} موقوفة
             </span>
           </div>
-          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--pri)_10%,transparent)] text-primary">
+          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--pri)_10%,transparent)] text-primary-subtle-fg">
             <ShieldIcon size={24} />
           </div>
         </div>
@@ -227,7 +227,7 @@ export default function PlatformDashboardPage() {
                     <span
                       className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold ${
                         t.status === 'active'
-                          ? 'bg-primary/10 text-primary'
+                          ? 'bg-primary/10 text-primary-subtle-fg'
                           : 'bg-danger/10 text-danger'
                       }`}
                     >

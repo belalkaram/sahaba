@@ -224,12 +224,12 @@ export default function TeacherCoursesPage() {
                 <div>
                   {/* Badges Bar */}
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="font-mono text-xs font-bold text-primary px-2.5 py-1 rounded-sm bg-[color-mix(in_srgb,var(--pri)_10%,transparent)] border border-primary/20">
+                    <span className="font-mono text-xs font-bold text-primary-subtle-fg px-2.5 py-1 rounded-sm bg-[color-mix(in_srgb,var(--pri)_10%,transparent)] border border-primary/20">
                       {course.code || 'NO-CODE'}
                     </span>
                     <div className="flex items-center gap-1.5">
                       {course.is_free ? (
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary-subtle-fg border border-primary/20">
                           مجاني
                         </span>
                       ) : (

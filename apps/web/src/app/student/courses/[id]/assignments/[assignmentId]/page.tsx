@@ -290,6 +290,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
                 <label className="block font-bold text-secondary mb-1">ارفع ملف الواجب:</label>
                 <div className="p-6 rounded-lg border-2 border-dashed border-border bg-background hover:bg-surface/50 text-center space-y-2 cursor-pointer relative">
                   <input
+                    aria-label="ارفع ملف الواجب"
                     type="file"
                     onChange={handleFileChange}
                     className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"

@@ -121,7 +121,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
           { label: childName },
         ]}
         avatar={
-          <div className="w-14 h-14 rounded-lg bg-primary-subtle text-primary font-bold text-2xl flex items-center justify-center border border-primary/20">
+          <div className="w-14 h-14 rounded-lg bg-primary-subtle text-primary-subtle-fg font-bold text-2xl flex items-center justify-center border border-primary/20">
             {childName.charAt(0)}
           </div>
         }

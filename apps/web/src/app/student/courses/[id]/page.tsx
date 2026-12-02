@@ -147,7 +147,7 @@ export default function StudentCourseDetailPage() {
 
   const statusBadge = (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="font-mono text-xs font-bold text-primary px-2.5 py-0.5 rounded-sm bg-primary-subtle border border-primary/20">
+      <span className="font-mono text-xs font-bold text-primary-subtle-fg px-2.5 py-0.5 rounded-sm bg-primary-subtle border border-primary/20">
         {course.code || 'COURSE'}
       </span>
       {course.level && (
@@ -342,7 +342,7 @@ export default function StudentCourseDetailPage() {
                                   مكتمل
                                 </span>
                               ) : progressPercent > 0 ? (
-                                <span className="text-xs font-semibold text-primary bg-primary-subtle px-2.5 py-1 rounded-full border border-primary/20">
+                                <span className="text-xs font-semibold text-primary-subtle-fg bg-primary-subtle px-2.5 py-1 rounded-full border border-primary/20">
                                   {formatPercent(progressPercent)}
                                 </span>
                               ) : null}

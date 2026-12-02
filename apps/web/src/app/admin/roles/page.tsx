@@ -224,7 +224,7 @@ export default function RolesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">الأدوار والصلاحيات</h1>
-          <p className="text-sm opacity-60 mt-1">
+          <p className="text-sm text-fg-muted mt-1">
             أدوار النظام ما تنعدّل. الأدوار اللي تسوّيها أنت تقدر تعدّلها وتحذفها.
           </p>
         </div>

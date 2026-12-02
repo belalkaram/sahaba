@@ -369,7 +369,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
             </div>
 
             {roleSaveSuccess && (
-              <div className="p-2.5 rounded-sm bg-primary/10 border border-primary/20 text-primary text-xs flex items-center gap-2">
+              <div className="p-2.5 rounded-sm bg-primary/10 border border-primary/20 text-primary-subtle-fg text-xs flex items-center gap-2">
                 <CheckCircleIcon size={14} />
                 <span>تحدّثت أدوار المستخدم!</span>
               </div>

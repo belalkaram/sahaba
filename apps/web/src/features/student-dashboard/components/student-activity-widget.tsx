@@ -164,7 +164,7 @@ export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
                 ? 'bg-warning-subtle text-warning border-warning/20'
                 : act.statusVariant === 'purple'
                 ? 'bg-info-subtle text-info border-info/20'
-                : 'bg-primary-subtle text-primary border-primary/20';
+                : 'bg-primary-subtle text-primary-subtle-fg border-primary/20';
 
             return (
               <div

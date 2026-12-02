@@ -304,7 +304,7 @@ export default function TenantAdminDashboardPage() {
                     className="p-3 rounded-md bg-surface-sunken border border-border text-xs space-y-1"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-primary text-xs truncate max-w-[150px]">
+                      <span className="font-mono font-bold text-primary-subtle-fg text-xs truncate max-w-[150px]">
                         {log.action}
                       </span>
                       <span className="text-xs text-fg-muted font-mono">

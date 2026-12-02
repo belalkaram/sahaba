@@ -25,6 +25,21 @@ return [
     'capacity_enforced' => (bool) env('CAPACITY_ENFORCED', true),
 
     /*
+    | Sign-in / public-form rate limit (the `auth` limiter), per minute. Production keeps the defaults; only
+    | the e2e CI job raises them, because its suite signs the same seeded users in from one IP many times.
+    */
+    'auth_rate_limit' => [
+        'per_identity' => (int) env('AUTH_RATE_LIMIT_PER_IDENTITY', 10),
+        'per_ip' => (int) env('AUTH_RATE_LIMIT_PER_IP', 30),
+    ],
+
+    /* General API limiter (`api`), per minute: per bearer token when signed in, per IP otherwise. */
+    'api_rate_limit' => [
+        'per_token' => (int) env('API_RATE_LIMIT_PER_TOKEN', 300),
+        'per_ip' => (int) env('API_RATE_LIMIT_PER_IP', 60),
+    ],
+
+    /*
     | Base domain of every academy's default subdomain (`<slug>.<base>`), stored in tenant_domains when an
     | academy is provisioned. Defaults to the host of WEB_APP_URL without "www." (production:
     | sahabaplatform.com, local development: localhost). Set TENANT_SUBDOMAIN_BASE to override.

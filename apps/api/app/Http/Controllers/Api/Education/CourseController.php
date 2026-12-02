@@ -171,6 +171,10 @@ class CourseController extends Controller
             'modules.lessons' => fn ($q) => $q->orderBy('sort_order', 'asc'),
             'modules.lessons.materials' => fn ($q) => $q->orderBy('sort_order', 'asc'),
             'modules.lessons.mediaAssets',
+            // Lessons created without a module (e.g. «+ درس سريع») belong to the course directly.
+            'lessons' => fn ($q) => $q->whereNull('module_id')->orderBy('sort_order', 'asc'),
+            'lessons.materials' => fn ($q) => $q->orderBy('sort_order', 'asc'),
+            'lessons.mediaAssets',
         ])->findOrFail($id);
 
         /** @var TenantUser $user */
@@ -180,7 +184,7 @@ class CourseController extends Controller
         // Fetch student progress if student
         $progressMap = [];
         if ($isStudent) {
-            $lessonIds = $course->modules->flatMap->lessons->pluck('id');
+            $lessonIds = $course->modules->flatMap->lessons->pluck('id')->merge($course->lessons->pluck('id'));
             $progressMap = LessonProgress::where('student_id', $user->student->id)
                 ->whereIn('lesson_id', $lessonIds)
                 ->get()
@@ -189,31 +193,39 @@ class CourseController extends Controller
 
         $courseDecision = $policy->canAccessCourse($user, $course);
 
-        $modulesData = $course->modules->map(function ($module) use ($policy, $user, $isStudent, $progressMap) {
-            $moduleArray = $module->toArray();
-            $moduleArray['lessons'] = $module->lessons->map(function ($lesson) use ($policy, $user, $isStudent, $progressMap) {
-                $lessonArray = $lesson->toArray();
-                if ($isStudent) {
-                    $lessonArray['access'] = $policy->canAccessLesson($user, $lesson)->toArray();
-                    $prog = $progressMap->get($lesson->id);
-                    $lessonArray['progress'] = $prog ? [
-                        'percent' => $prog->percent,
-                        'last_position_seconds' => $prog->last_position_seconds,
-                        'completed_at' => $prog->completed_at?->toIso8601String(),
-                        'watch_seconds' => $prog->watch_seconds,
-                    ] : [
-                        'percent' => 0,
-                        'last_position_seconds' => 0,
-                        'completed_at' => null,
-                        'watch_seconds' => 0,
-                    ];
-                }
+        $mapLesson = function ($lesson) use ($policy, $user, $isStudent, $progressMap) {
+            $lessonArray = $lesson->toArray();
+            if ($isStudent) {
+                $lessonArray['access'] = $policy->canAccessLesson($user, $lesson)->toArray();
+                $prog = $progressMap->get($lesson->id);
+                $lessonArray['progress'] = $prog ? [
+                    'percent' => $prog->percent,
+                    'last_position_seconds' => $prog->last_position_seconds,
+                    'completed_at' => $prog->completed_at?->toIso8601String(),
+                    'watch_seconds' => $prog->watch_seconds,
+                ] : [
+                    'percent' => 0,
+                    'last_position_seconds' => 0,
+                    'completed_at' => null,
+                    'watch_seconds' => 0,
+                ];
+            }
 
-                return $lessonArray;
-            });
+            return $lessonArray;
+        };
+
+        $modulesData = $course->modules->map(function ($module) use ($mapLesson) {
+            $moduleArray = $module->toArray();
+            $moduleArray['lessons'] = $module->lessons->map($mapLesson);
 
             return $moduleArray;
         });
+
+        // A student only sees published module-less lessons; staff see drafts too.
+        $unassigned = $course->lessons
+            ->filter(fn ($lesson) => ! $isStudent || $lesson->status === 'published')
+            ->values()
+            ->map($mapLesson);
 
         return ApiResponse::success([
             'course' => [
@@ -229,6 +241,7 @@ class CourseController extends Controller
                 'teacher' => $course->teacher,
                 'access' => $courseDecision->toArray(),
                 'modules' => $modulesData,
+                'unassigned_lessons' => $unassigned,
             ],
         ]);
     }

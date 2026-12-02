@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Fixed] - 2026-12-02 — E2E back to green: rate limits, accessibility, module-less lessons (E2E-FIX-1)
+
+- Rate limits are configurable:
+  - `AUTH_RATE_LIMIT_PER_IDENTITY` (10) / `AUTH_RATE_LIMIT_PER_IP` (30) and `API_RATE_LIMIT_PER_TOKEN` (300) / `API_RATE_LIMIT_PER_IP` (60). Production keeps these defaults.
+  - Only the e2e CI job raises them: the suite signs the same users in from one IP hundreds of times and was getting 429.
+- Lessons without a module (`+ درس سريع`) were invisible:
+  - `GET /courses/{id}/outline` only returned module lessons.
+  - It now also returns `unassigned_lessons`, published only for students, with access and progress.
+  - The teacher course page shows them as «دروس بدون وحدة».
+- Accessibility (axe critical/serious):
+  - The generated avatar SVG is hidden (the wrapper carries the name).
+  - The sidebar logo link no longer has a label that contradicts its visible text.
+  - Every `Select` gets an accessible name.
+  - The assignment file input and the hex colour inputs are labelled.
+  - `text-primary` on primary tints now uses `text-primary-subtle-fg` (58 places), plus 4 low-contrast texts.
+- e2e:
+  - The seed configures a bank-transfer payment method: students cannot pay until the academy picks one.
+  - The route matrix expects the three deliberate redirect stubs (`/teacher/assessments`, `/teacher/sessions/:id`, `/teacher/attendance/scan/:id`).
+- CI: removed the PostgreSQL 16 client step; CI runs PostgreSQL 18.
+
 ## [Added] - 2026-12-02 — Teachers assign their own assistants to their classes and courses (AUD-9)
 
 - **API**: `GET/POST /classes/{id}/assistants`, `DELETE /classes/{id}/assistants/{staffId}` and the same under `/courses/{id}/…`. Route permission `classes.update` / `courses.update`, then `ScopeResolver::authorize()` on the class/course: a teacher (scope `own`) manages only their own; an admin (scope `tenant`) any. Only an active staff member of type `assistant` can be added (422 otherwise); re-adding is idempotent (200, no duplicate row, row lock on the class/course); every add/remove is audit-logged (`class|course.assistant_assigned|assistant_unassigned`). `GET` returns the assigned assistants and the active assistants still available. Admin `POST /staff/{id}/assignments` is unchanged.

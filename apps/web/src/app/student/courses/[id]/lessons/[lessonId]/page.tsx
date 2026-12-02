@@ -561,7 +561,7 @@ export default function StudentLessonPlayerPage() {
                 الدرس السابق: {prevLesson.title}
               </Link>
             ) : (
-              <span className="text-xs text-fg-muted/40">بداية المقرر</span>
+              <span className="text-xs text-fg-subtle">بداية المقرر</span>
             )}
 
             {nextLesson ? (

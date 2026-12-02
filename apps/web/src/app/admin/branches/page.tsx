@@ -239,7 +239,7 @@ export default function BranchesPage() {
                         <div>
                           <div className="font-bold text-fg text-sm flex items-center gap-2">
                             <span>{b.name}</span>
-                            <span className="text-xs font-mono text-primary px-1.5 py-0.5 rounded-xs bg-primary/10">
+                            <span className="text-xs font-mono text-primary-subtle-fg px-1.5 py-0.5 rounded-xs bg-primary/10">
                               {b.code}
                             </span>
                           </div>

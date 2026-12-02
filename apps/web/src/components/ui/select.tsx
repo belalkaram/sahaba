@@ -178,7 +178,8 @@ export function Select({
         isClearable={clearable}
         placeholder={placeholder ?? hint?.label ?? 'اختار...'}
         noOptionsMessage={() => 'ما فيه نتائج'}
-        aria-label={ariaLabel ?? label}
+        // Every combobox needs a name (axe `label`); fall back to the placeholder text when a screen passes none.
+        aria-label={ariaLabel ?? label ?? placeholder ?? hint?.label ?? 'قائمة اختيار'}
         aria-invalid={error ? true : undefined}
         aria-errormessage={error ? msgId : undefined}
         aria-describedby={ariaDescribedBy ?? (error || helperText ? msgId : undefined)}

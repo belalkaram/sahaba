@@ -107,7 +107,7 @@ export default function RegisterSchoolPage() {
           <Card className="p-8 md:p-10 border-border bg-card/60 backdrop-blur-xl shadow-xl">
             {/* Header */}
             <div className="text-center mb-8">
-              <div className="h-12 w-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto mb-3 shadow-inner">
+              <div className="h-12 w-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary-subtle-fg mx-auto mb-3 shadow-inner">
                 <ShieldIcon size={24} />
               </div>
               <h1 className="text-2xl font-black text-fg">يا هلا! خلّنا نجهّز أكاديميتك</h1>

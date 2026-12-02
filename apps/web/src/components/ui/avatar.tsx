@@ -98,6 +98,8 @@ export const Avatar: React.FC<AvatarProps> = ({
               colors={kind === 'friendly' ? FRIENDLY_COLORS : FORMAL_COLORS}
               size="100%"
               title={false}
+              // The wrapper carries the name; the inner SVG (role="img", no name) would fail axe svg-img-alt.
+              aria-hidden="true"
             />
           </span>
         ) : (

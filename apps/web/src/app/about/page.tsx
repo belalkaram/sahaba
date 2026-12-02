@@ -28,7 +28,7 @@ export default function AboutPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card className="p-6 bg-card/50 border-border space-y-3">
-            <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+            <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary-subtle-fg">
               <ShieldIcon size={20} />
             </div>
             <h2 className="text-base font-bold text-fg">بياناتكم خط أحمر</h2>
@@ -38,7 +38,7 @@ export default function AboutPage() {
           </Card>
 
           <Card className="p-6 bg-card/50 border-border space-y-3">
-            <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+            <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary-subtle-fg">
               <GraduationCapIcon size={20} />
             </div>
             <h2 className="text-base font-bold text-fg">الحضوري والأونلاين تحت سقف واحد</h2>

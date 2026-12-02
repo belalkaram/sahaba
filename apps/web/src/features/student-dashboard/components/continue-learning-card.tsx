@@ -27,7 +27,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({ data
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2 flex-1">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-primary-subtle text-primary text-xs font-bold border border-primary/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-primary-subtle text-primary-subtle-fg text-xs font-bold border border-primary/20">
               <PlayIcon size={12} className="text-primary" />
               كمّل من حيث وقفت
             </span>

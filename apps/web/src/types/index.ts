@@ -172,6 +172,8 @@ export interface Course {
   teacher_staff_id?: string;
   teacher?: Staff;
   modules?: CourseModule[];
+  /** Lessons created without a module (outline endpoint only). */
+  unassigned_lessons?: Lesson[];
   lessons?: Lesson[];
   enrollments_count?: number;
 }

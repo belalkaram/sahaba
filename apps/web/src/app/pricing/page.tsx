@@ -118,7 +118,7 @@ export default function PricingPage() {
           </div>
 
           <div className="mx-auto flex max-w-4xl flex-col items-center gap-5 rounded-2xl border border-border bg-surface-raised p-6 sm:flex-row">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-subtle-fg">
               <ShieldCheck size={28} />
             </div>
             <div className="space-y-1 text-center sm:text-start">

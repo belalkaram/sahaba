@@ -133,6 +133,11 @@ jobs:
       DB_USERNAME: lms
       DB_PASSWORD: lms
       DB_SSLMODE: disable
+      # The suite signs the same seeded users in from one IP hundreds of times; production keeps 10/30.
+      AUTH_RATE_LIMIT_PER_IDENTITY: 10000
+      AUTH_RATE_LIMIT_PER_IP: 10000
+      API_RATE_LIMIT_PER_TOKEN: 10000
+      API_RATE_LIMIT_PER_IP: 10000
     steps:
       - name: Checkout
         uses: actions/checkout@v4

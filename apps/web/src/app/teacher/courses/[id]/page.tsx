@@ -8,7 +8,7 @@ import {
   educationApi,
   CourseProgressOverview,
 } from '../../../../lib/education-api';
-import type { Course, Lesson } from '../../../../types';
+import type { Course, CourseModule, Lesson } from '../../../../types';
 import { Card } from '../../../../components/ui/card';
 import { Badge } from '../../../../components/ui/badge';
 import { Button } from '../../../../components/ui/button';
@@ -303,7 +303,16 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
     );
   }
 
-  const totalLessons = course.modules?.reduce((acc, m) => acc + (m.lessons?.length || 0), 0) || 0;
+  // Lessons added without a module («+ درس سريع») are shown as their own group at the end.
+  const UNASSIGNED_ID = '__unassigned';
+  const outline: CourseModule[] = [
+    ...(course.modules || []),
+    ...(course.unassigned_lessons?.length
+      ? [{ id: UNASSIGNED_ID, course_id: course.id, title: 'دروس بدون وحدة', description: 'دروس انضافت مباشرة للمقرر بدون ما تكون داخل وحدة.', sort_order: 9999, lessons: course.unassigned_lessons } as CourseModule]
+      : []),
+  ];
+  const moduleCount = course.modules?.length || 0;
+  const totalLessons = outline.reduce((acc, m) => acc + (m.lessons?.length || 0), 0);
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-16">
@@ -322,7 +331,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
       <div className="p-6 rounded-2xl bg-card border border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-xs border border-primary/20">
+            <span className="font-mono text-xs font-bold text-primary-subtle-fg bg-primary/10 px-2 py-0.5 rounded-xs border border-primary/20">
               {course.code || 'COURSE'}
             </span>
             <Badge variant={course.status === 'published' ? 'success' : 'neutral'}>
@@ -361,7 +370,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
         <div
           className={`rounded-xl border p-4 text-xs flex items-center justify-between ${
             feedback.type === 'success'
-              ? 'border-primary/30 bg-primary/10 text-primary'
+              ? 'border-primary/30 bg-primary/10 text-primary-subtle-fg'
               : 'border-danger/30 bg-danger/10 text-danger'
           }`}
         >
@@ -398,7 +407,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                 <span>الوحدات والدروس:</span>
               </h2>
               <p className="text-xs text-secondary mt-0.5">
-                إجمالي {course.modules?.length || 0} وحدات • {totalLessons} درساً
+                إجمالي {moduleCount} وحدات • {totalLessons} درساً
               </p>
             </div>
             <Button variant="secondary" size="sm" onClick={() => setIsAddModuleModalOpen(true)}>
@@ -407,7 +416,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
           </div>
 
           {/* Modules List */}
-          {!course.modules || course.modules.length === 0 ? (
+          {outline.length === 0 ? (
             <Card className="p-12 text-center">
               <EmptyState
                 title="للحين ما فيه وحدات في المقرر"
@@ -420,13 +429,13 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             </Card>
           ) : (
             <div className="space-y-4">
-              {course.modules.map((mod, modIdx) => (
+              {outline.map((mod, modIdx) => (
                 <Card key={mod.id} className="p-5 rounded-xl space-y-4 border border-border">
                   {/* Module Header */}
                   <div className="flex items-center justify-between border-b border-border/80 pb-3">
                     <div className="flex items-center gap-3">
-                      <span className="w-7 h-7 rounded-sm bg-primary/10 text-primary font-bold text-xs flex items-center justify-center">
-                        {modIdx + 1}
+                      <span className="w-7 h-7 rounded-sm bg-primary/10 text-primary-subtle-fg font-bold text-xs flex items-center justify-center">
+                        {mod.id === UNASSIGNED_ID ? '•' : modIdx + 1}
                       </span>
                       <div>
                         <h3 className="text-sm font-bold text-foreground">{mod.title}</h3>
@@ -436,6 +445,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                       </div>
                     </div>
 
+                    {mod.id !== UNASSIGNED_ID && (
                     <div className="flex items-center gap-2">
                       <Button
                         variant="secondary"
@@ -455,6 +465,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                         <TrashIcon size={14} />
                       </button>
                     </div>
+                    )}
                   </div>
 
                   {/* Lessons List in Module */}
@@ -484,11 +495,11 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                               <div className="font-semibold text-foreground flex items-center gap-2">
                                 <span>{lesson.title}</span>
                                 {lesson.is_free_preview && (
-                                  <span className="text-xs px-1.5 py-0.2 rounded-xs bg-primary/10 text-primary border border-primary/20">
+                                  <span className="text-xs px-1.5 py-0.2 rounded-xs bg-primary/10 text-primary-subtle-fg border border-primary/20">
                                     معاينة مجانية
                                   </span>
                                 )}
-                                <span className={`text-xs px-1.5 py-0.2 rounded-xs ${lesson.status === 'published' ? 'bg-primary/10 text-primary' : 'bg-card text-secondary'}`}>
+                                <span className={`text-xs px-1.5 py-0.2 rounded-xs ${lesson.status === 'published' ? 'bg-primary/10 text-primary-subtle-fg' : 'bg-card text-secondary'}`}>
                                   {lesson.status === 'published' ? 'منشور' : 'مسودة'}
                                 </span>
                               </div>

@@ -563,7 +563,7 @@ export default function AdminUsersPage() {
                                   onClick={() => handleToggleWhatsAppOptIn(user.parent!.id, parentOptIn)}
                                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border transition-colors ${
                                     parentOptIn
-                                      ? 'bg-primary/10 border-primary/30 text-primary hover:bg-primary/20'
+                                      ? 'bg-primary/10 border-primary/30 text-primary-subtle-fg hover:bg-primary/20'
                                       : 'bg-muted border-border text-secondary hover:text-fg'
                                   }`}
                                   title="تشغيل أو إيقاف تنبيهات الواتساب"
@@ -664,7 +664,7 @@ export default function AdminUsersPage() {
                               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
                                 user.status === 'active'
                                   ? 'bg-danger/10 hover:bg-danger/20 text-danger border border-danger/20'
-                                  : 'bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20'
+                                  : 'bg-primary/10 hover:bg-primary/20 text-primary-subtle-fg border border-primary/20'
                               }`}
                             >
                               {user.status === 'active' ? 'إيقاف' : 'تفعيل'}
