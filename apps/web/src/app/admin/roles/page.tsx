@@ -302,7 +302,7 @@ export default function RolesPage() {
                   <span className="text-xs bg-current/20 px-2 py-0.5 rounded-full">نظامي</span>
                 )}
               </div>
-              <p className="text-xs opacity-60 mt-0.5">{role.name}</p>
+              <p className="text-xs text-fg-muted mt-0.5">{role.name}</p>
               <p className="text-xs text-fg-muted mt-0.5">{formatNumber(role.permissions.length)} صلاحية</p>
             </button>
           ))}

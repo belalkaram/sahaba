@@ -170,6 +170,7 @@ export function DatePicker({
       : formatDate(selected, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })
     : '';
 
+  const visibleText = shown || placeholder || (withTime ? 'اختار اليوم والوقت' : 'اختار التاريخ');
   const year = new Date().getFullYear();
   const sm = controlSize === 'sm';
 
@@ -186,7 +187,9 @@ export function DatePicker({
           type="button"
           ref={refs.setReference}
           disabled={disabled}
-          aria-label={ariaLabel ?? label}
+          // With a visible <label> the button is named by it. With only `aria-label`, the name must also
+          // contain the visible text (axe label-content-name-mismatch), so the shown value is appended.
+          aria-label={label ? undefined : ariaLabel ? `${ariaLabel}: ${visibleText}` : undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || helperText ? msgId : undefined}
           {...getReferenceProps()}
@@ -201,7 +204,7 @@ export function DatePicker({
         >
           <CalendarDays size={sm ? 14 : 16} className={cn('shrink-0', selected ? 'text-primary' : 'text-fg-subtle')} aria-hidden />
           <span className={cn('min-w-0 flex-1 truncate', selected ? 'font-medium text-fg' : 'text-fg-subtle')}>
-            {shown || placeholder || (withTime ? 'اختار اليوم والوقت' : 'اختار التاريخ')}
+            {visibleText}
           </span>
         </button>
         {selected && !required && !disabled && (
