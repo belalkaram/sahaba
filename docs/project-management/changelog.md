@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Fixed] - 2026-12-02 — Main pipeline: Docker image on PHP 8.4, dependency vulnerabilities patched (CI-MAIN-1)
+
+- These two jobs only run on `main`, and were skipped while e2e failed. They failed on their first run after PR #15.
+- Docker build:
+  - `infrastructure/docker/api/Dockerfile` now uses `php:8.4-fpm-alpine` (was 8.3) and `composer:2` (was 2.7).
+  - It installs with `--ignore-platform-req=php`; the runtime stage is what must match `composer.lock` (symfony 8.1 needs PHP ≥ 8.4.1).
+- Security scan:
+  - `composer update` for laravel/framework and symfony/http-foundation|http-kernel|mailer|routing, with dependencies. Laravel goes 13.34 → 13.45, and all updates stay within minor versions. This clears 13 advisories (low/medium).
+  - `npm audit fix` clears 8 advisories in dev tooling (typescript-eslint, cross-spawn, minimatch).
+  - `composer audit` and `npm audit` now report nothing.
+- Verified: full API suite 443/443 on PostgreSQL; web `tsc` and ESLint clean.
+
 ## [Changed] - 2026-12-02 — The teacher approves package payments; assistants only when the teacher allows (PAY-REV-2)
 
 - Owner decision (OD-34 amended). Until now no academy role had `payments.approve` / `payments.reject` (dropped in a561c2e and never restored), so nobody could accept a package payment.
