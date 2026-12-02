@@ -85,7 +85,7 @@ export const StudentProgressWidget: React.FC<StudentProgressWidgetProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-primary-subtle text-primary border border-primary/20">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-primary-subtle text-primary-subtle-fg border border-primary/20">
             <AwardIcon size={13} />
             المعدل العام: {pctValue(snapshot?.overall_score)}
           </span>

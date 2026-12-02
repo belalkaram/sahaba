@@ -187,7 +187,7 @@ export default function TeacherClassDetailPage() {
       <div className="rounded-2xl bg-card border border-border p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-bold text-primary px-2.5 py-1 rounded-sm bg-primary/10 border border-primary/20">
+            <span className="font-mono text-xs font-bold text-primary-subtle-fg px-2.5 py-1 rounded-sm bg-primary/10 border border-primary/20">
               {classData.code || 'CLASS'}
             </span>
             {classData.branch && (
@@ -196,7 +196,7 @@ export default function TeacherClassDetailPage() {
                 {classData.branch.name}
               </span>
             )}
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary-subtle-fg border border-primary/20">
               نشطة
             </span>
           </div>
@@ -286,7 +286,7 @@ export default function TeacherClassDetailPage() {
                     className="p-4 sm:px-6 flex items-center justify-between gap-3 hover:bg-background/40 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-7 h-7 rounded-full bg-primary/10 text-primary font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                      <span className="w-7 h-7 rounded-full bg-primary/10 text-primary-subtle-fg font-mono text-xs font-bold flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
                       <div className="min-w-0">
@@ -349,10 +349,10 @@ export default function TeacherClassDetailPage() {
                       <span
                         className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                           sess.status === 'in_progress'
-                            ? 'bg-primary/10 text-primary border border-primary/20'
+                            ? 'bg-primary/10 text-primary-subtle-fg border border-primary/20'
                             : sess.status === 'completed'
                             ? 'bg-surface-muted/10 text-fg-muted border border-border-strong/20'
-                            : 'bg-primary/10 text-primary border border-primary/20'
+                            : 'bg-primary/10 text-primary-subtle-fg border border-primary/20'
                         }`}
                       >
                         {sess.status === 'in_progress' ? 'شغّالة الحين' : sess.status === 'completed' ? 'منتهية' : 'مجدولة'}

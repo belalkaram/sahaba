@@ -122,7 +122,7 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-bold text-fg">كورساتي</h2>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary/20">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-subtle-fg border border-primary/20">
               بيانات حقيقية
             </span>
           </div>
@@ -189,7 +189,7 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span className="text-xs font-mono font-bold text-primary bg-primary-subtle px-2 py-0.5 rounded border border-primary/20">
+                    <span className="text-xs font-mono font-bold text-primary-subtle-fg bg-primary-subtle px-2 py-0.5 rounded border border-primary/20">
                       {course.code}
                     </span>
                     {info.isCompleted ? (

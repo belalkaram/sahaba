@@ -224,7 +224,7 @@ export default function RolesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">الأدوار والصلاحيات</h1>
-          <p className="text-sm opacity-60 mt-1">
+          <p className="text-sm text-fg-muted mt-1">
             أدوار النظام ما تنعدّل. الأدوار اللي تسوّيها أنت تقدر تعدّلها وتحذفها.
           </p>
         </div>
@@ -285,7 +285,7 @@ export default function RolesPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         {/* Roles list */}
         <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wider opacity-50 px-2">الأدوار ({formatNumber(roles.length)})</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-fg-muted px-2">الأدوار ({formatNumber(roles.length)})</p>
           {roles.map((role) => (
             <button
               key={role.id}
@@ -302,8 +302,8 @@ export default function RolesPage() {
                   <span className="text-xs bg-current/20 px-2 py-0.5 rounded-full">نظامي</span>
                 )}
               </div>
-              <p className="text-xs opacity-60 mt-0.5">{role.name}</p>
-              <p className="text-xs opacity-50 mt-0.5">{formatNumber(role.permissions.length)} صلاحية</p>
+              <p className="text-xs text-fg-muted mt-0.5">{role.name}</p>
+              <p className="text-xs text-fg-muted mt-0.5">{formatNumber(role.permissions.length)} صلاحية</p>
             </button>
           ))}
         </div>
@@ -319,7 +319,7 @@ export default function RolesPage() {
               <div className="flex items-start justify-between">
                 <div>
                   <h2 className="text-lg font-bold">{selectedRole.label}</h2>
-                  <p className="text-xs opacity-50">{selectedRole.name} — {formatNumber(selectedRole.permissions.length)} صلاحية</p>
+                  <p className="text-xs text-fg-muted">{selectedRole.name} — {formatNumber(selectedRole.permissions.length)} صلاحية</p>
                 </div>
                 {!selectedRole.is_system && (
                   <Can permission="roles.delete">
@@ -362,7 +362,7 @@ export default function RolesPage() {
               <div className="space-y-4">
                 {Object.entries(byModule).map(([module, perms]) => (
                   <div key={module}>
-                    <p className="text-xs font-bold uppercase tracking-wider opacity-50 mb-2">
+                    <p className="text-xs font-bold uppercase tracking-wider text-fg-muted mb-2">
                       {module}
                     </p>
                     <div className="grid grid-cols-2 gap-2">

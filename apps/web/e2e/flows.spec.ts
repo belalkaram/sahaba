@@ -62,13 +62,14 @@ test('parent sees the linked child, and only that child', async ({ page }) => {
 });
 
 test('payment approval unlocks access and notifies the student in the bell', async ({ page, request }) => {
-  const finance = await apiToken(request, f.users.finance);
+  // PAY-REV-2: the course teacher approves the payment for their package.
+  const teacher = await apiToken(request, f.users.teacher);
   const student2 = await apiToken(request, f.users.student2);
 
   const before = await request.get(`${API}/courses/${f.ids.course}/lessons`, { headers: auth(student2) });
   const lessonsBefore = before.ok() ? (await before.json()).data.lessons?.length : 0;
 
-  const approve = await request.post(`${API}/payment-requests/${f.ids.payment}/approve`, { headers: auth(finance), data: {} });
+  const approve = await request.post(`${API}/payment-requests/${f.ids.payment}/approve`, { headers: auth(teacher), data: {} });
   expect(approve.ok(), 'approve').toBeTruthy();
 
   const enrollments = await request.get(`${API}/me/courses`, { headers: auth(student2) });
@@ -150,7 +151,9 @@ test('report: request in the UI, then it becomes ready', async ({ page }) => {
   await page.goto('/admin/reports');
   await settled(page);
   // Shared Select (react-select, ADR-010): open the combobox and pick the first student.
-  await page.getByRole('combobox', { name: 'الطالب' }).click();
+  // A non-searchable react-select exposes a zero-size combobox input: focus it and open with the keyboard.
+  await page.getByRole('combobox', { name: 'الطالب' }).focus();
+  await page.keyboard.press('ArrowDown');
   await page.getByRole('option').first().click();
   await page.getByRole('button', { name: 'طلب التقرير' }).click();
   // Requires a queue worker, or QUEUE_CONNECTION=sync on the API under test.

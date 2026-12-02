@@ -122,7 +122,7 @@ export default function TenantSettingsPage() {
       </div>
 
       {success && (
-        <div className="p-4 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs flex items-center gap-2 animate-in fade-in">
+        <div className="p-4 rounded-lg bg-primary/10 border border-primary/20 text-primary-subtle-fg text-xs flex items-center gap-2 animate-in fade-in">
           <CheckCircleIcon size={18} />
           <span>انحفظت الإعدادات!</span>
         </div>
@@ -235,6 +235,7 @@ export default function TenantSettingsPage() {
                       className="h-10 w-12 rounded-sm cursor-pointer bg-transparent border-0"
                     />
                     <input
+                      aria-label="كود اللون الأساسي"
                       type="text"
                       value={primaryColor}
                       onChange={(e) => setPrimaryColor(e.target.value)}
@@ -257,6 +258,7 @@ export default function TenantSettingsPage() {
                       className="h-10 w-12 rounded-sm cursor-pointer bg-transparent border-0"
                     />
                     <input
+                      aria-label="كود اللون الثانوي"
                       type="text"
                       value={secondaryColor}
                       onChange={(e) => setSecondaryColor(e.target.value)}

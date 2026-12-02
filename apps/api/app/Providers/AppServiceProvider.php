@@ -54,8 +54,8 @@ class AppServiceProvider extends ServiceProvider
             $token = $request->bearerToken();
 
             return $token
-                ? Limit::perMinute(300)->by('token:'.hash('sha256', $token))
-                : Limit::perMinute(60)->by('ip:'.$request->ip());
+                ? Limit::perMinute((int) config('platform.api_rate_limit.per_token', 300))->by('token:'.hash('sha256', $token))
+                : Limit::perMinute((int) config('platform.api_rate_limit.per_ip', 60))->by('ip:'.$request->ip());
         });
 
         RateLimiter::for('auth', function (Request $request) {
@@ -65,8 +65,8 @@ class AppServiceProvider extends ServiceProvider
                 : $request->ip();
 
             return [
-                Limit::perMinute(10)->by('identity:'.$identityKey),
-                Limit::perMinute(30)->by('ip:'.$request->ip()),
+                Limit::perMinute((int) config('platform.auth_rate_limit.per_identity', 10))->by('identity:'.$identityKey),
+                Limit::perMinute((int) config('platform.auth_rate_limit.per_ip', 30))->by('ip:'.$request->ip()),
             ];
         });
     }

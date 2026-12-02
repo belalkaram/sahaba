@@ -126,7 +126,7 @@ export default function ParentChildrenDirectoryPage() {
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-primary-subtle text-primary font-bold text-lg flex items-center justify-center shrink-0 border border-primary/20">
+                      <div className="w-12 h-12 rounded-lg bg-primary-subtle text-primary-subtle-fg font-bold text-lg flex items-center justify-center shrink-0 border border-primary/20">
                         {(student.user?.name || 'ط').charAt(0)}
                       </div>
                       <div>

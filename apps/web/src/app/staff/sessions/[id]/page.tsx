@@ -360,7 +360,7 @@ export default function StaffSessionWorkspacePage() {
         <button
           type="button"
           onClick={() => setActiveTab('attendance')}
-          className={`flex-1 py-3 px-4 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+          className={`min-w-0 flex-1 py-3 px-2 sm:px-4 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all ${
             activeTab === 'attendance'
               ? 'bg-primary text-primary-fg shadow-sm'
               : 'text-fg-subtle hover:text-fg hover:bg-surface-muted'
@@ -378,7 +378,7 @@ export default function StaffSessionWorkspacePage() {
         <button
           type="button"
           onClick={() => setActiveTab('homework')}
-          className={`flex-1 py-3 px-4 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+          className={`min-w-0 flex-1 py-3 px-2 sm:px-4 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all ${
             activeTab === 'homework'
               ? 'bg-primary text-primary-fg shadow-sm'
               : 'text-fg-subtle hover:text-fg hover:bg-surface-muted'
@@ -394,7 +394,7 @@ export default function StaffSessionWorkspacePage() {
         <button
           type="button"
           onClick={() => setActiveTab('scores')}
-          className={`flex-1 py-3 px-4 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+          className={`min-w-0 flex-1 py-3 px-2 sm:px-4 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all ${
             activeTab === 'scores'
               ? 'bg-primary text-primary-fg shadow-sm'
               : 'text-fg-subtle hover:text-fg hover:bg-surface-muted'

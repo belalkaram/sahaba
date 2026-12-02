@@ -66,7 +66,7 @@ export default function StudentPlansPage() {
     <div className="space-y-8 pb-12 text-start">
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-subtle border border-primary/20 text-primary text-xs font-semibold">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-subtle border border-primary/20 text-primary-subtle-fg text-xs font-semibold">
           <SparklesIcon size={14} />
           <span>باقات الاشتراك</span>
         </div>

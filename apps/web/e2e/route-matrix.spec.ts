@@ -14,6 +14,16 @@ import { fixtures, settled, signIn, signInPlatform } from './helpers';
 const f = fixtures();
 const id = f.ids;
 
+/** Backward-compatibility stubs that redirect on purpose (see each page's comment). */
+function expectedPath(route: string): string {
+  if (route === '/teacher/assessments') return '/teacher/exams';
+  const scan = /^\/teacher\/attendance\/scan\/(.+)$/.exec(route);
+  if (scan) return `/staff/attendance/scan/${scan[1]}`;
+  const session = /^\/teacher\/sessions\/(.+)$/.exec(route);
+  if (session) return `/staff/sessions/${session[1]}`;
+  return route;
+}
+
 const PUBLIC = ['/', '/login', '/pricing', '/about', '/contact', '/privacy', '/terms', '/register-school', '/platform/login'];
 
 const ROUTES: Record<string, { user: string | 'platform' | null; routes: string[] }> = {
@@ -136,7 +146,8 @@ for (const [experience, { user, routes }] of Object.entries(ROUTES)) {
             await settled(page);
 
             // Stayed on the route (not bounced to login or a 403) and the error page did not render.
-            if (user) expect(new URL(page.url()).pathname, 'no redirect').toBe(route);
+            // Old links that are kept as deliberate redirect stubs must land on their new page.
+            if (user) expect(new URL(page.url()).pathname, 'no redirect').toBe(expectedPath(route));
             await expect(page.getByText('حدث خطأ أثناء تحميل الصفحة')).toHaveCount(0);
             await expect(page.getByText('غير مصرح بالدخول')).toHaveCount(0);
 

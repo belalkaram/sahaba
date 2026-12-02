@@ -158,7 +158,7 @@ export default function AdminPackagesPage() {
         title="الباقات والاشتراكات"
         description="سوّ باقاتك (شهري، ترم، سنوي) وحدد وش يدخل فيها كل طالب."
         breadcrumbs={[
-          { label: 'لوحة التحكم', href: '/admin/dashboard' },
+          { label: 'لوحة التحكم', href: '/admin' },
           { label: 'الباقات والأسعار' },
         ]}
         actions={

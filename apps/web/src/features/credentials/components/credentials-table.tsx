@@ -65,7 +65,7 @@ export const CredentialsTable: React.FC<CredentialsTableProps> = ({
               {/* Left: Credential Details */}
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-base font-bold text-primary bg-primary-subtle px-3.5 py-1.5 rounded-md border border-primary/20 tracking-wider">
+                  <span className="font-mono text-base font-bold text-primary-subtle-fg bg-primary-subtle px-3.5 py-1.5 rounded-md border border-primary/20 tracking-wider">
                     {cred.credential_code}
                   </span>
                   <button

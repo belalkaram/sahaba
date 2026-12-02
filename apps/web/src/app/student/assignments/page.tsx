@@ -125,7 +125,7 @@ export default function StudentAssignmentsPage() {
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs text-primary font-bold px-2 py-0.5 rounded-xs bg-primary-subtle border border-primary/20">
+                      <span className="font-mono text-xs text-primary-subtle-fg font-bold px-2 py-0.5 rounded-xs bg-primary-subtle border border-primary/20">
                         {course.code}
                       </span>
                       <h3 className="text-base font-bold text-fg">{item.title}</h3>

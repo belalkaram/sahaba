@@ -15,6 +15,10 @@ import { Select } from '../../../components/ui/select';
 import { PaymentStats } from '../../../features/payments/components/payment-stats';
 import { PaymentTable } from '../../../features/payments/components/payment-table';
 import { PaymentInspectionDrawer } from '../../../features/payments/components/payment-inspection-drawer';
+import { PaymentApprovalModal, PaymentRejectionModal } from '../../../features/payments/components/payment-action-modals';
+import { PaymentReviewersPanel } from '../../../features/payments/payment-reviewers-panel';
+import { useAuth } from '../../../context/auth-context';
+import { useCan } from '../../../hooks/useCan';
 import { ShieldCheck, X } from 'lucide-react';
 
 export default function TeacherPaymentsPage() {
@@ -26,6 +30,32 @@ export default function TeacherPaymentsPage() {
 
   const [inspectingPayment, setInspectingPayment] = useState<PaymentRequestItem | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // PAY-REV-2: the teacher (or an assistant the teacher allowed) approves and rejects package payments.
+  const { user } = useAuth();
+  const canApprove = useCan('payments.approve');
+  const isTeacher = user?.staff?.staff_type === 'teacher';
+  const [approving, setApproving] = useState<PaymentRequestItem | null>(null);
+  const [rejecting, setRejecting] = useState<PaymentRequestItem | null>(null);
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [acting, setActing] = useState(false);
+
+  const review = async (action: () => Promise<void>, ok: string, fail: string) => {
+    setActing(true);
+    try {
+      await action();
+      setFeedback({ type: 'success', text: ok });
+      setApproving(null);
+      setRejecting(null);
+      setRejectionReason('');
+      setInspectingPayment(null);
+      await loadPayments();
+    } catch {
+      setFeedback({ type: 'error', text: fail });
+    } finally {
+      setActing(false);
+    }
+  };
 
   const loadPayments = async () => {
     try {
@@ -81,24 +111,27 @@ export default function TeacherPaymentsPage() {
     <div className="space-y-6 text-start pb-12">
       <PageHeader
         title="مدفوعات طلابك"
-        description="تابع تحويلات طلابك ودفعهم الشهري (للاطلاع بس)."
+        description={canApprove ? 'راجع تحويلات طلابك، واعتمدها أو ارفضها.' : 'تابع تحويلات طلابك ودفعهم (للاطلاع بس).'}
         breadcrumbs={[
           { label: 'لوحة التحكم', href: '/teacher/dashboard' },
           { label: 'الاشتراكات والمدفوعات' },
         ]}
       />
 
-      {/* Centralized Review Information Banner (OD-27) */}
+      {/* PAY-REV-2: who reviews package payments */}
       <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 flex items-start gap-3">
-        <ShieldCheck size={20} className="text-primary shrink-0 mt-0.5" />
+        <ShieldCheck size={20} className="text-primary-subtle-fg shrink-0 mt-0.5" />
         <div className="space-y-0.5 text-xs">
-          <div className="font-bold text-fg">الاشتراكات تراجعها الإدارة</div>
+          <div className="font-bold text-fg">مين يعتمد الدفعات؟</div>
           <p className="text-fg-muted leading-relaxed">
-            إدارة المنصة هي اللي تراجع إيصالات التحويل وتعتمد اشتراكات الطلاب.
-            القائمة هذي لك عشان تتابع دفع طلابك، للاطلاع بس.
+            {canApprove
+              ? 'تقدر تعتمد أو ترفض دفعات الباقات اللي تخص مقرراتك. أول ما تعتمد، اشتراك الطالب يتفعّل على طول.'
+              : 'المعلم هو اللي يعتمد دفعات باقاته، أو المساعد اللي يسمح له. هنا تتابع حالتها للاطلاع بس.'}
           </p>
         </div>
       </div>
+
+      {isTeacher && <PaymentReviewersPanel />}
 
       {feedback && (
         <div
@@ -153,7 +186,9 @@ export default function TeacherPaymentsPage() {
           loading={loading}
           onInspect={(p) => setInspectingPayment(p)}
           getMethodLabel={getMethodLabel}
-          readOnly={true}
+          readOnly={!canApprove}
+          onApprove={(p) => setApproving(p)}
+          onReject={(p) => setRejecting(p)}
         />
       </Card>
 
@@ -162,7 +197,30 @@ export default function TeacherPaymentsPage() {
         isOpen={Boolean(inspectingPayment)}
         onClose={() => setInspectingPayment(null)}
         getMethodLabel={getMethodLabel}
-        readOnly={true}
+        readOnly={!canApprove}
+        onApprove={(p) => setApproving(p)}
+        onReject={(p) => setRejecting(p)}
+      />
+
+      <PaymentApprovalModal
+        payment={approving}
+        isOpen={Boolean(approving)}
+        onClose={() => setApproving(null)}
+        isLoading={acting}
+        onConfirm={() =>
+          review(() => billingApi.approvePayment(approving!.id), 'انعتمد الدفع وتفعّل اشتراك الطالب.', 'ما قدرنا نعتمد الدفع. جرّب مرة ثانية.')
+        }
+      />
+      <PaymentRejectionModal
+        payment={rejecting}
+        isOpen={Boolean(rejecting)}
+        onClose={() => setRejecting(null)}
+        isLoading={acting}
+        rejectionReason={rejectionReason}
+        onReasonChange={setRejectionReason}
+        onConfirm={() =>
+          review(() => billingApi.rejectPayment(rejecting!.id, rejectionReason), 'انرفض الطلب ووصل السبب للطالب.', 'ما قدرنا نرفض الطلب. جرّب مرة ثانية.')
+        }
       />
     </div>
   );

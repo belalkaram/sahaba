@@ -158,10 +158,10 @@ export default function TeacherSessionsPage() {
                     <span
                       className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                         isLive
-                          ? 'bg-primary/10 text-primary border border-primary/20'
+                          ? 'bg-primary/10 text-primary-subtle-fg border border-primary/20'
                           : isDone
                           ? 'bg-surface-muted/10 text-fg-muted border border-border-strong/20'
-                          : 'bg-primary/10 text-primary border border-primary/20'
+                          : 'bg-primary/10 text-primary-subtle-fg border border-primary/20'
                       }`}
                     >
                       {isLive ? 'شغّالة الحين' : isDone ? 'منتهية' : 'مجدولة'}

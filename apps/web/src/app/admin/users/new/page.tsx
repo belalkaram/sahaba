@@ -169,7 +169,7 @@ export default function NewUserPage() {
 
       {/* Success banner */}
       {successMessage && (
-        <div className="p-4 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs flex items-center gap-2 animate-in fade-in">
+        <div className="p-4 rounded-lg bg-primary/10 border border-primary/20 text-primary-subtle-fg text-xs flex items-center gap-2 animate-in fade-in">
           <CheckCircleIcon size={18} />
           <span>{successMessage} نرجعك للمستخدمين...</span>
         </div>
@@ -574,7 +574,7 @@ export default function NewUserPage() {
                           onClick={() => handleBranchToggle(b.id)}
                           className={`p-2.5 rounded-xl border text-right text-xs transition-colors flex items-center justify-between ${
                             isChecked
-                              ? 'bg-primary/10 border-primary/30 text-primary'
+                              ? 'bg-primary/10 border-primary/30 text-primary-subtle-fg'
                               : 'bg-background border-border text-secondary hover:text-fg'
                           }`}
                         >

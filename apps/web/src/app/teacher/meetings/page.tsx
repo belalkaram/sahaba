@@ -175,7 +175,7 @@ export default function TeacherMeetingsPage() {
         <div
           className={`p-4 rounded-[16px] text-xs font-semibold border ${
             feedbackMsg.type === 'success'
-              ? 'bg-primary/10 text-primary border-primary/30'
+              ? 'bg-primary/10 text-primary-subtle-fg border-primary/30'
               : 'bg-danger/10 text-danger border-danger/30'
           }`}
         >
@@ -341,7 +341,7 @@ export default function TeacherMeetingsPage() {
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary/10 text-primary-subtle-fg border border-primary/20">
                           <span><Video size={16} strokeWidth={1.75} aria-hidden /></span>
                           <span>{isManual ? 'رابط يدوي' : meeting.provider === 'google_meet' ? 'Google Meet' : meeting.provider}</span>
                         </span>

@@ -75,7 +75,7 @@ export default function StudentExamsPage() {
           {exams.map(({ course, item }) => (
             <Card key={item.id} className="flex flex-col border-border bg-surface p-6 shadow-xs transition-colors hover:border-primary/40">
               <div className="flex items-center justify-between gap-2">
-                <span className="max-w-[60%] truncate rounded-xs border border-primary/20 bg-primary-subtle px-2 py-0.5 font-mono text-xs font-bold text-primary">{course.code}</span>
+                <span className="max-w-[60%] truncate rounded-xs border border-primary/20 bg-primary-subtle px-2 py-0.5 font-mono text-xs font-bold text-primary-subtle-fg">{course.code}</span>
                 <Badge variant="info">اختبار إلكتروني</Badge>
               </div>
               <h3 className="mt-3 break-words text-base font-bold text-fg">{item.title}</h3>

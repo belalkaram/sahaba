@@ -24,6 +24,7 @@ use App\Models\SchoolClass;
 use App\Models\Staff;
 use App\Models\Student;
 use App\Models\Tenant;
+use App\Models\TenantSetting;
 use App\Models\TenantUser;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
@@ -145,6 +146,16 @@ class SeedE2e extends Command
 
         $exam = Exam::create(['course_id' => $course->id, 'title' => 'اختبار النظام', 'duration_minutes' => 30, 'total_points' => 10, 'status' => 'published', 'is_published' => true, 'max_attempts' => 3, 'show_results' => 'after_submit']);
         Question::create(['exam_id' => $exam->id, 'question_text' => 'كم يساوي ٢ + ٢؟', 'question_type' => 'multiple_choice', 'points' => 10, 'options' => ['3', '4', '5'], 'correct_answer' => '4', 'sort_order' => 1]);
+
+        // Payment methods are off until an academy chooses them (fail closed); the e2e academy accepts transfers.
+        TenantSetting::setValue(TenantSetting::PAYMENT_SETTINGS, [
+            'accepted_methods' => ['bank_transfer'],
+            'bank_name' => 'بنك الاختبار',
+            'account_holder_name' => 'أكاديمية الاختبار',
+            'iban' => 'SA0000000000000000000000',
+            'instapay_address' => null,
+            'instructions' => null,
+        ]);
 
         $package = Package::create(['code' => 'E2E-PKG', 'name' => 'باقة الاختبار', 'price' => 100, 'currency' => 'SAR', 'status' => 'active']);
         PackageEntitlement::create(['package_id' => $package->id, 'entitlement_key' => 'course:'.$course->id]);

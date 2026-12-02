@@ -229,7 +229,7 @@ export default function StudentCoursesPage() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="font-mono text-xs font-bold text-primary px-2.5 py-1 rounded-xs bg-primary-subtle border border-primary/20">
+                    <span className="font-mono text-xs font-bold text-primary-subtle-fg px-2.5 py-1 rounded-xs bg-primary-subtle border border-primary/20">
                       {course.code || 'LMS'}
                     </span>
                     <div className="flex items-center gap-1.5">

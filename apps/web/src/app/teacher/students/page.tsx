@@ -149,7 +149,7 @@ export default function TeacherStudentsPage() {
                     </td>
                     <td className="py-4 px-3 font-semibold text-fg">
                       <div className="flex items-center gap-2.5">
-                        <div className="h-8 w-8 rounded-full bg-primary-subtle border border-primary/20 text-primary font-bold text-xs flex items-center justify-center shrink-0">
+                        <div className="h-8 w-8 rounded-full bg-primary-subtle border border-primary/20 text-primary-subtle-fg font-bold text-xs flex items-center justify-center shrink-0">
                           {(student.user?.name || 'ط').slice(0, 1)}
                         </div>
                         <div>

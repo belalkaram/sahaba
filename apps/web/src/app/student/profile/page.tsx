@@ -135,7 +135,7 @@ export default function StudentProfilePage() {
 
             <div>
               <h2 className="text-base font-bold text-fg">{studentName}</h2>
-              <p className="text-xs text-primary font-mono mt-0.5">{studentCode}</p>
+              <p className="text-xs text-primary-subtle-fg font-mono mt-0.5">{studentCode}</p>
             </div>
 
             <div className="pt-3 border-t border-border space-y-2.5 text-xs text-start">
@@ -207,7 +207,7 @@ export default function StudentProfilePage() {
                       </div>
                       <div>
                         <span className="text-fg-muted">بصمة الجهاز:</span>{' '}
-                        <span className="font-mono text-primary truncate">
+                        <span className="font-mono text-primary-subtle-fg truncate">
                           {activeBinding.device_fingerprint?.slice(0, 16)}...
                         </span>
                       </div>

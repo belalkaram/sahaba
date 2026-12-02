@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\Authorization\RoleController;
 use App\Http\Controllers\Api\Billing\EntitlementController;
 use App\Http\Controllers\Api\Billing\PackageController;
 use App\Http\Controllers\Api\Billing\PaymentRequestController;
+use App\Http\Controllers\Api\Billing\PaymentReviewerController;
 use App\Http\Controllers\Api\Billing\PaymentSettingsController;
 use App\Http\Controllers\Api\Billing\SubscriptionController;
 use App\Http\Controllers\Api\CapacityController;
@@ -818,6 +819,12 @@ Route::middleware(['tenant'])->group(function () {
             Route::post('/payment-requests/{id}/reject', [PaymentRequestController::class, 'reject'])
                 ->middleware('tenant.can:payments.reject')
                 ->name('api.payments.reject');
+            // PAY-REV-2: the teacher picks which assistants may review their payments.
+            Route::get('/me/payment-reviewers', [PaymentReviewerController::class, 'index'])->name('api.payments.reviewers.index');
+            Route::post('/me/payment-reviewers', [PaymentReviewerController::class, 'store'])->name('api.payments.reviewers.store');
+            Route::delete('/me/payment-reviewers/{staffId}', [PaymentReviewerController::class, 'destroy'])
+                ->whereUuid('staffId')
+                ->name('api.payments.reviewers.destroy');
 
             // Subscriptions & Entitlements (R3-4)
             Route::get('/students/{studentId}/subscriptions', [SubscriptionController::class, 'index'])->name('api.students.subscriptions');

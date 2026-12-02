@@ -314,7 +314,7 @@ function GradingInbox() {
       {/* Pending Items List */}
       {totalVisibleCount === 0 ? (
         <Card className="p-12 text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-full bg-primary/10 text-primary-subtle-fg flex items-center justify-center mx-auto">
             <CheckCircleIcon className="w-6 h-6" />
           </div>
           <div>
@@ -330,7 +330,7 @@ function GradingInbox() {
           {filteredSubmissions.map((sub) => (
             <Card key={sub.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-primary/50 transition-colors">
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-md bg-primary/10 text-primary-subtle-fg flex items-center justify-center shrink-0">
                   <FileTextIcon className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">

@@ -137,7 +137,7 @@ export default function TeacherAnalyticsPage() {
                       {selectedStudent?.user?.name || selectedStudent?.student_code || 'طالب'}
                     </span>
                     {selectedStudent?.student_code && (
-                      <span className="font-mono text-xs text-primary px-2 py-0.5 rounded-xs bg-primary-subtle border border-primary/20">
+                      <span className="font-mono text-xs text-primary-subtle-fg px-2 py-0.5 rounded-xs bg-primary-subtle border border-primary/20">
                         {selectedStudent.student_code}
                       </span>
                     )}

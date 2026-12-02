@@ -161,7 +161,7 @@ export default function StudentSubscriptionsPage() {
                             {sub.package.entitlements.map((e, idx) => (
                               <span
                                 key={idx}
-                                className="px-2 py-0.5 rounded-xs bg-primary-subtle text-primary text-xs font-mono border border-primary/20"
+                                className="px-2 py-0.5 rounded-xs bg-primary-subtle text-primary-subtle-fg text-xs font-mono border border-primary/20"
                               >
                                 {e.entitlement_key}
                               </span>

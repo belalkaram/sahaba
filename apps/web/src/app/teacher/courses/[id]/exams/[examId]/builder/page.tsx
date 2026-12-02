@@ -554,7 +554,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleOpenBankModal}
-                  className="px-3 py-1.5 rounded-md text-xs font-bold border border-primary/40 text-primary hover:bg-primary/5 flex items-center gap-1.5 transition-colors"
+                  className="px-3 py-1.5 rounded-md text-xs font-bold border border-primary/40 text-primary-subtle-fg hover:bg-primary/5 flex items-center gap-1.5 transition-colors"
                 >
                   <BookOpenIcon className="w-4 h-4" />
                   استيراد من بنك الأسئلة
@@ -572,7 +572,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
             {/* Questions List */}
             {questions.length === 0 ? (
               <Card className="p-12 text-center space-y-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-full bg-primary/10 text-primary-subtle-fg flex items-center justify-center mx-auto">
                   <FileTextIcon className="w-6 h-6" />
                 </div>
                 <div>
@@ -601,7 +601,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
                 {questions.map((q, idx) => (
                   <Card key={q.id} className="p-4 flex items-start justify-between gap-4 group hover:border-primary/50 transition-colors">
                     <div className="flex items-start gap-3">
-                      <div className="w-7 h-7 rounded-sm bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                      <div className="w-7 h-7 rounded-sm bg-primary/10 text-primary-subtle-fg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
                         {idx + 1}
                       </div>
                       <div className="space-y-1">

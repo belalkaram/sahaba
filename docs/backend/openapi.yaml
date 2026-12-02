@@ -2044,10 +2044,38 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /me/payment-reviewers:
+    get:
+      summary: "payments.reviewers.index"
+      description: "Auth: tenant.auth. Active teacher only (403 otherwise). Returns { allowed: [{staff_id,name}], candidates: [{staff_id,name}] } (PAY-REV-2)."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    post:
+      summary: "payments.reviewers.store"
+      description: "Auth: tenant.auth. Active teacher only. Body { staff_id } of an active assistant; 201 created, 200 already allowed, 422 not an assistant. Audited."
+      responses:
+        '201':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /me/payment-reviewers/{staffId}:
+    delete:
+      summary: "payments.reviewers.destroy"
+      description: "Auth: tenant.auth. Active teacher only. 404 when that assistant was not allowed. Audited."
+      parameters:
+        - { name: staffId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /payment-requests/{id}/approve:
     post:
       summary: "payments.approve"
-      description: "Auth: tenant.auth. Permission: payments.approve."
+      description: "Auth: tenant.auth. Permission: payments.approve (teacher = own packages, assistant = delegated teachers; PAY-REV-2). 403 when the payment is outside the actor's scope."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -2069,7 +2097,7 @@ paths:
   /payment-requests/{id}/reject:
     post:
       summary: "payments.reject"
-      description: "Auth: tenant.auth. Permission: payments.reject."
+      description: "Auth: tenant.auth. Permission: payments.reject (same scope as approve; PAY-REV-2)."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:

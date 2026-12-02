@@ -420,17 +420,18 @@ return [
         'payments.view' => [
             'module' => 'billing',
             'label' => 'عرض طلبات الدفع وإيصالات التحويل',
-            'scopes' => ['self', 'linked', 'tenant'],
+            'scopes' => ['self', 'linked', 'own', 'assigned', 'tenant'],
         ],
+        // PAY-REV-2: `own` = the teacher's packages, `assigned` = packages of teachers who delegated review.
         'payments.approve' => [
             'module' => 'billing',
             'label' => 'اعتماد طلبات الدفع وتأكيد السداد',
-            'scopes' => ['tenant'],
+            'scopes' => ['own', 'assigned', 'tenant'],
         ],
         'payments.reject' => [
             'module' => 'billing',
             'label' => 'رفض طلبات الدفع وتوضيح السبب',
-            'scopes' => ['tenant'],
+            'scopes' => ['own', 'assigned', 'tenant'],
         ],
         'subscriptions.view' => [
             'module' => 'billing',
@@ -768,6 +769,10 @@ return [
             'is_system' => true,
             'permissions' => [
                 'students.view' => 'own',
+                // PAY-REV-2: the teacher reviews payments for packages that cover their courses.
+                'payments.view' => 'own',
+                'payments.approve' => 'own',
+                'payments.reject' => 'own',
                 'enrollments.view' => 'own',
                 'courses.view' => 'own',
                 'courses.create' => 'tenant',
@@ -824,6 +829,10 @@ return [
             'is_system' => true,
             'permissions' => [
                 'students.view' => 'assigned',
+                // PAY-REV-2: only payments of teachers who allowed this assistant to review them.
+                'payments.view' => 'assigned',
+                'payments.approve' => 'assigned',
+                'payments.reject' => 'assigned',
                 'enrollments.view' => 'assigned',
                 'courses.view' => 'assigned',
                 'lessons.view' => 'assigned',
