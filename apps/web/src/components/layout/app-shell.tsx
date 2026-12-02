@@ -150,8 +150,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
   // OD-37: academy announcements reach students and parents (support sessions do not trigger receipts).
   const receivesAnnouncements = area === 'tenant' && (authExp === 'student' || authExp === 'parent') && activeExperience === authExp && !session?.support_session;
   const navItems = useMemo(
-    () => filterNavItems(activeExperience, tenant?.modules ?? [], permissions, area, tenant?.type, studyMode),
-    [activeExperience, tenant?.modules, permissions, area, tenant?.type, studyMode],
+    () => filterNavItems(activeExperience, tenant?.modules ?? [], permissions, area, tenant?.type, tenant?.services, studyMode),
+    [activeExperience, tenant?.modules, permissions, area, tenant?.type, tenant?.services, studyMode],
   );
   const groups = useMemo(() => groupItems(navItems), [navItems]);
   const mobilePrimary = useMemo(() => navItems.filter((i) => i.primary).slice(0, 4), [navItems]);
