@@ -14,7 +14,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronsLeft, Clock, LogOut, Menu, MoreHorizontal, Search, UserRound, X } from 'lucide-react';
+import { ChevronsLeft, Clock, LogOut, MoreHorizontal, Search, UserRound, X } from 'lucide-react';
 import { useAuth } from '../../context/auth-context';
 import { filterNavItems, NAV_GROUP_LABELS, type NavGroup, type NavItem } from '../../config/navigation-registry';
 import { navIcon } from '../../config/nav-icons';
@@ -138,6 +138,7 @@ function SaudiLiveClock({ compact }: { compact?: boolean }) {
 
 export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride, area = 'tenant', identity }) => {
   const { session, experience: authExp, permissions, tenant, logout } = useAuth();
+  const studyMode = session?.profiles?.student?.study_mode;
   const pathname = usePathname();
   const router = useRouter();
 
@@ -149,8 +150,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
   // OD-37: academy announcements reach students and parents (support sessions do not trigger receipts).
   const receivesAnnouncements = area === 'tenant' && (authExp === 'student' || authExp === 'parent') && activeExperience === authExp && !session?.support_session;
   const navItems = useMemo(
-    () => filterNavItems(activeExperience, tenant?.modules ?? [], permissions, area, tenant?.type, tenant?.services),
-    [activeExperience, tenant?.modules, permissions, area, tenant?.type, tenant?.services],
+    () => filterNavItems(activeExperience, tenant?.modules ?? [], permissions, area, tenant?.type, studyMode),
+    [activeExperience, tenant?.modules, permissions, area, tenant?.type, studyMode],
   );
   const groups = useMemo(() => groupItems(navItems), [navItems]);
   const mobilePrimary = useMemo(() => navItems.filter((i) => i.primary).slice(0, 4), [navItems]);
@@ -385,14 +386,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Top bar */}
           <header className="chrome-surface sticky top-3 z-40 mx-3 mt-3 flex h-[64px] items-center gap-3 rounded-full border border-[var(--glass-border)] px-3 shadow-[var(--glass-shadow)] sm:px-4">
-            <button
-              type="button"
-              onClick={() => setMoreOpen(true)}
-              className="grid h-10 w-10 place-items-center rounded-full text-fg-muted hover:bg-surface-muted hover:text-fg md:hidden"
-              aria-label="فتح القائمة"
-            >
-              <Menu size={20} strokeWidth={1.75} aria-hidden />
-            </button>
+            {/* Mobile: the menu opens only from "المزيد" in the bottom bar. */}
             <Link href="/" className="flex items-center gap-2 md:hidden">
               <BrandMark size={40} decorative />
               <span className="font-display text-lg text-fg">{BRAND.nameAr}</span>
