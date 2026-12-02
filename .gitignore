@@ -11,3 +11,9 @@ coverage/
 storage/logs/
 scratch/
 .neon
+
+# Local, temporary files (never committed)
+.claude/
+.tmp/
+exports/
+screenshots/
