@@ -38,6 +38,8 @@ jobs:
           TARGET: "/www/wwwroot/api.sahabaplatform.com"
           EXCLUDE: ".user.ini, /.well-known/, .env, storage/, bootstrap/cache/, node_modules/, tests/"
           ARGS: "-rlgoDzvc -i --delete --exclude=.user.ini --exclude=.well-known --exclude=.env --exclude=storage/ --exclude=bootstrap/cache/ --exclude=node_modules/ --exclude=tests/ --chown=www:www"
+          # Fail the deploy when a post-sync step (migrate, sync-roles...) fails instead of reporting success.
+          SCRIPT_AFTER_REQUIRED: true
           SCRIPT_AFTER: |
             mkdir -p /www/wwwroot/api.sahabaplatform.com/storage/app/public \
                      /www/wwwroot/api.sahabaplatform.com/storage/framework/cache \
@@ -49,15 +51,25 @@ jobs:
             chmod -R 755 /www/wwwroot/api.sahabaplatform.com 2>/dev/null || true
             chmod -R 775 /www/wwwroot/api.sahabaplatform.com/storage /www/wwwroot/api.sahabaplatform.com/bootstrap/cache 2>/dev/null || true
             cd /www/wwwroot/api.sahabaplatform.com
-            php artisan migrate --force
-            php artisan config:cache
+            # The server's default `php` is 8.1; composer.lock needs >= 8.4.1. Use the first PHP that qualifies
+            # (aaPanel installs, php8.4, then the default) and fail the deploy instead of skipping artisan steps.
+            PHP_BIN=""
+            for c in /www/server/php/85/bin/php /www/server/php/84/bin/php /usr/bin/php8.5 /usr/bin/php8.4 php; do
+              if command -v "$c" >/dev/null 2>&1 && "$c" -r 'exit(PHP_VERSION_ID >= 80401 ? 0 : 1);'; then PHP_BIN="$c"; break; fi
+            done
+            if [ -z "$PHP_BIN" ]; then echo "::error::No PHP >= 8.4.1 found on the server"; exit 1; fi
+            echo "Using $($PHP_BIN -r 'echo PHP_BINARY, " ", PHP_VERSION;')"
+            set -e
+            $PHP_BIN artisan migrate --force
+            $PHP_BIN artisan config:cache
             # Built-in roles get catalog permission changes (e.g. PAY-REV-2) in every active academy; custom roles are untouched.
-            php artisan lms:sync-roles
-            php artisan route:cache
-            php artisan view:cache
-            php artisan queue:restart || true
+            $PHP_BIN artisan lms:sync-roles
+            $PHP_BIN artisan route:cache
+            $PHP_BIN artisan view:cache
+            set +e
+            $PHP_BIN artisan queue:restart || true
             # Reports any URL still pointing at localhost, or a database that is not PostgreSQL (warning only, never blocks a deploy).
-            php artisan lms:config:check || echo "::warning::lms:config:check found localhost URLs or a non-PostgreSQL database in the server .env"
+            $PHP_BIN artisan lms:config:check || echo "::warning::lms:config:check found localhost URLs or a non-PostgreSQL database in the server .env"
 
   deploy-web:
     name: Deploy Web (sahabaplatform.com)
