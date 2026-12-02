@@ -64,14 +64,6 @@ jobs:
           php -r "file_exists('.env') || copy('.env.example', '.env');"
           php artisan key:generate --no-interaction
 
-      # pg_dump/pg_restore must match the server major version: a newer pg_dump (17+) writes
-      # `SET transaction_timeout`, which a PostgreSQL 16 server rejects on restore.
-      - name: Use PostgreSQL 16 client tools
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client-16
-          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
-
       - name: Run Pint (Code Style)
         working-directory: apps/api
         run: vendor/bin/pint --test
