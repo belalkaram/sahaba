@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api\Platform;
 use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Domain\Platform\PlatformMetricsService;
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\SupportAccessLog;
 use App\Models\Tenant;
 use App\Models\TenantFeature;
+use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
 use App\Tenancy\TenantContext;
@@ -259,7 +261,18 @@ class TenantController extends Controller
         $dbManager = app(TenantDatabaseManager::class);
         $dbManager->configureConnection($tenant);
         app(TenantContext::class)->setTenant($tenant);
-        app(RoleSynchronizer::class)->sync(config('tenant_profiles.types.organization.roles'));
+        app(RoleSynchronizer::class)->sync(config('tenant_profiles.types.organization.roles'), 'organization');
+
+        // G-2: the independent teacher keeps teaching. As an organization owner they lose the
+        // individual-teacher payment override, so they also get the `teacher` role and keep reviewing
+        // the payments of their own courses (OD-34 / PAY-REV-2).
+        $teacherRole = Role::where('name', 'teacher')->first();
+        if ($teacherRole) {
+            TenantUser::whereHas('roles', fn ($q) => $q->where('name', 'owner'))
+                ->whereHas('staff', fn ($q) => $q->where('staff_type', 'teacher'))
+                ->get()
+                ->each(fn (TenantUser $owner) => $owner->roles()->syncWithoutDetaching([$teacherRole->id]));
+        }
 
         AuditLogger::log(
             action: 'tenant.converted_to_organization',

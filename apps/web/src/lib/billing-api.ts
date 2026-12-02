@@ -89,8 +89,22 @@ export interface PaymentRequestItem {
   created_at?: string;
 }
 
+/** A course a package can unlock (GET /packages/course-options): titles only, for package editors. */
+export interface PackageCourseOption {
+  id: string;
+  code: string | null;
+  title: string;
+  status: string;
+}
+
 export const billingApi = {
   // Packages
+  /** F3 / G-3: finance builds packages without courses.view, so it cannot use GET /courses. */
+  async getPackageCourseOptions(): Promise<PackageCourseOption[]> {
+    const res = await apiClient.get<{ courses: PackageCourseOption[] }>('/packages/course-options');
+    return res.data.courses ?? [];
+  },
+
   async getPackages(status: string = 'active'): Promise<PackageItem[]> {
     const res = await apiClient.get<{ packages: PackageItem[] }>('/packages', {
       params: { status },

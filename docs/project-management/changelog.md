@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Added] - 2026-12-02 — Global identity and workspace switcher, built but closed (ADR-003, G-11)
+
+- One verified phone can now be linked, by invitation + WhatsApp OTP, to a user in several academies (staff, students, parents). Opening a workspace issues the usual per-tenant token; no permission crosses tenants and each academy sees only its own links. Existing per-tenant passwords keep working.
+- **Closed:** every `/identity/*` route answers 404 and the UI is hidden until `IDENTITY_ENABLED=true`. The OTP gateway settings (`OTP_DRIVER`, `OTP_GATEWAY_URL`, `OTP_GATEWAY_TOKEN`) are empty; `lms:config:check` fails if the flag is on without a gateway.
+- New: control-DB tables `identity_accounts`, `identity_links`, `identity_otps`, `identity_sessions`; `OtpSender` adapter; `/workspaces` page, "تبديل المؤسسة" menu item, invite panel on the user page.
+- Removed the old automatic linking of students by matching phone/email (G-13): linking between academies is by invitation + OTP only.
+- Checked: `GlobalIdentityWorkspaceTest` (9), web typecheck/lint/design check. Not checked: a real WhatsApp gateway, Playwright.
+- Also this day: organization sign-ups reviewed by the platform (OD-26), module naming repaired (G-1), independent teacher payment review (G-2), finance packages (G-3), staff portal layout, student study mode in the navigation (G-12), applicant emails and status page. See `docs/system-map/05-fix-plan.md`.
+
 ## [Fixed] - 2026-12-02 — Logout resets the URL
 
 - Logging out cleared the session first, so the dashboard URL stayed and showed "يلزم تسجيل الدخول" before an in-app push to /login; Back and "back to home" led back to protected pages. Logout now does `window.location.replace('/login')` after clearing the token and cookies: the URL resets at once, Back cannot reopen the dashboard, and "العودة إلى الرئيسية" reaches the landing page.

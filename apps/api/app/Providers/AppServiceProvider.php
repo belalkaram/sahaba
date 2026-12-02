@@ -31,6 +31,13 @@ class AppServiceProvider extends ServiceProvider
             return new TenantDatabaseManager;
         });
 
+        // ADR-003: the WhatsApp OTP gateway is whatever OTP_DRIVER names; `http` stays empty until the owner connects a service.
+        $this->app->bind(\App\Domain\Identity\Otp\OtpSender::class, function () {
+            return config('identity.otp.driver') === 'http'
+                ? new \App\Domain\Identity\Otp\HttpOtpSender((string) config('identity.otp.gateway_url'), (string) config('identity.otp.gateway_token'))
+                : new \App\Domain\Identity\Otp\LogOtpSender;
+        });
+
         $this->app->bind(MessagingChannel::class, function ($app) {
             return $app->make(MessagingManager::class)->channel();
         });
@@ -56,6 +63,26 @@ class AppServiceProvider extends ServiceProvider
             return $token
                 ? Limit::perMinute((int) config('platform.api_rate_limit.per_token', 300))->by('token:'.hash('sha256', $token))
                 : Limit::perMinute((int) config('platform.api_rate_limit.per_ip', 60))->by('ip:'.$request->ip());
+        });
+
+        // ADR-003: codes per phone and per IP, on top of the per-code attempt limit.
+        RateLimiter::for('identity-otp', function (Request $request) {
+            $phone = strtolower(trim((string) $request->input('phone')));
+
+            return [
+                Limit::perMinute(5)->by('identity-phone:'.($phone !== '' ? $phone : $request->ip())),
+                Limit::perMinute(20)->by('identity-ip:'.$request->ip()),
+            ];
+        });
+
+        // Guessing is already capped per code (max_attempts); this only stops a flood.
+        RateLimiter::for('identity-verify', function (Request $request) {
+            $phone = strtolower(trim((string) $request->input('phone')));
+
+            return [
+                Limit::perMinute(20)->by('identity-verify-phone:'.($phone !== '' ? $phone : $request->ip())),
+                Limit::perMinute(60)->by('identity-verify-ip:'.$request->ip()),
+            ];
         });
 
         RateLimiter::for('auth', function (Request $request) {

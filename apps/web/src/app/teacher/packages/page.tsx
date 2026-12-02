@@ -6,9 +6,7 @@
  */
 
 import React, { useEffect, useState, useMemo } from 'react';
-import { billingApi, PackageItem } from '../../../lib/billing-api';
-import { educationApi } from '../../../lib/education-api';
-import type { Course } from '../../../types';
+import { billingApi, PackageItem, type PackageCourseOption } from '../../../lib/billing-api';
 import { Card } from '../../../components/ui/card';
 import { Button } from '../../../components/ui/button';
 import { Tabs } from '../../../components/ui/tabs';
@@ -35,7 +33,7 @@ const initialFormData: PackageFormData = {
 
 export default function AdminPackagesPage() {
   const [packages, setPackages] = useState<PackageItem[]>([]);
-  const [courses, setCourses] = useState<Course[]>([]);
+  const [courses, setCourses] = useState<PackageCourseOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'archived'>('active');
   const [search, setSearch] = useState('');
@@ -53,7 +51,7 @@ export default function AdminPackagesPage() {
       setLoading(true);
       const [pkgs, crs] = await Promise.all([
         billingApi.getPackages('all'),
-        educationApi.getCourses(),
+        billingApi.getPackageCourseOptions(),
       ]);
       setPackages(pkgs);
       setCourses(crs);

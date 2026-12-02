@@ -111,11 +111,11 @@
 | P8 | P8 | Offline service: student mode, assistant workspace, homework checks, paper scores | OD-32 | DONE | `OfflineServiceTest` (8 tests PASS), `apps/web/tests/access-model.test.ts` (13 tests PASS), `/staff/sessions/[id]`, `offline_homework_checks`, `offline_assessments`, printable card |
 | P9 | P9 | Mandatory parent link, notification routing, WhatsApp adapter | OD-33, F-10 | DONE | ParentLinkRequiredTest (7 tests PASS), NotificationRoutingTest (7 tests PASS), WhatsAppChannelTest (7 tests PASS), admin users/new & /admin/users unlinked view |
 | P4 | P4 | Student 10 SAR/month manual payment reviewed by the super admin (ADR-004) | OD-27, F-17 | DONE | `ADR-004`, `PlatformPaymentReviewTest` (6 tests PASS), `BillingGateTest` (1 test PASS), `/platform/payments` review inbox, `/pricing` updated, read-only teacher payments |
-| P2 | P2 | Leads inbox; organization sign-up reviewed first | OD-26 | TODO | |
+| P2 | P2 | Leads inbox; organization sign-up reviewed first | OD-26 | DONE (2026-12-02, F6) | `organization_applications` table, `/platform/applications`, `TenantProvisioningTest`; no applicant email yet |
 | P3 | P3 | Full platform console incl. student PII with audit (ADR-005), +PS-4 | OD-28, F-11, F-12 | TODO | |
 | P5 | P5 | Places, external centers, halls, recurring schedule, conflicts | OD-30 | TODO | |
 | PS | PS-3 | Exam creation UI and question-bank management | F-7..F-9 | PARTIAL | Exam creation UI added 2026-11-06 (`features/assessment/create-exam-form.tsx`), checked in the browser as teacher: create, add question, publish; no E2E test; question-bank management not reviewed |
-| P7 | P7 | Global staff identity and workspace switcher (ADR-003) | OD-25 | TODO | |
+| P7 | P7 | Global identity and workspace switcher (ADR-003) | OD-25 | IMPLEMENTED, closed (2026-12-02) | see MAP G-11 |
 | AS | AS-1 | Separate exams and assignments pages with counters, filters, grading links | owner request (outside audit IDs) | PARTIAL | `AssessmentOverviewTest`; checked in the browser as teacher on seeded data (filter, submissions dialog, grading, grading deep link, phone width); not checked with large data, as admin, or on Postgres; no E2E test |
 | PS | PS-5 | Analytics UI, credential activation, live landing numbers | F-13, F-15, F-18 | TODO | |
 | PS | PS-6 | CI guard: unused API methods and routes | â€” | TODO | |
@@ -184,6 +184,16 @@
 | AUD | AUD-9 | Teacher assigns their own assistants to classes/courses | owner decision | DONE | `GET/POST/DELETE /{classes,courses}/{id}/assistants` (`AssistantAssignmentService`, scope via `classes.update`/`courses.update`, assistants only, audited); panel on teacher class page + course settings tab; `TeacherAssistantAssignmentTest` 9/9, full API 438/438 on Postgres; browser-checked; `docs/recovery-reports/AUD-9.md` |
 | AUD | AUD-10 | Teacher-defined instalments | owner decision | TODO | not started |
 | AUD | AUD-11 | DB unique constraints on tenant user phone/email | code finding | TODO | needs a duplicate check on production data first |
+| MAP | F1 | Module names unified (G-1/G-7/G-9): services → real module keys, repair migration, grades outside `assessment`, parent portal closed when `parents` is off | system map 2026-12-02 | DONE | `TenantServiceModulesTest` (6), `access-model.test.ts`; `docs/system-map/05-fix-plan.md` |
+| MAP | F2 | Independent teacher owner approves payments (G-2); `lms:sync-roles --tenant=<slug>` fixed | OD-34 | DONE | `IndependentTeacherPaymentReviewTest` (4) |
+| MAP | F3 | Finance builds packages: `/packages/course-options`, packages page at `/teacher/packages`, student access panel (G-3) | system map | DONE | `ExperienceRoutingTest` |
+| MAP | F4 | Admin experience only for tenant-scoped admin permissions; branch manager lands on staff portal (G-4) | OD-50 | DONE | `ExperienceRoutingTest` |
+| MAP | F5 | `/staff` layout (G-8), nav names only real permissions/modules (G-10), platform payments view-only (G-5) | system map | DONE | `PermissionCatalogIntegrityTest`, web tests |
+| MAP | F6 | Organization applications reviewed by the super admin (G-6) | OD-26 | DONE | = P2 |
+| MAP | G-11 | Global identity (P7): ADR-003 implemented and CLOSED behind `IDENTITY_ENABLED=false`; WhatsApp OTP via pluggable `OtpSender`, no gateway yet | OD-25 | IMPLEMENTED (flag closed, not production ready) | `GlobalIdentityWorkspaceTest` (9), `docs/decisions/ADR-003-global-staff-identity.md` |
+| MAP | G-13 | Old M3-001 student auto-link by email/phone conflicts with OD-25 | found in ADR-003 | DONE (owner decision 2026-12-02: invitation only) | `UserManagementApiTest` no-match test |
+| MAP | G-12 | Offline-student nav filter now fed by `study_mode` from `/auth/me` | found in F1 | DONE | `ExperienceRoutingTest` |
+| MAP | F8 | Applicant emails (receipt/approve/reject) + public status page | P2 follow-up | DONE | `TenantProvisioningTest` |
 
 ## External prerequisites (owner action)
 

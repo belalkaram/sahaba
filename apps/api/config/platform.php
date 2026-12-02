@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Public web app origin, used in links inside emails sent before any tenant exists.
+    'web_url' => rtrim((string) env('WEB_APP_URL', 'http://localhost:3000'), '/'),
+
     /*
     |--------------------------------------------------------------------------
     | Platform Admin Token (Interim — R0-1 / OD-10)

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Billing;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
 use App\Models\Package;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
@@ -37,6 +38,29 @@ class PackageController extends Controller
         $packages = $query->get();
 
         return ApiResponse::success(['packages' => $packages]);
+    }
+
+    /**
+     * GET /packages/course-options — the courses a package can unlock, for whoever builds packages.
+     *
+     * F3 / G-3: finance holds packages.create/manage but not courses.view, so `GET /courses` gave it an
+     * empty list and a package could not be tied to any course. This returns titles only, no content
+     * and no access to lessons.
+     */
+    public function courseOptions(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $engine = app(AbacEngine::class);
+        if (! $user instanceof TenantUser || (! $engine->authorize($user, 'packages.create') && ! $engine->authorize($user, 'packages.manage'))) {
+            return ApiResponse::error('FORBIDDEN', 'Only staff who build packages can list course options.', Response::HTTP_FORBIDDEN);
+        }
+
+        $courses = Course::query()
+            ->whereIn('status', ['draft', 'published'])
+            ->orderBy('title')
+            ->get(['id', 'code', 'title', 'status']);
+
+        return ApiResponse::success(['courses' => $courses]);
     }
 
     /**

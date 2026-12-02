@@ -28,9 +28,8 @@ class SyncRolesCommand extends Command
         $tenantQuery = Tenant::query()->where('status', 'active');
 
         if ($slugOrId = $this->option('tenant')) {
-            $tenantQuery->where(function ($q) use ($slugOrId) {
-                $q->where('slug', $slugOrId)->orWhere('id', $slugOrId);
-            });
+            // Postgres rejects a slug compared to the uuid `id` column, so pick the column first.
+            $tenantQuery->where(\Illuminate\Support\Str::isUuid($slugOrId) ? 'id' : 'slug', $slugOrId);
         }
 
         $tenants = $tenantQuery->get();
@@ -48,7 +47,8 @@ class SyncRolesCommand extends Command
 
             try {
                 $dbManager->configureConnection($tenant);
-                $result = $synchronizer->sync();
+                // Pass the tenant's profile: its roles, and its role overrides (G-2) that a bare sync would drop.
+                $result = $synchronizer->sync(config("tenant_profiles.types.{$tenant->type}.roles"), $tenant->type);
 
                 $this->info("  ✓ Synced {$result['permissions']} permissions and {$result['roles']} system roles.");
             } catch (\Throwable $e) {

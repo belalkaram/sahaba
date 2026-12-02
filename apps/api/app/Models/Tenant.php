@@ -115,12 +115,11 @@ class Tenant extends Model
      */
     public function getServicesAttribute(): array
     {
-        $features = $this->relationLoaded('features')
-            ? $this->features->where('enabled', true)->pluck('feature_key')->all()
-            : $this->features()->where('enabled', true)->pluck('feature_key')->all();
-
-        $hasOnline = in_array('online', $features, true) || in_array('courses', $features, true);
-        $hasOffline = in_array('offline', $features, true) || in_array('attendance', $features, true);
+        // Same rule as `tenant.module:<key>` (hasFeature), and only the real modules count: legacy rows
+        // (`courses`, `attendance`) stayed enabled when the super admin switched `online` / `offline` off,
+        // so the UI kept showing a disabled service (G-1).
+        $hasOnline = $this->hasFeature('online');
+        $hasOffline = $this->hasFeature('offline');
 
         $services = [];
         if ($hasOnline) {

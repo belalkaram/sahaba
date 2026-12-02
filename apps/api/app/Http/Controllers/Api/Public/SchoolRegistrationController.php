@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers\Api\Public;
 
+use App\Domain\Identity\Services\ApplicationNotifier;
 use App\Http\Controllers\Controller;
+use App\Models\OrganizationApplication;
 use App\Models\Tenant;
+use App\Support\Audit\AuditLogger;
 use App\Support\ApiResponse;
 use App\Tenancy\TenantProvisioningService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -93,11 +98,49 @@ class SchoolRegistrationController extends Controller
             ]);
         }
 
-        // 4. Duplicate slug validation
-        if (Tenant::where('slug', $slug)->exists()) {
+        // 4. Duplicate slug validation (a pending organization application holds its slug too)
+        if (Tenant::where('slug', $slug)->exists()
+            || OrganizationApplication::where('slug', $slug)->where('status', 'pending')->exists()) {
             throw ValidationException::withMessages([
                 'slug' => ['اسم النطاق مستخدم بالفعل، يرجى اختيار اسم آخر.'],
             ]);
+        }
+
+        // 4b. OD-26 (F6): an organization is an application first; the platform team reviews it and
+        // only then is the tenant created. Independent teachers are activated immediately (below).
+        if ($type === 'organization') {
+            $trackingCode = Str::random(40);
+            $application = OrganizationApplication::create([
+                'tracking_hash' => OrganizationApplication::hashTrackingCode($trackingCode),
+                'name' => $validated['school_name'],
+                'slug' => $slug,
+                'organization_kind' => $organizationKind,
+                'services' => $services,
+                'city' => $validated['city'] ?? null,
+                'admin_name' => $validated['admin_name'],
+                'admin_email' => $validated['admin_email'],
+                'admin_phone' => $validated['admin_phone'] ?? null,
+                'password_hash' => Hash::make($validated['password']),
+                'status' => 'pending',
+            ]);
+
+            AuditLogger::log(
+                action: 'organization_application.submitted',
+                entityType: 'OrganizationApplication',
+                entityId: $application->id,
+                payload: ['slug' => $slug, 'organization_kind' => $organizationKind],
+                actorType: 'self_registration',
+            );
+
+            app(ApplicationNotifier::class)->submitted($application, $trackingCode);
+
+            return ApiResponse::success([
+                'status' => 'pending_review',
+                'tracking_code' => $trackingCode,
+                'message' => 'وصلنا طلب تسجيل المؤسسة. فريق المنصة بيراجعه، وأول ما يتفعّل تقدر تدخل بالإيميل والباسورد اللي اخترتهم.',
+                'application' => ['id' => $application->id, 'name' => $application->name, 'slug' => $slug],
+                'login_url' => null,
+            ], Response::HTTP_ACCEPTED);
         }
 
         // 5. Provision tenant. Tenant schema migration over a remote DB (Neon) can
@@ -126,6 +169,7 @@ class SchoolRegistrationController extends Controller
             ], actorType: 'self_registration');
 
             return ApiResponse::success([
+                'status' => 'active',
                 'message' => 'تم إنشاء المؤسسة التعليمية بنجاح!',
                 'tenant' => [
                     'id' => $tenant->id,

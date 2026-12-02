@@ -106,7 +106,7 @@ class TenantProvisioningService
 
             // Save requested modules (or derived from OD-31 services)
             if (! empty($data['services']) && is_array($data['services'])) {
-                $resolvedModules = config('tenant_profiles.services.core.modules', ['core', 'billing', 'analytics']);
+                $resolvedModules = config('tenant_profiles.services.core.modules', []);
                 foreach ($data['services'] as $serviceKey) {
                     $svcModules = config("tenant_profiles.services.{$serviceKey}.modules", []);
                     $resolvedModules = array_merge($resolvedModules, $svcModules);
@@ -138,7 +138,7 @@ class TenantProvisioningService
             $this->dbManager->configureConnection($tenant);
             app(TenantContext::class)->setTenant($tenant);
             $allowedRoles = config("tenant_profiles.types.{$type}.roles");
-            $this->roleSynchronizer->sync($allowedRoles);
+            $this->roleSynchronizer->sync($allowedRoles, $type);
 
             // 5. Create Owner user in tenant DB if owner details provided
             if (! empty($data['owner'])) {

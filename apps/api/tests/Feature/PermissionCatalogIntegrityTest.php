@@ -132,4 +132,34 @@ class PermissionCatalogIntegrityTest extends TestCase
             );
         }
     }
+
+    /**
+     * G-10: the web sidebar (navigation-registry.ts) may only name permissions and modules that exist,
+     * or an item silently depends on a name nobody can hold (it had `billing.view`, `roles.create`).
+     */
+    public function test_web_navigation_names_only_known_permissions_and_modules(): void
+    {
+        $file = base_path('../web/src/config/navigation-registry.ts');
+        if (! is_file($file)) {
+            $this->markTestSkipped('apps/web is not next to apps/api here.');
+        }
+        $source = file_get_contents($file);
+
+        preg_match_all('/anyOf:\s*\[([^\]]*)\]/', $source, $lists);
+        $permissions = [];
+        foreach ($lists[1] as $list) {
+            preg_match_all("/'([^']+)'/", $list, $names);
+            array_push($permissions, ...$names[1]);
+        }
+        preg_match_all("/module:\s*'([^']+)'/", $source, $modules);
+
+        $this->assertNotEmpty($permissions);
+        $catalog = array_keys(PermissionCatalog::permissions());
+        foreach (array_unique($permissions) as $permission) {
+            $this->assertContains($permission, $catalog, "navigation-registry.ts names unknown permission [{$permission}]");
+        }
+        foreach (array_unique($modules[1]) as $module) {
+            $this->assertArrayHasKey($module, config('authorization.modules'), "navigation-registry.ts names unknown module [{$module}]");
+        }
+    }
 }

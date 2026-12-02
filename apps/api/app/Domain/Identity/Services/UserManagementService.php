@@ -523,33 +523,24 @@ class UserManagementService
         return $prefix.$rand;
     }
 
+    /**
+     * Every student of this organization gets its own identity record. It is never matched to an existing one by
+     * phone or email: OD-25 / ADR-003 allow linking across organizations only by invitation + OTP (the new
+     * `/identity` flow), because a matching number is not proof of the same person.
+     */
     private function resolveGlobalIdentity(string $name, ?string $phone, ?string $email): ?string
     {
         if (! $phone && ! $email) {
             return null;
         }
 
-        $query = GlobalIdentity::query();
-        if ($phone) {
-            $query->where('phone', $phone);
-        } elseif ($email) {
-            $query->where('email', $email);
-        }
-
-        $existing = $query->first();
-        if ($existing) {
-            return $existing->id;
-        }
-
-        $created = GlobalIdentity::create([
+        return GlobalIdentity::create([
             'name' => $name,
             'phone' => $phone,
             'email' => $email,
             'type' => 'student',
             'status' => 'active',
-        ]);
-
-        return $created->id;
+        ])->id;
     }
 
     private function findOrCreateParentByPhone(string $name, string $phone, TenantUser $creator): ParentProfile

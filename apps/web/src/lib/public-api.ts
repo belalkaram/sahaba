@@ -2,6 +2,8 @@ import { apiClient } from './api-client';
 
 export interface PublicConfig {
   demo_login_enabled: boolean;
+  /** ADR-003: the global identity / workspace switcher is open. */
+  identity_enabled?: boolean;
 }
 
 export interface ContactPayload {

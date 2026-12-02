@@ -61,6 +61,7 @@ use App\Http\Controllers\Api\Me\MyResourceController;
 use App\Http\Controllers\Api\Me\NotificationPreferenceController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\Platform\PlatformAuthController;
+use App\Http\Controllers\Api\Platform\OrganizationApplicationController;
 use App\Http\Controllers\Api\Platform\PlatformCapacityController;
 use App\Http\Controllers\Api\Platform\PlatformDirectoryController;
 use App\Http\Controllers\Api\Platform\PlatformDriveAccountController;
@@ -98,6 +99,23 @@ Route::post('/platform/auth/login', [PlatformAuthController::class, 'login'])
 Route::post('/public/register-school', [SchoolRegistrationController::class, 'register'])
     ->middleware('throttle:auth')
     ->name('api.public.register_school');
+Route::get('/public/organization-applications/status', [\App\Http\Controllers\Api\Public\OrganizationApplicationStatusController::class, 'show'])
+    ->middleware('throttle:auth')
+    ->name('api.public.organization_application_status');
+// ADR-003 (G-11): global identity. Built but closed: 404 until IDENTITY_ENABLED=true. No tenant header needed.
+Route::prefix('identity')->middleware('identity.enabled')->group(function () {
+    Route::post('/otp/request', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'requestOtp'])->middleware('throttle:identity-otp')->name('api.identity.otp.request');
+    Route::post('/otp/verify', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'verifyOtp'])->middleware('throttle:identity-verify')->name('api.identity.otp.verify');
+    Route::middleware('identity.auth')->group(function () {
+        Route::post('/logout', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'logout'])->name('api.identity.logout');
+        Route::get('/invitations', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'invitations'])->name('api.identity.invitations');
+        Route::post('/invitations/{id}/accept', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'accept'])->name('api.identity.invitations.accept');
+        Route::post('/invitations/{id}/decline', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'decline'])->name('api.identity.invitations.decline');
+        Route::get('/workspaces', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'workspaces'])->name('api.identity.workspaces');
+        Route::post('/workspaces/{linkId}/token', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'openWorkspace'])->name('api.identity.workspaces.token');
+        Route::get('/schedule', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'schedule'])->name('api.identity.schedule');
+    });
+});
 Route::get('/public/config', [PublicConfigController::class, 'show'])
     ->name('api.public.config');
 Route::get('/public/directory/teachers', [PublicDirectoryController::class, 'teachers'])
@@ -178,6 +196,10 @@ Route::middleware(['platform.auth'])->group(function () {
     Route::post('/platform/payments/{tenantId}/{paymentId}/reject', [PlatformPaymentController::class, 'reject'])->name('api.platform.payments.reject');
 
     // ADR-006 (CAP-1): academy capacity, granted by the super admin only
+    // F6 / OD-26: organization sign-ups reviewed before a tenant exists
+    Route::get('/platform/organization-applications', [OrganizationApplicationController::class, 'index'])->name('api.platform.organization_applications.index');
+    Route::post('/platform/organization-applications/{id}/approve', [OrganizationApplicationController::class, 'approve'])->whereUuid('id')->name('api.platform.organization_applications.approve');
+    Route::post('/platform/organization-applications/{id}/reject', [OrganizationApplicationController::class, 'reject'])->whereUuid('id')->name('api.platform.organization_applications.reject');
     Route::get('/platform/capacity/requests', [PlatformCapacityController::class, 'requests'])->name('api.platform.capacity.requests');
     Route::get('/platform/capacity/requests/{id}/proof', [PlatformCapacityController::class, 'proof'])->name('api.platform.capacity.proof');
     Route::post('/platform/capacity/requests/{id}/approve', [PlatformCapacityController::class, 'approve'])->name('api.platform.capacity.approve');
@@ -226,6 +248,13 @@ Route::middleware(['tenant'])->group(function () {
 
     Route::middleware('tenant.auth')->group(function () {
         Route::get('/auth/me', MeController::class)->name('api.auth.me');
+
+        // ADR-003 (tenant side): invite / list / revoke this organization's own links. Closed until IDENTITY_ENABLED.
+        Route::prefix('identity/links')->middleware(['tenant.can:users.update', 'identity.enabled'])->group(function () {
+            Route::get('/', [\App\Http\Controllers\Api\Identity\TenantIdentityLinkController::class, 'index'])->name('api.identity.links.index');
+            Route::post('/', [\App\Http\Controllers\Api\Identity\TenantIdentityLinkController::class, 'store'])->name('api.identity.links.store');
+            Route::delete('/{id}', [\App\Http\Controllers\Api\Identity\TenantIdentityLinkController::class, 'destroy'])->name('api.identity.links.destroy');
+        });
         Route::post('/auth/logout', LogoutController::class)->name('api.auth.logout');
 
         // Scoped "My" Resource Endpoints (R1-A8, R3-4)
@@ -374,6 +403,10 @@ Route::middleware(['tenant'])->group(function () {
         Route::get('/imports', [StudentImportController::class, 'index'])->name('api.imports.index');
         Route::get('/imports/{id}', [StudentImportController::class, 'show'])->name('api.imports.show');
         Route::get('/student/academies', StudentUnifiedOverviewController::class)->name('api.student.academies');
+
+        // Grades are not an online-assessment thing only: paper quizzes (offline module) write the same
+        // `grades` rows, so an offline-only academy's students and parents read them here too (G-1).
+        Route::get('/students/{studentId}/grades', [GradeController::class, 'studentGrades'])->name('api.students.grades');
 
         // Core - Staff (R2-1)
         Route::get('/staff', [StaffController::class, 'index'])->name('api.staff.index');
@@ -782,9 +815,6 @@ Route::middleware(['tenant'])->group(function () {
             Route::post('/grading/publish-bulk', [GradingInboxController::class, 'bulkPublish'])
                 ->middleware('tenant.can:exams.grade')
                 ->name('api.grading.bulk_publish');
-
-            // Grades
-            Route::get('/students/{studentId}/grades', [GradeController::class, 'studentGrades'])->name('api.students.grades');
         });
 
         // Billing Module (packages, payment requests, subscriptions, entitlements)
@@ -794,6 +824,7 @@ Route::middleware(['tenant'])->group(function () {
             Route::post('/packages', [PackageController::class, 'store'])
                 ->middleware('tenant.can:packages.create')
                 ->name('api.packages.create');
+            Route::get('/packages/course-options', [PackageController::class, 'courseOptions'])->name('api.packages.course_options');
             Route::get('/packages/{id}', [PackageController::class, 'show'])->name('api.packages.show');
             Route::put('/packages/{id}', [PackageController::class, 'update'])
                 ->middleware('tenant.can:packages.manage')

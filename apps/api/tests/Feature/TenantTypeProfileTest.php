@@ -278,11 +278,9 @@ class TenantTypeProfileTest extends TestCase
             'status' => 'active',
         ]);
 
-        TenantFeature::create([
-            'tenant_id' => $tenant->id,
-            'feature_key' => 'attendance',
-            'enabled' => true,
-        ]);
+        // G-1: services follow the real `online` / `offline` modules (the same rows `tenant.module:` checks).
+        TenantFeature::create(['tenant_id' => $tenant->id, 'feature_key' => 'online', 'enabled' => false]);
+        TenantFeature::create(['tenant_id' => $tenant->id, 'feature_key' => 'offline', 'enabled' => true]);
 
         $res = $this->getJson('/api/v1/tenant/current', [
             'X-Tenant-Slug' => $tenant->slug,

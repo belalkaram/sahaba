@@ -9,6 +9,7 @@ use App\Models\TenantToken;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Saudi\SaudiRules;
+use App\Domain\Identity\Services\ParentPortalGate;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -143,6 +144,14 @@ class LoginController extends Controller
             return ApiResponse::error(
                 code: 'USER_INACTIVE',
                 message: 'Your account is suspended or pending verification.',
+                status: Response::HTTP_FORBIDDEN
+            );
+        }
+
+        if (ParentPortalGate::isClosedFor($user, $tenant)) {
+            return ApiResponse::error(
+                code: ParentPortalGate::ERROR_CODE,
+                message: ParentPortalGate::MESSAGE,
                 status: Response::HTTP_FORBIDDEN
             );
         }

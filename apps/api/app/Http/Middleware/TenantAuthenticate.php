@@ -2,7 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Identity\Services\ParentPortalGate;
+use App\Support\ApiResponse;
 use App\Models\TenantToken;
+use App\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -32,6 +35,11 @@ class TenantAuthenticate
 
         if (! $user->isActive()) {
             throw new AuthorizationException('User account is suspended or inactive.');
+        }
+
+        // G-7: a parent cannot use an existing token once the academy closed the parent portal.
+        if (ParentPortalGate::isClosedFor($user, app(TenantContext::class)->getTenant())) {
+            return ApiResponse::error(ParentPortalGate::ERROR_CODE, ParentPortalGate::MESSAGE, Response::HTTP_FORBIDDEN);
         }
 
         // "Last used" has minute resolution: skipping the write on bursts saves a network round trip per request.

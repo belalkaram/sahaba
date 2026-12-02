@@ -64,6 +64,7 @@ class AuthPayloadBuilder
                 'id' => $user->student->id,
                 'student_code' => $user->student->student_code,
                 'grade_level' => $user->student->grade_level,
+                'study_mode' => self::studyMode($user->student),
             ] : null,
             'staff' => $user->staff ? [
                 'id' => $user->staff->id,
@@ -112,8 +113,14 @@ class AuthPayloadBuilder
         } elseif ($persona === 'parent') {
             $experience = 'parent';
         } else {
+            // F4 / G-4 (owner decision 2026-12-02): the institution portal is for tenant-wide
+            // administration. Admin permissions limited to a branch (branch_manager, or a custom role
+            // scoped the same way) open the staff portal, whose pages already follow their scope.
             $hasAdminPerms = false;
             foreach ($permissions as $perm => $scope) {
+                if ($scope !== 'tenant') {
+                    continue;
+                }
                 if (
                     str_starts_with($perm, 'users.') ||
                     str_starts_with($perm, 'roles.') ||
@@ -181,5 +188,22 @@ class AuthPayloadBuilder
             'status' => $user->status,
             'profile' => $legacyProfile,
         ];
+    }
+
+    /**
+     * OD-32 / G-12: 'offline' when every active enrollment is offline (the account is follow-up only),
+     * 'online' when none is, otherwise 'both'. No active enrollment hides nothing.
+     */
+    private static function studyMode(\App\Models\Student $student): string
+    {
+        $modes = $student->enrollments()->where('status', 'active')->pluck('mode')->unique()->values()->all();
+        if ($modes === []) {
+            return 'both';
+        }
+        if ($modes === ['offline']) {
+            return 'offline';
+        }
+
+        return $modes === ['online'] ? 'online' : 'both';
     }
 }

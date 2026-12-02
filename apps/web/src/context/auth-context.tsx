@@ -136,7 +136,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const authSession = await fetchAuthSession(storedToken, storedTenant);
         setSession(authSession);
       } catch (err) {
-        if (err instanceof ApiError && err.status === 401) {
+        // A 401, or the academy closed the parent portal (G-7): back to /login, where signing in says why.
+        if (err instanceof ApiError && (err.status === 401 || (err.status === 403 && err.code === 'MODULE_DISABLED'))) {
           handleUnauthenticated();
         } else {
           // Only a 401 ends the session. A network error, 429 or 5xx is temporary: keep the

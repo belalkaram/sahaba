@@ -7,6 +7,9 @@
 - Decisions: `../prompts/recovery/01-DECISIONS.md` and `decisions/` (ADRs).
 - Removed copies and archives can be recovered from git history: see `audit/2026-11-05-documentation-hygiene.md`.
 
+## System map (start here to understand who does what)
+- `system-map/README.md`: roles and portals, every page and the API it calls, end-to-end workflows, and the gaps found (2026-12-02)
+
 ## Audit & Recovery (current source of truth for status)
 - `audit/2026-10-30-system-gap-analysis/README.md`: the main audit
 - `audit/2026-11-05-documentation-hygiene.md`: documentation cleanup (what was removed and why)
@@ -14,6 +17,7 @@
 - `audit/2026-11-05-database-audit/README.md`: database inventory, Postgres enablement
 - `infrastructure/DATABASE-PORTABILITY.md`: Neon/Postgres setup and provider switching
 - `decisions/ADR-002-postgres-schema-per-tenant-and-provider-portability.md`
+- `decisions/ADR-003-global-staff-identity.md` (Accepted 2026-12-02 — OD-25 / G-11, implementation not started)
 
 ## Plans
 - `plans/2026-11-05-platform-console-tenancy-venues-qr-plan.md`: super-admin console, tenant types, venues and scheduling, camera QR attendance, persistence fixes (PLAN, not implemented)

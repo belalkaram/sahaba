@@ -159,6 +159,19 @@ class UserManagementApiTest extends TestCase
         $this->assertNotNull($globalId);
     }
 
+    public function test_creating_a_student_never_links_to_an_identity_that_only_shares_the_phone(): void
+    {
+        // Another academy's student, same number. OD-25 / ADR-003: a matching number is not proof of the same person.
+        $other = GlobalIdentity::create(['name' => 'Someone else', 'phone' => '+966577777777', 'type' => 'student', 'status' => 'active']);
+
+        $this->withHeaders(['X-Tenant' => 'user-academy', 'Authorization' => "Bearer {$this->adminToken}"])
+            ->postJson('/api/v1/students', ['name' => 'Same Number', 'email' => 'same@test.com', 'phone' => '+966577777777', 'grade_level' => '8', 'parent_name' => 'P', 'parent_phone' => '+966566666666'])
+            ->assertCreated();
+
+        $this->assertSame(2, GlobalIdentity::where('phone', '+966577777777')->count());
+        $this->assertDatabaseMissing('student_identity_links', ['global_identity_id' => $other->id]);
+    }
+
     public function test_update_student_details(): void
     {
         $createRes = $this->withHeaders([
