@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Fixed] - 2026-12-02 — Logout resets the URL
+
+- Logging out cleared the session first, so the dashboard URL stayed and showed "يلزم تسجيل الدخول" before an in-app push to /login; Back and "back to home" led back to protected pages. Logout now does `window.location.replace('/login')` after clearing the token and cookies: the URL resets at once, Back cannot reopen the dashboard, and "العودة إلى الرئيسية" reaches the landing page.
+- Checked: tsc. Not checked in the browser.
+
 ## [Fixed] - 2026-12-02 — Dashboard cards disappeared while scrolling on phones (UI-SCROLL-2)
 
 - On iPhone (light and dark), dashboard cards below the first screen did not paint while scrolling; only the top and bottom bars showed. Cause: UI-SCROLL-1 made the app shell an element scroller; iOS Safari drops backdrop-filter (glass) layers inside it.
