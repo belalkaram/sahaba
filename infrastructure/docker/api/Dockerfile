@@ -1,26 +1,28 @@
 # =============================================================================
 # Multi-Tenant LMS — Backend API — Production Dockerfile
-# PHP 8.3 FPM | Multi-stage | Non-root | OPcache-enabled
+# PHP 8.4 FPM | Multi-stage | Non-root | OPcache-enabled
 # =============================================================================
 
 # ── Stage 1: Composer dependencies ──────────────────────────────────────────
-FROM composer:2.7 AS vendor
+FROM composer:2 AS vendor
 
 WORKDIR /app
 COPY apps/api/composer.json apps/api/composer.lock ./
+# The runtime stage is PHP 8.4 (what composer.lock needs); the builder image's PHP may differ.
 RUN composer install \
         --no-dev \
         --no-scripts \
         --no-autoloader \
         --prefer-dist \
         --optimize-autoloader \
-        --no-interaction
+        --no-interaction \
+        --ignore-platform-req=php
 
 COPY apps/api/ .
 RUN composer dump-autoload --optimize --no-dev
 
 # ── Stage 2: Runtime image ───────────────────────────────────────────────────
-FROM php:8.3-fpm-alpine AS runtime
+FROM php:8.4-fpm-alpine AS runtime
 
 LABEL maintainer="LMS Platform Team"
 LABEL description="Multi-Tenant LMS API — Production Runtime"
