@@ -34,6 +34,8 @@ export interface StudentProfile {
   id: string;
   student_code: string;
   grade_level: string | null;
+  /** G-12 / OD-32: derived from the student's active course enrollments; absent or 'both' hides nothing. */
+  study_mode?: 'online' | 'offline' | 'both';
 }
 
 export interface StaffProfile {
