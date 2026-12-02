@@ -37,7 +37,7 @@ export function MobileSheet({
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     // The app shell scrolls itself (data-app-scroll), not the body: lock that container.
-    const scroller = document.querySelector<HTMLElement>('[data-app-scroll]') ?? document.body;
+    const scroller = appScroller();
     const { overflow } = scroller.style;
     scroller.style.overflow = 'hidden';
     return () => {
@@ -128,4 +128,10 @@ class SheetBoundary extends React.Component<{ onClose: () => void; children: Rea
       </div>
     );
   }
+}
+
+/** The app shell's own scroller when it actually scrolls (mouse devices), else the body. */
+function appScroller(): HTMLElement {
+  const el = document.querySelector<HTMLElement>('[data-app-scroll]');
+  return el && getComputedStyle(el).overflowY === 'auto' ? el : document.body;
 }
