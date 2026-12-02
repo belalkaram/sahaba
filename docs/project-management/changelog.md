@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Changed] - 2026-12-02 — Mobile menu entry points
+
+- Dashboards (mobile): removed the top-bar menu button; the menu opens only from "المزيد" in the bottom bar.
+- Landing (mobile): the menu button moved to the right (inline start), before the logo. Checked in the browser at 375px.
+
 ## [Fixed] - 2026-12-02 — Main pipeline: Docker image on PHP 8.4, dependency vulnerabilities patched (CI-MAIN-1)
 
 - These two jobs only run on `main`, and were skipped while e2e failed. They failed on their first run after PR #15.

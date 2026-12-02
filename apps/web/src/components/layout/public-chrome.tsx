@@ -104,9 +104,25 @@ export function PublicHeader() {
       <span ref={progressRef} aria-hidden className="absolute inset-x-6 bottom-0 h-0.5 origin-right scale-x-0 rounded-full bg-primary" />
       {/* 3 equal tracks: brand | centered links | actions — links stay optically centered at any width */}
       <div className="grid h-[64px] grid-cols-[1fr_auto] items-center gap-4 ps-5 pe-3 sm:ps-6 lg:h-[72px] xl:grid-cols-[1fr_auto_1fr]">
-        <Link href="/" className="justify-self-start">
-          <BrandLockup size={46} />
-        </Link>
+        {/* Mobile: menu button on the right (inline start in RTL), before the brand. */}
+        <div className="flex items-center gap-1 justify-self-start">
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              className="grid h-10 w-10 place-items-center rounded-full text-fg-muted hover:bg-surface-muted xl:hidden"
+              aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'}
+              aria-expanded={open}
+              aria-controls="public-mobile-menu"
+            >
+              <span className="relative grid h-5 w-5 place-items-center">
+                <Menu size={20} aria-hidden className={cn('absolute transition-[opacity,transform] duration-300', open ? 'rotate-90 scale-50 opacity-0' : 'opacity-100')} />
+                <X size={20} aria-hidden className={cn('absolute transition-[opacity,transform] duration-300', open ? 'opacity-100' : '-rotate-90 scale-50 opacity-0')} />
+              </span>
+            </button>
+          <Link href="/">
+            <BrandLockup size={46} />
+          </Link>
+        </div>
 
         <nav className="hidden items-center justify-center gap-0.5 xl:flex" aria-label="روابط الموقع">
           {NAV.map((item) => (
@@ -130,19 +146,6 @@ export function PublicHeader() {
               سجّل أكاديميتك
             </Link>
           </span>
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            className="grid h-10 w-10 place-items-center rounded-full text-fg-muted hover:bg-surface-muted xl:hidden"
-            aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'}
-            aria-expanded={open}
-            aria-controls="public-mobile-menu"
-          >
-            <span className="relative grid h-5 w-5 place-items-center">
-              <Menu size={20} aria-hidden className={cn('absolute transition-[opacity,transform] duration-300', open ? 'rotate-90 scale-50 opacity-0' : 'opacity-100')} />
-              <X size={20} aria-hidden className={cn('absolute transition-[opacity,transform] duration-300', open ? 'opacity-100' : '-rotate-90 scale-50 opacity-0')} />
-            </span>
-          </button>
         </div>
       </div>
       {/* Mobile menu: always mounted, height animates via grid rows (0fr -> 1fr), links fade in one after another. */}
