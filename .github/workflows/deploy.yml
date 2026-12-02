@@ -51,6 +51,8 @@ jobs:
             cd /www/wwwroot/api.sahabaplatform.com
             php artisan migrate --force
             php artisan config:cache
+            # Built-in roles get catalog permission changes (e.g. PAY-REV-2) in every active academy; custom roles are untouched.
+            php artisan lms:sync-roles
             php artisan route:cache
             php artisan view:cache
             php artisan queue:restart || true

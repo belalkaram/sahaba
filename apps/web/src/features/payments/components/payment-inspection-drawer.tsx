@@ -198,7 +198,7 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
         {/* Action Buttons in Drawer */}
         {payment.status === 'pending' && readOnly && (
           <div className="p-3 rounded-md border border-warning/30 bg-warning-subtle text-xs text-warning">
-            مراجعة واعتماد الدفعات عند إدارة المنصة. هنا تتابع حالتها للاطلاع بس.
+            المعلم أو المساعد اللي يسمح له هو اللي يعتمد هذي الدفعة. هنا تتابعها للاطلاع بس.
           </div>
         )}
         {payment.status === 'pending' && !readOnly && onApprove && onReject && (

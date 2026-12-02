@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Billing;
 
+use App\Domain\Billing\Services\PaymentReviewScope;
 use App\Domain\Billing\Services\PaymentReviewService;
 use App\Domain\Communication\NotificationCatalog;
 use App\Domain\Communication\NotificationService;
@@ -24,19 +25,20 @@ class PaymentRequestController extends Controller
     /**
      * List payment requests.
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, PaymentReviewScope $reviewScope): JsonResponse
     {
         /** @var TenantUser $user */
         $user = $request->user();
 
         $query = PaymentRequest::with(['student.user', 'package', 'reviewer']);
 
-        if (! $user->hasPermissionTo('payments.view')) {
-            if ($user->student) {
-                $query->where('student_id', $user->student->id);
-            } else {
-                return ApiResponse::success(['payment_requests' => []]);
-            }
+        if ($user->hasPermissionTo('payments.view')) {
+            // PAY-REV-2: a teacher sees their packages' payments, an assistant those delegated to them.
+            $reviewScope->restrict($query, $user);
+        } elseif ($user->student) {
+            $query->where('student_id', $user->student->id);
+        } else {
+            return ApiResponse::success(['payment_requests' => []]);
         }
 
         $requests = $query->orderBy('submitted_at', 'desc')->get();
@@ -154,7 +156,7 @@ class PaymentRequestController extends Controller
     /**
      * Show payment request details.
      */
-    public function show(Request $request, string $id): JsonResponse
+    public function show(Request $request, string $id, PaymentReviewScope $reviewScope): JsonResponse
     {
         $paymentRequest = PaymentRequest::with([
             'student.user',
@@ -171,9 +173,8 @@ class PaymentRequestController extends Controller
             && $user->student->id === $paymentRequest->student_id;
 
         $isStaffReviewer = ($user->staff || $user->type === 'staff')
-            && ($user->hasPermissionTo('payments.view')
-                || $user->hasPermissionTo('payments.approve')
-                || $user->hasPermissionTo('payments.reject'));
+            && ($reviewScope->canReview($user, $paymentRequest, 'payments.view')
+                || $reviewScope->canReview($user, $paymentRequest, 'payments.approve'));
 
         if (! $isOwner && ! $isStaffReviewer) {
             return ApiResponse::error(
@@ -189,7 +190,7 @@ class PaymentRequestController extends Controller
     /**
      * View or download the uploaded proof file for a payment request.
      */
-    public function proof(Request $request, string $id)
+    public function proof(Request $request, string $id, PaymentReviewScope $reviewScope)
     {
         $paymentRequest = PaymentRequest::findOrFail($id);
 
@@ -200,9 +201,8 @@ class PaymentRequestController extends Controller
             && $user->student->id === $paymentRequest->student_id;
 
         $isStaffReviewer = ($user->staff || $user->type === 'staff')
-            && ($user->hasPermissionTo('payments.view')
-                || $user->hasPermissionTo('payments.approve')
-                || $user->hasPermissionTo('payments.reject'));
+            && ($reviewScope->canReview($user, $paymentRequest, 'payments.view')
+                || $reviewScope->canReview($user, $paymentRequest, 'payments.approve'));
 
         if (! $isOwner && ! $isStaffReviewer) {
             return ApiResponse::error(
@@ -226,9 +226,13 @@ class PaymentRequestController extends Controller
     /**
      * Approve payment request.
      */
-    public function approve(Request $request, string $id, PaymentReviewService $reviewService): JsonResponse
+    public function approve(Request $request, string $id, PaymentReviewService $reviewService, PaymentReviewScope $reviewScope): JsonResponse
     {
         $paymentRequest = PaymentRequest::with('package.entitlements')->findOrFail($id);
+
+        if (! $reviewScope->canReview($request->user(), $paymentRequest, 'payments.approve')) {
+            return ApiResponse::error('FORBIDDEN', 'This payment is not for one of your packages.', Response::HTTP_FORBIDDEN);
+        }
 
         $validated = $request->validate([
             'notes' => 'nullable|string|max:1000',
@@ -256,9 +260,13 @@ class PaymentRequestController extends Controller
     /**
      * Reject payment request.
      */
-    public function reject(Request $request, string $id, PaymentReviewService $reviewService): JsonResponse
+    public function reject(Request $request, string $id, PaymentReviewService $reviewService, PaymentReviewScope $reviewScope): JsonResponse
     {
-        $paymentRequest = PaymentRequest::findOrFail($id);
+        $paymentRequest = PaymentRequest::with('package.entitlements')->findOrFail($id);
+
+        if (! $reviewScope->canReview($request->user(), $paymentRequest, 'payments.reject')) {
+            return ApiResponse::error('FORBIDDEN', 'This payment is not for one of your packages.', Response::HTTP_FORBIDDEN);
+        }
 
         $validated = $request->validate([
             'reason' => 'required|string|max:1000',

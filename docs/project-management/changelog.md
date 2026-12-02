@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Changed] - 2026-12-02 — The teacher approves package payments; assistants only when the teacher allows (PAY-REV-2)
+
+- Owner decision (OD-34 amended). Until now no academy role had `payments.approve` / `payments.reject` (dropped in a561c2e and never restored), so nobody could accept a package payment.
+- Who approves:
+  - **teacher**: `payments.view|approve|reject = own`, covering packages whose entitlements include one of the teacher's courses, plus academy-wide packages (no `course:` entitlement).
+  - **assistant**: the same permissions `= assigned`, covering only the packages of teachers who allowed that assistant.
+  - Owner, center admin and finance keep `payments.view` (read-only).
+- New `App\Domain\Billing\Services\PaymentReviewScope`, used by the payment list, show, proof, approve and reject. A payment outside the actor's scope is `403`.
+- New `GET|POST /me/payment-reviewers`, `DELETE /me/payment-reviewers/{staffId}`:
+  - Only an active teacher manages their own list, and only active assistants can be chosen.
+  - Changes are audited (`payments.payment_reviewer_allowed|revoked`).
+  - Stored as a `staff_assignments` row of type `payment_reviews`.
+- `/teacher/payments`:
+  - Approve and reject buttons for those who may review.
+  - A «مين يعتمد الدفعات معك؟» panel for teachers.
+  - Wording no longer says the platform reviews.
+- Deploy runs `php artisan lms:sync-roles` after `config:cache`, so existing academies get the new role permissions.
+- Tests: `PaymentReviewByTeacherTest` (5); e2e approves as the teacher.
+
 ## [Fixed] - 2026-12-02 — E2E back to green: rate limits, accessibility, module-less lessons (E2E-FIX-1)
 
 - Rate limits are configurable:
