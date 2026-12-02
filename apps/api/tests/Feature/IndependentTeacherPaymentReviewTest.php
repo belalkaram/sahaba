@@ -3,10 +3,6 @@
 namespace Tests\Feature;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
-use App\Models\Role;
-use App\Models\TenantDatabase;
-use App\Models\TenantDomain;
-use App\Models\TenantToken;
 use App\Models\Course;
 use App\Models\Package;
 use App\Models\PackageEntitlement;
@@ -14,9 +10,13 @@ use App\Models\PaymentRequest;
 use App\Models\PlatformRole;
 use App\Models\PlatformToken;
 use App\Models\PlatformUser;
+use App\Models\Role;
 use App\Models\Staff;
 use App\Models\Student;
 use App\Models\Tenant;
+use App\Models\TenantDatabase;
+use App\Models\TenantDomain;
+use App\Models\TenantToken;
 use App\Models\TenantUser;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;

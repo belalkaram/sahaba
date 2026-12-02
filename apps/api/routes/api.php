@@ -46,10 +46,12 @@ use App\Http\Controllers\Api\Education\StudentUnifiedOverviewController;
 use App\Http\Controllers\Api\Education\VideoEventController;
 use App\Http\Controllers\Api\HealthCheckController;
 use App\Http\Controllers\Api\Identity\AssistantAssignmentController;
+use App\Http\Controllers\Api\Identity\IdentityController;
 use App\Http\Controllers\Api\Identity\ParentController;
 use App\Http\Controllers\Api\Identity\RegistrationRequestController;
 use App\Http\Controllers\Api\Identity\StaffController;
 use App\Http\Controllers\Api\Identity\StudentImportController;
+use App\Http\Controllers\Api\Identity\TenantIdentityLinkController;
 use App\Http\Controllers\Api\Identity\UserController;
 use App\Http\Controllers\Api\Integration\GoogleIntegrationController;
 use App\Http\Controllers\Api\Integration\MediaController;
@@ -60,8 +62,8 @@ use App\Http\Controllers\Api\Me\MyAnnouncementController;
 use App\Http\Controllers\Api\Me\MyResourceController;
 use App\Http\Controllers\Api\Me\NotificationPreferenceController;
 use App\Http\Controllers\Api\NotificationController;
-use App\Http\Controllers\Api\Platform\PlatformAuthController;
 use App\Http\Controllers\Api\Platform\OrganizationApplicationController;
+use App\Http\Controllers\Api\Platform\PlatformAuthController;
 use App\Http\Controllers\Api\Platform\PlatformCapacityController;
 use App\Http\Controllers\Api\Platform\PlatformDirectoryController;
 use App\Http\Controllers\Api\Platform\PlatformDriveAccountController;
@@ -71,6 +73,7 @@ use App\Http\Controllers\Api\Platform\PlatformSettingsController;
 use App\Http\Controllers\Api\Platform\SupportAccessController;
 use App\Http\Controllers\Api\Platform\TenantController;
 use App\Http\Controllers\Api\Public\ContactMessageController;
+use App\Http\Controllers\Api\Public\OrganizationApplicationStatusController;
 use App\Http\Controllers\Api\Public\PublicAcademyController;
 use App\Http\Controllers\Api\Public\PublicConfigController;
 use App\Http\Controllers\Api\Public\PublicDirectoryController;
@@ -99,21 +102,21 @@ Route::post('/platform/auth/login', [PlatformAuthController::class, 'login'])
 Route::post('/public/register-school', [SchoolRegistrationController::class, 'register'])
     ->middleware('throttle:auth')
     ->name('api.public.register_school');
-Route::get('/public/organization-applications/status', [\App\Http\Controllers\Api\Public\OrganizationApplicationStatusController::class, 'show'])
+Route::get('/public/organization-applications/status', [OrganizationApplicationStatusController::class, 'show'])
     ->middleware('throttle:auth')
     ->name('api.public.organization_application_status');
 // ADR-003 (G-11): global identity. Built but closed: 404 until IDENTITY_ENABLED=true. No tenant header needed.
 Route::prefix('identity')->middleware('identity.enabled')->group(function () {
-    Route::post('/otp/request', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'requestOtp'])->middleware('throttle:identity-otp')->name('api.identity.otp.request');
-    Route::post('/otp/verify', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'verifyOtp'])->middleware('throttle:identity-verify')->name('api.identity.otp.verify');
+    Route::post('/otp/request', [IdentityController::class, 'requestOtp'])->middleware('throttle:identity-otp')->name('api.identity.otp.request');
+    Route::post('/otp/verify', [IdentityController::class, 'verifyOtp'])->middleware('throttle:identity-verify')->name('api.identity.otp.verify');
     Route::middleware('identity.auth')->group(function () {
-        Route::post('/logout', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'logout'])->name('api.identity.logout');
-        Route::get('/invitations', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'invitations'])->name('api.identity.invitations');
-        Route::post('/invitations/{id}/accept', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'accept'])->name('api.identity.invitations.accept');
-        Route::post('/invitations/{id}/decline', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'decline'])->name('api.identity.invitations.decline');
-        Route::get('/workspaces', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'workspaces'])->name('api.identity.workspaces');
-        Route::post('/workspaces/{linkId}/token', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'openWorkspace'])->name('api.identity.workspaces.token');
-        Route::get('/schedule', [\App\Http\Controllers\Api\Identity\IdentityController::class, 'schedule'])->name('api.identity.schedule');
+        Route::post('/logout', [IdentityController::class, 'logout'])->name('api.identity.logout');
+        Route::get('/invitations', [IdentityController::class, 'invitations'])->name('api.identity.invitations');
+        Route::post('/invitations/{id}/accept', [IdentityController::class, 'accept'])->name('api.identity.invitations.accept');
+        Route::post('/invitations/{id}/decline', [IdentityController::class, 'decline'])->name('api.identity.invitations.decline');
+        Route::get('/workspaces', [IdentityController::class, 'workspaces'])->name('api.identity.workspaces');
+        Route::post('/workspaces/{linkId}/token', [IdentityController::class, 'openWorkspace'])->name('api.identity.workspaces.token');
+        Route::get('/schedule', [IdentityController::class, 'schedule'])->name('api.identity.schedule');
     });
 });
 Route::get('/public/config', [PublicConfigController::class, 'show'])
@@ -251,9 +254,9 @@ Route::middleware(['tenant'])->group(function () {
 
         // ADR-003 (tenant side): invite / list / revoke this organization's own links. Closed until IDENTITY_ENABLED.
         Route::prefix('identity/links')->middleware(['tenant.can:users.update', 'identity.enabled'])->group(function () {
-            Route::get('/', [\App\Http\Controllers\Api\Identity\TenantIdentityLinkController::class, 'index'])->name('api.identity.links.index');
-            Route::post('/', [\App\Http\Controllers\Api\Identity\TenantIdentityLinkController::class, 'store'])->name('api.identity.links.store');
-            Route::delete('/{id}', [\App\Http\Controllers\Api\Identity\TenantIdentityLinkController::class, 'destroy'])->name('api.identity.links.destroy');
+            Route::get('/', [TenantIdentityLinkController::class, 'index'])->name('api.identity.links.index');
+            Route::post('/', [TenantIdentityLinkController::class, 'store'])->name('api.identity.links.store');
+            Route::delete('/{id}', [TenantIdentityLinkController::class, 'destroy'])->name('api.identity.links.destroy');
         });
         Route::post('/auth/logout', LogoutController::class)->name('api.auth.logout');
 

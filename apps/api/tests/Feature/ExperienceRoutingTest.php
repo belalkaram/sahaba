@@ -3,11 +3,10 @@
 namespace Tests\Feature;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
-use App\Models\PackageEntitlement;
-use App\Models\Role;
-use App\Models\Staff;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Role;
+use App\Models\Staff;
 use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\TenantDatabase;

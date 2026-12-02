@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\EnsureCourseInScope;
+use App\Http\Middleware\IdentityAuthenticate;
+use App\Http\Middleware\IdentityEnabled;
 use App\Http\Middleware\PlatformAuthenticate;
 use App\Http\Middleware\RequestCorrelationMiddleware;
 use App\Http\Middleware\SecurityHeadersMiddleware;
@@ -50,8 +52,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant.can' => TenantAuthorize::class,
             'tenant.module' => TenantModuleMiddleware::class, // R1-A5: Organization module gate
             'course.scope' => EnsureCourseInScope::class,     // R-AUD-1: /courses/{courseId}/... is in the caller's scope
-            'identity.enabled' => \App\Http\Middleware\IdentityEnabled::class,       // ADR-003: closed until IDENTITY_ENABLED
-            'identity.auth' => \App\Http\Middleware\IdentityAuthenticate::class,       // ADR-003: platform-level identity session
+            'identity.enabled' => IdentityEnabled::class,       // ADR-003: closed until IDENTITY_ENABLED
+            'identity.auth' => IdentityAuthenticate::class,       // ADR-003: platform-level identity session
             'platform.auth' => PlatformAuthenticate::class,   // R0-1 interim; replaced by real platform tokens in R1-A9
         ]);
     })

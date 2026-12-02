@@ -14,6 +14,7 @@ use App\Support\Saudi\SaudiRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -161,7 +162,7 @@ class IdentityController extends Controller
         $raw = (string) $request->validate(['phone' => 'required|string|max:30'])['phone'];
         $phone = SaudiRules::normalizeMobile($raw);
         if ($phone === null) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['phone' => ['رقم الجوال غير صحيح.']]);
+            throw ValidationException::withMessages(['phone' => ['رقم الجوال غير صحيح.']]);
         }
 
         return $phone;

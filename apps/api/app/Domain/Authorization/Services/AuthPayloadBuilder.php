@@ -3,6 +3,7 @@
 namespace App\Domain\Authorization\Services;
 
 use App\Domain\Attendance\Services\ExamAttendanceGate;
+use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\TenantToken;
 use App\Models\TenantUser;
@@ -194,7 +195,7 @@ class AuthPayloadBuilder
      * OD-32 / G-12: 'offline' when every active enrollment is offline (the account is follow-up only),
      * 'online' when none is, otherwise 'both'. No active enrollment hides nothing.
      */
-    private static function studyMode(\App\Models\Student $student): string
+    private static function studyMode(Student $student): string
     {
         $modes = $student->enrollments()->where('status', 'active')->pluck('mode')->unique()->values()->all();
         if ($modes === []) {

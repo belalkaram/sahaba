@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SendNotificationEmail;
+use App\Models\OrganizationApplication;
 use App\Models\PlatformRole;
 use App\Models\PlatformToken;
 use App\Models\PlatformUser;
@@ -9,6 +11,7 @@ use App\Models\Tenant;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class TenantProvisioningTest extends TestCase
@@ -165,7 +168,7 @@ class TenantProvisioningTest extends TestCase
         $this->assertSame('active', $tenant->status);
         $this->assertSame('organization', $tenant->type);
         $this->assertSame('academy', $tenant->organization_kind);
-        $this->assertNull(\App\Models\OrganizationApplication::findOrFail($id)->password_hash);
+        $this->assertNull(OrganizationApplication::findOrFail($id)->password_hash);
 
         // The owner signs in with the password chosen at sign-up.
         $this->withHeaders(['X-Tenant' => $slug])->postJson('/api/v1/auth/login', [
@@ -186,14 +189,14 @@ class TenantProvisioningTest extends TestCase
             'school_name' => 'Rejected Center', 'slug' => $slug, 'type' => 'center',
             'admin_name' => 'Someone', 'admin_email' => "s@{$slug}.test", 'password' => 'SomePass123',
         ])->assertStatus(202);
-        $id = \App\Models\OrganizationApplication::where('slug', $slug)->value('id');
+        $id = OrganizationApplication::where('slug', $slug)->value('id');
 
         $this->withHeaders(['Authorization' => "Bearer {$this->platformToken}"])
             ->postJson("/api/v1/platform/organization-applications/{$id}/reject", ['reason' => 'بيانات غير مكتملة'])
             ->assertOk();
 
         $this->assertDatabaseMissing('tenants', ['slug' => $slug]);
-        $application = \App\Models\OrganizationApplication::findOrFail($id);
+        $application = OrganizationApplication::findOrFail($id);
         $this->assertSame('rejected', $application->status);
         $this->assertNull($application->password_hash);
 
@@ -287,7 +290,7 @@ class TenantProvisioningTest extends TestCase
 
     public function test_applicant_gets_emails_and_follows_the_review_with_a_secret_code(): void
     {
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
         $slug = 'trk-'.uniqid();
         $res = $this->postJson('/api/v1/public/register-school', [
             'school_name' => 'Tracked Academy', 'slug' => $slug, 'type' => 'organization', 'organization_kind' => 'academy',
@@ -295,18 +298,18 @@ class TenantProvisioningTest extends TestCase
         ])->assertStatus(202);
         $code = $res->json('data.tracking_code');
         $this->assertNotEmpty($code);
-        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendNotificationEmail::class, fn ($j) => $j->email === "a@{$slug}.test" && str_contains($j->body, $code));
-        $this->assertSame(64, strlen((string) \App\Models\OrganizationApplication::where('slug', $slug)->value('tracking_hash'))); // only a hash is stored
+        Queue::assertPushed(SendNotificationEmail::class, fn ($j) => $j->email === "a@{$slug}.test" && str_contains($j->body, $code));
+        $this->assertSame(64, strlen((string) OrganizationApplication::where('slug', $slug)->value('tracking_hash'))); // only a hash is stored
 
         $this->getJson("/api/v1/public/organization-applications/status?slug={$slug}&code={$code}")
             ->assertOk()->assertJsonPath('data.status', 'pending')->assertJsonPath('data.tenant_slug', null);
         // A wrong code, or someone else's slug, looks the same as no application.
         $this->getJson("/api/v1/public/organization-applications/status?slug={$slug}&code=wrong")->assertNotFound();
 
-        $id = \App\Models\OrganizationApplication::where('slug', $slug)->value('id');
+        $id = OrganizationApplication::where('slug', $slug)->value('id');
         $this->withHeaders(['Authorization' => "Bearer {$this->platformToken}"])
             ->postJson("/api/v1/platform/organization-applications/{$id}/approve")->assertOk();
-        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendNotificationEmail::class, fn ($j) => $j->title === 'تمت الموافقة على مؤسستك');
+        Queue::assertPushed(SendNotificationEmail::class, fn ($j) => $j->title === 'تمت الموافقة على مؤسستك');
         $this->getJson("/api/v1/public/organization-applications/status?slug={$slug}&code={$code}")
             ->assertOk()->assertJsonPath('data.status', 'approved')->assertJsonPath('data.tenant_slug', $slug);
     }

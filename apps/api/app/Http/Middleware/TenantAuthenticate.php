@@ -3,8 +3,8 @@
 namespace App\Http\Middleware;
 
 use App\Domain\Identity\Services\ParentPortalGate;
-use App\Support\ApiResponse;
 use App\Models\TenantToken;
+use App\Support\ApiResponse;
 use App\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;

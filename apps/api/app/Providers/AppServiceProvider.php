@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Domain\Communication\Channels\MessagingChannel;
 use App\Domain\Communication\Channels\MessagingManager;
+use App\Domain\Identity\Otp\HttpOtpSender;
+use App\Domain\Identity\Otp\LogOtpSender;
+use App\Domain\Identity\Otp\OtpSender;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -32,10 +35,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // ADR-003: the WhatsApp OTP gateway is whatever OTP_DRIVER names; `http` stays empty until the owner connects a service.
-        $this->app->bind(\App\Domain\Identity\Otp\OtpSender::class, function () {
+        $this->app->bind(OtpSender::class, function () {
             return config('identity.otp.driver') === 'http'
-                ? new \App\Domain\Identity\Otp\HttpOtpSender((string) config('identity.otp.gateway_url'), (string) config('identity.otp.gateway_token'))
-                : new \App\Domain\Identity\Otp\LogOtpSender;
+                ? new HttpOtpSender((string) config('identity.otp.gateway_url'), (string) config('identity.otp.gateway_token'))
+                : new LogOtpSender;
         });
 
         $this->app->bind(MessagingChannel::class, function ($app) {

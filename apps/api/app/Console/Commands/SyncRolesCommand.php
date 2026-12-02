@@ -6,6 +6,7 @@ use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Models\Tenant;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 
 /**
  * SyncRolesCommand (R1-A3)
@@ -29,7 +30,7 @@ class SyncRolesCommand extends Command
 
         if ($slugOrId = $this->option('tenant')) {
             // Postgres rejects a slug compared to the uuid `id` column, so pick the column first.
-            $tenantQuery->where(\Illuminate\Support\Str::isUuid($slugOrId) ? 'id' : 'slug', $slugOrId);
+            $tenantQuery->where(Str::isUuid($slugOrId) ? 'id' : 'slug', $slugOrId);
         }
 
         $tenants = $tenantQuery->get();
