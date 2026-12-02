@@ -19,6 +19,8 @@ COPY --from=deps /app/node_modules ./node_modules
 
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
+# next.config.ts only emits .next/standalone (copied into the runtime stage) when this is set.
+ENV NEXT_STANDALONE=1
 
 RUN npm run build
 

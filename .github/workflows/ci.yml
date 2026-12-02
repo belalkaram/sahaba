@@ -203,7 +203,7 @@ jobs:
 
       - name: Composer audit (PHP dependencies)
         working-directory: apps/api
-        run: composer audit --no-interaction
+        run: composer audit --locked --no-interaction
 
       - name: npm audit (Node dependencies)
         working-directory: apps/web
