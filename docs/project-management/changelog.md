@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Fixed] - 2026-12-06 — Academy landing page on phones (header, hero, sections)
+
+- Header: the "تسجيل الدخول" button carried both `hidden` and `inline-flex`; `inline-flex` won, so on phones it sat on top of the academy name. Fixed in the oasis, beacon, breeze and atlas headers and the academy chrome (`max-sm:hidden`); on phones it lives in the menu. A long academy name now truncates instead of running under the icons.
+- Hero (all templates): a stat whose value is 0 is no longer shown, and the stats block disappears when nothing is left (was "٠ مقرر · ٠ معلم"). Oasis: smaller balanced title on phones, stats as small cards, full-width buttons.
+- Home: the teachers band is hidden while no teacher is public; empty lists use the compact empty state; "شوف الكل" hides when there are no courses; the closing CTA stacks full-width on phones.
+- Checked: tsc, web unit tests (41), browser at 375px and desktop against the local API. Not checked: the zero/empty states with live data (local CORS blocked the list requests on port 3001).
+- Known: the display font (`sahaba-display-arabic`) draws "ت" about twice as wide as Plex, so words like "للغات" look stretched. Not changed.
+
 ## [Added] - 2026-12-02 — Global identity and workspace switcher, built but closed (ADR-003, G-11)
 
 - One verified phone can now be linked, by invitation + WhatsApp OTP, to a user in several academies (staff, students, parents). Opening a workspace issues the usual per-tenant token; no permission crosses tenants and each academy sees only its own links. Existing per-tenant passwords keep working.

@@ -33,8 +33,8 @@ export function OasisHeader() {
 
   return (
     <header className="chrome-surface sticky top-0 z-40 border-b border-border shadow-xs">
-      <div className="mx-auto grid h-[68px] max-w-[var(--content-max)] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-6 md:grid-cols-[1fr_auto_1fr]">
-        <Link href={base} className="flex min-w-0 items-center gap-3 justify-self-start">
+      <div className="mx-auto grid h-16 sm:h-[68px] max-w-[var(--content-max)] grid-cols-[1fr_auto] items-center gap-2 px-4 sm:gap-4 sm:px-6 md:grid-cols-[1fr_auto_1fr]">
+        <Link href={base} className="flex min-w-0 max-w-full items-center gap-2.5 justify-self-start">
           {academy.logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element -- tenant logo served by the API
             <img
@@ -43,9 +43,9 @@ export function OasisHeader() {
               className="h-10 w-10 shrink-0 rounded-md border border-border bg-white object-contain p-1"
             />
           ) : (
-            <BrandMark size={44} decorative />
+            <BrandMark size={36} decorative />
           )}
-          <span className="truncate font-display text-lg text-fg">{academy.name}</span>
+          <span className="truncate font-display text-base text-fg sm:text-lg">{academy.name}</span>
         </Link>
 
         <nav
@@ -69,11 +69,11 @@ export function OasisHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 justify-self-end">
+        <div className="flex shrink-0 items-center gap-1 justify-self-end sm:gap-2">
           <ThemeSwitcher />
           <Link
             href={loginHref}
-            className={cn(buttonClasses('primary', 'md'), 'hidden sm:inline-flex')}
+            className={cn(buttonClasses('primary', 'md'), 'max-sm:hidden')}
           >
             تسجيل الدخول
           </Link>

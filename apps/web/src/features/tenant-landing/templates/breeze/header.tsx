@@ -59,7 +59,7 @@ export function BreezeHeader() {
             href={loginHref}
             className={cn(
               buttonClasses('primary', 'sm'),
-              'hidden rounded-full sm:inline-flex',
+              'rounded-full max-sm:hidden',
             )}
           >
             دخول
