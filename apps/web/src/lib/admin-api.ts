@@ -171,6 +171,14 @@ export interface AuditLogsResponse {
   };
 }
 
+/**
+ * `/users` returns the model as stored: the persona is its `type` column (`student`, `staff`, `parent`).
+ * The screens read `persona`, so it is filled here once instead of in every page.
+ */
+function withPersona<T extends { persona?: string }>(user: T & { type?: string }): T {
+  return { ...user, persona: user.persona ?? user.type } as T;
+}
+
 export const adminApi = {
   // ── Users (R2-1) ────────────────────────────────────────────────────────
   async getUsers(params?: {
@@ -185,12 +193,12 @@ export const adminApi = {
     const res = await apiClient.get<UserSummary[]>('/users', {
       params: params as Record<string, string | number | boolean>,
     });
-    return { users: res.data, meta: res.meta };
+    return { users: res.data.map(withPersona), meta: res.meta };
   },
 
   async getUser(id: string): Promise<UserDetail> {
     const res = await apiClient.get<{ user: UserDetail }>(`/users/${id}`);
-    return res.data.user;
+    return withPersona(res.data.user);
   },
 
   async resetPassword(userId: string): Promise<{ temporary_password: string; message: string }> {
@@ -230,6 +238,8 @@ export const adminApi = {
     parent_name?: string | null;
     parent_phone?: string | null;
     relation_type?: string | null;
+    /** ISO-3166 alpha-2; adult subscribers of a content creator (ADR-012 §3). */
+    country?: string | null;
   }): Promise<{ user: UserSummary; student: unknown }> {
     const res = await apiClient.post<{ user: UserSummary; student: unknown }>('/students', payload);
     return res.data;

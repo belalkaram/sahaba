@@ -97,6 +97,24 @@ class CreatorParentOptionalTest extends TestCase
         $this->assertCount(0, $student->parents);
     }
 
+    public function test_creator_stores_the_subscribers_country(): void
+    {
+        $res = $this->postJson('/api/v1/students', [
+            'name' => 'سلمى يوسف',
+            'email' => 'salma@learner.test',
+            'country' => 'EG',
+        ], $this->headers());
+
+        $res->assertStatus(201);
+        $this->assertSame('EG', Student::findOrFail($res->json('data.student.id'))->country);
+
+        $this->postJson('/api/v1/students', [
+            'name' => 'سلمى يوسف',
+            'email' => 'salma2@learner.test',
+            'country' => 'Egypt',
+        ], $this->headers())->assertStatus(422);
+    }
+
     public function test_creator_refuses_parent_fields(): void
     {
         $this->postJson('/api/v1/students', [

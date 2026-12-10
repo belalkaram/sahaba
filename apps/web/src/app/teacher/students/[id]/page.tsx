@@ -18,6 +18,7 @@ import { formatDate, formatDateTime, formatPercent } from '../../../../lib/forma
 import { partial } from '../../../../lib/partial-failure';
 import { useAuth } from '../../../../context/auth-context';
 import { useCan } from '../../../../hooks/useCan';
+import { useTenantKind } from '../../../../hooks/useTenantKind';
 import { StudentAccessPanel } from '../../../../features/packages/components/student-access-panel';
 import { StudentDevicesPanel } from '../../../../features/creator/components/student-devices-panel';
 interface PageProps {
@@ -26,6 +27,9 @@ interface PageProps {
 
 export default function TeacherStudentDetailPage({ params }: PageProps) {
   const { permissions, tenant } = useAuth();
+  const kind = useTenantKind();
+  // ADR-012: a creator's subscriber is an adult: no code, grade, attendance, parents or access codes.
+  const creator = kind.isCreator;
   const resolvedParams = use(params);
   const studentId = resolvedParams.id;
 
@@ -57,7 +61,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
         setCredentials(credsData);
       } catch (err: unknown) {
         const e = err as { response?: { data?: { message?: string } } };
-        setError(e.response?.data?.message || 'ما قدرنا نحمّل بيانات الطالب.');
+        setError(e.response?.data?.message || `ما قدرنا نحمّل بيانات ${kind.learner}.`);
       } finally {
         setLoading(false);
       }
@@ -70,7 +74,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
     return (
       <div className="py-24 text-center text-fg-muted text-sm">
         <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-        <p>نجيب ملف الطالب...</p>
+        <p>نجيب ملف {kind.learner}...</p>
       </div>
     );
   }
@@ -81,42 +85,45 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
         <div className="w-12 h-12 rounded-full bg-danger/10 text-danger flex items-center justify-center mx-auto mb-4 font-bold text-lg">
           !
         </div>
-        <h3 className="text-base font-bold text-fg">ما قدرنا نفتح ملف الطالب</h3>
-        <p className="text-xs text-fg-muted mt-1.5">{error || 'الطالب مو موجود، أو ما عندك صلاحية تشوفه.'}</p>
+        <h3 className="text-base font-bold text-fg">ما قدرنا نفتح ملف {kind.learner}</h3>
+        <p className="text-xs text-fg-muted mt-1.5">{error || `${kind.learner === 'مشترك' ? 'المشترك' : 'الطالب'} مو موجود، أو ما عندك صلاحية تشوفه.`}</p>
         <Link
           href="/teacher/students"
           className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors"
         >
           <IconBack size={14} />
-          ارجع للطلاب
+          ارجع إلى {kind.learners}
         </Link>
       </div>
     );
   }
 
   const breadcrumbs = [
-    { label: 'سجل الطلاب', href: '/teacher/students' },
+    { label: creator ? 'المشتركين' : 'سجل الطلاب', href: '/teacher/students' },
     { label: student.user?.name || student.student_code },
   ];
 
   const statusBadge = (
     <div className="flex items-center gap-2">
-      <span className="font-mono text-xs font-bold text-primary-subtle-fg px-2.5 py-0.5 rounded-sm bg-primary-subtle border border-primary/20">
-        {student.student_code}
-      </span>
-      {student.grade_level && (
+      {!creator && (
+        <span className="font-mono text-xs font-bold text-primary-subtle-fg px-2.5 py-0.5 rounded-sm bg-primary-subtle border border-primary/20">
+          {student.student_code}
+        </span>
+      )}
+      {!creator && student.grade_level && (
         <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-surface-raised text-fg-muted border border-border">
           {student.grade_level}
         </span>
       )}
       <Badge variant={student.status === 'active' ? 'success' : 'danger'}>
-        {student.status === 'active' ? 'منتظم' : 'معلق'}
+        {student.status === 'active' ? (creator ? 'نشط' : 'منتظم') : creator ? 'موقوف' : 'معلق'}
       </Badge>
     </div>
   );
 
   const sideSummary = (
     <div className="space-y-5">
+      {!creator && (
       <div>
         <h3 className="text-xs font-bold uppercase tracking-wider text-fg-muted mb-3">
           مؤشرات الأداء
@@ -148,7 +155,9 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
         </div>
       </div>
 
-      <div className="border-t border-border pt-4 space-y-2 text-xs">
+      )}
+
+      <div className={`${creator ? '' : 'border-t border-border pt-4 '}space-y-2 text-xs`}>
         <span className="text-fg-muted block text-xs font-semibold">بيانات التواصل:</span>
         <div className="flex justify-between py-1 border-b border-border">
           <span className="text-fg-muted">البريد:</span>
@@ -179,18 +188,22 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
   );
 
   const tabs = [
-    { id: 'overview', label: 'الملف الأكاديمي' },
-    { id: 'courses', label: 'مقرراته', count: student.enrollments?.length ?? 0 },
-    { id: 'credentials', label: 'أجهزته', count: credentials.length },
-    { id: 'parents', label: 'أولياء الأمور', count: student.parents?.length ?? 0 },
+    { id: 'overview', label: creator ? 'الملف' : 'الملف الأكاديمي' },
+    { id: 'courses', label: creator ? 'محتواه' : 'مقرراته', count: student.enrollments?.length ?? 0 },
+    ...(creator ? [] : [{ id: 'credentials', label: 'أجهزته', count: credentials.length }]),
+    ...(creator ? [] : [{ id: 'parents', label: 'أولياء الأمور', count: student.parents?.length ?? 0 }]),
     ...(canSeeAccess ? [{ id: 'access', label: 'الاشتراكات والوصول' }] : []),
   ];
 
   return (
     <DetailLayout
       breadcrumbs={breadcrumbs}
-      title={student.user?.name || student.student_code}
-      subtitle={`كود الطالب الأكاديمي: ${student.student_code} • المقيد في: ${student.grade_level || 'المرحلة العامة'}`}
+      title={student.user?.name || (creator ? kind.learner : student.student_code)}
+      subtitle={
+        creator
+          ? student.user?.email || student.user?.phone || ''
+          : `كود الطالب الأكاديمي: ${student.student_code} • المقيد في: ${student.grade_level || 'المرحلة العامة'}`
+      }
       statusBadge={statusBadge}
       sideSummary={sideSummary}
       tabs={tabs}
@@ -209,8 +222,10 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="p-3.5 rounded-md bg-surface-raised border border-border">
                 <span className="text-fg-muted block mb-1">الاسم الكامل:</span>
-                <span className="font-bold text-fg text-sm">{student.user?.name || 'طالب'}</span>
+                <span className="font-bold text-fg text-sm">{student.user?.name || kind.learner}</span>
               </div>
+              {!creator && (
+                <>
               <div className="p-3.5 rounded-md bg-surface-raised border border-border">
                 <span className="text-fg-muted block mb-1">كود الطالب:</span>
                 <span className="font-mono font-bold text-primary text-sm">{student.student_code}</span>
@@ -219,10 +234,12 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
                 <span className="text-fg-muted block mb-1">الصف / المرحلة الدراسية:</span>
                 <span className="font-semibold text-fg">{student.grade_level || 'غير محدد'}</span>
               </div>
+                </>
+              )}
               <div className="p-3.5 rounded-md bg-surface-raised border border-border">
-                <span className="text-fg-muted block mb-1">الحالة الأكاديمية:</span>
+                <span className="text-fg-muted block mb-1">{creator ? 'حالة الحساب:' : 'الحالة الأكاديمية:'}</span>
                 <span className="font-semibold text-fg">
-                  {student.status === 'active' ? 'منتظم ومفعّل' : 'معلّق أو مو مفعّل'}
+                  {student.status === 'active' ? (creator ? 'نشط' : 'منتظم ومفعّل') : creator ? 'موقوف' : 'معلّق أو مو مفعّل'}
                 </span>
               </div>
             </div>
@@ -233,7 +250,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-fg flex items-center gap-2">
                 <BookOpenIcon size={18} className="text-primary" />
-                <span>آخر مقررات سجّل فيها</span>
+                <span>{creator ? 'آخر محتوى اشترك فيه' : 'آخر مقررات سجّل فيها'}</span>
               </h3>
               <button
                 onClick={() => setActiveTab('courses')}
@@ -244,7 +261,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
             </div>
 
             {(!student.enrollments || student.enrollments.length === 0) ? (
-              <p className="text-xs text-fg-muted py-4 text-center">الطالب مو مسجّل في أي مقرر حالياً.</p>
+              <p className="text-xs text-fg-muted py-4 text-center">{creator ? 'المشترك ما اشترك في أي محتوى حالياً.' : 'الطالب مو مسجّل في أي مقرر حالياً.'}</p>
             ) : (
               <div className="divide-y divide-border">
                 {student.enrollments.slice(0, 3).map((enr) => (

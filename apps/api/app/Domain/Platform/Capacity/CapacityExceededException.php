@@ -3,6 +3,7 @@
 namespace App\Domain\Platform\Capacity;
 
 use App\Support\ApiResponse;
+use App\Tenancy\TenantProfile;
 use Illuminate\Http\JsonResponse;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,9 +18,14 @@ class CapacityExceededException extends RuntimeException
 
     public function render(): JsonResponse
     {
+        // ADR-012: a creator has subscribers on devices, not students on codes.
+        $message = TenantProfile::currentType() === TenantProfile::CONTENT_CREATOR
+            ? 'اكتمل عدد المشتركين المسموح لحسابك (%d من %d). اطلب زيادة السعة من إدارة المنصة.'
+            : 'اكتمل عدد الطلاب/الأكواد المسموح لمؤسستك (%d من %d). اطلب زيادة السعة من إدارة المنصة.';
+
         return ApiResponse::error(
             'CAPACITY_EXCEEDED',
-            sprintf('اكتمل عدد الطلاب/الأكواد المسموح لمؤسستك (%d من %d). اطلب زيادة السعة من إدارة المنصة.', $this->used, $this->quota),
+            sprintf($message, $this->used, $this->quota),
             Response::HTTP_CONFLICT,
             ['used' => $this->used, 'quota' => $this->quota, 'needed' => $this->needed],
         );

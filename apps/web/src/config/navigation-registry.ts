@@ -170,7 +170,8 @@ export function filterNavItems(
     if (isIndividualTeacher && item.id === 'admin-roles') return false;
 
     // ADR-012 (SEG-9): Content creator UI has no complex roles or school registration requests
-    if (isContentCreator && (item.id === 'admin-roles' || item.id === 'registrations')) return false;
+    // «مهامي كمساعد» is the assistant's attendance/grading queue: nothing in it exists for a creator.
+    if (isContentCreator && ['admin-roles', 'registrations', 'admin-assistant'].includes(item.id)) return false;
 
     // OD-32: Offline student account is follow-up only (attendance, card, grades, payments, no online courses/exams)
     if (experience === 'student' && userMode === 'offline') {
@@ -199,7 +200,9 @@ export function filterNavItems(
         'admin-dashboard': 'لوحة صانع المحتوى',
         'admin-courses': 'المحتوى والدروس',
         'admin-students': 'المشتركين',
-        'admin-capacity': 'السعة والمشتركين',
+        'admin-capacity': 'المشتركين والأجهزة',
+        'admin-users': 'المشتركين والمساعدين',
+        'admin-settings': 'إعدادات حسابي',
         'admin-academic-settings': 'حد الأجهزة والإعدادات',
         'student-courses': 'محتواي',
       };
