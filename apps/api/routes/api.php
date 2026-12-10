@@ -60,6 +60,7 @@ use App\Http\Controllers\Api\Integration\GoogleIntegrationController;
 use App\Http\Controllers\Api\Integration\MediaController;
 use App\Http\Controllers\Api\Integration\MediaUploadController;
 use App\Http\Controllers\Api\Integration\MeetingController;
+use App\Http\Controllers\Api\Integration\WaapiIntegrationController;
 use App\Http\Controllers\Api\Integration\WebhookController;
 use App\Http\Controllers\Api\Me\MyAnnouncementController;
 use App\Http\Controllers\Api\Me\MyResourceController;
@@ -389,6 +390,32 @@ Route::middleware(['tenant'])->group(function () {
             Route::get('/', [GoogleIntegrationController::class, 'show'])->name('api.integrations.google.show');
             Route::get('/connect', [GoogleIntegrationController::class, 'connect'])->middleware('throttle:10,1')->name('api.integrations.google.connect');
             Route::delete('/', [GoogleIntegrationController::class, 'destroy'])->name('api.integrations.google.destroy');
+        });
+
+        // Tenant WAAPI WhatsApp Gateway integration (https://waapi.octopusteam.net/docs)
+        Route::prefix('integrations/waapi')->middleware('tenant.can:tenant.settings')->group(function () {
+            Route::get('/settings', [WaapiIntegrationController::class, 'settings'])->name('api.integrations.waapi.settings');
+            Route::put('/settings', [WaapiIntegrationController::class, 'updateSettings'])->name('api.integrations.waapi.settings.update');
+            Route::delete('/settings', [WaapiIntegrationController::class, 'destroySettings'])->name('api.integrations.waapi.settings.destroy');
+
+            Route::get('/devices', [WaapiIntegrationController::class, 'devices'])->name('api.integrations.waapi.devices.index');
+            Route::post('/devices', [WaapiIntegrationController::class, 'createDevice'])->name('api.integrations.waapi.devices.create');
+            Route::delete('/devices/{uuid}', [WaapiIntegrationController::class, 'deleteDevice'])->name('api.integrations.waapi.devices.destroy');
+            Route::get('/devices/{uuid}/qr', [WaapiIntegrationController::class, 'deviceQr'])->name('api.integrations.waapi.devices.qr');
+            Route::get('/devices/{uuid}/status', [WaapiIntegrationController::class, 'deviceStatus'])->name('api.integrations.waapi.devices.status');
+
+            Route::get('/apps', [WaapiIntegrationController::class, 'apps'])->name('api.integrations.waapi.apps.index');
+            Route::post('/apps', [WaapiIntegrationController::class, 'createApp'])->name('api.integrations.waapi.apps.create');
+            Route::delete('/apps/{uuid}', [WaapiIntegrationController::class, 'deleteApp'])->name('api.integrations.waapi.apps.destroy');
+
+            Route::get('/groups', [WaapiIntegrationController::class, 'groups'])->name('api.integrations.waapi.groups.index');
+            Route::post('/messages/send', [WaapiIntegrationController::class, 'sendMessage'])->middleware('throttle:30,1')->name('api.integrations.waapi.messages.send');
+            Route::post('/messages/status', [WaapiIntegrationController::class, 'messageStatus'])->name('api.integrations.waapi.messages.status');
+            Route::get('/logs', [WaapiIntegrationController::class, 'logs'])->name('api.integrations.waapi.logs');
+
+            Route::get('/webhook-settings', [WaapiIntegrationController::class, 'webhookSettings'])->name('api.integrations.waapi.webhook.show');
+            Route::post('/webhook-settings', [WaapiIntegrationController::class, 'updateWebhookSettings'])->name('api.integrations.waapi.webhook.update');
+            Route::get('/contact-presence', [WaapiIntegrationController::class, 'contactPresence'])->name('api.integrations.waapi.contact_presence');
         });
         // ADR-012 §4: device limit for a content creator's learners.
         Route::get('/tenant/learner-access', [LearnerDeviceController::class, 'showSettings'])

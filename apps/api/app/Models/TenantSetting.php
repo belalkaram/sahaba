@@ -30,6 +30,16 @@ class TenantSetting extends TenantModel
 
     public const WHATSAPP_EVENTS = 'whatsapp_events';
 
+    public const WAAPI_ENABLED = 'waapi_enabled';
+
+    public const WAAPI_BASE_URL = 'waapi_base_url';
+
+    public const WAAPI_AUTH_KEY = 'waapi_auth_key';
+
+    public const WAAPI_APP_KEY = 'waapi_app_key';
+
+    public const WAAPI_DEFAULT_DEVICE_ID = 'waapi_default_device_id';
+
     protected $primaryKey = 'key';
 
     protected $keyType = 'string';
