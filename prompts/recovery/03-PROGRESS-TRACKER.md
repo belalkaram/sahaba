@@ -259,6 +259,29 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 - Status: TODO
 - Evidence: —
 
+## Segments program (ADR-012, 2026-12-10)
+
+Plan: `docs/plans/2026-12-10-all-segments-production-plan.md`.
+
+| Task | Title | Status | Evidence |
+|---|---|---|---|
+| SEG-0 | ADR-012 + plan + tracker rows | DONE | `docs/decisions/ADR-012-content-creator-tenant-platform-plans-instalments.md`, `docs/plans/2026-12-10-all-segments-production-plan.md` |
+| SEG-1 | `content_creator` tenant type: profile, provisioning, roles, forced-off modules | TODO | — |
+| SEG-2 | Parent required per tenant type | TODO | — |
+| SEG-3 | Adult learner profile + adult self-registration (creators) | TODO | — |
+| SEG-4 | Device limit set by the creator | TODO | — |
+| SEG-5 | Direct purchase from the public course page (manual transfer adapter) | TODO | — |
+| SEG-6 | Platform plan per tenant (monthly / lifetime) + invoices | TODO | — |
+| SEG-7 | Instalments with grace then suspension (closes AUD-10) | TODO | — |
+| SEG-8 | Super admin creator controls + creator sign-up | TODO | — |
+| SEG-9 | Frontend for SEG-1..8 | TODO | — |
+| SEG-10 | P5 places, halls, recurring schedule, conflicts | TODO | — |
+| SEG-11 | Google Drive + Meet on sahabaplatform.com | TODO (owner items) | — |
+| SEG-12 | Operations (REV-14) | TODO (owner items) | — |
+| SEG-13 | Every screen tested (E2E per role and tenant type) | TODO | — |
+| SEG-14 | Independent teacher gaps | TODO | — |
+| SEG-15 | Release gate + owner sign-off | TODO | — |
+
 ## External prerequisites (owner action)
 
 | Needed for | What the owner must provide |
