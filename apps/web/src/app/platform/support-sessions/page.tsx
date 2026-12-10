@@ -12,7 +12,11 @@ import { School, ShieldCheck, X } from 'lucide-react';
 import { IconBack } from '../../../components/icons/directional';
 import { formatDateTime, formatNumber } from '../../../lib/format';
 import { Select } from '../../../components/ui/select';
+import { useToast } from '../../../components/ui/toast';
+import { useConfirm } from '../../../components/ui/confirm-dialog';
 export default function SupportSessionsPage() {
+  const toast = useToast();
+  const confirm = useConfirm();
   const [sessions, setSessions] = useState<SupportSessionRecord[]>([]);
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [loading, setLoading] = useState(true);
@@ -64,14 +68,19 @@ export default function SupportSessionsPage() {
       setReason('');
       await loadData();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل بدء جلسة الدعم الفني');
+      toast.fromError(err, 'فشل بدء جلسة الدعم الفني');
     } finally {
       setIsStarting(false);
     }
   };
 
   const handleEndSession = async (sessionId: string) => {
-    if (!confirm('هل أنت متأكد من رغبتك في إنهاء هذه الجلسة فوراً؟ سيتم إلغاء صلاحية الوصول.')) {
+    const ok = await confirm({
+      title: 'إنهاء جلسة الدعم الفني',
+      description: 'هل أنت متأكد من رغبتك في إنهاء هذه الجلسة فوراً؟ سيتم إلغاء صلاحية الوصول.',
+      confirmText: 'إنهاء الجلسة',
+    });
+    if (!ok) {
       return;
     }
 
@@ -81,7 +90,7 @@ export default function SupportSessionsPage() {
         prev.map((s) => (s.id === sessionId ? { ...s, status: 'ended', ended_at: new Date().toISOString() } : s))
       );
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل إنهاء الجلسة');
+      toast.fromError(err, 'فشل إنهاء الجلسة');
     }
   };
 

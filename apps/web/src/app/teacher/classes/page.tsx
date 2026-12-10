@@ -11,7 +11,9 @@ import { X } from 'lucide-react';
 import { partial } from '../../../lib/partial-failure';
 import { useAuth } from '../../../context/auth-context';
 import { Select } from '../../../components/ui/select';
+import { useToast } from '../../../components/ui/toast';
 export default function TeacherClassesPage() {
+  const toast = useToast();
   const { permissions } = useAuth();
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
@@ -68,9 +70,9 @@ export default function TeacherClassesPage() {
       setNewBranchId('');
       setIsCreating(false);
       await loadData();
+      toast.success('تم إنشاء المجموعة بنجاح');
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'ما قدرنا نسوّي المجموعة.');
+      toast.fromError(err, 'ما قدرنا نسوّي المجموعة');
     } finally {
       setSubmitting(false);
     }

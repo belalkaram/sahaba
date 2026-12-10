@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Frontend UX] - 2026-12-10 — Unified Frontend Alerts & Backend Error Formatting
+
+- Added `apps/web/src/lib/error-message.ts` (`getErrorMessage`, `formatAlertError`) with unit tests (`apps/web/tests/error-message.test.ts`) to surface backend/database validation and domain messages cleanly in Arabic while hiding raw SQL/server traces.
+- Upgraded `ToastProvider` (`apps/web/src/components/ui/toast.tsx`) with semantic severity borders/icons, hover-to-pause timers, stack cap, and `toast.fromError(err, fallbackTitle)`.
+- Added `ConfirmProvider` and `useConfirm()` (`apps/web/src/components/ui/confirm-dialog.tsx`) wired globally in `apps/web/src/components/providers.tsx`.
+- Replaced all 62 native browser `alert()` / `confirm()` popups across 20 admin, platform, staff, student, and teacher pages with frontend toast alerts and confirmation dialogs.
+
 ## [Performance] - 2026-12-10 — Performance program (PERF-01 … PERF-12)
 
 Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces only the `- Pending.` line under its own heading.

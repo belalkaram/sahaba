@@ -22,7 +22,10 @@ import {
 import { formatNumber, formatPercent } from '../../../../../../lib/format';
 import { BookmarkIcon, BookmarkCheckIcon } from '../../../../../../components/icons';
 import { useSavedVideos } from '../../../../../../features/student-dashboard';
+import { useToast } from '../../../../../../components/ui/toast';
+
 export default function StudentLessonPlayerPage() {
+  const toast = useToast();
   const params = useParams();
   const router = useRouter();
   const courseId = params?.id as string;
@@ -249,9 +252,9 @@ export default function StudentLessonPlayerPage() {
       const res = await educationApi.completeLesson(lessonId);
       setProgress(res.progress);
       setIsCompleted(true);
+      toast.success('تم تسجيل إكمال الدرس');
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'ما قدرنا نسجّل إنك خلّصت الدرس.');
+      toast.fromError(err, 'ما قدرنا نسجّل إنك خلّصت الدرس');
     } finally {
       setCompleting(false);
     }

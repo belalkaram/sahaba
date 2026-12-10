@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { Modal } from './modal';
 import { Button } from './button';
 
@@ -49,3 +49,67 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   );
 };
 
+export interface ConfirmOptions {
+  title: string;
+  description: string;
+  confirmText?: string;
+  cancelText?: string;
+  isDestructive?: boolean;
+}
+
+type ConfirmFn = (options: ConfirmOptions) => Promise<boolean>;
+
+const ConfirmContext = createContext<ConfirmFn | undefined>(undefined);
+
+export function ConfirmProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<(ConfirmOptions & { isOpen: boolean }) | null>(null);
+  const resolverRef = useRef<((value: boolean) => void) | null>(null);
+
+  const confirm = useCallback<ConfirmFn>((options) => {
+    if (resolverRef.current) {
+      resolverRef.current(false);
+    }
+    return new Promise<boolean>((resolve) => {
+      resolverRef.current = resolve;
+      setState({ ...options, isOpen: true });
+    });
+  }, []);
+
+  const handleClose = useCallback(() => {
+    setState((prev) => (prev ? { ...prev, isOpen: false } : null));
+    const resolve = resolverRef.current;
+    resolverRef.current = null;
+    resolve?.(false);
+  }, []);
+
+  const handleConfirm = useCallback(() => {
+    setState((prev) => (prev ? { ...prev, isOpen: false } : null));
+    const resolve = resolverRef.current;
+    resolverRef.current = null;
+    resolve?.(true);
+  }, []);
+
+  return (
+    <ConfirmContext.Provider value={confirm}>
+      {children}
+      <ConfirmDialog
+        isOpen={Boolean(state?.isOpen)}
+        onClose={handleClose}
+        onConfirm={handleConfirm}
+        title={state?.title ?? 'تأكيد الإجراء'}
+        description={state?.description ?? ''}
+        confirmText={state?.confirmText}
+        cancelText={state?.cancelText}
+        isDestructive={state?.isDestructive ?? true}
+      />
+    </ConfirmContext.Provider>
+  );
+}
+
+export function useConfirm(): ConfirmFn {
+  const ctx = useContext(ConfirmContext);
+  if (!ctx) {
+    throw new Error('useConfirm must be used within a ConfirmProvider');
+  }
+  return ctx;
+}

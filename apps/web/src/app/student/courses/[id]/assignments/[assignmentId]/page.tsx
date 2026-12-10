@@ -15,6 +15,8 @@ import {
 } from '@/components/icons'
 
 import { formatDateTime, formatNumber, formatPercent } from '../../../../../../lib/format';
+import { useToast } from '@/components/ui/toast';
+import { getErrorMessage } from '@/lib/error-message';
 interface PageProps {
   params: Promise<{
     id: string;
@@ -23,6 +25,7 @@ interface PageProps {
 }
 
 export default function StudentAssignmentDetailPage({ params }: PageProps) {
+  const toast = useToast();
   const resolvedParams = use(params);
   const courseId = resolvedParams.id;
   const assignmentId = resolvedParams.assignmentId;
@@ -63,7 +66,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
       const file = e.target.files[0];
       const maxMb = assignment?.max_file_size_mb || 20;
       if (file.size > maxMb * 1024 * 1024) {
-        alert(`الملف أكبر من المسموح (${maxMb} ميجابايت).`);
+        toast.warning('حجم الملف كبير', `الملف أكبر من المسموح (${maxMb} ميجابايت).`);
         e.target.value = '';
         return;
       }
@@ -74,7 +77,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!content.trim() && !selectedFile) {
-      alert('اكتب إجابتك أو ارفع ملف الواجب.');
+      toast.warning('أدخل إجابتك أولاً', 'اكتب إجابتك أو ارفع ملف الواجب.');
       return;
     }
 
@@ -88,8 +91,10 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
       setSubmission(res);
       setSelectedFile(null);
       setFeedback({ type: 'success', text: 'تم! سلّمت الواجب ووصل للمعلم عشان يصححه.' });
-    } catch (err: any) {
-      setFeedback({ type: 'error', text: err.response?.data?.message || 'ما قدرنا نسلّم الواجب، جرّب مرة ثانية.' });
+    } catch (err: unknown) {
+      const msg = getErrorMessage(err, 'ما قدرنا نسلّم الواجب، جرّب مرة ثانية.');
+      setFeedback({ type: 'error', text: msg });
+      toast.fromError(err, 'ما قدرنا نسلّم الواجب');
     } finally {
       setIsSubmitting(false);
     }

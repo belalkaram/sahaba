@@ -29,6 +29,7 @@ import { formatDateTime, formatNumber, formatPercent } from '../../../../lib/for
 import { partial } from '../../../../lib/partial-failure';
 import { ApiError } from '../../../../lib/api-client';
 import { AssistantsPanel } from '../../../../features/assistants/assistants-panel';
+import { useConfirm } from '../../../../components/ui/confirm-dialog';
 
 /** Lesson materials: PDF and Microsoft Office files up to 100MB (owner decision 2026-12-01; the API enforces it too). */
 const MATERIAL_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
@@ -39,6 +40,7 @@ interface PageProps {
 }
 
 export default function TeacherCourseBuilderPage({ params }: PageProps) {
+  const confirm = useConfirm();
   const { id } = use(params);
   const router = useRouter();
   const { tenant } = useAuth();
@@ -135,7 +137,12 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
   };
 
   const handleDeleteModule = async (moduleId: string) => {
-    if (!confirm('متأكد تبي تحذف الوحدة وكل دروسها؟')) return;
+    const ok = await confirm({
+      title: 'حذف الوحدة',
+      description: 'متأكد تبي تحذف الوحدة وكل دروسها؟',
+      confirmText: 'حذف',
+    });
+    if (!ok) return;
     try {
       await educationApi.deleteModule(moduleId);
       setFeedback({ type: 'success', text: 'انحذفت الوحدة.' });
@@ -174,7 +181,12 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
   };
 
   const handleDeleteLesson = async (lessonId: string) => {
-    if (!confirm('متأكد تبي تحذف الدرس ومرفقاته؟')) return;
+    const ok = await confirm({
+      title: 'حذف الدرس',
+      description: 'متأكد تبي تحذف الدرس ومرفقاته؟',
+      confirmText: 'حذف',
+    });
+    if (!ok) return;
     try {
       await educationApi.deleteLesson(lessonId);
       setFeedback({ type: 'success', text: 'انحذف الدرس.' });
@@ -248,7 +260,12 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
   };
 
   const handleDeleteMaterial = async (materialId: string) => {
-    if (!confirm('متأكد تبي تحذف المرفق؟')) return;
+    const ok = await confirm({
+      title: 'حذف المرفق',
+      description: 'متأكد تبي تحذف المرفق؟',
+      confirmText: 'حذف',
+    });
+    if (!ok) return;
     try {
       await educationApi.deleteMaterial(materialId);
       setFeedback({ type: 'success', text: 'انحذف المرفق.' });
@@ -274,7 +291,12 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
   };
 
   const handleDeleteCourse = async () => {
-    if (!confirm('انتبه: متأكد تبي تحذف المقرر كامل؟ ما تقدر ترجعه بعدين.')) return;
+    const ok = await confirm({
+      title: 'حذف المقرر بالكامل',
+      description: 'انتبه: متأكد تبي تحذف المقرر كامل؟ ما تقدر ترجعه بعدين.',
+      confirmText: 'حذف المقرر',
+    });
+    if (!ok) return;
     try {
       await educationApi.deleteCourse(id);
       router.push('/teacher/courses');

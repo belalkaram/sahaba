@@ -22,7 +22,9 @@ import {
 
 import { formatDate, formatTime } from '../../../lib/format';
 import { partial } from '../../../lib/partial-failure';
+import { useToast } from '../../../components/ui/toast';
 export default function TeacherAttendancePage() {
+  const toast = useToast();
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [sessions, setSessions] = useState<ClassSession[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
@@ -90,8 +92,8 @@ export default function TeacherAttendancePage() {
         }`
       );
       setTimeout(() => setRecordSuccess(null), 3000);
-    } catch {
-      alert('صار خطأ وإحنا نرصد الحضور.');
+    } catch (err: unknown) {
+      toast.fromError(err, 'صار خطأ وإحنا نرصد الحضور');
     }
   };
 
@@ -113,7 +115,7 @@ export default function TeacherAttendancePage() {
       setScannedCode('');
       setTimeout(() => setRecordSuccess(null), 3000);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا نسجّل كود الحضور');
+      toast.fromError(err, 'ما قدرنا نسجّل كود الحضور');
     } finally {
       setIsScanning(false);
     }

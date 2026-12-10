@@ -14,7 +14,12 @@ import { partial } from '../../../lib/partial-failure';
 import { ApiError } from '../../../lib/api-client';
 import { Select } from '../../../components/ui/select';
 import { DatePicker } from '../../../components/ui/date-picker';
+import { useToast } from '../../../components/ui/toast';
+import { useConfirm } from '../../../components/ui/confirm-dialog';
+
 export default function TeacherMeetingsPage() {
+  const toast = useToast();
+  const confirm = useConfirm();
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
@@ -132,13 +137,20 @@ export default function TeacherMeetingsPage() {
   };
 
   const handleCancelMeeting = async (id: string) => {
-    if (!confirm('متأكد تبي تلغي الاجتماع؟')) return;
+    const ok = await confirm({
+      title: 'إلغاء الاجتماع',
+      description: 'متأكد تبي تلغي الاجتماع؟',
+      confirmText: 'إلغاء الاجتماع',
+    });
+    if (!ok) return;
     try {
       await integrationApi.cancelMeeting(id);
       setMeetings((prev) => prev.filter((m) => m.id !== id));
       setFeedbackMsg({ type: 'success', text: 'انلغى الاجتماع.' });
-    } catch {
+      toast.success('تم إلغاء الاجتماع');
+    } catch (err) {
       setFeedbackMsg({ type: 'error', text: 'ما قدرنا نلغي الاجتماع.' });
+      toast.fromError(err, 'ما قدرنا نلغي الاجتماع');
     }
   };
 

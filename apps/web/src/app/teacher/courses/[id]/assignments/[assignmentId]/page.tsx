@@ -15,6 +15,8 @@ import { QuestionMediaFields, EMPTY_MEDIA_CHANGES, applyMediaChanges, hasMediaCh
 import { ModelAnswerReleasePanel } from '../../../../../../features/assessment/model-answer-release-panel';
 
 import { Select } from '../../../../../../components/ui/select';
+import { useToast } from '../../../../../../components/ui/toast';
+import { useConfirm } from '../../../../../../components/ui/confirm-dialog';
 type QType = CreateQuestionPayload['question_type'];
 
 const TYPE_LABELS: Record<QType, string> = {
@@ -31,6 +33,8 @@ const TYPE_LABELS: Record<QType, string> = {
  */
 export default function TeacherAssignmentPage({ params }: { params: Promise<{ id: string; assignmentId: string }> }) {
   const { id: courseId, assignmentId } = use(params);
+  const toast = useToast();
+  const confirm = useConfirm();
 
   const [assignment, setAssignment] = useState<Assignment | null>(null);
   const [questions, setQuestions] = useState<AssignmentQuestion[]>([]);
@@ -115,12 +119,18 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
   };
 
   const remove = async (q: AssignmentQuestion) => {
-    if (!confirm('متأكد تبي تحذف السؤال؟')) return;
+    const ok = await confirm({
+      title: 'حذف السؤال',
+      description: 'متأكد تبي تحذف السؤال؟',
+      confirmText: 'حذف',
+    });
+    if (!ok) return;
     try {
       await assessmentApi.deleteAssignmentQuestion(courseId, assignmentId, q.id);
       await load();
-    } catch {
-      setFeedback({ type: 'error', text: 'ما قدرنا نحذف السؤال.' });
+      toast.success('تم حذف السؤال');
+    } catch (err) {
+      toast.fromError(err, 'ما قدرنا نحذف السؤال');
     }
   };
 

@@ -23,6 +23,7 @@ import { Can } from '../../../components/guards/Can';
 
 import { TriangleAlert } from 'lucide-react';
 import { formatNumber } from '../../../lib/format';
+import { useToast } from '../../../components/ui/toast';
 // ---------------------------------------------------------------------------
 // Types (matching backend RoleController responses)
 // ---------------------------------------------------------------------------
@@ -85,6 +86,7 @@ type PageState = 'loading' | 'error' | 'ready';
 // ---------------------------------------------------------------------------
 
 export default function RolesPage() {
+  const toast = useToast();
   const [pageState, setPageState] = useState<PageState>('loading');
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [roles, setRoles] = useState<Role[]>([]);
@@ -151,8 +153,9 @@ export default function RolesPage() {
       setNewRoleName('');
       setNewRoleLabel('');
       await reloadData();
+      toast.success('تم إنشاء الدور بنجاح');
     } catch (err) {
-      alert(err instanceof ApiError ? err.message : 'ما قدرنا نسوّي الدور');
+      toast.fromError(err, 'ما قدرنا نسوّي الدور');
     } finally {
       setActionInProgress(false);
     }
@@ -176,8 +179,9 @@ export default function RolesPage() {
         permissions: next,
       });
       await reloadData();
+      toast.success('تم تحديث الصلاحيات بنجاح');
     } catch (err) {
-      alert(err instanceof ApiError ? err.message : 'ما قدرنا نحدّث الصلاحيات');
+      toast.fromError(err, 'ما قدرنا نحدّث الصلاحيات');
     } finally {
       setActionInProgress(false);
     }
@@ -194,8 +198,9 @@ export default function RolesPage() {
       setDeleteConfirmId(null);
       setSelectedRole(null);
       await reloadData();
+      toast.success('تم حذف الدور بنجاح');
     } catch (err) {
-      alert(err instanceof ApiError ? err.message : 'ما قدرنا نحذف الدور');
+      toast.fromError(err, 'ما قدرنا نحذف الدور');
     } finally {
       setActionInProgress(false);
     }

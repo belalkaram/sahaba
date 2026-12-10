@@ -18,8 +18,11 @@ import { IconBack } from '../../../../components/icons/directional';
 import { formatDate } from '../../../../lib/format';
 import { partial } from '../../../../lib/partial-failure';
 import { DatePicker } from '../../../../components/ui/date-picker';
+import { useToast } from '../../../../components/ui/toast';
+
 export default function UserDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const toast = useToast();
 
   const [user, setUser] = useState<UserDetail | null>(null);
   const [effectivePermissions, setEffectivePermissions] = useState<string[]>([]);
@@ -69,8 +72,9 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
     try {
       const res = await adminApi.resetPassword(id);
       setTempPassword(res.temporary_password);
+      toast.success('تم إصدار كلمة مرور مؤقتة');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا نغيّر كلمة المرور');
+      toast.fromError(err, 'ما قدرنا نغيّر كلمة المرور');
     } finally {
       setIsResettingPassword(false);
     }
@@ -91,8 +95,9 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
       const permRes = await adminApi.getUserEffectivePermissions(id);
       setEffectivePermissions(permRes.effective_permissions);
       setTimeout(() => setRoleSaveSuccess(false), 3000);
+      toast.success('تم حفظ الأدوار بنجاح');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا نحفظ الأدوار');
+      toast.fromError(err, 'ما قدرنا نحفظ الأدوار');
     } finally {
       setSavingRoles(false);
     }
@@ -181,7 +186,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
             <button
               onClick={() => {
                 navigator.clipboard?.writeText(tempPassword);
-                alert('انتسخت كلمة المرور.');
+                toast.success('انتسخت كلمة المرور');
               }}
               className="text-xs px-2.5 py-1 bg-card border border-border rounded-xs text-secondary hover:text-fg"
             >
