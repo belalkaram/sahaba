@@ -15,6 +15,7 @@ use App\Models\Tenant;
 use App\Models\TenantUser;
 use App\Support\Audit\AuditLogger;
 use App\Tenancy\TenantContext;
+use App\Tenancy\TenantProfile;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -96,8 +97,15 @@ class UserManagementService
      */
     public function createStudent(array $data, TenantUser $creator): Student
     {
-        if (empty($data['parent_id']) && empty($data['parent_phone'])) {
-            throw new \InvalidArgumentException('Parent information (name and phone, or parent_id) is mandatory for student creation (OD-33).');
+        // OD-33 as amended by ADR-012: the tenant type decides. School tenants need a parent;
+        // a content creator's learners are adults and never get one.
+        $hasParent = ! empty($data['parent_id']) || ! empty($data['parent_phone']);
+        if (TenantProfile::parentRequired(TenantProfile::currentType())) {
+            if (! $hasParent) {
+                throw new \InvalidArgumentException('Parent information (name and phone, or parent_id) is mandatory for student creation (OD-33).');
+            }
+        } elseif ($hasParent) {
+            throw ValidationException::withMessages(['parent' => ['هذا الحساب لا يستخدم أولياء الأمور.']]);
         }
 
         $this->ensureUniquePhoneAndEmail($data['email'] ?? null, $data['phone'] ?? null);

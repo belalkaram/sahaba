@@ -24,3 +24,14 @@ creator cases fixed and re-run 6/6).
 - `apps/api/AGENTS.md` asks to install `laravel/boost`; not done (new dependency, outside this task).
 - `docs/project-management/changelog.md` has uncommitted edits from another session; the changelog entry for SEG
   is added once that work is committed, to avoid committing someone else's changes.
+
+## SEG-2 — Parent required per tenant type (2026-12-10)
+
+**Status:** DONE. Amends OD-33 per ADR-012 §2.
+
+- `UserManagementService::createStudent`, `StudentController::store`, `StudentImportService`: parent required when
+  `TenantProfile::parentRequired(type)` (school tenants, unchanged); for `content_creator` parent fields are refused
+  (422 / failed CSV row), never stored.
+- Self-registration (`/public/registration`) is the school form; creators get their own adult form in SEG-3.
+
+Tests ran: `php artisan test --filter='CreatorParentOptionalTest|ParentLinkRequiredTest|StudentImportTest|UserManagementApiTest'` → 23/23 pass.

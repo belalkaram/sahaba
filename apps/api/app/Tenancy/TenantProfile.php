@@ -72,6 +72,12 @@ final class TenantProfile
         ];
     }
 
+    /** The type of the tenant in the current request context (null outside a tenant). */
+    public static function currentType(): ?string
+    {
+        return app(TenantContext::class)->getTenant()?->type;
+    }
+
     public static function isCreator(?string $type): bool
     {
         return $type === self::CONTENT_CREATOR;
