@@ -66,21 +66,3 @@ export function TeacherCard({ teacher, slug }: { teacher: PublicTeacher; slug: s
 export function CardGrid({ children, className }: { children: React.ReactNode; className?: string }) {
   return <div className={cn('grid gap-5 sm:grid-cols-2 lg:grid-cols-3', className)}>{children}</div>;
 }
-
-export function GridSkeleton({ count = 6 }: { count?: number }) {
-  return (
-    <CardGrid>
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="tl-card overflow-hidden rounded-xl border border-border bg-surface">
-          <div className="tl-media aspect-[16/9] animate-pulse bg-surface-muted" />
-          <div className="space-y-3 p-4">
-            <div className="h-4 w-1/3 animate-pulse rounded bg-surface-muted" />
-            <div className="h-5 w-3/4 animate-pulse rounded bg-surface-muted" />
-            <div className="h-4 w-full animate-pulse rounded bg-surface-muted" />
-          </div>
-        </div>
-      ))}
-    </CardGrid>
-  );
-}
-
