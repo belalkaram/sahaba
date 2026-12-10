@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { homePathFor, useAuth } from '../../context/auth-context';
 import { useRouter } from 'next/navigation';
+import { loadMotion } from '../../lib/motion/lazy';
 
 declare global {
   interface Window {
@@ -38,7 +39,7 @@ export function LandingMotion() {
     (async () => {
       try {
         const [{ gsap }, { ScrollTrigger }, { DrawSVGPlugin }] = await Promise.all([
-          import('../../lib/motion'),
+          loadMotion(),
           import('gsap/ScrollTrigger'),
           import('gsap/DrawSVGPlugin'),
         ]);

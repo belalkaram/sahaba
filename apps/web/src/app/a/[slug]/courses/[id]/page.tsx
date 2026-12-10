@@ -1,43 +1,40 @@
-'use client';
-
-import React, { use } from 'react';
+import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { ListChecks } from 'lucide-react';
-import { useAcademy } from '../../../../../features/public-academy/academy-context';
-import { usePublicData } from '../../../../../features/public-academy/use-public-data';
 import { PublicImage } from '../../../../../features/public-academy/cards';
+import { PublicErrorState } from '../../../../../features/public-academy/public-error-state';
 import { CoursePurchasePanel } from '../../../../../features/public-academy/course-purchase-panel';
-import { publicAcademyApi } from '../../../../../lib/public-api';
+import { getAcademyProfile, getPublicCourse } from '../../../../../features/public-academy/server/queries';
 import { Badge } from '../../../../../components/ui/badge';
 import { IconBack } from '../../../../../components/icons';
-import { ErrorState } from '../../../../../components/ui/error-state';
-import { buttonClasses } from '../../../../../components/ui/button-styles';
 
 const LEVELS: Record<string, string> = { beginner: 'مبتدئ', intermediate: 'متوسط', advanced: 'متقدم' };
 
-export default function AcademyCoursePage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
-  const academy = useAcademy();
-  const state = usePublicData(() => publicAcademyApi.course(academy.slug, id), [academy.slug, id]);
+type Params = { params: Promise<{ slug: string; id: string }> };
 
-  if (state.status === 'loading') return <div className="mx-auto h-96 max-w-4xl animate-pulse px-4 py-12" aria-busy="true" />;
-  if (state.status === 'error') return <div className="py-16"><ErrorState title="ما قدرنا نحمّل المقرر" description="تأكد من الاتصال وجرّب مرة ثانية." onRetry={state.retry} /></div>;
-  if (state.status === 'not_found') {
-    return (
-      <div className="mx-auto max-w-md space-y-4 px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold text-fg">المقرر مو متاح</h1>
-        <p className="text-fg-muted">يمكن المقرر ما انتشر للحين أو مو معروض للزوار.</p>
-        <Link href={`/a/${academy.slug}/courses`} className={buttonClasses('primary', 'md')}>
-          كل المقررات
-        </Link>
-      </div>
-    );
-  }
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug, id } = await params;
+  const course = await getPublicCourse(slug, id);
+  if (course.status !== 'ready') return {};
+  return { title: course.data.title, description: course.data.summary || undefined };
+}
+
+/** One published course, rendered on the server (PERF-11). Unknown or hidden → 404 (not-found.tsx). */
+export default async function AcademyCoursePage({ params }: Params) {
+  const { slug, id } = await params;
+  const [state, academyState] = await Promise.all([getPublicCourse(slug, id), getAcademyProfile(slug)]);
+
+  if (state.status === 'not_found') notFound();
+  if (academyState.status === 'not_found') notFound();
+  if (state.status === 'error' || academyState.status === 'error') return <div className="py-16"><PublicErrorState title="ما قدرنا نحمّل المقرر" /></div>;
 
   const c = state.data;
+  const academy = academyState.data;
   return (
     <div className="mx-auto max-w-[var(--content-max)] px-4 py-10 sm:px-6">
-      <Link href={`/a/${academy.slug}/courses`} className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+      <Link href={`/a/${slug}/courses`} className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
         <IconBack size={14} /> كل المقررات
       </Link>
       <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">

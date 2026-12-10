@@ -2,14 +2,12 @@
 
 namespace App\Domain\Communication;
 
+use App\Domain\Communication\FanOut\Delivery;
+use App\Domain\Communication\FanOut\NotificationDeliverer;
+use App\Domain\Communication\FanOut\NotificationFanOut;
 use App\Jobs\ComputeStudentAnalytics;
-use App\Jobs\SendNotificationEmail;
-use App\Jobs\SendWhatsAppMessage;
-use App\Models\NotificationPreference;
 use App\Models\Student;
-use App\Models\TenantSetting;
 use App\Models\TenantUser;
-use App\Notifications\TenantEventNotification;
 use App\Tenancy\TenantContext;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
@@ -22,105 +20,40 @@ use Throwable;
  */
 class NotificationService
 {
-    public function __construct(private readonly TenantContext $context) {}
+    public function __construct(
+        private readonly TenantContext $context,
+        private readonly NotificationDeliverer $deliverer,
+        private readonly NotificationFanOut $fanOut,
+    ) {}
 
     /**
+     * Synchronous delivery for one-off notifications (a handful of people). Whole audiences go through
+     * NotificationFanOut (ADR-012) instead.
+     *
      * @param  iterable<TenantUser>  $users
      * @param  array<string, scalar|null>  $params
      * @return int Number of users notified on at least one channel
      */
     public function send(string $event, iterable $users, array $params = [], ?string $url = null, ?string $dedupeKey = null): int
     {
-        $template = NotificationCatalog::all()[$event] ?? null;
-        if (! $template) {
-            Log::warning('Unknown notification event', ['event' => $event]);
-
+        $deliveries = collect($users)->filter()->unique('id')
+            ->map(fn (TenantUser $user) => new Delivery($user, $params, $url, $dedupeKey))
+            ->values();
+        if ($deliveries->isEmpty()) {
             return 0;
         }
 
-        $title = NotificationCatalog::render($template['title'], $params);
-        $message = NotificationCatalog::render($template['message'], $params);
-        $count = 0;
+        try {
+            return $this->deliverer->deliver($event, $deliveries);
+        } catch (Throwable $e) {
+            Log::warning('Notification delivery failed', [
+                'event' => $event,
+                'recipients' => $deliveries->count(),
+                'error' => $e->getMessage(),
+            ]);
 
-        $recipients = collect($users)->filter()->unique('id');
-        if ($recipients->isEmpty()) {
             return 0;
         }
-
-        $preferences = NotificationPreference::where('event_key', $event)
-            ->whereIn('user_id', $recipients->pluck('id'))
-            ->get()
-            ->keyBy('user_id');
-
-        $whatsAppTemplate = $template['whatsapp_template'] ?? null;
-        $isWhatsAppEnabled = (bool) (TenantSetting::getValue(TenantSetting::WHATSAPP_ENABLED, config('services.whatsapp.enabled', false)));
-        $allowedWhatsAppEvents = TenantSetting::getValue(TenantSetting::WHATSAPP_EVENTS);
-        $isEventWhatsAppAllowed = empty($allowedWhatsAppEvents) || (is_array($allowedWhatsAppEvents) && in_array($event, $allowedWhatsAppEvents, true));
-
-        foreach ($recipients as $user) {
-            try {
-                if ($user->status !== 'active') {
-                    continue;
-                }
-
-                if ($dedupeKey && $this->alreadySent($user, $dedupeKey)) {
-                    continue;
-                }
-
-                $preference = $preferences->get($user->id);
-                $inApp = $preference?->in_app ?? true;
-                $mail = $preference?->mail ?? $template['mail'];
-                $whatsAppPref = $preference?->whatsapp ?? true;
-
-                if ($inApp) {
-                    $user->notify(new TenantEventNotification($event, $title, $message, $url, $dedupeKey));
-                }
-
-                if ($mail && $user->email && $user->type !== 'support') {
-                    $tenant = $this->context->getTenant();
-                    SendNotificationEmail::dispatch(
-                        $user->email,
-                        (string) $user->name,
-                        (string) ($tenant?->name ?? config('app.name')),
-                        $title,
-                        $message,
-                        $tenant?->primary_color,
-                    );
-                }
-
-                // WhatsApp dispatch (Meta WhatsApp Business Cloud API via adapter)
-                if ($whatsAppTemplate && $isWhatsAppEnabled && $isEventWhatsAppAllowed && $whatsAppPref && ! empty($user->phone)) {
-                    $user->loadMissing('parentProfile');
-                    $optedIn = ! $user->parentProfile || $user->parentProfile->whatsapp_opt_in;
-
-                    if ($optedIn) {
-                        $tenantId = $this->context->getTenantId() ?? (string) $user->tenant_id;
-                        if ($tenantId) {
-                            SendWhatsAppMessage::dispatch(
-                                $tenantId,
-                                (string) $user->phone,
-                                $whatsAppTemplate,
-                                $params,
-                                $user->id,
-                                $event
-                            );
-                        }
-                    }
-                }
-
-                if ($inApp || $mail) {
-                    $count++;
-                }
-            } catch (Throwable $e) {
-                Log::warning('Notification delivery failed', [
-                    'event' => $event,
-                    'user_id' => $user->id,
-                    'error' => $e->getMessage(),
-                ]);
-            }
-        }
-
-        return $count;
     }
 
     /**
@@ -150,25 +83,21 @@ class NotificationService
     }
 
     /**
-     * Notify students (and parents) that a grade was published, then refresh their analytics.
+     * Notify students (and parents) that a grade was published, then refresh their analytics. Delivery is queued
+     * in batches (ADR-012); the request only dispatches.
      *
      * @param  iterable<string>  $studentIds
      */
     public function gradesPublished(iterable $studentIds, string $title): void
     {
+        $ids = collect($studentIds)->map(fn ($id) => (string) $id)->filter()->unique()->values();
+
+        $this->fanOut->toStudents(NotificationCatalog::GRADE_PUBLISHED, $ids, ['title' => $title], '/student/grades');
+
         $tenantId = $this->context->getTenantId();
-
-        Student::with('user', 'parents.user')->whereIn('id', collect($studentIds)->unique())->get()
-            ->each(function (Student $student) use ($title, $tenantId) {
-                $this->sendToStudent(NotificationCatalog::GRADE_PUBLISHED, $student, [
-                    'title' => $title,
-                    'student' => $student->user?->name ?? 'الطالب',
-                ], '/student/grades');
-
-                if ($tenantId) {
-                    ComputeStudentAnalytics::dispatch($tenantId, $student->id);
-                }
-            });
+        if ($tenantId) {
+            $ids->each(fn (string $id) => ComputeStudentAnalytics::dispatch($tenantId, $id));
+        }
     }
 
     /**
@@ -201,12 +130,5 @@ class NotificationService
             ->where('status', 'active')
             ->whereHas('roles', fn ($q) => $q->where('name', $role))
             ->get();
-    }
-
-    private function alreadySent(TenantUser $user, string $dedupeKey): bool
-    {
-        return $user->notifications()
-            ->where('data', 'like', '%'.json_encode($dedupeKey).'%')
-            ->exists();
     }
 }

@@ -1,39 +1,34 @@
-'use client';
-
-import React, { use } from 'react';
+import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { useAcademy } from '../../../../../features/public-academy/academy-context';
-import { usePublicData } from '../../../../../features/public-academy/use-public-data';
+import { notFound } from 'next/navigation';
 import { CardGrid, CourseCard, PublicImage } from '../../../../../features/public-academy/cards';
 import { SectionTitle } from '../../../../../features/public-academy/list-sections';
-import { publicAcademyApi } from '../../../../../lib/public-api';
+import { PublicErrorState } from '../../../../../features/public-academy/public-error-state';
+import { getPublicTeacher } from '../../../../../features/public-academy/server/queries';
 import { IconBack } from '../../../../../components/icons';
-import { ErrorState } from '../../../../../components/ui/error-state';
-import { buttonClasses } from '../../../../../components/ui/button-styles';
 
-export default function AcademyTeacherPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
-  const academy = useAcademy();
-  const state = usePublicData(() => publicAcademyApi.teacher(academy.slug, id), [academy.slug, id]);
+type Params = { params: Promise<{ slug: string; id: string }> };
 
-  if (state.status === 'loading') return <div className="mx-auto h-80 max-w-4xl animate-pulse px-4 py-12" aria-busy="true" />;
-  if (state.status === 'error') return <div className="py-16"><ErrorState title="ما قدرنا نحمّل الملف" description="تأكد من الاتصال وجرّب مرة ثانية." onRetry={state.retry} /></div>;
-  if (state.status === 'not_found') {
-    return (
-      <div className="mx-auto max-w-md space-y-4 px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold text-fg">الملف مو متاح</h1>
-        <p className="text-fg-muted">هذا المعلم ما فعّل عرض ملفه للزوار.</p>
-        <Link href={`/a/${academy.slug}/teachers`} className={buttonClasses('primary', 'md')}>
-          كل المعلمين
-        </Link>
-      </div>
-    );
-  }
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug, id } = await params;
+  const teacher = await getPublicTeacher(slug, id);
+  if (teacher.status !== 'ready') return {};
+  return { title: teacher.data.name, description: teacher.data.headline ?? undefined };
+}
+
+/** One teacher's public profile, rendered on the server (PERF-11). Hidden or unknown → 404 (not-found.tsx). */
+export default async function AcademyTeacherPage({ params }: Params) {
+  const { slug, id } = await params;
+  const state = await getPublicTeacher(slug, id);
+
+  if (state.status === 'not_found') notFound();
+  if (state.status === 'error') return <div className="py-16"><PublicErrorState title="ما قدرنا نحمّل الملف" /></div>;
 
   const t = state.data;
   return (
     <div className="mx-auto max-w-[var(--content-max)] px-4 py-10 sm:px-6">
-      <Link href={`/a/${academy.slug}/teachers`} className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+      <Link href={`/a/${slug}/teachers`} className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
         <IconBack size={14} /> كل المعلمين
       </Link>
 
@@ -53,7 +48,7 @@ export default function AcademyTeacherPage({ params }: { params: Promise<{ id: s
         {t.courses && t.courses.length > 0 ? (
           <CardGrid>
             {t.courses.map((c) => (
-              <CourseCard key={c.id} course={c} slug={academy.slug} />
+              <CourseCard key={c.id} course={c} slug={slug} />
             ))}
           </CardGrid>
         ) : (

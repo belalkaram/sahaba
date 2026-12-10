@@ -221,8 +221,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-05 — Web bundle: lazy GSAP, static public pages on the server
 
-- Status: TODO
-- Evidence: —
+- Status: IMPLEMENTED (PR into `belal`; tsc, lint, build, unit tests pass; landing first-load JS 254.3 → 218.2 KB gzip, GSAP no longer in it; motion checked by hand in a browser, no automated motion test)
+- Evidence: `docs/recovery-reports/PERF-05.md`
 
 #### PERF-06 — Web: debounced search, visibility-aware polling, stable contexts
 
@@ -236,8 +236,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-08 — Queued notification fan-out (ADR-012)
 
-- Status: TODO
-- Evidence: —
+- Status: VERIFIED (PR open; production needs a running queue worker — ADR-012 §7)
+- Evidence: `docs/recovery-reports/PERF-08.md`, `docs/decisions/ADR-012-queued-notification-fan-out.md`, `tests/Feature/NotificationFanOutTest.php`
 
 #### PERF-09 — Database connections: persistent where safe
 
@@ -256,8 +256,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-12 — Exam builder split into components
 
-- Status: TODO
-- Evidence: —
+- Status: IMPLEMENTED (tsc, lint, build, unit tests pass; manual browser run against the API pending)
+- Evidence: `docs/recovery-reports/PERF-12.md`, `apps/web/tests/exam-builder.test.ts`
 
 ## Segments program (ADR-012, 2026-12-10)
 

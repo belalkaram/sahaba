@@ -17,7 +17,7 @@ import { AcademyProvider } from '../public-academy/academy-context';
 import { deriveTenantTheme, isValidPalette, DEFAULT_PALETTE } from '../../lib/theme/derive-tenant-theme';
 import { publicAcademyApi } from '../../lib/public-api';
 import type { AcademyProfile } from '../../lib/public-api';
-import { getTemplateEntry } from './registry';
+import { TemplateHeader } from './template-components';
 
 interface Props {
   profile: AcademyProfile;
@@ -49,7 +49,6 @@ export function LandingShell({ profile: initial, children, footer }: Props) {
   const palette = isValidPalette(profile.landing?.palette) ? profile.landing!.palette : DEFAULT_PALETTE;
   const themeCSS = useMemo(() => deriveTenantTheme(palette).css, [palette]);
   const templateId = profile.landing?.template ?? 'oasis';
-  const { Header } = getTemplateEntry(templateId);
 
   return (
     <>
@@ -69,7 +68,7 @@ export function LandingShell({ profile: initial, children, footer }: Props) {
           data-preview={isPreview ? '' : undefined}
           className="flex min-h-screen flex-col bg-surface-sunken text-fg"
         >
-          <Header />
+          <TemplateHeader templateId={templateId} />
           <main className="flex-1">{children}</main>
           {footer}
         </div>

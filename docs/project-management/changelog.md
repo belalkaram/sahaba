@@ -51,7 +51,10 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-05 — Web bundle: lazy GSAP, static public pages on the server
 
-- Pending.
+- `lib/motion/lazy.ts`: `loadMotion()` / `useLazyMotion()` / `usePreloadMotion()` load GSAP as its own chunk; used by the landing motion, `useCountUp` (moved to `lib/motion/count-up.ts`), `Tabs` and the landing role tabs. Unused `gsap/Flip` removed.
+- Landing: `RoleFeatures` and `Faq` are client islands (`features/landing/role-features.tsx`, `faq.tsx`); the other sections in `landing-sections.tsx` are server components.
+- `/about`, `/privacy`, `/terms` are server components; `/pricing` reads `getLandingPricing()` on the server (`revalidate = 300`, same as the landing).
+- Landing first-load JS 254.3 → 218.2 KB gzip; `/login` 244.4 → 236.5 KB; `/about` 210.5 → 203.4 KB; `/pricing` 207.7 → 203.4 KB. Report: `docs/recovery-reports/PERF-05.md`.
 
 ### PERF-06 — Web: debounced search, visibility-aware polling, stable contexts
 
@@ -63,7 +66,10 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-08 — Queued notification fan-out (ADR-012)
 
-- Pending.
+- Bell announcements, grade publishing and session-end absences no longer deliver notifications inside the request. The request saves the action and queues `DeliverNotificationBatch` jobs of 500 recipients each. Each batch runs a fixed number of queries: one dedupe lookup, one preference read, a bulk insert, and the WhatsApp settings only when needed.
+- New tenant migration: `notifications.dedupe_key` with a partial unique index. It replaces `data LIKE '%…%'`, and a retried batch never delivers twice. No backfill; see ADR-012 §3.
+- `SessionController::end` now goes through `SessionClosingService`, which bulk-inserts the absences.
+- Routing, preferences and channels are unchanged. Production needs the queue worker running (ADR-012 §7).
 
 ### PERF-09 — Database connections: persistent where safe
 
@@ -79,7 +85,9 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-12 — Exam builder split into components
 
-- Pending.
+- `teacher/courses/[id]/exams/[examId]/builder/page.tsx` went from 1,160 lines to a 113-line page that composes `features/assessment/exam-builder/` (hooks for data/mutations and bank import, memoized question list/preview/settings/checklist components, a question editor modal that owns its draft, pure helpers in `lib/`).
+- Typing in the question modal now re-renders only the modal (before: the whole page, list, totals and preview). Points total is memoized; question rows are memoized with stable callbacks.
+- Same API calls, validation, Arabic texts and UI states. 16 new unit tests in `apps/web/tests/exam-builder.test.ts`. Report: `docs/recovery-reports/PERF-12.md`.
 
 ## [Fixed] - 2026-12-06 — Academy landing page on phones (header, hero, sections)
 
