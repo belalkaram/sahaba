@@ -16,3 +16,7 @@ Schedule::command('lms:refresh-platform-metrics')->hourly()->withoutOverlapping(
 Schedule::command('lms:refresh-drive-quotas')->everyFifteenMinutes()->withoutOverlapping();
 // Safety net for the pgsql tenant clone template (normally refreshed after `migrate` / lms:migrate-tenants).
 Schedule::command('tenants:refresh-template')->hourly()->withoutOverlapping();
+// ADR-012 §5: platform plans (monthly invoices, past-due status).
+Schedule::command('lms:platform-billing')->dailyAt('01:15')->withoutOverlapping();
+// ADR-012 §7: instalments unpaid after their grace period suspend access.
+Schedule::command('lms:instalments:enforce')->dailyAt('01:30')->withoutOverlapping();

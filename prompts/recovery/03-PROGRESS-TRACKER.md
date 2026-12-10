@@ -182,7 +182,7 @@
 | AUD | AUD-8 | Materials: PDF/Office only, 100MB, audit log; nginx 110M for that route | owner decision | IMPLEMENTED | mat_01..02 pass; server PHP-FPM limits not applied (RUNBOOK §11) |
 | AUD | AUD-12 | Per-course attendance analytics queried a missing `classes.course_id` (500 on Postgres) | code finding | IMPLEMENTED | `AnalyticsCalculationService` returns null per course until REV-10; test ana_01; Postgres 63/63 on affected tests |
 | AUD | AUD-9 | Teacher assigns their own assistants to classes/courses | owner decision | DONE | `GET/POST/DELETE /{classes,courses}/{id}/assistants` (`AssistantAssignmentService`, scope via `classes.update`/`courses.update`, assistants only, audited); panel on teacher class page + course settings tab; `TeacherAssistantAssignmentTest` 9/9, full API 438/438 on Postgres; browser-checked; `docs/recovery-reports/AUD-9.md` |
-| AUD | AUD-10 | Teacher-defined instalments | owner decision | TODO | not started |
+| AUD | AUD-10 | Teacher-defined instalments | owner decision | DONE (backend, SEG-7) | `InstalmentTest` |
 | AUD | AUD-11 | DB unique constraints on tenant user phone/email | code finding | TODO | needs a duplicate check on production data first |
 | MAP | F1 | Module names unified (G-1/G-7/G-9): services → real module keys, repair migration, grades outside `assessment`, parent portal closed when `parents` is off | system map 2026-12-02 | DONE | `TenantServiceModulesTest` (6), `access-model.test.ts`; `docs/system-map/05-fix-plan.md` |
 | MAP | F2 | Independent teacher owner approves payments (G-2); `lms:sync-roles --tenant=<slug>` fixed | OD-34 | DONE | `IndependentTeacherPaymentReviewTest` (4) |
@@ -270,9 +270,9 @@ Plan: `docs/plans/2026-12-10-all-segments-production-plan.md`.
 | SEG-2 | Parent required per tenant type | DONE | `CreatorParentOptionalTest` (4 PASS) + `ParentLinkRequiredTest`, `StudentImportTest`, `UserManagementApiTest` still pass |
 | SEG-3 | Adult learner profile + adult self-registration (creators) | DONE (backend) | `LearnerSignupTest` (7 PASS), `OpenApiCoverageTest` PASS |
 | SEG-4 | Device limit set by the creator | DONE (backend) | `LearnerDeviceLimitTest` (6 PASS), `LearnerSignupTest` 7 PASS |
-| SEG-5 | Direct purchase from the public course page (manual transfer adapter) | TODO | — |
-| SEG-6 | Platform plan per tenant (monthly / lifetime) + invoices | TODO | — |
-| SEG-7 | Instalments with grace then suspension (closes AUD-10) | TODO | — |
+| SEG-5 | Direct purchase from the public course page (manual transfer adapter) | DONE (backend) | `CreatorDirectPurchaseTest` (4 PASS); gateway adapter deferred until a real gateway (owner chose manual) |
+| SEG-6 | Platform plan per tenant (monthly / lifetime) + invoices | DONE (backend) | `PlatformPlanTest` (6 PASS) |
+| SEG-7 | Instalments with grace then suspension (closes AUD-10) | DONE (backend) | `InstalmentTest` (5 PASS) |
 | SEG-8 | Super admin creator controls + creator sign-up | TODO | — |
 | SEG-9 | Frontend for SEG-1..8 | TODO | — |
 | SEG-10 | P5 places, halls, recurring schedule, conflicts | TODO | — |

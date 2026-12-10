@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Education;
 
 use App\Domain\Billing\Services\ContentAccessPolicy;
+use App\Domain\Platform\Billing\TenantPlanService;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\LessonProgress;
@@ -10,6 +11,7 @@ use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Authorization\AbacEngine;
 use App\Support\Authorization\ScopeResolver;
+use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -98,6 +100,9 @@ class CourseController extends Controller
         if (! $user->hasPermissionTo('courses.create')) {
             throw new AuthorizationException('You do not have permission to create courses.');
         }
+
+        // ADR-012 §5: no new content while the platform invoice is overdue.
+        app(TenantPlanService::class)->assertCanGrow((string) app(TenantContext::class)->getTenantId());
 
         $validated = $request->validate([
             'title' => 'nullable|string|max:255',

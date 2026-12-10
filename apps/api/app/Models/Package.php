@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Package extends TenantModel
 {
@@ -23,6 +24,11 @@ class Package extends TenantModel
         'price' => 'decimal:2',
         'features' => 'array',
     ];
+
+    public function instalmentPlan(): HasOne
+    {
+        return $this->hasOne(PackageInstalmentPlan::class, 'package_id');
+    }
 
     public function entitlements(): HasMany
     {

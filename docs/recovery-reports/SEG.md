@@ -64,3 +64,63 @@ Tests ran: `LearnerSignupTest` 7/7; `OpenApiCoverageTest`, `UserManagementApiTes
   devices (defeats the limit); now refused with 403, covered by `test_learner_cannot_read_or_reset_devices`.
 
 Tests ran: `LearnerDeviceLimitTest|LearnerSignupTest|AuthMeContractTest|CredentialLoginTest|LoginTest` → 19/19; `OpenApiCoverageTest` 1/1.
+
+## SEG-5 — Direct purchase from the public course page (2026-12-10)
+
+**Status:** DONE (backend). Checkout page = SEG-9.
+
+- `GET /public/academy/courses/{id}` now returns `offers` (active packages whose entitlements open this course, or all
+  courses / all online content; price from the package) and `payment_methods` (names only, no account details in public).
+- The rest of the path already existed and is now covered end to end for a creator: sign-up (SEG-3) →
+  `POST /payment-requests` (server-side amount, proof on the private disk) → owner approves → subscription →
+  entitlement → course open, without signing in again.
+- **Bug fixed (pre-existing):** approval always gave access until the end of the month, whatever the package cycle.
+  `yearly` now gives 12 months; new cycle `one_time` gives access with no end (a course bought once stays open).
+- **Not decided — owner:** `term` packages still get one month (no decided term length in `01-DECISIONS.md`).
+- **Deviation from ADR-012 §6:** no `PaymentGateway` interface yet. The owner chose manual transfer only, and an interface
+  with a single manual implementation would be an unused abstraction (AGENTS.md §3). It is added with the first real gateway.
+
+Tests: `CreatorDirectPurchaseTest` 4/4 (end-to-end purchase, private course not offered, learner cannot approve own
+payment, yearly = 12 months).
+
+## SEG-6 — Platform plan per tenant (2026-12-10)
+
+**Status:** DONE (backend). Super admin and tenant screens = SEG-9.
+
+- Control migration `2026_12_10_000001`: `tenant_plans` (one per tenant: `monthly` | `lifetime`, amount, currency, grace
+  days, start, next due, status) and `platform_invoices` (period, amount, due date, `pending|submitted|paid|void`, proof).
+- `TenantPlanService`: set plan (voids open invoices of the old plan, issues the due ones), idempotent invoice issuing,
+  `past_due` = an open invoice older than due date + grace days, review (paid / returned), `assertCanGrow`.
+- Past due ⇒ `402 PLAN_PAST_DUE` on adding learners/codes (inside `TenantCapacityService::assertCanAdd`) and on creating
+  courses. Learners who already paid keep their access. A tenant without a plan is not billed (no lock-out).
+- Platform API: `GET /platform/plans`, `PUT /platform/tenants/{id}/plan`, `GET /platform/invoices`, proof, `mark-paid`,
+  `return`. Tenant API: `GET /tenant/plan`, `POST /tenant/plan/invoices/{id}/proof` (`tenant.settings`, tenant-bound).
+- Daily `lms:platform-billing` (01:15) in `routes/console.php`.
+- Bug found by the test and fixed before commit: `setPlan` passed the start date as "today", so a monthly plan
+  started in the past issued only its first invoice.
+
+Tests: `PlatformPlanTest` 6/6.
+
+## SEG-7 — Instalments (closes AUD-10) (2026-12-10)
+
+**Status:** DONE (backend). Teacher editor and learner schedule screens = SEG-9.
+
+- Tenant migration `2026_12_10_000003`: `package_instalment_plans` (2–12 parts, grace days), `instalments` (schedule per
+  subscription), `payment_requests.instalment_id/instalment_sequence`.
+- `PUT/DELETE/GET /packages/{id}/instalment-plan` (`packages.manage` to change). Parts are equal, the cent remainder on part 1.
+- Learner pays part 1 with `pay_in_instalments=true` (amount = part 1, server-side). Approval creates the subscription
+  and the schedule (part 1 paid, then one part per month). A later part is paid with `instalment_id` (own parts only,
+  404 otherwise); its approval marks the part paid and does **not** create a second subscription.
+- Daily `lms:instalments:enforce` (01:30, every active tenant): a part unpaid after due date + grace ⇒ subscription
+  `suspended`, its entitlements inactive, learner (and parent where one exists) and payment reviewers notified
+  (`instalment_overdue`, `instalment_overdue_staff`). Paying restores access. A subscription cancelled by staff is never
+  revived by a payment.
+- `GET /me/instalments`, `GET /students/{id}/instalments` (`payments.view`, student in scope).
+
+Tests: `InstalmentTest` 5/5; existing `ContentAccessPolicyTest`, `PaymentReviewTest`, `IndependentTeacherPaymentReviewTest`,
+`CapacityTest` still pass (40/40 in that run).
+
+### Verification note (SEG-5..7)
+- `php -d memory_limit=1G vendor/bin/phpunit --filter="CreatorDirectPurchaseTest|PlatformPlanTest|InstalmentTest|ContentAccessPolicyTest|PaymentReviewTest|IndependentTeacherPaymentReviewTest|CapacityTest|TenantProvisioningTest|OpenApiCoverageTest"` → **49/49 PASS** (315 assertions).
+- `php -d memory_limit=1G vendor/bin/phpunit --filter="RoleMatrixTest"` → **1/1 PASS** (117 s; `artisan test` child process uses default 128M unless invoked via `phpunit` directly).
+- `vendor/bin/pint --test` → **PASS**.

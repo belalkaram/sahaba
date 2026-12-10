@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Capacity;
 
+use App\Domain\Platform\Billing\TenantPlanService;
 use App\Models\AccessCredential;
 use App\Models\PlatformSetting;
 use App\Models\Student;
@@ -59,6 +60,9 @@ class TenantCapacityService
     /** @throws CapacityExceededException */
     public function assertCanAdd(int $seats = 1): void
     {
+        // ADR-012 §5: no growth while the platform invoice is overdue (402 PLAN_PAST_DUE).
+        app(TenantPlanService::class)->assertCanGrow($this->tenant()->id);
+
         if (! config('platform.capacity_enforced', true)) {
             return;
         }

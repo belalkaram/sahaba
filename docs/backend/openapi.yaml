@@ -2079,6 +2079,57 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /packages/{id}/instalment-plan:
+    get:
+      summary: "packages.instalment_plan.show"
+      description: "Auth: tenant.auth, module billing. ADR-012 §7: {package_id, price, plan: {instalment_count, grace_days, is_active, amounts[]} | null}."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    put:
+      summary: "packages.instalment_plan.update"
+      description: "Auth: packages.manage. Body instalment_count 2..12, grace_days 0..60 (default 7), is_active. 422 PACKAGE_IS_FREE. Audited."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    delete:
+      summary: "packages.instalment_plan.delete"
+      description: "Auth: packages.manage. New buyers pay in full; running schedules continue."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /me/instalments:
+    get:
+      summary: "me.instalments"
+      description: "Auth: tenant.auth (student). The learner schedule with status and overdue flag."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /students/{studentId}/instalments:
+    get:
+      summary: "students.instalments"
+      description: "Auth: payments.view, student in scope (students.view)."
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /packages/{id}:
     get:
       summary: "packages.show"
@@ -2184,7 +2235,7 @@ paths:
           description: Standard error envelope { error, meta }
     post:
       summary: "payments.store"
-      description: "Auth: tenant.auth."
+      description: "Auth: tenant.auth (student). Body package_id (or instalment_id for a later part), pay_in_instalments (part 1 of the package plan), payment_method, reference/proof. The amount is always server-side (package price, first part, or the part amount). 422 INSTALMENTS_NOT_OFFERED; 404 for another learner's part; 409 PAYMENT_ALREADY_PENDING; 402 PLAN_PAST_DUE does not apply here (learner payments are never blocked by the platform plan)."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -2546,7 +2597,7 @@ paths:
   /public/academy/courses/{id}:
     get:
       summary: "public.academy.course"
-      description: "Auth: public."
+      description: "Auth: public. ADR-012 §6: includes offers[] (active packages that open this course: package_id, name, price, currency, billing_cycle) and payment_methods[] (method names only)."
       security: []
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -3677,6 +3728,88 @@ paths:
           description: Unauthenticated
         '403':
           description: Missing tenant.branding permission
+  /platform/plans:
+    get:
+      summary: "platform.plans.index"
+      description: "Auth: platform.auth. ADR-012 §5: tenants with their plan (null = not billed) and open invoice count. Filters search, type."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/tenants/{id}/plan:
+    put:
+      summary: "platform.plans.set"
+      description: "Auth: platform.auth. Body billing_cycle (monthly|lifetime), amount ≥0, currency, grace_days 0..90, starts_at, notes. Voids open invoices of the old plan, issues due ones. Audited platform.plan.set."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/invoices:
+    get:
+      summary: "platform.invoices.index"
+      description: "Auth: platform.auth. Filters status (pending|submitted|paid|void), tenant_id."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/invoices/{id}/proof:
+    get:
+      summary: "platform.invoices.proof"
+      description: "Auth: platform.auth. The transfer proof file; 404 PROOF_NOT_FOUND."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/invoices/{id}/mark-paid:
+    post:
+      summary: "platform.invoices.mark_paid"
+      description: "Auth: platform.auth. 409 INVOICE_ALREADY_DECIDED. Refreshes the plan status."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/invoices/{id}/return:
+    post:
+      summary: "platform.invoices.return"
+      description: "Auth: platform.auth. Body reason (required). Back to pending."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /tenant/plan:
+    get:
+      summary: "tenant.plan.show"
+      description: "Auth: tenant.auth, tenant.settings. ADR-012 §5: this tenant plan and its last 24 invoices."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /tenant/plan/invoices/{id}/proof:
+    post:
+      summary: "tenant.plan.invoice_proof"
+      description: "Auth: tenant.auth, tenant.settings, throttle 10/min. Multipart proof (jpg/png/webp/pdf ≤5MB), reference. 404 for another tenant invoice; 409 INVOICE_NOT_OPEN."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /tenant/learner-access:
     get:
       summary: "tenant.learner_access.show"

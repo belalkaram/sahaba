@@ -19,6 +19,12 @@ final class NotificationCatalog
 
     public const SUBSCRIPTION_EXPIRING = 'subscription_expiring';
 
+    /** ADR-012 §7: an instalment is past its grace period and access to the package is suspended. */
+    public const INSTALMENT_OVERDUE = 'instalment_overdue';
+
+    /** ADR-012 §7: staff side of the same event. */
+    public const INSTALMENT_OVERDUE_STAFF = 'instalment_overdue_staff';
+
     public const GRADE_PUBLISHED = 'grade_published';
 
     public const ASSIGNMENT_DUE = 'assignment_due';
@@ -83,6 +89,20 @@ final class NotificationCatalog
                 'mail' => true,
                 'recipients' => 'both',
                 'whatsapp_template' => 'sahaba_payment_rejected',
+            ],
+            self::INSTALMENT_OVERDUE => [
+                'label' => 'تأخر الأقساط',
+                'title' => 'تم إيقاف الوصول لتأخر القسط',
+                'message' => 'القسط رقم :sequence من باقة «:package» متأخر منذ :date. ادفع القسط ليعود الوصول.',
+                'mail' => true,
+                'recipients' => 'both',
+            ],
+            self::INSTALMENT_OVERDUE_STAFF => [
+                'label' => 'أقساط متأخرة',
+                'title' => 'قسط متأخر',
+                'message' => 'تم إيقاف وصول :student لباقة «:package» لتأخر القسط رقم :sequence.',
+                'mail' => false,
+                'recipients' => 'staff',
             ],
             self::SUBSCRIPTION_EXPIRING => [
                 'label' => 'قرب انتهاء الاشتراك',

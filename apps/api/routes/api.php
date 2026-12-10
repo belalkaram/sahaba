@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\Auth\MeController;
 use App\Http\Controllers\Api\Auth\SupportExchangeController;
 use App\Http\Controllers\Api\Authorization\RoleController;
 use App\Http\Controllers\Api\Billing\EntitlementController;
+use App\Http\Controllers\Api\Billing\InstalmentController;
 use App\Http\Controllers\Api\Billing\PackageController;
 use App\Http\Controllers\Api\Billing\PaymentRequestController;
 use App\Http\Controllers\Api\Billing\PaymentReviewerController;
@@ -69,6 +70,7 @@ use App\Http\Controllers\Api\Platform\PlatformCapacityController;
 use App\Http\Controllers\Api\Platform\PlatformDirectoryController;
 use App\Http\Controllers\Api\Platform\PlatformDriveAccountController;
 use App\Http\Controllers\Api\Platform\PlatformPaymentController;
+use App\Http\Controllers\Api\Platform\PlatformPlanController;
 use App\Http\Controllers\Api\Platform\PlatformPricingController;
 use App\Http\Controllers\Api\Platform\PlatformSettingsController;
 use App\Http\Controllers\Api\Platform\SupportAccessController;
@@ -84,6 +86,7 @@ use App\Http\Controllers\Api\Public\SchoolRegistrationController;
 use App\Http\Controllers\Api\Reporting\ReportController;
 use App\Http\Controllers\Api\TenantCurrentController;
 use App\Http\Controllers\Api\TenantLandingController;
+use App\Http\Controllers\Api\TenantPlanController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -199,6 +202,14 @@ Route::middleware(['platform.auth'])->group(function () {
     Route::get('/platform/payments/{tenantId}/{paymentId}/proof', [PlatformPaymentController::class, 'proof'])->name('api.platform.payments.proof');
     Route::post('/platform/payments/{tenantId}/{paymentId}/approve', [PlatformPaymentController::class, 'approve'])->name('api.platform.payments.approve');
     Route::post('/platform/payments/{tenantId}/{paymentId}/reject', [PlatformPaymentController::class, 'reject'])->name('api.platform.payments.reject');
+
+    // ADR-012 §5 (SEG-6): platform plan per tenant (monthly / lifetime) and invoices
+    Route::get('/platform/plans', [PlatformPlanController::class, 'index'])->name('api.platform.plans.index');
+    Route::put('/platform/tenants/{id}/plan', [PlatformPlanController::class, 'setPlan'])->whereUuid('id')->name('api.platform.plans.set');
+    Route::get('/platform/invoices', [PlatformPlanController::class, 'invoices'])->name('api.platform.invoices.index');
+    Route::get('/platform/invoices/{id}/proof', [PlatformPlanController::class, 'proof'])->whereUuid('id')->name('api.platform.invoices.proof');
+    Route::post('/platform/invoices/{id}/mark-paid', [PlatformPlanController::class, 'markPaid'])->whereUuid('id')->name('api.platform.invoices.mark_paid');
+    Route::post('/platform/invoices/{id}/return', [PlatformPlanController::class, 'returnInvoice'])->whereUuid('id')->name('api.platform.invoices.return');
 
     // ADR-006 (CAP-1): academy capacity, granted by the super admin only
     // F6 / OD-26: organization sign-ups reviewed before a tenant exists
@@ -341,6 +352,15 @@ Route::middleware(['tenant'])->group(function () {
         Route::get('/users/{id}/effective-permissions', [RoleController::class, 'getUserEffectivePermissions'])
             ->middleware('tenant.can:roles.view')
             ->name('api.users.effective_permissions');
+
+        // ADR-012 §5 (SEG-6): what this tenant pays the platform; proof upload.
+        Route::get('/tenant/plan', [TenantPlanController::class, 'show'])
+            ->middleware('tenant.can:tenant.settings')
+            ->name('api.tenant.plan.show');
+        Route::post('/tenant/plan/invoices/{id}/proof', [TenantPlanController::class, 'submitProof'])
+            ->middleware(['tenant.can:tenant.settings', 'throttle:10,1'])
+            ->whereUuid('id')
+            ->name('api.tenant.plan.invoice_proof');
 
         // ADR-006 (CAP-1): seats (student = code). The academy can read and request; only the platform can grant.
         Route::get('/tenant/capacity', [CapacityController::class, 'show'])
@@ -853,6 +873,18 @@ Route::middleware(['tenant'])->group(function () {
             Route::post('/packages/{id}/archive', [PackageController::class, 'archive'])
                 ->middleware('tenant.can:packages.manage')
                 ->name('api.packages.archive');
+            // ADR-012 §7 (SEG-7): instalments
+            Route::get('/packages/{id}/instalment-plan', [InstalmentController::class, 'showPlan'])->name('api.packages.instalment_plan.show');
+            Route::put('/packages/{id}/instalment-plan', [InstalmentController::class, 'upsertPlan'])
+                ->middleware('tenant.can:packages.manage')
+                ->name('api.packages.instalment_plan.update');
+            Route::delete('/packages/{id}/instalment-plan', [InstalmentController::class, 'deletePlan'])
+                ->middleware('tenant.can:packages.manage')
+                ->name('api.packages.instalment_plan.delete');
+            Route::get('/me/instalments', [InstalmentController::class, 'mine'])->name('api.me.instalments');
+            Route::get('/students/{studentId}/instalments', [InstalmentController::class, 'forStudent'])
+                ->middleware('tenant.can:payments.view')
+                ->name('api.students.instalments');
 
             // Payment Requests (R3-3, OD-27)
             Route::get('/billing/pricing', [PaymentRequestController::class, 'pricing'])->name('api.billing.pricing');

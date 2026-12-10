@@ -28,6 +28,8 @@ class PaymentRequest extends TenantModel
         'reviewed_by_platform_user_name',
         'reviewed_at',
         'submitted_at',
+        'instalment_id',
+        'instalment_sequence',
     ];
 
     protected $casts = [

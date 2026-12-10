@@ -110,6 +110,15 @@ a learner whose instalment is unpaid after the grace period and notifies learner
 owner; approving the late instalment re-activates it. Payment ≠ entitlement stays true: the job only changes the
 entitlement state, it never deletes payments.
 
+### Implementation notes (2026-12-10)
+
+- §6: packages gain `billing_cycle=one_time` (access with no end); `yearly` gives 12 months (it gave one month before,
+  a bug). `term` keeps one month until the owner decides a term length.
+- §6: the `PaymentGateway` interface is added with the first real gateway; with manual transfer only it would be an
+  unused abstraction. The manual path is the existing payment request + proof + review.
+- §1: creators get their device limit and adult sign-up (§3, §4) as built; the type is fixed once created (no conversion
+  to or from `content_creator`).
+
 ## Alternatives considered
 
 - **Creator as a flag on `individual_teacher`** — rejected: the teacher type carries parents, attendance and the

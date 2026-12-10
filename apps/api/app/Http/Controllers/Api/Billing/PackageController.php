@@ -74,7 +74,7 @@ class PackageController extends Controller
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'currency' => 'nullable|string|max:10',
-            'billing_cycle' => 'nullable|string|in:monthly,term,yearly',
+            'billing_cycle' => 'nullable|string|in:monthly,term,yearly,one_time',
             'entitlements' => 'nullable|array',
             'entitlements.*' => 'string',
         ]);
@@ -135,7 +135,7 @@ class PackageController extends Controller
             'description' => 'nullable|string',
             'price' => 'sometimes|required|numeric|min:0',
             'currency' => 'nullable|string|max:10',
-            'billing_cycle' => 'nullable|string|in:monthly,term,yearly',
+            'billing_cycle' => 'nullable|string|in:monthly,term,yearly,one_time',
             'status' => 'nullable|string|in:active,archived',
             'entitlements' => 'nullable|array',
             'entitlements.*' => 'string',
