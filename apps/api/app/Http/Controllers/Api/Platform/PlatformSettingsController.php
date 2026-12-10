@@ -9,6 +9,7 @@ use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class PlatformSettingsController extends Controller
 {
@@ -22,24 +23,43 @@ class PlatformSettingsController extends Controller
 
     /**
      * PUT /platform/settings
-     * OD-20: the one-click switch for demo accounts on the login page. Audited.
+     * OD-20 (demo accounts) and ADR-012 §1 / SEG-8 (content-creator sign-up switch). Audited.
      */
     public function update(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'demo_login_enabled' => 'required|boolean',
+            'demo_login_enabled' => 'sometimes|boolean',
+            'creator_signup_enabled' => 'sometimes|boolean',
         ]);
 
-        $actorId = (string) $request->attributes->get('platform_actor_id');
+        if ($validated === []) {
+            return ApiResponse::error(
+                'VALIDATION_FAILED',
+                'At least one setting must be provided.',
+                Response::HTTP_UNPROCESSABLE_ENTITY
+            );
+        }
 
-        PlatformSetting::setValue(PlatformSetting::DEMO_LOGIN_ENABLED, $validated['demo_login_enabled'], $actorId);
+        $actorId = (string) $request->attributes->get('platform_actor_id');
+        $actorType = (string) $request->attributes->get('platform_actor_type');
+
+        $map = [
+            'demo_login_enabled' => PlatformSetting::DEMO_LOGIN_ENABLED,
+            'creator_signup_enabled' => PlatformSetting::CREATOR_SIGNUP_ENABLED,
+        ];
+
+        foreach ($map as $field => $key) {
+            if (array_key_exists($field, $validated)) {
+                PlatformSetting::setValue($key, (bool) $validated[$field], $actorId);
+            }
+        }
 
         AuditLogger::log(
             action: 'platform.settings.updated',
             entityType: 'PlatformSetting',
-            entityId: PlatformSetting::DEMO_LOGIN_ENABLED,
+            entityId: implode(',', array_keys($validated)),
             payload: $validated,
-            actorType: (string) $request->attributes->get('platform_actor_type'),
+            actorType: $actorType,
             actorId: $actorId
         );
 
@@ -96,6 +116,7 @@ class PlatformSettingsController extends Controller
     {
         return [
             'demo_login_enabled' => (bool) PlatformSetting::getValue(PlatformSetting::DEMO_LOGIN_ENABLED, false),
+            'creator_signup_enabled' => (bool) PlatformSetting::getValue(PlatformSetting::CREATOR_SIGNUP_ENABLED, false),
         ];
     }
 }

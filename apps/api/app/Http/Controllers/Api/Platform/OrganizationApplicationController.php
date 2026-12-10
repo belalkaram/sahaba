@@ -24,14 +24,25 @@ class OrganizationApplicationController extends Controller
 {
     public function __construct(private readonly TenantProvisioningService $provisioning, private readonly ApplicationNotifier $notifier) {}
 
-    /** GET /platform/organization-applications?status= */
+    /** GET /platform/organization-applications?status=&kind= */
     public function index(Request $request): JsonResponse
     {
-        $request->validate(['status' => ['nullable', Rule::in(['pending', 'approved', 'rejected'])]]);
+        $request->validate([
+            'status' => ['nullable', Rule::in(['pending', 'approved', 'rejected'])],
+            'kind' => ['nullable', Rule::in(['organization', 'content_creator', 'center', 'academy', 'school', 'institute'])],
+        ]);
 
         $query = OrganizationApplication::with('tenant:id,name,slug,status')->latest();
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
+        }
+        if ($request->filled('kind')) {
+            $kind = $request->input('kind');
+            if ($kind === 'organization') {
+                $query->where('organization_kind', '!=', 'content_creator');
+            } else {
+                $query->where('organization_kind', $kind);
+            }
         }
         $page = $query->paginate(min(50, max(1, (int) $request->input('per_page', 20))));
 
@@ -55,15 +66,17 @@ class OrganizationApplicationController extends Controller
         }
         [$actorId, $actorName] = $this->actor($request);
 
+        $isCreator = $application->organization_kind === 'content_creator';
+
         @set_time_limit(300);
         ignore_user_abort(true);
         try {
             $tenant = $this->provisioning->provision([
                 'name' => $application->name,
                 'slug' => $application->slug,
-                'type' => 'organization',
-                'organization_kind' => $application->organization_kind,
-                'services' => $application->services ?: ['online', 'offline'],
+                'type' => $isCreator ? 'content_creator' : 'organization',
+                'organization_kind' => $isCreator ? null : $application->organization_kind,
+                'services' => $isCreator ? ['online'] : ($application->services ?: ['online', 'offline']),
                 'city' => $application->city,
                 'contact_phone' => $application->admin_phone,
                 'auth_mode' => 'password',
@@ -93,7 +106,7 @@ class OrganizationApplicationController extends Controller
             'reviewed_at' => now(),
             'decision_note' => $validated['note'] ?? null,
         ]);
-        AuditLogger::log(action: 'platform.organization_application.approved', tenantId: $tenant->id, entityType: 'OrganizationApplication', entityId: $application->id, payload: ['slug' => $tenant->slug], actorType: 'platform_user', actorId: $actorId);
+        AuditLogger::log(action: 'platform.organization_application.approved', tenantId: $tenant->id, entityType: 'OrganizationApplication', entityId: $application->id, payload: ['slug' => $tenant->slug, 'type' => $tenant->type], actorType: 'platform_user', actorId: $actorId);
 
         $this->notifier->approved($application, $tenant->slug);
 

@@ -42,7 +42,7 @@ export const organizationApplicationApi = {
   async publicStatus(slug: string, code: string): Promise<PublicApplicationStatus> {
     return (await apiClient.get<PublicApplicationStatus>('/public/organization-applications/status', { params: { slug, code } })).data;
   },
-  async list(params: { status?: OrganizationApplicationStatus; page?: number }): Promise<{
+  async list(params: { status?: OrganizationApplicationStatus; kind?: string; page?: number }): Promise<{
     items: OrganizationApplication[];
     pendingCount: number;
     total: number;

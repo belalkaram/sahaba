@@ -32,6 +32,7 @@ export interface CreateTenantModalProps {
 const TENANT_TYPE_OPTIONS = [
   { value: 'organization', label: 'مؤسسة كاملة (Organization)' },
   { value: 'individual_teacher', label: 'معلم مستقل (Individual Teacher)' },
+  { value: 'content_creator', label: 'صانع محتوى / مستقل (Content Creator)' },
 ];
 
 const ORGANIZATION_KIND_OPTIONS = [

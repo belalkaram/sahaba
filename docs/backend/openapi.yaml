@@ -3878,11 +3878,11 @@ paths:
           description: Metrics summary
   /public/config:
     get:
-      summary: Public runtime flags (OD-20)
+      summary: Public runtime flags (OD-20, ADR-012 §1 / SEG-8)
       security: []
       responses:
         '200':
-          description: "{ demo_login_enabled: boolean }"
+          description: "{ identity_enabled: boolean, demo_login_enabled: boolean, creator_signup_enabled: boolean }"
   /public/contact:
     post:
       summary: Store a message from the public contact form
@@ -3897,9 +3897,9 @@ paths:
       summary: Read platform settings (platform.auth)
       responses:
         '200':
-          description: "{ demo_login_enabled: boolean }"
+          description: "{ demo_login_enabled: boolean, creator_signup_enabled: boolean }"
     put:
-      summary: Update platform settings, audited (platform.auth)
+      summary: Update platform settings (demo_login_enabled, creator_signup_enabled), audited (platform.auth)
       responses:
         '200':
           description: Updated settings

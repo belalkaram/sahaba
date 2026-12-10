@@ -124,3 +124,19 @@ Tests: `InstalmentTest` 5/5; existing `ContentAccessPolicyTest`, `PaymentReviewT
 - `php -d memory_limit=1G vendor/bin/phpunit --filter="CreatorDirectPurchaseTest|PlatformPlanTest|InstalmentTest|ContentAccessPolicyTest|PaymentReviewTest|IndependentTeacherPaymentReviewTest|CapacityTest|TenantProvisioningTest|OpenApiCoverageTest"` → **49/49 PASS** (315 assertions).
 - `php -d memory_limit=1G vendor/bin/phpunit --filter="RoleMatrixTest"` → **1/1 PASS** (117 s; `artisan test` child process uses default 128M unless invoked via `phpunit` directly).
 - `vendor/bin/pint --test` → **PASS**.
+
+## SEG-8 — Super admin creator controls + creator sign-up (2026-12-10)
+
+**Closes:** ADR-012 §1 (super admin sign-up toggle + creator applications queue). **Status:** DONE.
+
+### What changed
+- `PlatformSetting::CREATOR_SIGNUP_ENABLED` (`creator_signup_enabled`, default `false`).
+- `GET/PUT /platform/settings` now expose and update `creator_signup_enabled` alongside `demo_login_enabled` (audited).
+- `GET /public/config` returns `creator_signup_enabled`.
+- `POST /public/register-school` accepts `type=content_creator`: refuses `403 CREATOR_SIGNUP_DISABLED` when switch is off, refuses `offline` service (`422`), queues `OrganizationApplication` (`organization_kind=content_creator`, `services=['online']`), audited as `creator_application.submitted`.
+- `GET /platform/organization-applications` supports `?kind=organization|content_creator|...`; approving a `content_creator` application provisions a `content_creator` tenant (online-only, forced-off `offline`/`parents`/`credentials`).
+- Frontend super admin switch added in `/platform/settings` and `/platform/applications`, plus kind filter tabs, `صانع محتوى` badge, `content_creator` option in `/platform/tenants` create modal, and dynamic public sign-up option in `/register-school`.
+
+### Tests (ran)
+- `php -d memory_limit=1G vendor/bin/phpunit --filter="CreatorSignupControlsTest|PlatformSettingsAndContactTest|TenantProvisioningTest|OpenApiCoverageTest"` → **20/20 PASS** (139 assertions).
+- `vendor/bin/pint --dirty`, `npx tsc --noEmit`, `npm run lint:design` → **PASS**.

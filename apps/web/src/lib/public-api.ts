@@ -4,6 +4,8 @@ export interface PublicConfig {
   demo_login_enabled: boolean;
   /** ADR-003: the global identity / workspace switcher is open. */
   identity_enabled?: boolean;
+  /** ADR-012 §1 (SEG-8): public content-creator sign-up toggle. */
+  creator_signup_enabled?: boolean;
 }
 
 export interface ContactPayload {

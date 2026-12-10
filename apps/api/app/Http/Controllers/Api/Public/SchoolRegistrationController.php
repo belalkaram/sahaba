@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Public;
 use App\Domain\Identity\Services\ApplicationNotifier;
 use App\Http\Controllers\Controller;
 use App\Models\OrganizationApplication;
+use App\Models\PlatformSetting;
 use App\Models\Tenant;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
@@ -66,7 +67,7 @@ class SchoolRegistrationController extends Controller
                 'max:40',
                 'regex:/^[a-z0-9][a-z0-9-]*[a-z0-9]$/',
             ],
-            'type' => ['nullable', 'string', Rule::in(['individual_teacher', 'organization', 'school', 'center', 'tutor', 'academy', 'university'])],
+            'type' => ['nullable', 'string', Rule::in(['individual_teacher', 'organization', 'content_creator', 'school', 'center', 'tutor', 'academy', 'university'])],
             'organization_kind' => ['nullable', 'string', Rule::in(['center', 'academy', 'school', 'institute'])],
             'services' => 'nullable|array',
             'services.*' => 'string|in:online,offline',
@@ -80,16 +81,32 @@ class SchoolRegistrationController extends Controller
         $slug = strtolower($validated['slug']);
 
         $rawType = $validated['type'] ?? 'organization';
-        if (in_array($rawType, ['individual_teacher', 'tutor'], true)) {
+        if ($rawType === 'content_creator') {
+            if (! (bool) PlatformSetting::getValue(PlatformSetting::CREATOR_SIGNUP_ENABLED, false)) {
+                return ApiResponse::error(
+                    'CREATOR_SIGNUP_DISABLED',
+                    'تسجيل صناع المحتوى مغلق حالياً من إدارة المنصة.',
+                    Response::HTTP_FORBIDDEN
+                );
+            }
+            if (isset($validated['services']) && in_array('offline', $validated['services'], true)) {
+                throw ValidationException::withMessages([
+                    'services' => ['بوابة صناع المحتوى تدعم التعليم الأونلاين فقط.'],
+                ]);
+            }
+            $type = 'content_creator';
+            $organizationKind = 'content_creator';
+            $services = ['online'];
+        } elseif (in_array($rawType, ['individual_teacher', 'tutor'], true)) {
             $type = 'individual_teacher';
             $organizationKind = null;
+            $services = $validated['services'] ?? ['online', 'offline'];
         } else {
             $type = 'organization';
             $organizationKind = $validated['organization_kind']
                 ?? (in_array($rawType, ['center', 'academy', 'school', 'institute'], true) ? $rawType : 'center');
+            $services = $validated['services'] ?? ['online', 'offline'];
         }
-
-        $services = $validated['services'] ?? ['online', 'offline'];
 
         // 3. Reserved slug validation
         if (in_array($slug, self::RESERVED_SLUGS, true)) {
@@ -106,9 +123,9 @@ class SchoolRegistrationController extends Controller
             ]);
         }
 
-        // 4b. OD-26 (F6): an organization is an application first; the platform team reviews it and
-        // only then is the tenant created. Independent teachers are activated immediately (below).
-        if ($type === 'organization') {
+        // 4b. OD-26 (F6) & ADR-012 §1 (SEG-8): organizations and content creators enter the review queue first;
+        // the platform super admin approves before any tenant is created. Independent teachers activate immediately.
+        if (in_array($type, ['organization', 'content_creator'], true)) {
             $trackingCode = Str::random(40);
             $application = OrganizationApplication::create([
                 'tracking_hash' => OrganizationApplication::hashTrackingCode($trackingCode),
@@ -125,7 +142,7 @@ class SchoolRegistrationController extends Controller
             ]);
 
             AuditLogger::log(
-                action: 'organization_application.submitted',
+                action: $type === 'content_creator' ? 'creator_application.submitted' : 'organization_application.submitted',
                 entityType: 'OrganizationApplication',
                 entityId: $application->id,
                 payload: ['slug' => $slug, 'organization_kind' => $organizationKind],
@@ -134,11 +151,20 @@ class SchoolRegistrationController extends Controller
 
             app(ApplicationNotifier::class)->submitted($application, $trackingCode);
 
+            $pendingMessage = $type === 'content_creator'
+                ? 'وصلنا طلب تسجيل صانع المحتوى. فريق المنصة بيراجعه، وأول ما يتفعّل تقدر تدخل بالإيميل والباسورد اللي اخترتهم.'
+                : 'وصلنا طلب تسجيل المؤسسة. فريق المنصة بيراجعه، وأول ما يتفعّل تقدر تدخل بالإيميل والباسورد اللي اخترتهم.';
+
             return ApiResponse::success([
                 'status' => 'pending_review',
                 'tracking_code' => $trackingCode,
-                'message' => 'وصلنا طلب تسجيل المؤسسة. فريق المنصة بيراجعه، وأول ما يتفعّل تقدر تدخل بالإيميل والباسورد اللي اخترتهم.',
-                'application' => ['id' => $application->id, 'name' => $application->name, 'slug' => $slug],
+                'message' => $pendingMessage,
+                'application' => [
+                    'id' => $application->id,
+                    'name' => $application->name,
+                    'slug' => $slug,
+                    'organization_kind' => $organizationKind,
+                ],
                 'login_url' => null,
             ], Response::HTTP_ACCEPTED);
         }

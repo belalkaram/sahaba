@@ -6,11 +6,12 @@
  * Zero mock setTimeout, handles real validation errors.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Card } from '../../components/ui/card';
 import { CheckCircleIcon, ShieldIcon } from '../../components/icons';
 import { apiClient, ApiError } from '../../lib/api-client';
+import { publicApi } from '../../lib/public-api';
 
 import { TriangleAlert } from 'lucide-react';
 import { IconNext } from '../../components/icons/directional';
@@ -49,6 +50,14 @@ export default function RegisterSchoolPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successData, setSuccessData] = useState<RegistrationSuccessData | null>(null);
+  const [creatorSignupEnabled, setCreatorSignupEnabled] = useState(false);
+
+  useEffect(() => {
+    publicApi
+      .getConfig()
+      .then((cfg) => setCreatorSignupEnabled(Boolean(cfg.creator_signup_enabled)))
+      .catch(() => setCreatorSignupEnabled(false));
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,7 +75,8 @@ export default function RegisterSchoolPage() {
     setIsSubmitting(true);
 
     try {
-      if (formData.services.length === 0) {
+      const effectiveServices = formData.institutionType === 'content_creator' ? ['online'] : formData.services;
+      if (effectiveServices.length === 0) {
         setError('اختار خدمة وحدة على الأقل (أونلاين أو حضوري)');
         return;
       }
@@ -76,7 +86,7 @@ export default function RegisterSchoolPage() {
         slug: formData.slug.trim().toLowerCase(),
         type: formData.institutionType,
         organization_kind: formData.institutionType === 'organization' ? formData.organizationKind : undefined,
-        services: formData.services,
+        services: effectiveServices,
         city: formData.city.trim() || undefined,
         admin_name: formData.adminName.trim(),
         admin_email: formData.adminEmail.trim().toLowerCase(),
@@ -185,10 +195,20 @@ export default function RegisterSchoolPage() {
                     </label>
                     <Select className="w-full" aria-label="نوع الحساب"
                       value={formData.institutionType}
-                      onChange={(e) => setFormData({ ...formData, institutionType: e.target.value })}
+                      onChange={(e) => {
+                        const nextType = e.target.value;
+                        setFormData({
+                          ...formData,
+                          institutionType: nextType,
+                          services: nextType === 'content_creator' ? ['online'] : formData.services,
+                        });
+                      }}
                     >
                       <option className="bg-surface text-fg py-1.5" value="individual_teacher">معلم مستقل</option>
                       <option className="bg-surface text-fg py-1.5" value="organization">مؤسسة تعليمية (مركز، أكاديمية، مدرسة...)</option>
+                      {creatorSignupEnabled && (
+                        <option className="bg-surface text-fg py-1.5" value="content_creator">صانع محتوى / مستقل (دورات أونلاين للبالغين)</option>
+                      )}
                     </Select>
                   </div>
 
@@ -223,6 +243,7 @@ export default function RegisterSchoolPage() {
                   </div>
                 </div>
 
+                {formData.institutionType !== 'content_creator' && (
                 <div className="p-4 rounded-xl border border-border bg-surface-raised space-y-2">
                   <label className="block text-xs font-bold text-fg">
                     وش الخدمات اللي تحتاجها؟ (وحدة على الأقل) *
@@ -265,6 +286,7 @@ export default function RegisterSchoolPage() {
                     </label>
                   </div>
                 </div>
+                )}
               </div>
 
               {/* Step 2: Administrator Profile */}

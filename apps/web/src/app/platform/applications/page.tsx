@@ -16,9 +16,12 @@ import { Textarea } from '../../../components/ui/textarea';
 import { EmptyState } from '../../../components/ui/empty-state';
 import { ErrorState } from '../../../components/ui/error-state';
 import { Pagination } from '../../../components/ui/pagination';
+import { Card } from '../../../components/ui/card';
+import { Switch } from '../../../components/ui/switch';
 import { useToast } from '../../../components/ui/toast';
 import { ApiError } from '../../../lib/api-client';
 import { formatDateTime } from '../../../lib/format';
+import { platformApi } from '../../../lib/platform-api';
 import {
   organizationApplicationApi,
   type OrganizationApplication,
@@ -31,7 +34,13 @@ const STATUS: Record<OrganizationApplicationStatus, { label: string; variant: 'w
   rejected: { label: 'مرفوض', variant: 'danger' },
 };
 
-const KIND: Record<string, string> = { center: 'مركز', academy: 'أكاديمية', school: 'مدرسة', institute: 'معهد' };
+const KIND: Record<string, string> = {
+  center: 'مركز',
+  academy: 'أكاديمية',
+  school: 'مدرسة',
+  institute: 'معهد',
+  content_creator: 'صانع محتوى',
+};
 const SERVICE: Record<string, string> = { online: 'أونلاين', offline: 'حضوري' };
 
 type Decision = { kind: 'approve' | 'reject'; item: OrganizationApplication } | null;
@@ -39,22 +48,51 @@ type Decision = { kind: 'approve' | 'reject'; item: OrganizationApplication } | 
 export default function PlatformApplicationsPage() {
   const toast = useToast();
   const [status, setStatus] = useState<OrganizationApplicationStatus>('pending');
+  const [kindFilter, setKindFilter] = useState<'all' | 'organization' | 'content_creator'>('all');
   const [page, setPage] = useState(1);
+  const [creatorSignupEnabled, setCreatorSignupEnabled] = useState<boolean | null>(null);
+  const [togglingCreator, setTogglingCreator] = useState(false);
   const [data, setData] = useState<{ items: OrganizationApplication[]; pendingCount: number; total: number; lastPage: number } | null>(null);
   const [failed, setFailed] = useState(false);
   const [decision, setDecision] = useState<Decision>(null);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    platformApi
+      .getSettings()
+      .then((s) => setCreatorSignupEnabled(Boolean(s.creator_signup_enabled)))
+      .catch(() => setCreatorSignupEnabled(null));
+  }, []);
+
+  const toggleCreatorSignup = async (next: boolean) => {
+    setTogglingCreator(true);
+    try {
+      const updated = await platformApi.updateSettings({ creator_signup_enabled: next });
+      setCreatorSignupEnabled(updated.creator_signup_enabled);
+      toast.success(next ? 'تم فتح تسجيل صناع المحتوى' : 'تم إغلاق تسجيل صناع المحتوى');
+    } catch (err) {
+      toast.fromError(err, 'ما قدرنا نحدّث حالة تسجيل صناع المحتوى');
+    } finally {
+      setTogglingCreator(false);
+    }
+  };
+
   const load = useCallback(async () => {
     setFailed(false);
     setData(null);
     try {
-      setData(await organizationApplicationApi.list({ status, page }));
+      setData(
+        await organizationApplicationApi.list({
+          status,
+          kind: kindFilter === 'all' ? undefined : kindFilter,
+          page,
+        }),
+      );
     } catch {
       setFailed(true);
     }
-  }, [status, page]);
+  }, [status, kindFilter, page]);
 
   useEffect(() => {
     void load();
@@ -87,9 +125,41 @@ export default function PlatformApplicationsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="طلبات تسجيل المؤسسات"
-        description="المؤسسات بتتراجع قبل ما تتعمل (OD-26). الموافقة بتعمل المؤسسة وحساب مديرها بالإيميل والباسورد اللي اختارهم. المدرس المنفرد بيتفعّل لوحده ومش بيظهر هنا."
+        title="طلبات التسجيل (المؤسسات وصنّاع المحتوى)"
+        description="المؤسسات وصنّاع المحتوى يمرّون بالمراجعة قبل إنشاء المساحة (OD-26، ADR-012). الموافقة تُنشئ المساحة وحساب المالك تلقائياً."
       />
+
+      {creatorSignupEnabled !== null && (
+        <Card className="p-4">
+          <Switch
+            checked={creatorSignupEnabled}
+            onChange={(next) => void toggleCreatorSignup(next)}
+            disabled={togglingCreator}
+            label="تفعيل تسجيل صناع المحتوى للزوار"
+            description="عند التفعيل يظهر خيار «صانع محتوى / مستقل» في صفحة التسجيل وتصل طلباتهم هنا للمراجعة."
+          />
+        </Card>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        {([
+          { id: 'all', label: 'الكل' },
+          { id: 'organization', label: 'المؤسسات فقط' },
+          { id: 'content_creator', label: 'صنّاع المحتوى فقط' },
+        ] as const).map((f) => (
+          <Button
+            key={f.id}
+            size="sm"
+            variant={kindFilter === f.id ? 'primary' : 'outline'}
+            onClick={() => {
+              setKindFilter(f.id);
+              setPage(1);
+            }}
+          >
+            {f.label}
+          </Button>
+        ))}
+      </div>
       <Tabs
         variant="underline"
         activeTab={status}
