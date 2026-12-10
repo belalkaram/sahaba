@@ -12,8 +12,25 @@ import { IconBack } from '../../../../components/icons/directional';
 import { partial } from '../../../../lib/partial-failure';
 
 import { Select } from '../../../../components/ui/select';
+import { useTenantKind } from '../../../../hooks/useTenantKind';
+
+/** ISO-3166 alpha-2: the countries a creator's subscribers most often come from (ADR-012 §3). */
+const SUBSCRIBER_COUNTRIES: { code: string; name: string }[] = [
+  { code: 'SA', name: 'السعودية' },
+  { code: 'EG', name: 'مصر' },
+  { code: 'AE', name: 'الإمارات' },
+  { code: 'KW', name: 'الكويت' },
+  { code: 'QA', name: 'قطر' },
+  { code: 'BH', name: 'البحرين' },
+  { code: 'OM', name: 'عُمان' },
+  { code: 'JO', name: 'الأردن' },
+];
+
 export default function NewUserPage() {
   const router = useRouter();
+  const kind = useTenantKind();
+  // ADR-012: a creator adds subscribers (adults, no parent, no grade, no branch) and assistants.
+  const creator = kind.isCreator;
   const [persona, setPersona] = useState<'student' | 'staff' | 'parent'>('student');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,10 +42,11 @@ export default function NewUserPage() {
   const [parentsList, setParentsList] = useState<ParentProfileItem[]>([]);
 
   useEffect(() => {
-    adminApi.getBranches().then(setBranches).catch(partial([]));
     adminApi.getRoles().then(setRoles).catch(partial([]));
+    if (creator) return;
+    adminApi.getBranches().then(setBranches).catch(partial([]));
     adminApi.getParents().then((res) => setParentsList(res.parents)).catch(partial([]));
-  }, []);
+  }, [creator]);
 
   // Shared form fields
   const [name, setName] = useState('');
@@ -47,7 +65,8 @@ export default function NewUserPage() {
   const [relationType, setRelationType] = useState('father');
 
   // Staff specific
-  const [staffType, setStaffType] = useState('teacher');
+  const [staffType, setStaffType] = useState(creator ? 'teaching_assistant' : 'teacher');
+  const [country, setCountry] = useState('SA');
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [selectedBranchIds, setSelectedBranchIds] = useState<string[]>([]);
   const [bio, setBio] = useState('');
@@ -75,7 +94,16 @@ export default function NewUserPage() {
     setSubmitting(true);
 
     try {
-      if (persona === 'student') {
+      if (persona === 'student' && creator) {
+        await adminApi.createStudent({
+          name: name.trim(),
+          phone: phone.trim() || null,
+          email: email.trim() || null,
+          password: password.trim() || undefined,
+          country,
+        });
+        setSuccessMessage('انفتح حساب المشترك!');
+      } else if (persona === 'student') {
         if (parentMode === 'existing') {
           if (!selectedParentId) {
             throw new Error('اختار ولي الأمر من القائمة.');
@@ -155,12 +183,12 @@ export default function NewUserPage() {
       <div>
         <div className="flex items-center gap-2 mb-1">
           <Link href="/admin/users" className="text-xs text-secondary hover:text-fg">
-            <IconBack size={16} /> ارجع للمستخدمين
+            <IconBack size={16} /> ارجع إلى {kind.usersPage}
           </Link>
         </div>
         <h1 className="text-2xl font-bold text-fg tracking-tight flex items-center gap-2">
           <UsersIcon size={24} className="text-primary" />
-          إضافة مستخدم جديد
+          {creator ? 'إضافة مشترك جديد' : 'إضافة مستخدم جديد'}
         </h1>
         <p className="text-sm text-secondary mt-1">
           اختار نوع الحساب وعبّ بياناته، ونعطيه الصلاحيات المناسبة.
@@ -171,7 +199,7 @@ export default function NewUserPage() {
       {successMessage && (
         <div className="p-4 rounded-lg bg-primary/10 border border-primary/20 text-primary-subtle-fg text-xs flex items-center gap-2 animate-in fade-in">
           <CheckCircleIcon size={18} />
-          <span>{successMessage} نرجعك للمستخدمين...</span>
+          <span>{successMessage} نرجعك إلى {kind.usersPage}...</span>
         </div>
       )}
 
@@ -185,7 +213,7 @@ export default function NewUserPage() {
       {/* Persona Selection */}
       <Card className="p-6">
         <h2 className="text-base font-bold text-fg mb-4">١. وش نوع الحساب؟</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className={`grid grid-cols-1 gap-4 ${creator ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
           <button
             type="button"
             onClick={() => setPersona('student')}
@@ -197,9 +225,9 @@ export default function NewUserPage() {
           >
             <div className="text-2xl mb-2"><GraduationCap size={24} strokeWidth={1.75} aria-hidden /></div>
             <div>
-              <div className="font-bold text-sm text-fg">طالب</div>
+              <div className="font-bold text-sm text-fg">{kind.learner}</div>
               <div className="text-xs text-secondary mt-0.5">
-                يدخل المنصة ويتابع حصصه واختباراته
+                {creator ? 'يشترك في محتواك ويتابع دروسه' : 'يدخل المنصة ويتابع حصصه واختباراته'}
               </div>
             </div>
           </button>
@@ -215,13 +243,14 @@ export default function NewUserPage() {
           >
             <div className="text-2xl mb-2"><Presentation size={24} strokeWidth={1.75} aria-hidden /></div>
             <div>
-              <div className="font-bold text-sm text-fg">معلم أو إداري</div>
+              <div className="font-bold text-sm text-fg">{creator ? 'مساعد' : 'معلم أو إداري'}</div>
               <div className="text-xs text-secondary mt-0.5">
-                معلم، مساعد، مشرف، محاسب، أو مدير فرع
+                {creator ? 'يساعدك في إدارة المحتوى والمشتركين' : 'معلم، مساعد، مشرف، محاسب، أو مدير فرع'}
               </div>
             </div>
           </button>
 
+          {!creator && (
           <button
             type="button"
             onClick={() => setPersona('parent')}
@@ -239,6 +268,7 @@ export default function NewUserPage() {
               </div>
             </div>
           </button>
+          )}
         </div>
       </Card>
 
@@ -315,7 +345,19 @@ export default function NewUserPage() {
           {/* Student Specific Fields */}
           {persona === 'student' && (
             <div className="space-y-4 pt-4 border-t border-border">
-              <h2 className="text-base font-bold text-fg">٣. بيانات الطالب الدراسية</h2>
+              <h2 className="text-base font-bold text-fg">{creator ? '٣. بيانات المشترك' : '٣. بيانات الطالب الدراسية'}</h2>
+              {creator && (
+                <div className="max-w-xs">
+                  <label className="block text-xs font-semibold text-secondary mb-1.5">الدولة</label>
+                  <Select className="w-full" aria-label="الدولة" value={country} onChange={(e) => setCountry(e.target.value)}>
+                    {SUBSCRIBER_COUNTRIES.map((c) => (
+                      <option className="bg-surface text-fg py-1.5" key={c.code} value={c.code}>{c.name}</option>
+                    ))}
+                  </Select>
+                </div>
+              )}
+              {!creator && (
+              <>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
@@ -491,6 +533,8 @@ export default function NewUserPage() {
                   </div>
                 )}
               </div>
+              </>
+              )}
             </div>
           )}
 
@@ -508,11 +552,17 @@ export default function NewUserPage() {
                     value={staffType}
                     onChange={(e) => setStaffType(e.target.value)}
                   >
-                    <option className="bg-surface text-fg py-1.5" value="teacher">معلم</option>
-                    <option className="bg-surface text-fg py-1.5" value="teaching_assistant">مساعد معلم</option>
-                    <option className="bg-surface text-fg py-1.5" value="supervisor">مشرف تربوي</option>
-                    <option className="bg-surface text-fg py-1.5" value="finance">مسؤول مالي</option>
-                    <option className="bg-surface text-fg py-1.5" value="admin">مدير إداري</option>
+                    {creator ? (
+                      <option className="bg-surface text-fg py-1.5" value="teaching_assistant">مساعد</option>
+                    ) : (
+                      <>
+                        <option className="bg-surface text-fg py-1.5" value="teacher">معلم</option>
+                        <option className="bg-surface text-fg py-1.5" value="teaching_assistant">مساعد معلم</option>
+                        <option className="bg-surface text-fg py-1.5" value="supervisor">مشرف تربوي</option>
+                        <option className="bg-surface text-fg py-1.5" value="finance">مسؤول مالي</option>
+                        <option className="bg-surface text-fg py-1.5" value="admin">مدير إداري</option>
+                      </>
+                    )}
                   </Select>
                 </div>
 

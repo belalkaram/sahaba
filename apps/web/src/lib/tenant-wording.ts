@@ -26,6 +26,11 @@ export interface TenantWording {
   verified: string;
   /** «مميّزة» / «مميّز» */
   featured: string;
+  /** One learner / all learners: «مشترك / المشتركين» for a creator, «طالب / الطلاب» otherwise. */
+  learner: string;
+  learners: string;
+  /** Page and menu names that differ for a creator. */
+  usersPage: string;
   /** Picks the feminine or masculine form: `w.g('تراجع', 'يراجع')`. */
   g: (feminine: string, masculine: string) => string;
 }
@@ -56,6 +61,9 @@ export function tenantWording(tenant: TenantKindSource | null | undefined): Tena
       this: 'صانع المحتوى هذا',
       verified: 'صانع محتوى معتمد',
       featured: 'مميّز',
+      learner: 'مشترك',
+      learners: 'المشتركين',
+      usersPage: 'المشتركين',
       g: (_f, m) => m,
     };
   }
@@ -69,6 +77,9 @@ export function tenantWording(tenant: TenantKindSource | null | undefined): Tena
       this: 'هذا المعلم',
       verified: 'معلم معتمد',
       featured: 'مميّز',
+      learner: 'طالب',
+      learners: 'الطلاب',
+      usersPage: 'المستخدمين',
       g: (_f, m) => m,
     };
   }
@@ -82,6 +93,9 @@ export function tenantWording(tenant: TenantKindSource | null | undefined): Tena
     this: `${org.fem ? 'هذي' : 'هذا'} ${org.the}`,
     verified: `${org.kind} ${org.fem ? 'معتمدة' : 'معتمد'}`,
     featured: org.fem ? 'مميّزة' : 'مميّز',
+    learner: 'طالب',
+    learners: 'الطلاب',
+    usersPage: 'المستخدمين',
     g: (f, m) => (org.fem ? f : m),
   };
 }

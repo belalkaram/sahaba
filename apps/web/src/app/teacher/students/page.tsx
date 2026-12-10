@@ -18,11 +18,15 @@ import { usePagedList } from '../../../hooks/use-paged-list';
 import { ErrorState } from '../../../components/ui/error-state';
 import { Forbidden } from '../../../components/ui/forbidden';
 import { Select } from '../../../components/ui/select';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 interface StudentProfile extends Student {
   analytics?: StudentAnalyticsSnapshot;
 }
 
 export default function TeacherStudentsPage() {
+  const kind = useTenantKind();
+  // ADR-012: a creator's subscribers are adults, with no grade, no attendance and no access code.
+  const creator = kind.isCreator;
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [gradeFilter, setGradeFilter] = useState('ALL');
@@ -54,17 +58,17 @@ export default function TeacherStudentsPage() {
   const filteredStudents = students; // already filtered by the server
   const loading = list.loading;
 
-  if (list.error === 'forbidden') return <Forbidden title="غير مصرح" description="ما عندك صلاحية تشوف الطلاب." />;
+  if (list.error === 'forbidden') return <Forbidden title="غير مصرح" description={`ما عندك صلاحية تشوف ${kind.learners}.`} />;
 
   return (
     <div className="space-y-6 text-start">
       {/* Header */}
       <PageHeader
-        title="طلابي"
-        subtitle="كل طلابك: حضورهم، وبيانات تواصلهم، وأجهزتهم."
+        title={creator ? 'المشتركين' : 'طلابي'}
+        subtitle={creator ? 'كل المشتركين في محتواك: بيانات تواصلهم، واشتراكاتهم، وأجهزتهم.' : 'كل طلابك: حضورهم، وبيانات تواصلهم، وأجهزتهم.'}
         actions={
           <div className="flex items-center gap-2">
-            <Badge variant="success">عدد الطلاب: {formatNumber(list.total)} طالب</Badge>
+            <Badge variant="success">{creator ? `عدد المشتركين: ${formatNumber(list.total)}` : `عدد الطلاب: ${formatNumber(list.total)} طالب`}</Badge>
             <Badge variant="info">المعروض الحين: {formatNumber(students.length)}</Badge>
           </div>
         }
@@ -74,12 +78,13 @@ export default function TeacherStudentsPage() {
       <Card className="p-4 bg-surface border-border shadow-xs">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Input
-            placeholder="دوّر بالاسم أو كود الطالب أو الإيميل أو الجوال..."
+            placeholder={creator ? 'الاسم أو الإيميل أو الجوال' : 'دوّر بالاسم أو كود الطالب أو الإيميل أو الجوال...'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full"
           />
 
+          {!creator && (
           <Select className="w-full"
             aria-label="تصفية حسب الصف"
             value={gradeFilter}
@@ -90,6 +95,7 @@ export default function TeacherStudentsPage() {
             <option className="bg-surface text-fg py-1.5" value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
             <option className="bg-surface text-fg py-1.5" value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
           </Select>
+          )}
 
           <Select className="w-full"
             aria-label="تصفية حسب الحالة"
@@ -106,33 +112,33 @@ export default function TeacherStudentsPage() {
       {/* Main Students Table */}
       <Card className="p-6 bg-surface border border-border shadow-xs">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-bold text-fg">قائمة الطلاب</h2>
-          <span className="text-xs text-fg-muted">اضغط على أي طالب وتشوف ملفه كامل</span>
+          <h2 className="text-sm font-bold text-fg">{creator ? 'قائمة المشتركين' : 'قائمة الطلاب'}</h2>
+          <span className="text-xs text-fg-muted">{creator ? 'اضغط على أي مشترك وتشوف ملفه كامل' : 'اضغط على أي طالب وتشوف ملفه كامل'}</span>
         </div>
 
         {list.error === 'failed' ? (
-          <ErrorState title="ما قدرنا نحمّل الطلاب" description="تأكد من الاتصال وجرّب مرة ثانية." onRetry={list.retry} />
+          <ErrorState title={`ما قدرنا نحمّل ${kind.learners}`} description="تأكد من الاتصال وجرّب مرة ثانية." onRetry={list.retry} />
         ) : loading ? (
           <div className="text-center text-xs text-fg-muted py-12">
             <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-            <p>نجيب بيانات الطلاب...</p>
+            <p>نجيب بيانات {kind.learners}...</p>
           </div>
         ) : filteredStudents.length === 0 ? (
           <EmptyState
             icon={<Users size={20} strokeWidth={1.75} aria-hidden />}
-            title="ما فيه طلاب يطابقون"
-            description="ما لقينا طلاب يطابقون بحثك."
+            title={creator ? 'ما فيه مشتركين يطابقون' : 'ما فيه طلاب يطابقون'}
+            description={creator ? 'ما لقينا مشتركين يطابقون بحثك.' : 'ما لقينا طلاب يطابقون بحثك.'}
           />
         ) : (
           <div tabIndex={0} className="overflow-x-auto">
             <table className="w-full text-start text-xs">
               <thead className="border-b border-border bg-surface-raised text-fg-muted font-semibold">
                 <tr>
-                  <th className="py-3 px-3">كود الطالب</th>
+                  {!creator && <th className="py-3 px-3">كود الطالب</th>}
                   <th className="py-3 px-3">الاسم الكامل</th>
-                  <th className="py-3 px-3">الصف الدراسي</th>
-                  <th className="py-3 px-3">نسبة الحضور</th>
-                  <th className="py-3 px-3">المعدل العام</th>
+                  {!creator && <th className="py-3 px-3">الصف الدراسي</th>}
+                  {!creator && <th className="py-3 px-3">نسبة الحضور</th>}
+                  {!creator && <th className="py-3 px-3">المعدل العام</th>}
                   <th className="py-3 px-3">الحالة</th>
                   <th className="py-3 px-3 text-center">الإجراءات</th>
                 </tr>
@@ -144,22 +150,26 @@ export default function TeacherStudentsPage() {
                     onClick={() => setSelectedStudent(student)}
                     className="hover:bg-surface-raised/60 cursor-pointer transition-colors"
                   >
-                    <td className="py-4 px-3 font-mono font-bold text-primary">
-                      {student.student_code}
-                    </td>
+                    {!creator && (
+                      <td className="py-4 px-3 font-mono font-bold text-primary">
+                        {student.student_code}
+                      </td>
+                    )}
                     <td className="py-4 px-3 font-semibold text-fg">
                       <div className="flex items-center gap-2.5">
                         <div className="h-8 w-8 rounded-full bg-primary-subtle border border-primary/20 text-primary-subtle-fg font-bold text-xs flex items-center justify-center shrink-0">
                           {(student.user?.name || 'ط').slice(0, 1)}
                         </div>
                         <div>
-                          <span>{student.user?.name || 'طالب بدون اسم'}</span>
+                          <span>{student.user?.name || `${kind.learner} بدون اسم`}</span>
                           <span className="block text-xs text-fg-muted font-mono" dir="ltr">
                             {student.user?.email || '—'}
                           </span>
                         </div>
                       </div>
                     </td>
+                    {!creator && (
+                      <>
                     <td className="py-4 px-3 text-fg-muted">{student.grade_level || '—'}</td>
                     <td className="py-4 px-3 font-semibold font-mono">
                       <span className={(student.analytics?.attendance_rate ?? 0) >= 85 ? 'text-success' : 'text-danger'}>
@@ -171,11 +181,13 @@ export default function TeacherStudentsPage() {
                         {formatPercent(student.analytics?.overall_score)}
                       </span>
                     </td>
+                      </>
+                    )}
                     <td className="py-4 px-3">
                       {student.status === 'active' ? (
-                        <Badge variant="success">منتظم</Badge>
+                        <Badge variant="success">{creator ? 'نشط' : 'منتظم'}</Badge>
                       ) : (
-                        <Badge variant="danger">معلق</Badge>
+                        <Badge variant="danger">{creator ? 'موقوف' : 'معلق'}</Badge>
                       )}
                     </td>
                     <td className="py-4 px-3 text-center" onClick={(e) => e.stopPropagation()}>
@@ -222,7 +234,13 @@ export default function TeacherStudentsPage() {
         isOpen={Boolean(selectedStudent)}
         onClose={() => setSelectedStudent(null)}
         title={selectedStudent?.user?.name || selectedStudent?.student_code || ''}
-        subtitle={selectedStudent ? `${selectedStudent.student_code} • ${selectedStudent.grade_level || 'غير محدد'}` : ''}
+        subtitle={
+          selectedStudent
+            ? creator
+              ? selectedStudent.user?.email || selectedStudent.user?.phone || ''
+              : `${selectedStudent.student_code} • ${selectedStudent.grade_level || 'غير محدد'}`
+            : ''
+        }
         width="lg"
         footer={
           <div className="flex items-center justify-between w-full">
@@ -240,6 +258,8 @@ export default function TeacherStudentsPage() {
       >
         {selectedStudent && (
           <div className="space-y-6 text-start">
+            {!creator && (
+              <>
             {/* Quick KPI Strip */}
             <div className="grid grid-cols-3 gap-3">
               <div className="p-3.5 rounded-md bg-surface-raised border border-border text-center">
@@ -261,6 +281,9 @@ export default function TeacherStudentsPage() {
                 </span>
               </div>
             </div>
+
+              </>
+            )}
 
             {/* Contact Card */}
             <div className="p-4 rounded-md bg-surface-raised border border-border space-y-2">
@@ -284,12 +307,14 @@ export default function TeacherStudentsPage() {
                 
  افتح الملف كامل <IconNext size={16} />
  </Link>
+              {!creator && (
               <Link
                 href="/teacher/credentials"
                 className="flex-1 text-center py-2.5 rounded-md bg-surface border border-border hover:bg-surface-raised text-fg text-xs font-semibold transition-colors"
               >
                 أجهزة الطالب
               </Link>
+              )}
             </div>
           </div>
         )}

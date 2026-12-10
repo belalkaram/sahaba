@@ -10,6 +10,8 @@ import assert from 'node:assert';
 // @ts-ignore - Node 24 native test runner requires .ts extension for ESM resolution
 import { filterNavItems, NAVIGATION_REGISTRY } from '../src/config/navigation-registry.ts';
 // @ts-ignore
+import { tenantWording } from '../src/lib/tenant-wording.ts';
+// @ts-ignore
 import type { PermissionsMap, AuthSession } from '../src/types/auth.ts';
 
 describe('NavigationRegistry Filtering', () => {
@@ -314,5 +316,14 @@ describe('Registry stays in sync with the backend', () => {
     assert.ok(ids.includes('admin-plan'));
     assert.strictEqual(items.find((i) => i.id === 'admin-students')?.label, 'المشتركين');
     assert.strictEqual(items.find((i) => i.id === 'admin-courses')?.label, 'المحتوى والدروس');
+    assert.ok(!ids.includes('admin-assistant'), 'the assistant attendance queue is not a creator feature');
+    assert.strictEqual(items.find((i) => i.id === 'admin-capacity')?.label, 'المشتركين والأجهزة');
+  });
+
+  test('tenantWording names a creator\'s learners «المشتركين» and everyone else\'s «الطلاب»', () => {
+    assert.strictEqual(tenantWording({ type: 'content_creator' }).learners, 'المشتركين');
+    assert.strictEqual(tenantWording({ type: 'content_creator' }).learner, 'مشترك');
+    assert.strictEqual(tenantWording({ type: 'individual_teacher' }).learners, 'الطلاب');
+    assert.strictEqual(tenantWording({ type: 'organization', organization_kind: 'center' }).usersPage, 'المستخدمين');
   });
 });

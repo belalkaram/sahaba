@@ -14,10 +14,14 @@ import { Check, Import, KeyRound, MessageSquare, Plus, Unlink, UserPlus, Users, 
 import { Select } from '../../../components/ui/select';
 import { useToast } from '../../../components/ui/toast';
 import { useConfirm } from '../../../components/ui/confirm-dialog';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 
 export default function AdminUsersPage() {
   const toast = useToast();
   const confirm = useConfirm();
+  const kind = useTenantKind();
+  // ADR-012: a content creator has subscribers and assistants only: no parents, no unlinked list.
+  const creator = kind.isCreator;
   const [users, setUsers] = useState<UserSummary[]>([]);
   const [meta, setMeta] = useState<ApiMeta | null>(null);
   const [loading, setLoading] = useState(true);
@@ -58,6 +62,7 @@ export default function AdminUsersPage() {
   const [parentLinkError, setParentLinkError] = useState<string | null>(null);
 
   const fetchUnlinkedStudents = useCallback(async () => {
+    if (creator) return;
     try {
       const res = await adminApi.getStudentsWithoutParent();
       setUnlinkedStudents(res.students || []);
@@ -65,7 +70,7 @@ export default function AdminUsersPage() {
     } catch {
       // Non-blocking
     }
-  }, []);
+  }, [creator]);
 
   const fetchUsers = useCallback(async () => {
     if (personaTab === 'unlinked') {
@@ -95,11 +100,11 @@ export default function AdminUsersPage() {
       setUsers(res.users);
       setMeta(res.meta);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'ما قدرنا نحمّل المستخدمين');
+      setError(err instanceof Error ? err.message : `ما قدرنا نحمّل ${kind.usersPage}`);
     } finally {
       setLoading(false);
     }
-  }, [personaTab, statusFilter, searchQuery, currentPage]);
+  }, [personaTab, statusFilter, searchQuery, currentPage, kind.usersPage]);
 
   useEffect(() => {
     fetchUsers();
@@ -276,8 +281,8 @@ export default function AdminUsersPage() {
   };
 
   const personaLabels: Record<string, string> = {
-    student: 'طالب',
-    staff: 'معلم أو إداري',
+    student: kind.learner,
+    staff: creator ? 'مساعد' : 'معلم أو إداري',
     parent: 'ولي أمر',
   };
 
@@ -288,10 +293,12 @@ export default function AdminUsersPage() {
         <div>
           <h1 className="text-2xl font-bold text-fg tracking-tight flex items-center gap-2">
             <UsersIcon size={24} className="text-primary" />
-            المستخدمين
+            {kind.usersPage}
           </h1>
           <p className="text-sm text-secondary mt-1">
-            كل حسابات الطلاب والمعلمين والمشرفين وأولياء الأمور، ومين مربوط بمين.
+            {creator
+              ? 'كل المشتركين في محتواك ومساعديك: ابحث، أوقف، أو أعد تعيين كلمة المرور.'
+              : 'كل حسابات الطلاب والمعلمين والمشرفين وأولياء الأمور، ومين مربوط بمين.'}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -300,14 +307,14 @@ export default function AdminUsersPage() {
             className="inline-flex items-center gap-2 bg-card border border-border hover:bg-card/80 text-fg font-medium px-4 py-2.5 rounded-lg text-xs transition-all"
           >
             <Import size={16} strokeWidth={1.75} aria-hidden />
-            <span>استيراد من ملف (CSV)</span>
+            <span>{creator ? 'استيراد مشتركين (CSV)' : 'استيراد من ملف (CSV)'}</span>
           </Link>
           <Link
             href="/admin/users/new"
             className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-medium px-4 py-2.5 rounded-lg text-xs transition-all shadow-lg shadow-primary/30 active:scale-95"
           >
             <Plus size={16} strokeWidth={1.75} aria-hidden />
-            <span>مستخدم جديد</span>
+            <span>{creator ? 'مشترك جديد' : 'مستخدم جديد'}</span>
           </Link>
         </div>
       </div>
@@ -341,7 +348,7 @@ export default function AdminUsersPage() {
                   : 'text-secondary hover:text-fg'
               }`}
             >
-              الطلاب
+              {kind.learners}
             </button>
             <button
               onClick={() => {
@@ -354,8 +361,10 @@ export default function AdminUsersPage() {
                   : 'text-secondary hover:text-fg'
               }`}
             >
-              المعلمين والإداريين
+              {creator ? 'المساعدين' : 'المعلمين والإداريين'}
             </button>
+            {!creator && (
+              <>
             <button
               onClick={() => {
                 setPersonaTab('parent');
@@ -387,6 +396,8 @@ export default function AdminUsersPage() {
                 </span>
               )}
             </button>
+              </>
+            )}
           </div>
 
           {/* Search & Status Filters */}
@@ -425,7 +436,7 @@ export default function AdminUsersPage() {
       {/* Main Table */}
       <Card className="p-6">
         {loading ? (
-          <DataState state="loading" message="نجيب المستخدمين..." />
+          <DataState state="loading" message={`نجيب ${kind.usersPage}...`} />
         ) : error ? (
           <DataState state="error" message={error} onRetry={fetchUsers} />
         ) : personaTab === 'unlinked' ? (
@@ -501,7 +512,7 @@ export default function AdminUsersPage() {
                 <tr className="border-b border-border text-secondary font-semibold">
                   <th className="py-3 px-3">المستخدم</th>
                   <th className="py-3 px-3">النوع</th>
-                  <th className="py-3 px-3">الأسرة</th>
+                  <th className="py-3 px-3">{creator ? 'الدور' : 'الأسرة'}</th>
                   <th className="py-3 px-3">الحالة</th>
                   <th className="py-3 px-3 text-center">الإجراءات</th>
                 </tr>
@@ -530,11 +541,11 @@ export default function AdminUsersPage() {
                               : 'neutral'
                           }
                         >
-                          {personaLabels[user.persona] || user.persona}
+                          {creator && user.persona === 'staff' && user.roles?.some((r) => r.name === 'owner') ? 'صانع المحتوى' : personaLabels[user.persona] || user.persona}
                         </Badge>
                       </td>
                       <td className="py-4 px-3">
-                        {user.persona === 'student' && (
+                        {user.persona === 'student' && !creator && (
                           <div className="space-y-1">
                             <div className="text-xs text-secondary">
                               كود: <span className="font-mono text-fg font-medium">{user.student?.student_code || '—'}</span>

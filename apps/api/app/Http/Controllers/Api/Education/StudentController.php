@@ -155,6 +155,7 @@ class StudentController extends Controller
             'password' => 'nullable|string|min:6',
             'grade_level' => 'nullable|string|max:50',
             'student_code' => 'nullable|string|max:50',
+            'country' => 'nullable|string|size:2|alpha',
             'parent_id' => 'nullable|string',
             'parent_name' => 'nullable|string|max:255',
             'parent_phone' => 'nullable|string|max:30',
