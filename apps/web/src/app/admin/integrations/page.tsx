@@ -6,6 +6,7 @@ import { PageHeader } from '../../../components/ui/page-header';
 import { Card } from '../../../components/ui/card';
 import { Badge } from '../../../components/ui/badge';
 import { GoogleConnectionCard } from '../../../features/google-drive/components/google-connection-card';
+import { WaapiConnectionCard } from '../../../features/waapi/components/waapi-connection-card';
 
 /**
  * R7E / R4-3 — integrations. Google shows the real connection state (ADR-008); email has no status endpoint yet,
@@ -21,6 +22,7 @@ export default function AdminIntegrationsPage() {
       />
       <div className="grid gap-4 md:grid-cols-2">
         <GoogleConnectionCard />
+        <WaapiConnectionCard />
         <Card className="flex flex-col gap-3">
           <div className="flex items-start justify-between gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-md bg-surface-muted text-fg-muted">
