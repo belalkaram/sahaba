@@ -256,8 +256,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-12 — Exam builder split into components
 
-- Status: TODO
-- Evidence: —
+- Status: IMPLEMENTED (tsc, lint, build, unit tests pass; manual browser run against the API pending)
+- Evidence: `docs/recovery-reports/PERF-12.md`, `apps/web/tests/exam-builder.test.ts`
 
 ## External prerequisites (owner action)
 
