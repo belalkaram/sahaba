@@ -276,8 +276,8 @@ Plan: `docs/plans/2026-12-10-all-segments-production-plan.md`.
 | SEG-8 | Super admin creator controls + creator sign-up | DONE | `CreatorSignupControlsTest` (5 PASS) + `PlatformSettingsAndContactTest`, `TenantProvisioningTest`, `OpenApiCoverageTest` (20/20 PASS); super admin toggle in `/platform/settings` & `/platform/applications` |
 | SEG-9 | Frontend for SEG-1..8 | DONE | Creator nav (`access-model.test.ts`), `/a/[slug]/signup`, `/a/[slug]/courses/[id]` offers, `/platform/plans`, `/admin/plan`, `/student/instalments`, package instalment editor, device limit/reset; `tsc` + `npm test` (48/48) + `lint:design` + `npm run build` PASS |
 | SEG-10 | P5 places, halls, recurring schedule, conflicts | DONE | `SchedulingConflictTest` (5 PASS) + `RecurringSessionGenerationTest` (2 PASS) + `AttendanceGateTest` + `OpenApiCoverageTest` (13/13 PASS); `/staff/schedule` |
-| SEG-11 | Google Drive + Meet on sahabaplatform.com | TODO (owner items) | — |
-| SEG-12 | Operations (REV-14) | TODO (owner items) | — |
+| SEG-11 | Google Drive + Meet on sahabaplatform.com | READY_FOR_CREDENTIALS (owner) | `lms:ops:readiness` + `PRODUCTION-CONNECT-CHECKLIST.md` + `.env.production.example`; `ProductionReadinessCommandTest|GoogleDrive` (32/32 PASS). Waiting on owner OAuth creds & consent publish |
+| SEG-12 | Operations (REV-14) | READY_FOR_CREDENTIALS (owner) | `lms:ops:readiness --send-test-mail` + Postgres `backup.sh`/`restore.sh` + SMTP/S3 `.env.production.example` + checklist; waiting on owner SMTP/S3 creds & server restore drill |
 | SEG-13 | Every screen tested (E2E per role and tenant type) | TODO | — |
 | SEG-14 | Independent teacher gaps | TODO | — |
 | SEG-15 | Release gate + owner sign-off | TODO | — |

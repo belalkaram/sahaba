@@ -172,3 +172,16 @@ Tests: `InstalmentTest` 5/5; existing `ContentAccessPolicyTest`, `PaymentReviewT
 ### Tests (ran)
 - `php -d memory_limit=1G vendor/bin/phpunit --filter="SchedulingConflictTest|RecurringSessionGenerationTest|AttendanceGateTest|OpenApiCoverageTest"` → **13/13 PASS** (66 assertions).
 - `vendor/bin/pint --dirty`, `npx tsc --noEmit`, `npm run lint:design` → **PASS**.
+
+## SEG-11 & SEG-12 — Google Drive/Meet & SMTP/Ops Production Readiness (2026-12-10)
+
+**Status:** IMPLEMENTED / READY_FOR_CREDENTIALS (owner). Live production OAuth consent verification and live SMTP delivery stay blocked on owner credentials per AGENTS.md §5.
+
+### What changed
+- `App\Console\Commands\CheckProductionReadinessCommand` (`php artisan lms:ops:readiness [--json] [--send-test-mail=]`) verifies Google OAuth client/secret/redirect URI (`https://api.sahabaplatform.com/api/v1/integrations/google/callback`), scopes (`drive.file`, `calendar.events`), SMTP config, PostgreSQL connectivity, queue/storage drivers, and optional live test-mail send without ever printing secrets.
+- `infrastructure/.env.production.example` updated from stale MySQL/`yourdomain.com` placeholders to PostgreSQL (`DB_CONNECTION=pgsql`, `DB_URL`), `GOOGLE_REDIRECT_URI=https://api.sahabaplatform.com/api/v1/integrations/google/callback`, complete SMTP (`MAIL_*`) block, and S3-compatible object storage (`AWS_*`) block (without touching `CACHE_DRIVER` owned by PERF-02).
+- `docs/infrastructure/PRODUCTION-CONNECT-CHECKLIST.md`: step-by-step drop-in checklist for Google Cloud Console OAuth + SMTP + S3 + cron/queue worker + backup verification.
+
+### Tests (ran)
+- `php -d memory_limit=1G vendor/bin/phpunit --filter="ProductionReadinessCommandTest|GoogleDrive"` → **32/32 PASS** (215 assertions).
+- `vendor/bin/pint --dirty` → **PASS**.
