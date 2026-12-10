@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Content creator] - 2026-12-10 — Phases 4–6: admin, subscriber and public screens (ADR-012)
+
+- **Exams and assignments are an option.** `PUT /learner-access` accepts `assessments_enabled`; it toggles the `assessment` tenant feature. The device-limit card gets a switch; the nav hides exams, assignments and grades when the module is off, and the subscriber dashboard hides the score cards.
+- **Live sessions are «بث مباشر»** for creators (nav, teacher meetings page, subscriber dashboard). Attendance on meetings, analytics (attendance rate, grade level, at-risk list) and the dashboard progress widget is hidden.
+- **Assistants are not offered:** no persona selector on the users pages. (`assistant` stays in the role config; removing it needs an ADR-012 amendment.)
+- Admin dashboard, settings, capacity, payment settings (no cash), `academic-settings` (device limit + assessments only), CSV import (name/phone/email) and announcements (everyone / chosen content / named subscribers, no parents) use subscriber wording.
+- `tenantWording(...).t(text)` rewrites school nouns for creators (طالب→مشترك، مقرر→محتوى، حصة→بث، معلم→مقدّم المحتوى); applied to payments, courses, exams, grading, assignments and student pages.
+- Public pages: «عن المقدّم», «انضم الآن», no teacher stat, «حسابك يتفعّل بعد الدفع»; login wording neutral; landing page gets a creator tab.
+- `NotificationCatalog::SCHOOL_ONLY` events (attendance, missing homework, session reminder, parent weekly report) are hidden from a creator's notification preferences.
+- Known gap: no Playwright run as a creator (e2e fixtures seed a school tenant only); wording rules are covered by `access-model.test.ts`. Default seat quota stays 0 (decision).
+
 ## [Content creator] - 2026-12-10 — Subscriber wording and screens (ADR-012)
 
 - `tenant-wording.ts` gains `learner`/`learners`/`usersPage` («مشترك/المشتركين» for `content_creator`); new `useTenantKind()` hook.

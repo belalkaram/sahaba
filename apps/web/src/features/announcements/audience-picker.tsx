@@ -10,6 +10,14 @@ import { SearchInput } from '../../components/ui/search-input';
 import { formatNumber } from '../../lib/format';
 import { cn } from '../../lib/cn';
 import { TARGET_COPY } from './labels';
+import { useTenantKind } from '../../hooks/useTenantKind';
+
+/** ADR-012: a creator has no classes, grades or parents: only everyone, chosen content or named subscribers. */
+const CREATOR_TARGET_COPY: Partial<Record<AnnouncementTarget, string>> = {
+  all: 'كل المشتركين',
+  courses: 'مشتركو محتوى محدد',
+  students: 'مشتركون بالاسم',
+};
 
 interface Props {
   options: AnnouncementOptions;
@@ -23,6 +31,8 @@ interface Props {
 
 /** Exactly who receives the announcement: which students, and whether the students and/or their parents. */
 export function AudiencePicker({ options, value, onChange, studentNames, onStudentNames, error }: Props) {
+  const creator = useTenantKind().isCreator;
+  const targets = creator ? options.targets.filter((t) => t in CREATOR_TARGET_COPY) : options.targets;
   const choices: { id: string; label: string }[] =
     value.target === 'courses'
       ? options.courses.map((c) => ({ id: c.id, label: c.title }))
@@ -38,9 +48,9 @@ export function AudiencePicker({ options, value, onChange, studentNames, onStude
   return (
     <div className="space-y-4">
       <fieldset>
-        <legend className="mb-2 text-sm font-semibold text-fg">مين من الطلاب؟</legend>
+        <legend className="mb-2 text-sm font-semibold text-fg">{creator ? 'مين من المشتركين؟' : 'مين من الطلاب؟'}</legend>
         <div className="flex flex-wrap gap-2">
-          {options.targets.map((t) => (
+          {targets.map((t) => (
             <button
               key={t}
               type="button"
@@ -51,7 +61,7 @@ export function AudiencePicker({ options, value, onChange, studentNames, onStude
                 value.target === t ? 'border-primary bg-primary text-primary-fg' : 'border-border bg-surface hover:bg-surface-muted',
               )}
             >
-              {TARGET_COPY[t]}
+              {creator ? (CREATOR_TARGET_COPY[t] ?? TARGET_COPY[t]) : TARGET_COPY[t]}
             </button>
           ))}
         </div>
@@ -98,10 +108,12 @@ export function AudiencePicker({ options, value, onChange, studentNames, onStude
         />
       )}
 
+      {!creator && (
       <div className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-2">
         <Switch checked={value.students} onChange={(v) => onChange({ ...value, students: v })} label="الطلاب أنفسهم" />
         <Switch checked={value.parents} onChange={(v) => onChange({ ...value, parents: v })} label="أولياء أمورهم" />
       </div>
+      )}
       {error && (
         <p role="alert" className="text-sm text-danger">
           {error}
@@ -112,6 +124,7 @@ export function AudiencePicker({ options, value, onChange, studentNames, onStude
 }
 
 function StudentPicker({ selected, names, onChange }: { selected: string[]; names: Record<string, string>; onChange: (ids: string[], names: Record<string, string>) => void }) {
+  const creator = useTenantKind().isCreator;
   const [search, setSearch] = useState('');
   const [results, setResults] = useState<{ id: string; name: string; code?: string | null }[]>([]);
   const [loading, setLoading] = useState(false);
@@ -149,7 +162,7 @@ function StudentPicker({ selected, names, onChange }: { selected: string[]; name
           ))}
         </div>
       )}
-      <SearchInput value={search} onChange={setSearch} placeholder="دوّر باسم الطالب أو كوده أو جواله" />
+      <SearchInput value={search} onChange={setSearch} placeholder={creator ? 'دوّر باسم المشترك أو جواله' : 'دوّر باسم الطالب أو كوده أو جواله'} />
       <ul className="max-h-56 divide-y divide-border overflow-y-auto rounded-md border border-border" aria-busy={loading}>
         {results.length === 0 && <li className="p-3 text-sm text-fg-muted">{loading ? 'ندوّر…' : 'ما فيه نتائج.'}</li>}
         {results.map((s) => {

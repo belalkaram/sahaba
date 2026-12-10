@@ -40,7 +40,7 @@ export const LOGOS: ({ name: string; shape: 'cloud' | 'star' | 'dome' | 'wave' |
   { name: 'أكاديمية المنارة', shape: 'tower', sample: true },
 ];
 
-export type RoleKey = 'student' | 'teacher' | 'admin' | 'parent';
+export type RoleKey = 'student' | 'teacher' | 'creator' | 'admin' | 'parent';
 
 export const ROLE_FEATURES: Record<RoleKey, { label: string; title: string; screensTitle: string; screens: string[]; items: { icon: string; title: string; text: string }[] }> = {
   student: {
@@ -65,6 +65,18 @@ export const ROLE_FEATURES: Record<RoleKey, { label: string; title: string; scre
       { icon: 'ScanLine', title: 'التحضير بمسحة جوال', text: 'امسح بطاقات الطلاب من جوالك وخلّصت في دقايق.' },
       { icon: 'ClipboardCheck', title: 'اختبارات وتصحيح مرتب', text: 'سوّ اختبارك بنفسك، وقائمة التصحيح مرتبة حسب الأهم.' },
       { icon: 'Video', title: 'حصصك المباشرة', text: 'جدول حصصك وروابطها، وتعرف مين حضر ومين غاب.' },
+    ],
+  },
+  creator: {
+    label: 'صانع المحتوى',
+    title: 'بيع محتواك لمشتركينك، بدون مركز ولا فصول',
+    screensTitle: 'وش يشوف صانع المحتوى',
+    screens: ['لوحتي', 'المشتركين', 'المحتوى والدروس', 'البث المباشر', 'الباقات والتقسيط', 'مراجعة المدفوعات', 'حد الأجهزة', 'صفحتي العامة'],
+    items: [
+      { icon: 'BookOpen', title: 'ارفع محتواك مرة وحدة', text: 'فيديوهات وملفات مرتبة في دروس، ومشتركينك يكمّلون من حيث وقفوا.' },
+      { icon: 'Wallet', title: 'اشتراكات وتقسيط', text: 'بع بالدفع المباشر أو بباقات، وقسّط على دفعات واضحة.' },
+      { icon: 'Video', title: 'بث مباشر لمشتركينك', text: 'جدول بثك وشاركه لمن اشترك، بدون حضور ولا شُعب.' },
+      { icon: 'Users', title: 'مشتركينك تحت يدك', text: 'قائمة مشتركين بسيطة، وحد أجهزة تتحكم فيه بنفسك.' },
     ],
   },
   admin: {

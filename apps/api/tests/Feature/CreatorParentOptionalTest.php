@@ -115,6 +115,16 @@ class CreatorParentOptionalTest extends TestCase
         ], $this->headers())->assertStatus(422);
     }
 
+    public function test_creator_notification_preferences_hide_school_only_events(): void
+    {
+        $res = $this->getJson('/api/v1/me/notification-preferences', $this->headers());
+
+        $res->assertOk();
+        $events = collect($res->json('data.preferences'))->pluck('event')->all();
+        $this->assertNotEmpty($events);
+        $this->assertSame([], array_values(array_intersect($events, \App\Domain\Communication\NotificationCatalog::SCHOOL_ONLY)));
+    }
+
     public function test_creator_refuses_parent_fields(): void
     {
         $this->postJson('/api/v1/students', [

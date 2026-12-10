@@ -17,7 +17,9 @@ import { PageHeader } from '../../../components/ui/page-header';
 import { ClockIcon, BookOpenIcon, ShieldIcon, CreditCardIcon } from '../../../components/icons';
 
 import { formatDate } from '../../../lib/format';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 export default function StudentSubscriptionsPage() {
+  const kind = useTenantKind();
   const [subscriptions, setSubscriptions] = useState<SubscriptionItem[]>([]);
   const [entitlements, setEntitlements] = useState<EntitlementItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,11 +49,11 @@ export default function StudentSubscriptionsPage() {
 
   const getEntitlementDescription = (key: string) => {
     if (key === 'all_courses' || key === 'ONLINE_ACCESS') {
-      return 'تدخل كل المقررات والمحاضرات على المنصة';
+      return kind.t('تدخل كل المقررات والمحاضرات على المنصة');
     }
     if (key.startsWith('course:')) {
       const courseId = key.replace('course:', '');
-      return `تدخل محتوى المقرر (#${courseId.slice(0, 8)})`;
+      return kind.t(`تدخل محتوى المقرر (#${courseId.slice(0, 8)})`);
     }
     return `صلاحية نظام: ${key}`;
   };
@@ -226,7 +228,7 @@ export default function StudentSubscriptionsPage() {
                           <Link href="/student/courses">
                             <Button variant="secondary" size="sm">
                               <BookOpenIcon size={12} className="me-1" />
-                              المقررات
+                              {kind.t('المقررات')}
                             </Button>
                           </Link>
                         </td>

@@ -17,8 +17,12 @@ import { UsersIcon, BookOpenIcon, CalendarIcon, CreditCardIcon, ShieldIcon, File
 
 import { formatCurrency, formatNumber, formatTime } from '../../lib/format';
 import { partial } from '../../lib/partial-failure';
+import { useTenantKind } from '../../hooks/useTenantKind';
 export default function TenantAdminDashboardPage() {
   const { user, tenant } = useAuth();
+  const kind = useTenantKind();
+  // ADR-012: a creator sells content to adults: no sessions, no roles screen, no branches.
+  const creator = kind.isCreator;
 
   const [students, setStudents] = useState<Student[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -38,7 +42,7 @@ export default function TenantAdminDashboardPage() {
           educationApi.getCourses().catch(partial([])),
           billingApi.getPackages().catch(partial([])),
           billingApi.getPaymentRequests().catch(partial([])),
-          attendanceApi.getSessions().catch(partial([])),
+          creator ? Promise.resolve([] as ClassSession[]) : attendanceApi.getSessions().catch(partial([])),
           adminApi.getAuditLogs({ per_page: 6 }).catch(partial(({ audit_logs: [] }))),
         ]);
 
@@ -54,7 +58,7 @@ export default function TenantAdminDashboardPage() {
     };
 
     loadAdminDashboard();
-  }, []);
+  }, [creator]);
 
   const pendingPayments = paymentRequests.filter((p) => p.status === 'pending');
   const approvedPayments = paymentRequests.filter((p) => p.status === 'approved');
@@ -68,8 +72,12 @@ export default function TenantAdminDashboardPage() {
     <div className="space-y-6 text-start">
       {/* Header */}
       <PageHeader
-        title={`لوحة الإدارة — ${tenant?.name || 'الأكاديمية'}`}
-        description="كل شي في مؤسستك قدامك: الطلاب، والدفعات، والاشتراكات، وسجل العمليات."
+        title={creator ? `لوحة صانع المحتوى — ${tenant?.name || 'حسابي'}` : `لوحة الإدارة — ${tenant?.name || 'الأكاديمية'}`}
+        description={
+          creator
+            ? 'محتواك ومشتركينك: المشتركين، والمبيعات، والإيصالات، وسجل العمليات.'
+            : 'كل شي في مؤسستك قدامك: الطلاب، والدفعات، والاشتراكات، وسجل العمليات.'
+        }
         actions={
           <div className="flex items-center gap-2">
             <Link
@@ -77,7 +85,7 @@ export default function TenantAdminDashboardPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors shadow-xs"
             >
               <PlusIcon size={14} />
-              <span>مستخدم جديد</span>
+              <span>{creator ? 'مشترك جديد' : 'مستخدم جديد'}</span>
             </Link>
             <Link
               href="/teacher/packages"
@@ -112,16 +120,16 @@ export default function TenantAdminDashboardPage() {
       {/* Primary KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title="الطلاب المسجلون"
+          title={creator ? 'المشتركون' : 'الطلاب المسجلون'}
           value={activeStudentsCount}
-          subtitle={`إجمالي ${students.length} طالب`}
+          subtitle={creator ? `إجمالي ${students.length} مشترك` : `إجمالي ${students.length} طالب`}
           icon={<UsersIcon size={18} />}
           variant="default"
         />
         <StatCard
-          title="المقررات المنشورة"
+          title={creator ? 'المحتوى المنشور' : 'المقررات المنشورة'}
           value={publishedCoursesCount}
-          subtitle={`من إجمالي ${courses.length} مقرر دراسي`}
+          subtitle={creator ? `من إجمالي ${courses.length} محتوى` : `من إجمالي ${courses.length} مقرر دراسي`}
           icon={<BookOpenIcon size={18} />}
           variant="emerald"
         />
@@ -132,13 +140,23 @@ export default function TenantAdminDashboardPage() {
           icon={<CreditCardIcon size={18} />}
           variant="purple"
         />
-        <StatCard
-          title="الجلسات المجدولة"
-          value={sessions.length}
-          subtitle="حصص ومحاضرات"
-          icon={<CalendarIcon size={18} />}
-          variant="lime"
-        />
+        {creator ? (
+          <StatCard
+            title="إيصالات بانتظار المراجعة"
+            value={pendingPayments.length}
+            subtitle={`بقيمة ${formatCurrency(totalPendingRevenue)}`}
+            icon={<AlertCircleIcon size={18} />}
+            variant="lime"
+          />
+        ) : (
+          <StatCard
+            title="الجلسات المجدولة"
+            value={sessions.length}
+            subtitle="حصص ومحاضرات"
+            icon={<CalendarIcon size={18} />}
+            variant="lime"
+          />
+        )}
       </div>
 
       {/* Two Column Layout: Operational Highlights + Audit Stream */}
@@ -158,14 +176,15 @@ export default function TenantAdminDashboardPage() {
                 className="p-4 rounded-md bg-surface-sunken border border-border hover:border-primary/40 transition-all space-y-1.5 block group"
               >
                 <div className="font-bold text-fg group-hover:text-primary transition-colors flex items-center justify-between">
-                  <span>إدارة المستخدمين</span>
+                  <span>{creator ? 'إدارة المشتركين' : 'إدارة المستخدمين'}</span>
                   <IconNext size={13} className="text-fg-muted" />
                 </div>
                 <p className="text-xs text-fg-muted">
-                  حسابات الطلاب والمعلمين وأولياء الأمور، وكلمات المرور.
+                  {creator ? 'حسابات المشتركين وكلمات المرور.' : 'حسابات الطلاب والمعلمين وأولياء الأمور، وكلمات المرور.'}
                 </p>
               </Link>
 
+              {!creator && (
               <Link
                 href="/admin/roles"
                 className="p-4 rounded-md bg-surface-sunken border border-border hover:border-primary/40 transition-all space-y-1.5 block group"
@@ -178,7 +197,9 @@ export default function TenantAdminDashboardPage() {
                   مين يقدر يسوي وش، وحدود كل دور.
                 </p>
               </Link>
+              )}
 
+              {!creator && (
               <Link
                 href="/admin/branches"
                 className="p-4 rounded-md bg-surface-sunken border border-border hover:border-primary/40 transition-all space-y-1.5 block group"
@@ -191,6 +212,7 @@ export default function TenantAdminDashboardPage() {
                   فروعك وقاعاتك وسعتها وجداول الحصص.
                 </p>
               </Link>
+              )}
 
               <Link
                 href="/teacher/packages"
@@ -210,11 +232,11 @@ export default function TenantAdminDashboardPage() {
                 className="p-4 rounded-md bg-surface-sunken border border-border hover:border-primary/40 transition-all space-y-1.5 block group"
               >
                 <div className="font-bold text-fg group-hover:text-primary transition-colors flex items-center justify-between">
-                  <span>إعدادات المؤسسة</span>
+                  <span>{creator ? 'إعدادات حسابي' : 'إعدادات المؤسسة'}</span>
                   <IconNext size={13} className="text-fg-muted" />
                 </div>
                 <p className="text-xs text-fg-muted">
-                  الشعار والألوان وطرق تسجيل الدخول.
+                  {creator ? 'الشعار والألوان وبيانات صفحتك.' : 'الشعار والألوان وطرق تسجيل الدخول.'}
                 </p>
               </Link>
 
@@ -242,7 +264,7 @@ export default function TenantAdminDashboardPage() {
                   <span>الباقات النشطة</span>
                 </h3>
                 <p className="text-xs text-fg-muted mt-0.5">
-                  الباقات اللي يقدر الطلاب يشتركون فيها.
+                  {creator ? 'الباقات اللي يقدر المشتركين يشتركون فيها.' : 'الباقات اللي يقدر الطلاب يشتركون فيها.'}
                 </p>
               </div>
               <Link href="/teacher/packages" className="text-xs text-primary font-semibold hover:underline">
@@ -345,7 +367,7 @@ export default function TenantAdminDashboardPage() {
               <span>للأمان:</span>
             </h5>
             <p className="text-fg-muted leading-relaxed text-xs">
-              كل دخول أو تعديل على بيانات مؤسستك وطلابك يتسجّل، وما أحد يقدر يعدّل السجل.
+              {creator ? 'كل دخول أو تعديل على بيانات حسابك ومشتركينك يتسجّل' : 'كل دخول أو تعديل على بيانات مؤسستك وطلابك يتسجّل'}، وما أحد يقدر يعدّل السجل.
             </p>
           </Card>
         </div>

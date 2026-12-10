@@ -191,7 +191,7 @@ export default function NewUserPage() {
           {creator ? 'إضافة مشترك جديد' : 'إضافة مستخدم جديد'}
         </h1>
         <p className="text-sm text-secondary mt-1">
-          اختار نوع الحساب وعبّ بياناته، ونعطيه الصلاحيات المناسبة.
+          {creator ? 'عبّ بيانات المشترك، وبيوصله حسابه على إيميله أو جواله.' : 'اختار نوع الحساب وعبّ بياناته، ونعطيه الصلاحيات المناسبة.'}
         </p>
       </div>
 
@@ -210,7 +210,8 @@ export default function NewUserPage() {
         </div>
       )}
 
-      {/* Persona Selection */}
+      {/* Persona Selection (a creator only adds subscribers) */}
+      {!creator && (
       <Card className="p-6">
         <h2 className="text-base font-bold text-fg mb-4">١. وش نوع الحساب؟</h2>
         <div className={`grid grid-cols-1 gap-4 ${creator ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
@@ -271,12 +272,13 @@ export default function NewUserPage() {
           )}
         </div>
       </Card>
+      )}
 
       {/* Main Form */}
       <form onSubmit={handleSubmit}>
         <Card className="p-6 space-y-6">
           <h2 className="text-base font-bold text-fg border-b border-border pb-3">
-            ٢. البيانات الأساسية
+            {creator ? '١. البيانات الأساسية' : '٢. البيانات الأساسية'}
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -345,7 +347,7 @@ export default function NewUserPage() {
           {/* Student Specific Fields */}
           {persona === 'student' && (
             <div className="space-y-4 pt-4 border-t border-border">
-              <h2 className="text-base font-bold text-fg">{creator ? '٣. بيانات المشترك' : '٣. بيانات الطالب الدراسية'}</h2>
+              <h2 className="text-base font-bold text-fg">{creator ? '٢. بيانات المشترك' : '٣. بيانات الطالب الدراسية'}</h2>
               {creator && (
                 <div className="max-w-xs">
                   <label className="block text-xs font-semibold text-secondary mb-1.5">الدولة</label>

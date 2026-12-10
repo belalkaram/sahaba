@@ -31,6 +31,8 @@ export interface TenantWording {
   learners: string;
   /** Page and menu names that differ for a creator. */
   usersPage: string;
+  /** Rewrites school nouns in a sentence for this tenant: «طلاب/طالب» become «مشتركين/مشترك» for a creator. */
+  t: (text: string) => string;
   /** Picks the feminine or masculine form: `w.g('تراجع', 'يراجع')`. */
   g: (feminine: string, masculine: string) => string;
 }
@@ -50,6 +52,31 @@ export function isContentCreator(tenant: TenantKindSource | null | undefined): b
   return tenant?.type === 'content_creator';
 }
 
+/**
+ * Rewrites school nouns for a content creator: «الطلاب» → «المشتركين», «للطالب» → «للمشترك»,
+ * «المقررات» → «المحتوى», «الحصة المباشرة» → «البث المباشر», «المعلم» → «مقدّم المحتوى».
+ * The stem changes; prefixes (ال، لل، و) and suffixes (ك، هم) stay. Order matters: longer phrases first.
+ */
+const CREATOR_RULES: [RegExp, string][] = [
+  [/حصص مباشرة|حصة مباشرة/g, 'بث مباشر'],
+  [/الحصص المباشرة/g, 'البث المباشر'],
+  [/حصصك/g, 'بثوثك'],
+  [/حصص/g, 'بثوث'],
+  [/حصة/g, 'بث'],
+  [/مقرراتك/g, 'محتواك'],
+  [/مقرراتي/g, 'محتواي'],
+  [/مقررات/g, 'محتوى'],
+  [/مقرر/g, 'محتوى'],
+  [/المعلم المشرف|معلمك/g, 'مقدّم المحتوى'],
+  [/معلم/g, 'مقدّم المحتوى'],
+  [/طلاب/g, 'مشتركين'],
+  [/طالب/g, 'مشترك'],
+];
+
+export function toSubscriberText(text: string): string {
+  return CREATOR_RULES.reduce((out, [pattern, replacement]) => out.replace(pattern, replacement), text);
+}
+
 export function tenantWording(tenant: TenantKindSource | null | undefined): TenantWording {
   if (isContentCreator(tenant)) {
     return {
@@ -62,6 +89,7 @@ export function tenantWording(tenant: TenantKindSource | null | undefined): Tena
       verified: 'صانع محتوى معتمد',
       featured: 'مميّز',
       learner: 'مشترك',
+      t: toSubscriberText,
       learners: 'المشتركين',
       usersPage: 'المشتركين',
       g: (_f, m) => m,
@@ -78,6 +106,7 @@ export function tenantWording(tenant: TenantKindSource | null | undefined): Tena
       verified: 'معلم معتمد',
       featured: 'مميّز',
       learner: 'طالب',
+      t: (s) => s,
       learners: 'الطلاب',
       usersPage: 'المستخدمين',
       g: (_f, m) => m,
@@ -94,6 +123,7 @@ export function tenantWording(tenant: TenantKindSource | null | undefined): Tena
     verified: `${org.kind} ${org.fem ? 'معتمدة' : 'معتمد'}`,
     featured: org.fem ? 'مميّزة' : 'مميّز',
     learner: 'طالب',
+    t: (s) => s,
     learners: 'الطلاب',
     usersPage: 'المستخدمين',
     g: (f, m) => (org.fem ? f : m),

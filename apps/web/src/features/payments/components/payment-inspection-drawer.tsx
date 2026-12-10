@@ -1,5 +1,6 @@
 'use client';
 
+import { useTenantKind } from '../../../hooks/useTenantKind';
 import React from 'react';
 import { Drawer } from '../../../components/ui/drawer';
 import { Button } from '../../../components/ui/button';
@@ -27,6 +28,7 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
   getMethodLabel,
   readOnly = false,
 }) => {
+  const kind = useTenantKind();
   if (!payment) return null;
 
   const getStatusBadge = (status: string) => {
@@ -68,10 +70,10 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-4 rounded-md border border-border bg-surface space-y-2">
             <h4 className="text-xs font-bold text-fg-muted uppercase tracking-wider">
-              بيانات الطالب
+              {kind.t('بيانات الطالب')}
             </h4>
             <div className="text-sm font-semibold text-fg">
-              {payment.student?.user?.name || 'طالب مسجل'}
+              {payment.student?.user?.name || kind.t('طالب مسجل')}
             </div>
             <div className="text-xs text-fg-muted">
               البريد: {payment.student?.user?.email || 'مو مسجّل'}
@@ -165,7 +167,7 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
               <div className="p-6 rounded-sm border border-dashed border-border bg-surface-sunken text-center">
                 <FileTextIcon size={32} className="text-fg-subtle mx-auto mb-2" />
                 <p className="text-xs text-fg-muted">
-                  الطالب ما رفع صورة للإيصال (الاعتماد على الرقم المرجعي).
+                  {kind.t('الطالب ما رفع صورة للإيصال (الاعتماد على الرقم المرجعي).')}
                 </p>
               </div>
             )}

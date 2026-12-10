@@ -6,6 +6,7 @@ use App\Domain\Identity\Devices\LearnerDeviceGuard;
 use App\Http\Controllers\Controller;
 use App\Models\LearnerDevice;
 use App\Models\Student;
+use App\Models\TenantFeature;
 use App\Models\TenantSetting;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
@@ -32,7 +33,7 @@ class LearnerDeviceController extends Controller
             return $error;
         }
 
-        return ApiResponse::success($this->settingsPayload());
+        return ApiResponse::success($this->settingsPayload($context));
     }
 
     /** PUT /tenant/learner-access */
@@ -43,13 +44,24 @@ class LearnerDeviceController extends Controller
         }
 
         $validated = $request->validate([
-            'device_limit' => ['required', 'integer', 'min:'.LearnerDeviceGuard::MIN_LIMIT, 'max:'.LearnerDeviceGuard::MAX_LIMIT],
+            'device_limit' => ['sometimes', 'integer', 'min:'.LearnerDeviceGuard::MIN_LIMIT, 'max:'.LearnerDeviceGuard::MAX_LIMIT],
+            // The creator chooses whether to offer exams and assignments (module `assessment`).
+            'assessments_enabled' => ['sometimes', 'boolean'],
         ]);
 
-        TenantSetting::setValue(TenantSetting::LEARNER_DEVICE_LIMIT, (int) $validated['device_limit']);
+        if (isset($validated['device_limit'])) {
+            TenantSetting::setValue(TenantSetting::LEARNER_DEVICE_LIMIT, (int) $validated['device_limit']);
+        }
+        if (array_key_exists('assessments_enabled', $validated)) {
+            TenantFeature::updateOrCreate(
+                ['tenant_id' => $context->getTenantOrFail()->id, 'feature_key' => 'assessment'],
+                ['enabled' => (bool) $validated['assessments_enabled']]
+            );
+            $context->getTenantOrFail()->unsetRelation('features');
+        }
         AuditLogger::log(action: 'tenant.learner_access.updated', entityType: 'TenantSetting', payload: $validated);
 
-        return ApiResponse::success($this->settingsPayload());
+        return ApiResponse::success($this->settingsPayload($context));
     }
 
     /** GET /students/{id}/devices */
@@ -108,9 +120,10 @@ class LearnerDeviceController extends Controller
         return null;
     }
 
-    private function settingsPayload(): array
+    private function settingsPayload(TenantContext $context): array
     {
         return [
+            'assessments_enabled' => $context->getTenantOrFail()->hasFeature('assessment'),
             'device_limit' => $this->guard->limit(),
             'min' => LearnerDeviceGuard::MIN_LIMIT,
             'max' => LearnerDeviceGuard::MAX_LIMIT,

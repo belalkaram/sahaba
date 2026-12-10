@@ -7,12 +7,16 @@ import { DataState } from '../../../components/ui/data-state';
 import { ShieldIcon, CheckCircleIcon } from '../../../components/icons';
 import { adminApi, type TenantCurrentInfo } from '../../../lib/admin-api';
 import { useAuth } from '../../../context/auth-context';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 import { ImageUploader } from '../../../components/ui/image-uploader';
 import { Switch } from '../../../components/ui/switch';
 
 import { Check } from 'lucide-react';
 export default function TenantSettingsPage() {
   const { refreshSession } = useAuth();
+  const kind = useTenantKind();
+  // ADR-012: a creator's subscribers sign in with email/mobile + password; there are no access codes.
+  const creator = kind.isCreator;
   const [tenant, setTenant] = useState<TenantCurrentInfo | null>(null);
   const [logoVersion, setLogoVersion] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -114,10 +118,10 @@ export default function TenantSettingsPage() {
       <div>
         <h1 className="text-2xl font-bold text-fg tracking-tight flex items-center gap-2">
           <ShieldIcon size={24} className="text-primary" />
-          إعدادات المؤسسة وشكلها
+          {creator ? 'إعدادات حسابي وشكل صفحتي' : 'إعدادات المؤسسة وشكلها'}
         </h1>
         <p className="text-sm text-secondary mt-1">
-          غيّر الألوان والشعار وطريقة الدخول، وشوف وش مفعّل عندك.
+          {creator ? 'غيّر الألوان والشعار، وشوف وش مفعّل عندك.' : 'غيّر الألوان والشعار وطريقة الدخول، وشوف وش مفعّل عندك.'}
         </p>
       </div>
 
@@ -141,15 +145,15 @@ export default function TenantSettingsPage() {
             {/* General Info */}
             <Card className="p-6 space-y-4">
               <h2 className="text-base font-bold text-fg border-b border-border pb-3">
-                ١. بيانات المؤسسة
+                {creator ? '١. بيانات صفحتي' : '١. بيانات المؤسسة'}
               </h2>
 
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    اسم المؤسسة التعليمية *
+                    {creator ? 'اسم صفحتك *' : 'اسم المؤسسة التعليمية *'}
                   </label>
-                  <input aria-label="اسم المؤسسة التعليمية"
+                  <input aria-label={creator ? 'اسم صفحتك' : 'اسم المؤسسة التعليمية'}
                     type="text"
                     required
                     value={name}
@@ -173,7 +177,7 @@ export default function TenantSettingsPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    شعار المؤسسة
+                    {creator ? 'شعار صفحتك' : 'شعار المؤسسة'}
                   </label>
                   <ImageUploader
                     shape="avatar"
@@ -271,6 +275,8 @@ export default function TenantSettingsPage() {
             </Card>
 
             {/* Authentication Mode */}
+            {!creator && (
+            <>
             <Card className="p-6 space-y-4">
               <h2 className="text-base font-bold text-fg border-b border-border pb-3">
                 ٣. كيف يدخل الطلاب؟
@@ -353,6 +359,8 @@ export default function TenantSettingsPage() {
                 </label>
               </div>
             </Card>
+            </>
+            )}
           </div>
 
           {/* Right Column: Live Preview & Modules */}
@@ -374,7 +382,7 @@ export default function TenantSettingsPage() {
                   <div>
                     <div className="text-xs font-bold text-fg">{name || 'اسم مؤسستك'}</div>
                     <div className="text-xs text-secondary">
-                      {tagline || 'شعار المؤسسة التعليمية'}
+                      {tagline || (creator ? 'شعار صفحتك' : 'شعار المؤسسة التعليمية')}
                     </div>
                   </div>
                 </div>

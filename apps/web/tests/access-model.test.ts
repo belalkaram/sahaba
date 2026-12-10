@@ -318,6 +318,14 @@ describe('Registry stays in sync with the backend', () => {
     assert.strictEqual(items.find((i) => i.id === 'admin-courses')?.label, 'المحتوى والدروس');
     assert.ok(!ids.includes('admin-assistant'), 'the assistant attendance queue is not a creator feature');
     assert.strictEqual(items.find((i) => i.id === 'admin-capacity')?.label, 'المشتركين والأجهزة');
+    assert.strictEqual(items.find((i) => i.id === 'admin-users')?.label, 'إدارة المشتركين');
+
+    // Exams and assignments are the creator's option: with the module off, their pages and the grades page disappear.
+    const noAssessment = filterNavItems('student', ['core', 'online', 'billing'], {}, 'tenant', 'content_creator').map((i) => i.id);
+    assert.ok(!noAssessment.includes('student-exams') && !noAssessment.includes('student-assignments'));
+    assert.ok(!noAssessment.includes('student-grades'));
+    const live = filterNavItems('student', ['core', 'online', 'billing'], {}, 'tenant', 'content_creator');
+    assert.strictEqual(live.find((i) => i.id === 'student-meetings')?.label, 'البث المباشر');
   });
 
   test('tenantWording names a creator\'s learners «المشتركين» and everyone else\'s «الطلاب»', () => {
@@ -325,5 +333,18 @@ describe('Registry stays in sync with the backend', () => {
     assert.strictEqual(tenantWording({ type: 'content_creator' }).learner, 'مشترك');
     assert.strictEqual(tenantWording({ type: 'individual_teacher' }).learners, 'الطلاب');
     assert.strictEqual(tenantWording({ type: 'organization', organization_kind: 'center' }).usersPage, 'المستخدمين');
+  });
+
+  test('a creator\'s wording never shows school words, and a school\'s text is untouched', () => {
+    const creator = tenantWording({ type: 'content_creator' });
+    const school = tenantWording({ type: 'organization', organization_kind: 'center' });
+    const samples = ['مدفوعات طلابك', 'سبب الرفض (يشوفه الطالب)', 'الحصص المباشرة', 'ادخل الحصة', 'شوف مقرراتي', 'المعلم المشرف:'];
+    for (const s of samples) {
+      const out = creator.t(s);
+      assert.doesNotMatch(out, /طالب|طلاب|حصة|حصص|مقرر|معلم/, out);
+      assert.strictEqual(school.t(s), s);
+    }
+    assert.strictEqual(creator.t('الحصص المباشرة'), 'البث المباشر');
+    assert.strictEqual(creator.t('مدفوعات طلابك'), 'مدفوعات مشتركينك');
   });
 });

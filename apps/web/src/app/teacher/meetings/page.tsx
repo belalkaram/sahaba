@@ -16,8 +16,11 @@ import { Select } from '../../../components/ui/select';
 import { DatePicker } from '../../../components/ui/date-picker';
 import { useToast } from '../../../components/ui/toast';
 import { useConfirm } from '../../../components/ui/confirm-dialog';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 
 export default function TeacherMeetingsPage() {
+  // ADR-012: a creator goes live («بث مباشر»); there are no sessions, classes or students to mark present.
+  const creator = useTenantKind().isCreator;
   const toast = useToast();
   const confirm = useConfirm();
   const [meetings, setMeetings] = useState<Meeting[]>([]);
@@ -53,7 +56,7 @@ export default function TeacherMeetingsPage() {
       setMeetings(meets);
       setCourses(crs);
     } catch (err) {
-      setLoadError(err instanceof ApiError ? err.message : 'تعذّر تحميل الحصص المباشرة. حدّث الصفحة وحاول مرة ثانية.');
+      setLoadError(err instanceof ApiError ? err.message : creator ? 'تعذّر تحميل البث المباشر. حدّث الصفحة وحاول مرة ثانية.' : 'تعذّر تحميل الحصص المباشرة. حدّث الصفحة وحاول مرة ثانية.');
     } finally {
       setLoading(false);
     }
@@ -67,7 +70,7 @@ export default function TeacherMeetingsPage() {
     e.preventDefault();
     if (!title.trim()) return;
     if (!courseId) {
-      setFeedbackMsg({ type: 'error', text: 'اختر المقرر اللي تتبعه الحصة المباشرة.' });
+      setFeedbackMsg({ type: 'error', text: creator ? 'اختر المحتوى اللي يتبعه البث المباشر.' : 'اختر المقرر اللي تتبعه الحصة المباشرة.' });
       return;
     }
 
@@ -95,7 +98,7 @@ export default function TeacherMeetingsPage() {
       setIsCreating(false);
       setFeedbackMsg({
         type: 'success',
-        text: linkMode === 'google' ? 'سوّينا اجتماع Google Meet وحفظنا رابطه.' : 'انحفظت الحصة ورابطها.',
+        text: linkMode === 'google' ? 'سوّينا اجتماع Google Meet وحفظنا رابطه.' : creator ? 'انحفظ البث ورابطه.' : 'انحفظت الحصة ورابطها.',
       });
     } catch (err) {
       const code = err instanceof ApiError ? err.code : null;
@@ -103,12 +106,12 @@ export default function TeacherMeetingsPage() {
         type: 'error',
         text:
           code === 'GOOGLE_NOT_CONNECTED'
-            ? 'حساب Google مو مربوط. اطلب من مدير المؤسسة يربطه من صفحة التكاملات، أو اختار «رابط يدوي».'
+            ? creator ? 'حساب Google مو مربوط. اربطه من صفحة التكاملات، أو اختار «رابط يدوي».' : 'حساب Google مو مربوط. اطلب من مدير المؤسسة يربطه من صفحة التكاملات، أو اختار «رابط يدوي».'
             : code === 'FORBIDDEN'
               ? 'ما تقدر تضيف حصة مباشرة لمقرر مدرس ثاني.'
             : code === 'PROVIDER_ERROR' || code === 'PROVIDER_TIMEOUT'
               ? 'ما قدرنا نسوّي الاجتماع في Google. جرّب مرة ثانية أو الصق رابط يدوي.'
-              : 'ما قدرنا نحفظ الحصة. تأكد إن الرابط يبدأ بـ https://',
+              : creator ? 'ما قدرنا نحفظ البث. تأكد إن الرابط يبدأ بـ https://' : 'ما قدرنا نحفظ الحصة. تأكد إن الرابط يبدأ بـ https://',
       });
     } finally {
       setIsSubmitting(false);
@@ -162,11 +165,11 @@ export default function TeacherMeetingsPage() {
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold text-foreground tracking-tight flex items-center gap-2">
               <VideoIcon size={24} className="text-primary" />
-              الحصص المباشرة
+              {creator ? 'البث المباشر' : 'الحصص المباشرة'}
             </h1>
           </div>
           <p className="text-sm text-secondary mt-1">
-            سوّ اجتماع Google Meet تلقائي من حساب المؤسسة، أو الصق رابط من أي خدمة ثانية.
+            {creator ? 'سوّ بث على Google Meet تلقائي من حسابك، أو الصق رابط من أي خدمة ثانية.' : 'سوّ اجتماع Google Meet تلقائي من حساب المؤسسة، أو الصق رابط من أي خدمة ثانية.'}
           </p>
         </div>
 
@@ -178,7 +181,7 @@ export default function TeacherMeetingsPage() {
           className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-semibold px-4 py-2.5 rounded-md text-xs transition-all shadow-xs"
         >
           <VideoIcon size={16} />
-          {isCreating ? 'سكّر النموذج' : '+ حصة مباشرة جديدة'}
+          {isCreating ? 'سكّر النموذج' : creator ? '+ بث مباشر جديد' : '+ حصة مباشرة جديدة'}
         </button>
       </div>
 
@@ -201,7 +204,7 @@ export default function TeacherMeetingsPage() {
           <div className="flex items-center justify-between pb-4 border-b border-border mb-4">
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <span className="text-primary"><Video size={16} strokeWidth={1.75} aria-hidden /></span>
-              بيانات الحصة المباشرة
+              {creator ? 'بيانات البث المباشر' : 'بيانات الحصة المباشرة'}
             </h2>
             <div className="flex gap-2" role="radiogroup" aria-label="طريقة الرابط">
               {([['google', 'Google Meet تلقائي'], ['manual', 'رابط يدوي']] as const).map(([value, label]) => (
@@ -218,7 +221,7 @@ export default function TeacherMeetingsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-secondary mb-1">
-                  عنوان الحصة <span className="text-danger">*</span>
+                  {creator ? 'عنوان البث' : 'عنوان الحصة'} <span className="text-danger">*</span>
                 </label>
                 <input
                   type="text"
@@ -286,13 +289,13 @@ export default function TeacherMeetingsPage() {
                   />
                 </div>
               ) : (
-                <p className="self-end text-xs text-secondary">الرابط ينسوّى في Google Calendar حق المؤسسة، وما يطلع للطلاب إلا وقت الحصة.</p>
+                <p className="self-end text-xs text-secondary">{creator ? 'الرابط ينسوّى في Google Calendar حقك، وما يطلع للمشتركين إلا وقت البث.' : 'الرابط ينسوّى في Google Calendar حق المؤسسة، وما يطلع للطلاب إلا وقت الحصة.'}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-secondary mb-1">وصف الحصة وملاحظات للطلاب</label>
-              <textarea aria-label="وصف الحصة وملاحظات للطلاب"
+              <label className="block text-xs font-semibold text-secondary mb-1">{creator ? 'وصف البث وملاحظات للمشتركين' : 'وصف الحصة وملاحظات للطلاب'}</label>
+              <textarea aria-label={creator ? 'وصف البث وملاحظات للمشتركين' : 'وصف الحصة وملاحظات للطلاب'}
                 rows={2}
                 placeholder="كيف يدخلون، وش بنناقش، وش يجهزون..."
                 value={description}
@@ -314,7 +317,7 @@ export default function TeacherMeetingsPage() {
                 disabled={isSubmitting}
                 className="px-6 py-2.5 rounded-md bg-primary hover:bg-primary-hover text-primary-fg font-semibold text-xs shadow-xs transition-all disabled:opacity-50"
               >
-                {isSubmitting ? 'نحفظ...' : <><Check size={16} strokeWidth={1.75} aria-hidden /> احفظ الحصة</>}
+                {isSubmitting ? 'نحفظ...' : <><Check size={16} strokeWidth={1.75} aria-hidden /> {creator ? 'احفظ البث' : 'احفظ الحصة'}</>}
               </button>
             </div>
           </form>
@@ -324,12 +327,12 @@ export default function TeacherMeetingsPage() {
       {/* Meetings List */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-bold text-foreground">الحصص المجدولة ({formatNumber(meetings.length)})</h2>
+          <h2 className="text-base font-bold text-foreground">{creator ? 'البث المجدول' : 'الحصص المجدولة'} ({formatNumber(meetings.length)})</h2>
           <span className="text-xs text-secondary">الأجدد أول</span>
         </div>
 
         {loading ? (
-          <div className="py-16 text-center text-secondary text-sm">نجيب الحصص...</div>
+          <div className="py-16 text-center text-secondary text-sm">{creator ? 'نجيب البث...' : 'نجيب الحصص...'}</div>
         ) : loadError ? (
           <Card className="p-8 text-center text-danger text-sm" role="alert">
             {loadError}
@@ -339,7 +342,7 @@ export default function TeacherMeetingsPage() {
           </Card>
         ) : meetings.length === 0 ? (
           <Card className="p-12 text-center text-secondary">
-            ما فيه حصص مباشرة مجدولة للحين.
+            {creator ? 'ما فيه بث مباشر مجدول للحين.' : 'ما فيه حصص مباشرة مجدولة للحين.'}
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -407,7 +410,7 @@ export default function TeacherMeetingsPage() {
                       <button
                         onClick={() => handleCopyLink(meeting.join_url ?? '', meeting.id)}
                         className="px-3.5 py-2.5 rounded-lg border border-border hover:bg-background text-xs font-medium text-secondary hover:text-foreground transition-colors"
-                        title="انسخ رابط الطالب"
+                        title={creator ? 'انسخ رابط المشترك' : 'انسخ رابط الطالب'}
                       >
                         {copiedId === meeting.id ? (
                           <span className="text-primary flex items-center gap-1">
@@ -422,7 +425,7 @@ export default function TeacherMeetingsPage() {
                       <button
                         onClick={() => handleCancelMeeting(meeting.id)}
                         className="px-3 py-2.5 rounded-lg border border-danger/20 text-danger hover:bg-danger/10 text-xs transition-colors"
-                        title="ألغِ الحصة"
+                        title={creator ? 'ألغِ البث' : 'ألغِ الحصة'}
                        aria-label="إغلاق">
                         
  <X size={16} strokeWidth={1.75} aria-hidden />
@@ -433,6 +436,7 @@ export default function TeacherMeetingsPage() {
                       {meeting.join_url}
                     </span>
 
+                    {!creator && (
                     <button
                       type="button"
                       onClick={() => toggleAttendance(meeting.id)}
@@ -441,6 +445,7 @@ export default function TeacherMeetingsPage() {
                     >
                       {attendanceFor === meeting.id ? 'إخفاء الحضور' : 'عرض الحضور'}
                     </button>
+                    )}
 
                     {attendanceFor === meeting.id && (
                       <div className="rounded-md border border-border bg-background p-3 text-xs">

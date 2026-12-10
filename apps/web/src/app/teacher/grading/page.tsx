@@ -17,6 +17,7 @@ import { partial } from '../../../lib/partial-failure';
 import { Select } from '../../../components/ui/select';
 import { useToast } from '../../../components/ui/toast';
 import { useConfirm } from '../../../components/ui/confirm-dialog';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 export default function TeacherGradingInboxPage() {
   return (
     <Suspense fallback={null}>
@@ -26,6 +27,7 @@ export default function TeacherGradingInboxPage() {
 }
 
 function GradingInbox() {
+  const kind = useTenantKind();
   const toast = useToast();
   const confirm = useConfirm();
   // Set by the "تصحيح" button on a row of the exams or assignments page.
@@ -189,7 +191,7 @@ function GradingInbox() {
     if (examIds.length === 0 && assignIds.length === 0) return;
     const ok = await confirm({
       title: 'نشر الدرجات',
-      description: 'متأكد تبي تنشر كل الدرجات للطلاب مرة وحدة؟',
+      description: kind.t('متأكد تبي تنشر كل الدرجات للطلاب مرة وحدة؟'),
       confirmText: 'نشر الدرجات',
       isDestructive: false,
     });
@@ -352,7 +354,7 @@ function GradingInbox() {
                   </div>
                   <h3 className="font-bold text-foreground text-sm">{sub.assignment?.title}</h3>
                   <div className="flex items-center gap-3 text-xs text-secondary">
-                    <span className="font-semibold text-foreground">{sub.student?.user?.name || 'طالب'}</span>
+                    <span className="font-semibold text-foreground">{sub.student?.user?.name || kind.t('طالب')}</span>
                     <span>•</span>
                     <span>تاريخ التسليم: {sub.submitted_at ? formatDateTime(sub.submitted_at) : '—'}</span>
                   </div>
@@ -385,7 +387,7 @@ function GradingInbox() {
                   </div>
                   <h3 className="font-bold text-foreground text-sm">{att.exam?.title}</h3>
                   <div className="flex items-center gap-3 text-xs text-secondary">
-                    <span className="font-semibold text-foreground">{att.student?.user?.name || 'طالب'}</span>
+                    <span className="font-semibold text-foreground">{att.student?.user?.name || kind.t('طالب')}</span>
                     <span>•</span>
                     <span>تاريخ التسليم: {att.submitted_at ? formatDateTime(att.submitted_at) : '—'}</span>
                   </div>
@@ -433,7 +435,7 @@ function GradingInbox() {
 
             {/* Submission Content Text */}
             <div className="space-y-1">
-              <label className="text-xs font-bold text-secondary">إجابة الطالب:</label>
+              <label className="text-xs font-bold text-secondary">{kind.t('إجابة الطالب:')}</label>
               <div className="p-3 rounded-md bg-background border border-border text-sm leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto">
                 {activeSubmission.content || 'ما كتب إجابة.'}
               </div>
@@ -483,8 +485,8 @@ function GradingInbox() {
               </div>
 
               <div>
-                <label className="block font-bold text-secondary mb-1">ملاحظاتك للطالب</label>
-                <textarea aria-label="ملاحظاتك للطالب"
+                <label className="block font-bold text-secondary mb-1">{kind.t('ملاحظاتك للطالب')}</label>
+                <textarea aria-label={kind.t('ملاحظاتك للطالب')}
                   rows={3}
                   value={assignFeedback}
                   onChange={(e) => setAssignFeedback(e.target.value)}
@@ -500,7 +502,7 @@ function GradingInbox() {
                   onChange={(e) => setAssignPublishGrade(e.target.checked)}
                   className="rounded-xs text-primary"
                 />
-                <span>انشر الدرجة للطالب أول ما تحفظ</span>
+                <span>{kind.t('انشر الدرجة للطالب أول ما تحفظ')}</span>
               </label>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
@@ -532,7 +534,7 @@ function GradingInbox() {
               <div>
                 <h3 className="font-black text-foreground text-base">تصحيح اختبار: {activeAttempt.exam?.title}</h3>
                 <p className="text-xs text-secondary">
-                  الطالب: {activeAttempt.student?.user?.name} • مجموع درجات الاختبار: {activeAttempt.exam?.total_points}
+                  {kind.t('الطالب:')} {activeAttempt.student?.user?.name} • مجموع درجات الاختبار: {activeAttempt.exam?.total_points}
                 </p>
               </div>
               <button onClick={() => setActiveAttempt(null)} className="text-secondary hover:text-foreground" aria-label="إغلاق">
@@ -558,7 +560,7 @@ function GradingInbox() {
                       <p className="text-xs text-foreground font-medium">{ans.question?.question_text}</p>
 
                       <div className="p-2.5 rounded-sm bg-surface border border-border text-xs leading-relaxed">
-                        <span className="font-bold text-secondary">إجابة الطالب: </span>
+                        <span className="font-bold text-secondary">{kind.t('إجابة الطالب: ')}</span>
                         <span>{ans.answer_text || 'ما جاوب.'}</span>
                       </div>
 
@@ -636,7 +638,7 @@ function GradingInbox() {
                     rows={2}
                     value={examFeedback}
                     onChange={(e) => setExamFeedback(e.target.value)}
-                    placeholder="ملاحظاتك على أداء الطالب في الاختبار..."
+                    placeholder={kind.t('ملاحظاتك على أداء الطالب في الاختبار...')}
                     className="w-full p-2 rounded-md border border-border bg-background"
                   ></textarea>
                 </div>

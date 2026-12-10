@@ -68,8 +68,8 @@ export default function AcademyHomePage() {
           'courses',
           <section>
             <SectionTitle
-              title="المقررات"
-              subtitle={w.isTeacher ? 'كل المقررات اللي نشرها المعلم للزوار.' : `المقررات اللي ${w.g('نشرتها', 'نشرها')} ${w.the} للزوار.`}
+              title={w.isCreator ? 'المحتوى' : 'المقررات'}
+              subtitle={w.isCreator ? 'كل المحتوى اللي نشره المقدّم للزوار.' : w.isTeacher ? 'كل المقررات اللي نشرها المعلم للزوار.' : `المقررات اللي ${w.g('نشرتها', 'نشرها')} ${w.the} للزوار.`}
               action={
                 coursesEmpty ? undefined : (
                   <Link href={`/a/${academy.slug}/courses`} className="shrink-0 text-sm font-semibold text-primary hover:underline">
@@ -82,7 +82,7 @@ export default function AcademyHomePage() {
           </section>,
         )}
 
-      {show.teachers && !w.isTeacher && !teachersEmpty &&
+      {show.teachers && !w.isTeacher && !w.isCreator && !teachersEmpty &&
         band(
           'teachers',
           <section>

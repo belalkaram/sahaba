@@ -20,8 +20,10 @@ import { PaymentReviewersPanel } from '../../../features/payments/payment-review
 import { useAuth } from '../../../context/auth-context';
 import { useCan } from '../../../hooks/useCan';
 import { ShieldCheck, X } from 'lucide-react';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 
 export default function TeacherPaymentsPage() {
+  const kind = useTenantKind();
   const [payments, setPayments] = useState<PaymentRequestItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -110,8 +112,8 @@ export default function TeacherPaymentsPage() {
   return (
     <div className="space-y-6 text-start pb-12">
       <PageHeader
-        title="مدفوعات طلابك"
-        description={canApprove ? 'راجع تحويلات طلابك، واعتمدها أو ارفضها.' : 'تابع تحويلات طلابك ودفعهم (للاطلاع بس).'}
+        title={kind.t('مدفوعات طلابك')}
+        description={canApprove ? kind.t('راجع تحويلات طلابك، واعتمدها أو ارفضها.') : kind.t('تابع تحويلات طلابك ودفعهم (للاطلاع بس).')}
         breadcrumbs={[
           { label: 'لوحة التحكم', href: '/teacher/dashboard' },
           { label: 'الاشتراكات والمدفوعات' },
@@ -125,7 +127,7 @@ export default function TeacherPaymentsPage() {
           <div className="font-bold text-fg">مين يعتمد الدفعات؟</div>
           <p className="text-fg-muted leading-relaxed">
             {canApprove
-              ? 'تقدر تعتمد أو ترفض دفعات الباقات اللي تخص مقرراتك. أول ما تعتمد، اشتراك الطالب يتفعّل على طول.'
+              ? kind.t('تقدر تعتمد أو ترفض دفعات الباقات اللي تخص مقرراتك. أول ما تعتمد، اشتراك الطالب يتفعّل على طول.')
               : 'المعلم هو اللي يعتمد دفعات باقاته، أو المساعد اللي يسمح له. هنا تتابع حالتها للاطلاع بس.'}
           </p>
         </div>
@@ -164,7 +166,7 @@ export default function TeacherPaymentsPage() {
           <FilterBar
             searchValue={search}
             onSearchChange={setSearch}
-            searchPlaceholder="دوّر باسم الطالب أو الرقم المرجعي أو الجوال..."
+            searchPlaceholder={kind.t('دوّر باسم الطالب أو الرقم المرجعي أو الجوال...')}
             actions={
               <Select
                 value={methodFilter}
@@ -208,7 +210,7 @@ export default function TeacherPaymentsPage() {
         onClose={() => setApproving(null)}
         isLoading={acting}
         onConfirm={() =>
-          review(() => billingApi.approvePayment(approving!.id), 'انعتمد الدفع وتفعّل اشتراك الطالب.', 'ما قدرنا نعتمد الدفع. جرّب مرة ثانية.')
+          review(() => billingApi.approvePayment(approving!.id), kind.t('انعتمد الدفع وتفعّل اشتراك الطالب.'), 'ما قدرنا نعتمد الدفع. جرّب مرة ثانية.')
         }
       />
       <PaymentRejectionModal
@@ -219,7 +221,7 @@ export default function TeacherPaymentsPage() {
         rejectionReason={rejectionReason}
         onReasonChange={setRejectionReason}
         onConfirm={() =>
-          review(() => billingApi.rejectPayment(rejecting!.id, rejectionReason), 'انرفض الطلب ووصل السبب للطالب.', 'ما قدرنا نرفض الطلب. جرّب مرة ثانية.')
+          review(() => billingApi.rejectPayment(rejecting!.id, rejectionReason), kind.t('انرفض الطلب ووصل السبب للطالب.'), 'ما قدرنا نرفض الطلب. جرّب مرة ثانية.')
         }
       />
     </div>

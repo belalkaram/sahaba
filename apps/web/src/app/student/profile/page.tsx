@@ -19,6 +19,7 @@ import { SmartphoneIcon, ShieldIcon, CheckCircleIcon } from '../../../components
 
 import { X } from 'lucide-react';
 import { formatDate } from '../../../lib/format';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 const REPLACEMENT_PRESETS = [
   'اشتريت جهاز جديد',
   'جهازي خربان أو شاشته مكسورة',
@@ -27,6 +28,7 @@ const REPLACEMENT_PRESETS = [
 ];
 
 export default function StudentProfilePage() {
+  const kind = useTenantKind();
   const { user } = useAuth();
   const [credentials, setCredentials] = useState<CredentialItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -94,7 +96,7 @@ export default function StudentProfilePage() {
     }
   };
 
-  const studentName = user?.name || user?.email || 'طالب';
+  const studentName = user?.name || user?.email || kind.t('طالب');
   const studentCode = user?.student?.student_code || '---';
   const gradeLevel = user?.student?.grade_level || 'غير محدد';
 

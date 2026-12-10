@@ -11,7 +11,10 @@ import { adminApi, type StudentImportRecord } from '../../../../lib/admin-api';
 import { Download, FileText, Upload } from 'lucide-react';
 import { IconBack } from '../../../../components/icons/directional';
 import { formatDateTime, formatNumber } from '../../../../lib/format';
+import { useTenantKind } from '../../../../hooks/useTenantKind';
 export default function StudentImportPage() {
+  // ADR-012: a creator imports adult subscribers: name, mobile (with country code) and email only.
+  const creator = useTenantKind().isCreator;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
@@ -88,10 +91,12 @@ export default function StudentImportPage() {
         </div>
         <h1 className="text-2xl font-bold text-fg tracking-tight flex items-center gap-2">
           <UsersIcon size={24} className="text-primary" />
-          استيراد الطلاب من ملف
+          {creator ? 'استيراد المشتركين من ملف' : 'استيراد الطلاب من ملف'}
         </h1>
         <p className="text-sm text-secondary mt-1">
-          ارفع ملف CSV وضيف طلاب كثير مرة وحدة، وأكوادهم تطلع وأولياء أمورهم ينربطون لحالهم.
+          {creator
+            ? 'ارفع ملف CSV وضيف مشتركين كثير مرة وحدة.'
+            : 'ارفع ملف CSV وضيف طلاب كثير مرة وحدة، وأكوادهم تطلع وأولياء أمورهم ينربطون لحالهم.'}
         </p>
       </div>
 
@@ -105,15 +110,18 @@ export default function StudentImportPage() {
           <button
             type="button"
             onClick={() => {
-              const sampleCsv =
-                'name,phone,email,grade_level,parent_name,parent_phone\n' +
-                'أحمد محمود,01011112222,ahmed@example.com,الصف الأول الثانوي,محمود علي,01099998888\n' +
-                'سارة إبراهيم,01122223333,,الصف الثاني الثانوي,إبراهيم حسن,01233334444';
+              const sampleCsv = creator
+                ? 'name,phone,email\n' +
+                  'سلمى يوسف,+201001112233,salma@example.com\n' +
+                  'خالد العتيبي,+966501234567,'
+                : 'name,phone,email,grade_level,parent_name,parent_phone\n' +
+                  'أحمد محمود,01011112222,ahmed@example.com,الصف الأول الثانوي,محمود علي,01099998888\n' +
+                  'سارة إبراهيم,01122223333,,الصف الثاني الثانوي,إبراهيم حسن,01233334444';
               const blob = new Blob([sampleCsv], { type: 'text/csv;charset=utf-8;' });
               const url = URL.createObjectURL(blob);
               const a = document.createElement('a');
               a.href = url;
-              a.download = 'students_sample.csv';
+              a.download = creator ? 'subscribers_sample.csv' : 'students_sample.csv';
               a.click();
               URL.revokeObjectURL(url);
             }}
@@ -128,19 +136,21 @@ export default function StudentImportPage() {
           السطر الأول لازم يكون فيه أسماء الأعمدة هذي بالإنجليزي بالضبط:
         </p>
 
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center text-xs font-mono">
+        <div className={`grid grid-cols-2 gap-2 ${creator ? 'sm:grid-cols-3' : 'sm:grid-cols-6'} text-center text-xs font-mono`}>
           <div className="p-2 bg-background rounded-sm border border-border">
             <span className="text-fg font-bold block">name *</span>
-            <span className="text-secondary text-xs">اسم الطالب</span>
+            <span className="text-secondary text-xs">{creator ? 'اسم المشترك' : 'اسم الطالب'}</span>
           </div>
           <div className="p-2 bg-background rounded-sm border border-border">
             <span className="text-fg font-bold block">phone</span>
-            <span className="text-secondary text-xs">جوال الطالب</span>
+            <span className="text-secondary text-xs">{creator ? 'جوال المشترك (مع رمز الدولة)' : 'جوال الطالب'}</span>
           </div>
           <div className="p-2 bg-background rounded-sm border border-border">
             <span className="text-fg font-bold block">email</span>
             <span className="text-secondary text-xs">البريد الإلكتروني</span>
           </div>
+          {!creator && (
+            <>
           <div className="p-2 bg-background rounded-sm border border-border">
             <span className="text-fg font-bold block">grade_level</span>
             <span className="text-secondary text-xs">الصف الدراسي</span>
@@ -153,6 +163,8 @@ export default function StudentImportPage() {
             <span className="text-fg font-bold block">parent_phone *</span>
             <span className="text-secondary text-xs">جوال ولي الأمر (إلزامي)</span>
           </div>
+            </>
+          )}
         </div>
       </Card>
 

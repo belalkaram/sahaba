@@ -132,7 +132,7 @@ function LoginForm() {
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
           <div className="mb-8 space-y-2" data-enter>
             <h1 className="font-display text-3xl text-fg sm:text-4xl">أهلاً بعودتك</h1>
-            <p className="text-base text-fg-muted">سجّل الدخول لمتابعة دروسك وحصصك وتقييماتك.</p>
+            <p className="text-base text-fg-muted">سجّل الدخول لمتابعة دروسك ومحتواك.</p>
           </div>
 
           <div className="mb-5" data-enter>
@@ -151,7 +151,7 @@ function LoginForm() {
             <div data-enter>
               {editTenant ? (
                 <Input
-                  label="رمز الأكاديمية"
+                  label="رمز الحساب"
                   value={tenantSlug}
                   onChange={(e) => setTenantSlug(e.target.value)}
                   placeholder="مثال: almustaqbal"
