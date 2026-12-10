@@ -2,6 +2,58 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Performance] - 2026-12-10 — Performance program (PERF-01 … PERF-12)
+
+Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces only the `- Pending.` line under its own heading.
+
+### PERF-01 — Indexes on hot tenant columns [migration]
+
+- Pending.
+
+### PERF-02 — Cache and rate limiter off the database
+
+- Pending.
+
+### PERF-03 — Lesson access: no query per lesson
+
+- Pending.
+
+### PERF-04 — Platform payments: SQL aggregates and SQL paging
+
+- Pending.
+
+### PERF-05 — Web bundle: lazy GSAP, static public pages on the server
+
+- Pending.
+
+### PERF-06 — Web: debounced search, visibility-aware polling, stable contexts
+
+- Pending.
+
+### PERF-07 — Dashboard summary endpoints (admin, teacher)
+
+- Pending.
+
+### PERF-08 — Queued notification fan-out (ADR-012)
+
+- Pending.
+
+### PERF-09 — Database connections: persistent where safe
+
+- Pending.
+
+### PERF-10 — Student /me/assignments and /me/exams (enrolled courses only)
+
+- Pending.
+
+### PERF-11 — Public academy pages rendered on the server
+
+- Pending.
+
+### PERF-12 — Exam builder split into components
+
+- Pending.
+
 ## [Fixed] - 2026-12-06 — Academy landing page on phones (header, hero, sections)
 
 - Header: the "تسجيل الدخول" button carried both `hidden` and `inline-flex`; `inline-flex` won, so on phones it sat on top of the academy name. Fixed in the oasis, beacon, breeze and atlas headers and the academy chrome (`max-sm:hidden`); on phones it lives in the menu. A long academy name now truncates instead of running under the icons.

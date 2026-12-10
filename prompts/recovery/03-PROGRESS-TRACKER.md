@@ -195,6 +195,70 @@
 | MAP | G-12 | Offline-student nav filter now fed by `study_mode` from `/auth/me` | found in F1 | DONE | `ExperienceRoutingTest` |
 | MAP | F8 | Applicant emails (receipt/approve/reject) + public status page | P2 follow-up | DONE | `TenantProvisioningTest` |
 
+### Performance program 2026-12-10 (PERF)
+
+Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch `belal/perf-NN-*`, base `belal`. Each task edits only its own Status/Evidence lines below.
+
+#### PERF-01 — Indexes on hot tenant columns [migration]
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-02 — Cache and rate limiter off the database
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-03 — Lesson access: no query per lesson
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-04 — Platform payments: SQL aggregates and SQL paging
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-05 — Web bundle: lazy GSAP, static public pages on the server
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-06 — Web: debounced search, visibility-aware polling, stable contexts
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-07 — Dashboard summary endpoints (admin, teacher)
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-08 — Queued notification fan-out (ADR-012)
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-09 — Database connections: persistent where safe
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-10 — Student /me/assignments and /me/exams (enrolled courses only)
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-11 — Public academy pages rendered on the server
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-12 — Exam builder split into components
+
+- Status: TODO
+- Evidence: —
+
 ## External prerequisites (owner action)
 
 | Needed for | What the owner must provide |
