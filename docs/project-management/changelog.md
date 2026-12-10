@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Content creator] - 2026-12-10 — Subscriber wording and screens (ADR-012)
+
+- `tenant-wording.ts` gains `learner`/`learners`/`usersPage` («مشترك/المشتركين» for `content_creator`); new `useTenantKind()` hook.
+- Creator navigation hides the assistant queue; users, capacity and settings are renamed.
+- `/admin/users`, `/admin/users/new`, `/teacher/students` and the subscriber file drop parents, grade, branch, access code and attendance for creators; a country field is added on create.
+- Fix: `/users` returns `type` while screens read `persona`; normalised in `admin-api.ts` (blank type pill and dead parent-link UI on every tenant type).
+- API: `POST /students` accepts `country` (ISO alpha-2); the capacity-exceeded message says «المشتركين» for creators.
+- Not done yet: dashboard, settings, announcements, subscriber-side and public pages; open decisions on exams, assignments and live sessions for creators.
+
 ## [Frontend UX] - 2026-12-10 — Unified Frontend Alerts & Backend Error Formatting
 
 - Added `apps/web/src/lib/error-message.ts` (`getErrorMessage`, `formatAlertError`) with unit tests (`apps/web/tests/error-message.test.ts`) to surface backend/database validation and domain messages cleanly in Arabic while hiding raw SQL/server traces.
