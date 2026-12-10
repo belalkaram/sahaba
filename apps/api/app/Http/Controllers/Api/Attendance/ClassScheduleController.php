@@ -93,45 +93,18 @@ class ClassScheduleController extends Controller
             return ApiResponse::error('INVALID_TIME_RANGE', 'وقت النهاية يجب أن يكون بعد وقت البداية.', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $effectiveFrom = CarbonImmutable::parse($validated['effective_from']);
-        $effectiveUntil = isset($validated['effective_until']) ? CarbonImmutable::parse($validated['effective_until']) : null;
+        $result = $this->generator->createSchedule($class, $validated);
 
-        $check = $this->conflicts->detectForSchedule(
-            $class,
-            $validated['classroom_id'] ?? null,
-            (int) $validated['day_of_week'],
-            $validated['start_time'],
-            $validated['end_time'],
-            $effectiveFrom,
-            $effectiveUntil,
-        );
-
-        if ($check['conflicts'] !== []) {
+        if ($result['conflicts'] !== []) {
             return ApiResponse::error(
                 'SCHEDULE_CONFLICT',
-                $check['conflicts'][0]['message'],
+                $result['conflicts'][0]['message'],
                 Response::HTTP_CONFLICT,
-                ['conflicts' => $check['conflicts']]
+                ['conflicts' => $result['conflicts']]
             );
         }
 
-        $schedule = $class->schedules()->create([
-            'classroom_id' => $validated['classroom_id'] ?? null,
-            'day_of_week' => (int) $validated['day_of_week'],
-            'start_time' => $validated['start_time'],
-            'end_time' => $validated['end_time'],
-            'effective_from' => $effectiveFrom->toDateString(),
-            'effective_until' => $effectiveUntil?->toDateString(),
-            'title' => $validated['title'] ?? null,
-            'attendance_mode' => $validated['attendance_mode'] ?? 'both',
-            'is_active' => true,
-        ]);
-
-        $generated = null;
-        $weeks = (int) ($validated['generate_weeks'] ?? 0);
-        if ($weeks > 0) {
-            $generated = $this->generator->generate($schedule, $effectiveFrom, $effectiveFrom->addWeeks($weeks));
-        }
+        $schedule = $result['schedule'];
 
         AuditLogger::log(
             action: 'class_schedule.created',
@@ -145,8 +118,8 @@ class ClassScheduleController extends Controller
 
         return ApiResponse::success([
             'schedule' => $schedule->load(['classroom.branch', 'schoolClass']),
-            'generated_count' => $generated ? count($generated['created']) : 0,
-            'warnings' => $check['warnings'],
+            'generated_count' => $result['generated_count'],
+            'warnings' => $result['warnings'],
         ], Response::HTTP_CREATED);
     }
 
