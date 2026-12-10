@@ -6,7 +6,9 @@ import { TrustStrip } from '../features/landing/trust-strip';
 import { Analytics, ProblemSolution, Security, Services } from '../features/landing/story-sections';
 import { AcademiesSection, TeachersSection } from '../features/landing/showcase';
 import { PricingSection } from '../features/landing/pricing-section';
-import { Faq, FinalCta, HowItWorks, RoleFeatures, Testimonials } from '../features/landing/landing-sections';
+import { FinalCta, HowItWorks, Testimonials } from '../features/landing/landing-sections';
+import { RoleFeatures } from '../features/landing/role-features';
+import { Faq } from '../features/landing/faq';
 import { getLandingAcademies, getLandingPricing, getLandingStats, getLandingTeachers } from '../features/landing/server-data';
 
 // Keep in step with LANDING_REVALIDATE_SECONDS (route segment config must be a literal).

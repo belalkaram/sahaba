@@ -24,7 +24,10 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-05 — Web bundle: lazy GSAP, static public pages on the server
 
-- Pending.
+- `lib/motion/lazy.ts`: `loadMotion()` / `useLazyMotion()` / `usePreloadMotion()` load GSAP as its own chunk; used by the landing motion, `useCountUp` (moved to `lib/motion/count-up.ts`), `Tabs` and the landing role tabs. Unused `gsap/Flip` removed.
+- Landing: `RoleFeatures` and `Faq` are client islands (`features/landing/role-features.tsx`, `faq.tsx`); the other sections in `landing-sections.tsx` are server components.
+- `/about`, `/privacy`, `/terms` are server components; `/pricing` reads `getLandingPricing()` on the server (`revalidate = 300`, same as the landing).
+- Landing first-load JS 254.3 → 218.2 KB gzip; `/login` 244.4 → 236.5 KB; `/about` 210.5 → 203.4 KB; `/pricing` 207.7 → 203.4 KB. Report: `docs/recovery-reports/PERF-05.md`.
 
 ### PERF-06 — Web: debounced search, visibility-aware polling, stable contexts
 

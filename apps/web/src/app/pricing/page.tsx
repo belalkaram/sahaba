@@ -1,14 +1,15 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { Card } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { PublicPage } from '../../components/layout/public-chrome';
-import { publicApi, type PublicPricing } from '../../lib/public-api';
+import { getLandingPricing } from '../../features/landing/server-data';
 import { Check, HelpCircle, KeyRound, ShieldCheck, Sparkles } from 'lucide-react';
 import { IconNext } from '../../components/icons/directional';
+
+// Keep in step with LANDING_REVALIDATE_SECONDS (route segment config must be a literal).
+export const revalidate = 300;
 
 const DEFAULT_HEADLINE = 'الطالب ما يدفع للمنصة ولا ريال. الأكاديمية أو المدرس هم اللي يشترون المقاعد (طالب = كود).';
 
@@ -16,16 +17,13 @@ const DEFAULT_HEADLINE = 'الطالب ما يدفع للمنصة ولا ريا�
  * OD-39 / ADR-006 (PLAT-FEE-1): students pay the platform nothing; academies and independent teachers buy seats
  * (one student = one code = one device) from the platform, by manual bank transfer reviewed by the super admin.
  * No seat price is shown: it is agreed with the platform team (not set in the product yet).
+ *
+ * A server component (PERF-05): the pricing comes from the API on the server, like the landing's
+ * pricing section, so it is in the HTML. When the API cannot be reached the page keeps the policy
+ * wording below (no figures are invented); the student fee shown is the OD-39 policy, not API data.
  */
-export default function PricingPage() {
-  const [pricing, setPricing] = useState<PublicPricing | null>(null);
-
-  useEffect(() => {
-    publicApi
-      .getPricing()
-      .then(setPricing)
-      .catch(() => setPricing(null));
-  }, []);
+export default async function PricingPage() {
+  const pricing = await getLandingPricing();
 
   const academyFeatures = [
     'قاعدة بيانات مستقلة لكل مؤسسة أو معلم مستقل',
