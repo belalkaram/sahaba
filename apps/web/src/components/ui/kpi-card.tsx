@@ -3,7 +3,7 @@
 import React from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { cn } from '../../lib/cn';
-import { useCountUp } from '../../lib/motion/hooks';
+import { useCountUp } from '../../lib/motion/count-up';
 import { formatNumber, formatPercent, toArabicDigits } from '../../lib/format';
 
 export type KpiTone = 'brand' | 'success' | 'warning' | 'danger' | 'info' | 'accent' | 'neutral';
