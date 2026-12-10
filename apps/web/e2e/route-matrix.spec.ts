@@ -18,6 +18,8 @@ const id = f.ids;
 function expectedPath(route: string): string {
   if (route === '/teacher/assessments') return '/teacher/exams';
   if (route === '/student/assessments') return '/student/exams';
+  // F3 / G-3: packages moved to the shared staff area (app/admin/packages/page.tsx).
+  if (route === '/admin/packages') return '/teacher/packages';
   const scan = /^\/teacher\/attendance\/scan\/(.+)$/.exec(route);
   if (scan) return `/staff/attendance/scan/${scan[1]}`;
   const session = /^\/teacher\/sessions\/(.+)$/.exec(route);

@@ -4,7 +4,7 @@
 > A full code-vs-documentation audit found P0 security gaps, a broken authorization model, and simulated integrations.
 > **Effective mode: `RECOVERY — NOT PRODUCTION READY`.** The `PRODUCTION_READY` claims below are retained as history and are superseded.
 > Source of truth for gaps, real status and the ordered plan: [`docs/audit/2026-10-30-system-gap-analysis/`](../audit/2026-10-30-system-gap-analysis/README.md).
-> Next task: **R0 — Security containment** (see `05-recovery-plan.md`).
+> Next task: first non-DONE row in `prompts/recovery/03-PROGRESS-TRACKER.md` (updated 2026-12-10).
 
 Planning/documentation phases A–K have been approved.
 All milestones M0 through M14 have been successfully implemented and verified.
@@ -16,11 +16,11 @@ RECOVERY — NOT PRODUCTION READY (was: PRODUCTION_READY — superseded by 2026-
 
 ## Current Milestone
 
-M14 — Production Readiness (PRODUCTION_READY)
+Recovery program + segments program (SEG-0..15, ADR-012). M14 below is history, superseded by the 2026-10-30 audit.
 
 ## Current Task
 
-M14-001 — Production Readiness: 9/9 release gates passed (Pint, PHPUnit 37/407, TSC, ESLint, Next.js Build, Infrastructure artefacts, Artisan commands, Documentation, Security invariants). Release evidence written to `docs/project-management/release-evidence.json`. (COMPLETED & VERIFIED)
+See `prompts/recovery/03-PROGRESS-TRACKER.md`. 2026-12-10: SEG-0..13 done; SEG-11/12 wait for owner credentials (Google OAuth, SMTP, S3); SEG-14 waits for the OTP gateway; SEG-15 waits for owner sign-off. `release-evidence.json` is the M14 run (2026-10) and is NOT current release evidence.
 
 ## Completed
 

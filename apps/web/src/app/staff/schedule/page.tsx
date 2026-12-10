@@ -16,6 +16,7 @@ import { useConfirm } from '../../../components/ui/confirm-dialog';
 import { attendanceApi } from '../../../lib/attendance-api';
 import { adminApi, type Classroom } from '../../../lib/admin-api';
 import { partial } from '../../../lib/partial-failure';
+import { useCan } from '../../../hooks/useCan';
 import { formatDateTime, formatNumber } from '../../../lib/format';
 import type { SchoolClass } from '../../../types';
 import { scheduleApi, type ClassScheduleItem, type WeeklyScheduleResponse } from '../../../features/schedule/api';
@@ -47,6 +48,11 @@ const DAY_LABEL: Record<number, string> = {
 export default function StaffWeeklySchedulePage() {
   const toast = useToast();
   const confirm = useConfirm();
+  // GET /branches needs branches.manage or classrooms.manage; a teacher without them schedules without a hall
+  // instead of triggering a 403 on every load.
+  const canManageBranches = useCan('branches.manage');
+  const canManageClassrooms = useCan('classrooms.manage');
+  const canListRooms = canManageBranches || canManageClassrooms;
 
   const [weekly, setWeekly] = useState<WeeklyScheduleResponse | null>(null);
   const [schedules, setSchedules] = useState<ClassScheduleItem[]>([]);
@@ -77,7 +83,7 @@ export default function StaffWeeklySchedulePage() {
         scheduleApi.weekly(),
         scheduleApi.listSchedules(),
         attendanceApi.getClasses().catch(partial([])),
-        adminApi.getBranches().catch(partial([])),
+        canListRooms ? adminApi.getBranches().catch(partial([])) : Promise.resolve([]),
       ]);
       setWeekly(w);
       setSchedules(sc);
@@ -89,7 +95,7 @@ export default function StaffWeeklySchedulePage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [canListRooms]);
 
   useEffect(() => {
     void load();

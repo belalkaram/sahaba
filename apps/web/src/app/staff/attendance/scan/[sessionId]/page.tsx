@@ -576,7 +576,7 @@ export default function StaffAttendanceSessionScannerPage() {
             onClick={() => setActiveTab('recent')}
             className={`pb-2.5 px-3 text-xs font-bold transition-colors border-b-2 ${
               activeTab === 'recent'
-                ? 'border-primary text-primary'
+                ? 'border-primary text-fg'
                 : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
@@ -587,7 +587,7 @@ export default function StaffAttendanceSessionScannerPage() {
             onClick={() => setActiveTab('unrecorded')}
             className={`pb-2.5 px-3 text-xs font-bold transition-colors border-b-2 ${
               activeTab === 'unrecorded'
-                ? 'border-primary text-primary'
+                ? 'border-primary text-fg'
                 : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >

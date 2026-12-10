@@ -20,6 +20,7 @@ use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -271,5 +272,43 @@ class MyEndpointsTest extends TestCase
         $filteredResponse->assertStatus(200);
         $this->assertCount(1, $filteredResponse->json('data'));
         $this->assertEquals('Session 2', $filteredResponse->json('data.0.title'));
+    }
+
+    /**
+     * REV-4 / J-11: a student in two classes gets the sessions of both in one request,
+     * and never the sessions of a class they are not in.
+     */
+    public function test_student_in_two_classes_gets_sessions_of_both(): void
+    {
+        $teacherUser = TenantUser::create(['name' => 'T', 'email' => 't2@my-academy.test', 'password' => Hash::make('secret'), 'type' => 'staff', 'status' => 'active']);
+        $staff = Staff::create(['user_id' => $teacherUser->id, 'staff_type' => 'teacher', 'status' => 'active']);
+
+        $studentUser = TenantUser::create(['name' => 'S', 'email' => 's2@my-academy.test', 'password' => Hash::make('secret'), 'type' => 'student', 'status' => 'active']);
+        $studentUser->roles()->attach(Role::where('name', 'student')->firstOrFail()->id);
+        $student = Student::create(['user_id' => $studentUser->id, 'student_code' => 'STU-REV4', 'status' => 'active']);
+
+        $titles = [];
+        foreach (['Math 9A', 'Physics 9A', 'Chemistry 9B'] as $i => $name) {
+            $class = SchoolClass::create(['teacher_staff_id' => $staff->id, 'name' => $name, 'code' => 'C'.$i, 'status' => 'active']);
+            if ($i < 2) {
+                $class->students()->attach($student->id, ['id' => (string) Str::uuid(), 'status' => 'active']);
+            }
+            ClassSession::create([
+                'class_id' => $class->id,
+                'title' => $name.' session',
+                'starts_at' => now()->addDays($i + 1)->setTime(10, 0),
+                'ends_at' => now()->addDays($i + 1)->setTime(11, 0),
+                'attendance_mode' => 'manual',
+                'status' => 'scheduled',
+            ]);
+            $titles[] = $name.' session';
+        }
+
+        $token = TenantToken::createTokenFor($studentUser)['plainTextToken'];
+        $response = $this->withHeaders(['X-Tenant' => 'my-academy', 'Authorization' => 'Bearer '.$token])
+            ->getJson('/api/v1/me/sessions')
+            ->assertOk();
+
+        $this->assertEqualsCanonicalizing([$titles[0], $titles[1]], array_column($response->json('data'), 'title'));
     }
 }

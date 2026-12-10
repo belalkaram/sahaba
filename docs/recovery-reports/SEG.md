@@ -226,3 +226,19 @@ Tests: `InstalmentTest` 5/5; existing `ContentAccessPolicyTest`, `PaymentReviewT
 ### Open Items Blocking `PRODUCTION_READY`
 1. **Owner credentials**: Google OAuth production credentials & consent publish (SEG-11), SMTP + optional S3 credentials + live restore drill (SEG-12), OTP/WhatsApp gateway for `IDENTITY_ENABLED=true` (SEG-14 / G-11).
 2. **Pre-existing non-SEG items**: `composer audit` reports 1 low advisory (`guzzlehttp/guzzle` GHSA-q8xj-qg45-4pvq); `04-capability-coverage-matrix.md` Master §63 God Files row (`REV-3`, partly addressed by parallel `PERF-12` session).
+
+## SEG-15 follow-up — main CI was red after PR #22 (2026-12-10)
+
+**Correction to the gate summary above.** On `main` after the PR #22 merge, the separate Deploy workflow (run 48596185029) succeeded, but **CI / CD run 48596185013 failed**:
+
+- **E2E route matrix**: 10 failures (330/340 passed). Fixed on `belal`:
+  - `/staff/schedule` (teacher, 4 cases, client errors): the page called `GET /branches` for every user; that route needs `branches.manage` or `classrooms.manage`. It is now called only with one of those permissions; a teacher without them schedules without a hall.
+  - `/admin/packages` (admin, 4 cases): a deliberate F3 / G-3 redirect to `/teacher/packages` that the test did not know about. It was added to `expectedPath` in `e2e/route-matrix.spec.ts`.
+  - `/teacher/attendance/scan/:id` → `/staff/attendance/scan/:id` (light theme, 2 cases, axe `color-contrast` serious): the active tab label used `text-primary`. The label is now `text-fg`, and the underline keeps the brand colour.
+- **Security scan**: `composer audit` found **7 advisories**, not one: 6 medium in `laravel/framework` v13.45.0 plus the low one in `guzzlehttp/guzzle` 8.6.2. Fixed by `composer update laravel/framework guzzlehttp/guzzle --with-dependencies`: framework v13.46.0, guzzle 8.7.0, symfony 8.2.1, all patch/minor. `composer audit`: **no advisories**.
+
+**Code review of SEG-8..15 + REV-6:**
+
+- **SEG-10 race (fixed)**: `ClassScheduleController::store` checked conflicts and then created the rule with no lock, so two concurrent requests could both pass. Creation moved to `RecurringScheduleService::createSchedule`. It runs under a per-tenant session advisory lock (`pg_advisory_lock(hashtext('class_schedule:<tenant>'))`, released in `finally`). `generate()` takes the same lock. A first version wrapped this in a tenant transaction with `pg_advisory_xact_lock`; it broke the tenant `search_path` on the next request in tests (`relation "tenant_users" does not exist`) and was replaced. The lock is tenant-wide because conflicts span teachers and halls across classes.
+- **REV-3 (partial)**: `app/platform/plans/page.tsx` (506 lines) split into `features/platform-plans/components/tenant-plans-tab.tsx` and `platform-invoices-tab.tsx`. All three files are now under 300 lines.
+- Other SEG-8..10 controllers and pages: authorization goes through `ScopeResolver` and `tenant.can`, failures surface through `partial()` or `ErrorState`, and there are no secrets in the frontend. No other defects found.

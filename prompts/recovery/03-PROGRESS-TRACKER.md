@@ -1,4 +1,4 @@
-# Progress Tracker â€” Recovery Program
+# Progress Tracker — Recovery Program
 
 > Claude Code updates this file after every task. Status values: `TODO`, `IN_PROGRESS`, `DONE`, `PARTIAL`, `BLOCKED (<reason>)`, `DEFERRED (<ADR/OD>)`, `ALREADY_FIXED`.
 > Evidence = path to report section, test name, or commit.
@@ -34,18 +34,18 @@
 | R1B | R1-B8 | Role management screens | FR-AUTHZ-004 | DONE | `src/app/admin/roles/page.tsx`, `src/app/admin/layout.tsx` |
 | R1B | R1-B9 | Playwright + role navigation tests | T-QA-03 | DONE | `apps/web/tests/access-model.test.ts` (7 tests PASS), `support-session-banner.tsx` |
 | R2 | R2-1 | Users API | T-FEAT-34 | DONE | `UserManagementApiTest` |
-| R2 | R2-2 | CSV import | â€” | DONE | `StudentImportTest` |
+| R2 | R2-2 | CSV import | — | DONE | `StudentImportTest` |
 | R2 | R2-3 | Branches & classrooms API | T-FEAT-15 | DONE | `BranchClassroomApiTest` |
 | R2 | R2-4 | Tenant provisioning service | T-RBAC-03, C-11 | DONE | `TenantProvisioningTest` |
 | R2 | R2-5 | Real self-registration | T-FEAT-24 | DONE | `SchoolRegistrationController`, `TenantProvisioningTest` |
 | R2 | R2-6 | Platform console real | T-FEAT-25, 26, T-SEC-02 | PARTIAL | `PlatformTenantApiTest`, `PlatformIdentityTest`, `PlatformSettingsAndContactTest`; platform login UI added 2026-11-04; no E2E |
-| R2 | R2-7 | Admin screens | â€” | PARTIAL | `/admin/users`, `/admin/branches`, `/admin/students/import` exist; no E2E |
+| R2 | R2-7 | Admin screens | — | PARTIAL | `/admin/users`, `/admin/branches`, `/admin/students/import` exist; no E2E |
 | R3 | R3-1 | ContentAccessPolicy | T-SEC-07, C-05 | DONE | `ContentAccessPolicyTest` |
 | R3 | R3-2 | Enrollment rules | T-SEC-07 | DONE | `ContentAccessPolicyTest::test_student_cannot_self_enroll_in_paid_course_without_entitlement` |
 | R3 | R3-3 | Payment proof upload | T-FEAT-21 | DONE | `ContentAccessPolicyTest::test_payment_proof_upload_and_authorized_access` |
 | R3 | R3-4 | Packages & manual entitlements API | T-FEAT-22 | DONE | `ContentAccessPolicyTest::test_manual_entitlement_grant_and_revoke_with_audit`, `BillingGateTest` |
 | R3 | R3-5 | Student billing UI | T-FEAT-20 | PARTIAL | `/student/plans`, `/student/payments`, `/student/subscriptions` exist; no E2E |
-| R3 | R3-6 | Admin/finance billing UI | â€” | PARTIAL | `/teacher/payments`, `/admin/packages` exist; no E2E |
+| R3 | R3-6 | Admin/finance billing UI | — | PARTIAL | `/teacher/payments`, `/admin/packages` exist; no E2E |
 | R3 | R3-7 | Approval side effects | T-FEAT-23 | DONE | `ContentAccessPolicyTest::test_approved_payment_unlocks_content_and_auto_enrolls_student` |
 | R4 | R4-1 | Content model | T-FEAT-02 | DONE | `course_modules`, `lessons` updates, `lesson_materials`, backfill |
 | R4 | R4-2 | Content API | T-FEAT-01 | DONE | `CourseModuleController`, `CourseController` outline, `LessonController`, `LessonMaterialController` |
@@ -59,7 +59,7 @@
 | R4 | R4-7 | Remove simulated AI Tutor | T-FEAT-33 | DONE | Removed `setTimeout` canned chat from student courses; clean catalog & progress tracking |
 | R5 | R5-1 | Student QR token | T-SEC-10 | DONE | `SecureAttendanceQrAndLifecycleTest` |
 | R5 | R5-2 | Scan endpoint validation | T-SEC-10 | DONE | `SecureAttendanceQrAndLifecycleTest` |
-| R5 | R5-3 | Session QR | â€” | DEFERRED (OD-4) | |
+| R5 | R5-3 | Session QR | — | DEFERRED (OD-4) | |
 | R5 | R5-4 | Corrections & modes | T-FEAT-16 | DONE | `SecureAttendanceQrAndLifecycleTest::test_attendance_correction_requires_reason_and_audit_history` |
 | R5 | R5-5 | Student "My Card" | T-FEAT-13 | PARTIAL | `/student/card` exists; no E2E |
 | R5 | R5-6 | Mobile scanner | T-FEAT-13, 14 | DONE | `/staff/attendance/scan/[sessionId]`, `CameraAttendanceScanTest`, `useQrScanner` |
@@ -69,18 +69,18 @@
 | R6 | R6-3 | Questions API + bank | T-FEAT-18 | DONE | `AssessmentLifecycleAndServerTimingTest::test_question_bank_crud_and_import_to_exam` |
 | R6 | R6-4 | Assignment file submissions | T-FEAT-18 | DONE | `AssessmentLifecycleAndServerTimingTest::test_assignment_file_submission_and_secure_download` |
 | R6 | R6-5 | Builders & grading UI | T-FEAT-17, 19, T-UX-05 | PARTIAL | exam builder and `/teacher/grading` exist; no E2E |
-| R6 | R6-6 | Student assessment UI | â€” | PARTIAL | `/student/exams`, exam take/results exist; no E2E |
+| R6 | R6-6 | Student assessment UI | — | PARTIAL | `/student/exams`, exam take/results exist; no E2E |
 | R7A | R7-0a | Tokens & themes | T-UX-03 | PARTIAL | `styles/tokens.css`, `lint:design` guard, light/dark checked on sample pages; no Playwright screenshots, no axe |
 | R7A | R7-0b | Primitives & patterns | T-UX-10, 08 | PARTIAL | `components/ui/*`, dev-only `/components`; keyboard/axe not audited |
 | R7A | R7-0c | Generated avatars (OD-49) | — | PARTIAL | 2026-11-19: `components/ui/avatar.tsx` renders `boring-avatars` (friendly `beam` for students, formal `bauhaus` for everyone else), wired into the app-shell user menu, student profile, student course teacher, credentials student list and activity feed (`actorId`/`actorRole`). `tsc` clean; both styles checked in light and dark on the dev-only `/components` showcase (no console errors); not checked on the real pages with a logged-in user. Places that draw their own initials circles are not converted |
 | R7A | R7-1 | App Shell | T-UX-07, 04 | PARTIAL | `components/layout/app-shell.tsx`, checked 1280 and 390 on sample pages; no E2E |
 | R7A | R7-2 | Break up God pages | T-UX-06 | PARTIAL | `features/*` for some pages; 39 `.tsx` files still > 300 lines (largest: exam builder 1162, `admin/users` 1043, `teacher/courses/[id]` 969, `staff/sessions/[id]` 890) - 2026-11-16 |
 | R7A | R7-3 | Detail page pattern | T-UX-09 | PARTIAL | `components/layout/detail-layout.tsx`; not used on every detail page |
-| R7B | R7B | Student experience | Master Â§70 | PARTIAL | codemod + sample visual check only; `docs/recovery-reports/R7B.md` |
-| R7C | R7C | Staff experience | Master Â§71-72, T-FEAT-30 | PARTIAL | codemod + nav links added 2026-11-04; `docs/recovery-reports/R7C.md` |
-| R7D | R7D | Parent experience | Master Â§73 | PARTIAL | codemod only; `docs/recovery-reports/R7D.md` |
+| R7B | R7B | Student experience | Master §70 | PARTIAL | codemod + sample visual check only; `docs/recovery-reports/R7B.md` |
+| R7C | R7C | Staff experience | Master §71-72, T-FEAT-30 | PARTIAL | codemod + nav links added 2026-11-04; `docs/recovery-reports/R7C.md` |
+| R7D | R7D | Parent experience | Master §73 | PARTIAL | codemod only; `docs/recovery-reports/R7D.md` |
 | R7E | R7E | Tenant admin experience | F8 | PARTIAL | `/admin`, `/admin/audit` checked in browser; `/admin/integrations` shows "not available" (no status endpoint); `docs/recovery-reports/R7E-R7F.md` |
-| R7F | R7F | Platform, support & public (landing, coupon login) | T-UX-02, Master Â§74 | PARTIAL | Landing, login + access code, contact, platform login/audit/settings; `PlatformSettingsAndContactTest`; `docs/recovery-reports/R7E-R7F.md` |
+| R7F | R7F | Platform, support & public (landing, coupon login) | T-UX-02, Master §74 | PARTIAL | Landing, login + access code, contact, platform login/audit/settings; `PlatformSettingsAndContactTest`; `docs/recovery-reports/R7E-R7F.md` |
 | R7G | UX-R7G | Dark theme, logo, chrome, secure exam, images, public academy pages | owner request (outside audit IDs) | PARTIAL | `PublicAcademyAndImagesTest` (8 tests); tsc/build/lint:design pass; real fullscreen + tab-switch not verified; `docs/recovery-reports/UX-R7G.md` |
 | REG | REG-1 | Student self-registration (Saudi) | owner request | PARTIAL | `StudentRegistrationTest` (10 tests); UI checked to step 2 only, no end-to-end browser run (local API pointed at remote DB); `docs/recovery-reports/REG-1.md` |
 | R8 | R8-1 | Domain events & notification service | T-FEAT-28 | DONE | `NotificationEventsTest` |
@@ -93,14 +93,14 @@
 | R9 | R9-1 | E2E suite | T-QA-03 | PARTIAL | `apps/web/e2e/flows.spec.ts` (16 flows: sign-in per role, payment->access, QR attendance, exam, provisioning, course build/watch/resume, proof upload, access code, support session), `lms:seed-e2e`, CI job `e2e`; not run in the 2026-11-16 review; no notifications/R5 mobile-scanner E2E |
 | R9 | R9-2 | Contract tests | T-QA-04 | PARTIAL | `OpenApiCoverageTest` PASS (route coverage); no response-shape tests vs OpenAPI; no TS types generated from OpenAPI in CI |
 | R9 | R9-3 | Role matrix in CI | T-QA-01, 02 | PARTIAL | `RoleMatrixTest` runs inside `php artisan test` and CI `backend` job (346/346 PASS 2026-11-16); matrix fixture not asserted against `config/authorization.php` for every endpoint |
-| R9 | R9-4 | Visual QA | â€” | PARTIAL | `apps/web/e2e/route-matrix.spec.ts` screenshots per route x theme x width; 422 files under `docs/recovery-reports/visual/` (2026-11-04/05); not re-run since; Quality Gate 38 checklist not filled |
-| R9 | R9-5 | Accessibility | â€” | PARTIAL | axe (critical/serious) in `route-matrix.spec.ts` + L7 landing run clean on 4 pages x 2 themes x 2 widths; full-route run not repeated since 2026-11-05 |
+| R9 | R9-4 | Visual QA | — | PARTIAL | `apps/web/e2e/route-matrix.spec.ts` screenshots per route x theme x width; 422 files under `docs/recovery-reports/visual/` (2026-11-04/05); not re-run since; Quality Gate 38 checklist not filled |
+| R9 | R9-5 | Accessibility | — | PARTIAL | axe (critical/serious) in `route-matrix.spec.ts` + L7 landing run clean on 4 pages x 2 themes x 2 widths; full-route run not repeated since 2026-11-05 |
 | R9 | R9-6 | New release gate | T-QA-05 | PARTIAL | `scripts/release-gate.mjs` (+ .ps1/.sh wrappers) with pint, phpunit, audits, tsc, lint, build, E2E, coverage-matrix and landing-sample checks; `release-evidence.json` still the stale 2026-10-30 PRODUCTION_READY file until the gate is re-run; gate currently fails on matrix 63 (God Files) and `sample: true` (14) |
 | R9 | R9-7 | Repository hygiene | T-QA-06, T-UX-11 | PARTIAL | tenant test DBs not in git (0 tracked); `offline.html` is in the service-worker precache; one `file:///` link remains in `06-status-and-docs-corrections.md`; duplicate-spec note in `docs/00-INDEX.md` not verified |
 | R9 | R9-8 | Documentation & status | C-09 | PARTIAL | coverage matrix refreshed 2026-11-16; `current-state.md` still lists M14 as PRODUCTION_READY; `docs/recovery-reports/R9.md` not written |
 | DB | DB-1 | PostgreSQL (Neon) enablement, provider portability, DB audit | — | PARTIAL | ADR-002, `docs/audit/2026-11-05-database-audit/README.md`; verified on local Postgres 16 (SQLite 200/200; Postgres 199/200 then fix re-verified); Neon deployment NOT VERIFIED (network blocked) |
 
-### Program 2026-11-05 (plan: `docs/plans/2026-11-05-platform-console-tenancy-venues-qr-plan.md`, order = plan Â§3)
+### Program 2026-11-05 (plan: `docs/plans/2026-11-05-platform-console-tenancy-venues-qr-plan.md`, order = plan §3)
 
 | Phase | Task | Title | Closes | Status | Evidence |
 |---|---|---|---|---|---|
@@ -118,7 +118,7 @@
 | P7 | P7 | Global identity and workspace switcher (ADR-003) | OD-25 | IMPLEMENTED, closed (2026-12-02) | see MAP G-11 |
 | AS | AS-1 | Separate exams and assignments pages with counters, filters, grading links | owner request (outside audit IDs) | PARTIAL | `AssessmentOverviewTest`; checked in the browser as teacher on seeded data (filter, submissions dialog, grading, grading deep link, phone width); not checked with large data, as admin, or on Postgres; no E2E test |
 | PS | PS-5 | Analytics UI, credential activation, live landing numbers | F-13, F-15, F-18 | TODO | |
-| PS | PS-6 | CI guard: unused API methods and routes | â€” | TODO | |
+| PS | PS-6 | CI guard: unused API methods and routes | — | TODO | |
 | LANDING-V2 | L0 | Landing foundation: server page + ISR, proxy redirect, no-flash motion island, FAQ, env | owner request (`docs/design/LANDING-REDESIGN-PLAN.md`) | DONE | `docs/recovery-reports/LANDING-V2.md` (Playwright checks, production build) |
 | LANDING-V2 | L1 | Public directory API: academies, teacher paging/filters, public stats | same | DONE | `PublicShowcaseDirectoryTest` (8 tests), `PublicDirectoryAndBrandingTest`, `docs/recovery-reports/LANDING-V2.md` |
 | LANDING-V2 | L2 | Hero, trust strip, header | same | DONE | `docs/recovery-reports/LANDING-V2.md` (production build: LCP 0.46s/1.1s, CLS 0, no frame > 32ms) |
@@ -150,10 +150,10 @@
 
 | Phase | Task | Title | Closes | Status | Evidence |
 |---|---|---|---|---|---|
-| REV | REV-1 | Commit the untracked Tenant Landing code (TL-1..TL-6) in logical commits | TL-1..6 | TODO | `git status` shows migration, model, service, controller, `features/tenant-landing`, `lib/theme`, tests as `??` |
+| REV | REV-1 | Commit the untracked Tenant Landing code (TL-1..TL-6) in logical commits | TL-1..6 | DONE | 2026-12-10: no untracked files; TL-1..6 code (`TenantLandingService`, `TenantLandingController`, `TenantLandingSettings`, `features/tenant-landing`, `TenantLandingSettingsTest`) is tracked in git |
 | REV | REV-2 | Remove remaining swallowed errors (7 sites) and use `data-state` | T-UX-01 | DONE | 2026-11-24, see R1-B6 row and `docs/recovery-reports/R1B.md` |
-| REV | REV-3 | Break up pages > 300 lines (39 files); unblocks the coverage-matrix gate row Master 63 | T-UX-06 | TODO | R7-2 row |
-| REV | REV-4 | Student dashboard sessions for every class, not only the first | J-11 | PARTIAL | 2026-11-24: `student/dashboard/page.tsx` loads the sessions of every class (concurrency 4, de-duplicated by id) instead of `classList[0]`; tsc + lint:design pass, ESLint 0 errors. NOT verified: no test with a student in 2 classes, not checked in the browser; still N requests (a single upcoming-sessions endpoint is J-13/P2) |
+| REV | REV-3 | Break up pages > 300 lines (39 files); unblocks the coverage-matrix gate row Master 63 | T-UX-06 | PARTIAL | R7-2 row |
+| REV | REV-4 | Student dashboard sessions for every class, not only the first | J-11 | DONE | 2026-12-10: student dashboard uses one `GET /me/sessions` (server-scoped to the student's classes) instead of one request per class; `MyEndpointsTest::test_student_in_two_classes_gets_sessions_of_both` (2 of 3 classes enrolled, gets exactly those) |
 | REV | REV-5 | Assistant landing/dashboard: use `GET /grading/pending`, gate the assistant nav item by permission | J-04, J-05 | PARTIAL | 2026-11-24: `teacher/assistant/page.tsx` takes the pending count from `GET /grading/pending` (one request, same scope as `/teacher/grading`; "—" when the user lacks `exams.grade` or the call fails) and filters today's sessions from the full list; nav item `admin-assistant` now needs `attendance.scan` / `exams.grade` / `assignments.grade`; test `access-model.test.ts` (38/38 PASS), tsc, lint:design, ESLint clean. NOT done: a landing path by `staff_type` (assistant still lands on `/teacher/dashboard`; teachers with grading permission still see the item); not checked in the browser |
 | REV | REV-6 | Replace native `alert()`/`confirm()` with `ConfirmDialog` and toast | J-09 | DONE | Replaced all 62 native dialogs across 20 pages with `ToastProvider` (`fromError`), `ConfirmProvider`, and `lib/error-message.ts` (`error-message.test.ts` 6/6 PASS) |
 | REV | REV-7 | Guard `/staff/*` with `ExperienceGuard` and AppShell | J-10 | DONE | `apps/web/src/app/staff/layout.tsx` guards `/staff/*` with `ExperienceGuard` + `AppShell`; verified by `e2e/segments.spec.ts` |
@@ -161,10 +161,10 @@
 | REV | REV-9 | Paginated summary endpoint for the admin dashboard | J-13 | TODO | same audit |
 | REV | REV-10 | Class to course link or an explicit attendance-by-course decision | J-16 | TODO | same audit |
 | REV | REV-11 | Contract tests: response shapes vs OpenAPI and TS types generated in CI | T-QA-04 | TODO | R9-2 row |
-| REV | REV-12 | Test for the PAY-REV-1 platform 403 | OD-34 | TODO | PAY-REV-1 row |
+| REV | REV-12 | Test for the PAY-REV-1 platform 403 | OD-34 | DONE | 2026-12-10: `PlatformPaymentReviewTest::test_platform_cannot_review_academy_package_payments` (approve and reject both 403 `ACADEMY_REVIEWS_PACKAGES`, payment stays pending, no platform review row) |
 | REV | REV-13 | Move `/teacher/*` to `/staff/*` with redirects (OD-8) | OD-8 | TODO | `apps/web/src/app/teacher` has 20 folders, `staff` has 3 |
 | REV | REV-14 | Operations phase: deploy, backups and restore drill, monitoring, S3 storage (OD-11), Redis queue (OD-12), SMTP, PDPL notice (OD-28) | release | TODO | no tracker row existed |
-| REV | REV-15 | Docs hygiene: duplicate ADR-002 numbering, missing ADR-003/005 files, `file:///` link, mojibake in this file, stale `current-state.md` and `release-evidence.json` | C-09 | TODO | `docs/decisions/` |
+| REV | REV-15 | Docs hygiene: duplicate ADR-002 numbering, missing ADR-003/005 files, `file:///` link, mojibake in this file, stale `current-state.md` and `release-evidence.json` | C-09 | DONE | 2026-12-10: ADR index in `docs/decisions/README.md` (ADR-002a/002b, ADR-005 reserved for P3, next is ADR-013); mojibake fixed in this file; `current-state.md` next task / milestone refreshed; `release-evidence.json` marked as M14 history; the only `file:///` left is the audit's own quote of the old link |
 
 ### Production-readiness audit 2026-12-01 (AUD)
 

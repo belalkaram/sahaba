@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Models\AuditLog;
+use App\Models\Package;
 use App\Models\PaymentRequest;
 use App\Models\PlatformPaymentReview;
 use App\Models\PlatformRole;
@@ -335,5 +336,27 @@ class PlatformPaymentReviewTest extends TestCase
         $this->withHeaders(['X-Tenant-Slug' => $data['tenant']->slug, 'Authorization' => 'Bearer '.$data['student_token']])
             ->postJson('/api/v1/payment-requests', ['payment_method' => 'bank_transfer', 'reference_code' => 'TX-1'])
             ->assertStatus(422)->assertJsonPath('error.code', 'VALIDATION_FAILED')->assertJsonStructure(['error' => ['details' => ['package_id']]]);
+    }
+
+    /**
+     * REV-12 / PAY-REV-1 (OD-34): a package payment belongs to the academy's own review queue.
+     * The platform console can neither approve nor reject it, and nothing is changed.
+     */
+    public function test_platform_cannot_review_academy_package_payments(): void
+    {
+        $data = $this->setupTenant();
+        $tenantId = $data['tenant']->id;
+        $package = Package::create(['name' => 'Monthly', 'price' => 10, 'currency' => 'SAR', 'status' => 'active']);
+        $payment = $data['payment_request'];
+        $payment->update(['package_id' => $package->id]);
+        $headers = ['Authorization' => 'Bearer '.$this->platformToken];
+
+        $this->withHeaders($headers)->postJson("/api/v1/platform/payments/{$tenantId}/{$payment->id}/approve")
+            ->assertStatus(403)->assertJsonPath('error.code', 'ACADEMY_REVIEWS_PACKAGES');
+        $this->withHeaders($headers)->postJson("/api/v1/platform/payments/{$tenantId}/{$payment->id}/reject", ['reason' => 'Not visible in the statement'])
+            ->assertStatus(403)->assertJsonPath('error.code', 'ACADEMY_REVIEWS_PACKAGES');
+
+        $this->assertSame('pending', $payment->fresh()->status);
+        $this->assertSame(0, PlatformPaymentReview::where('payment_request_id', $payment->id)->count());
     }
 }

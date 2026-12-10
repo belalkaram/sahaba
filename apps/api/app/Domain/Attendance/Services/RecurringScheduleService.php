@@ -4,7 +4,10 @@ namespace App\Domain\Attendance\Services;
 
 use App\Models\ClassSchedule;
 use App\Models\ClassSession;
+use App\Models\SchoolClass;
+use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 
 /**
  * SEG-10 (P5 / OD-30): idempotently generates concrete ClassSession rows from a recurring ClassSchedule,
@@ -17,9 +20,84 @@ class RecurringScheduleService
     public function __construct(private readonly ScheduleConflictService $conflicts) {}
 
     /**
+     * Checks hall/teacher/class conflicts and creates the rule (plus optional sessions) as one step.
+     * Serialised per tenant (advisory lock) so two requests at the same moment cannot both pass the conflict check.
+     *
+     * @param  array{classroom_id?: ?string, day_of_week: int, start_time: string, end_time: string, effective_from: string, effective_until?: ?string, title?: ?string, attendance_mode?: ?string, generate_weeks?: ?int}  $data
+     * @return array{schedule: ?ClassSchedule, conflicts: list<array<string, mixed>>, warnings: list<array<string, mixed>>, generated_count: int}
+     */
+    public function createSchedule(SchoolClass $class, array $data): array
+    {
+        return $this->serialised(function () use ($class, $data): array {
+            $from = CarbonImmutable::parse($data['effective_from']);
+            $until = isset($data['effective_until']) ? CarbonImmutable::parse($data['effective_until']) : null;
+            $classroomId = $data['classroom_id'] ?? null;
+
+            $check = $this->conflicts->detectForSchedule(
+                $class, $classroomId, (int) $data['day_of_week'], $data['start_time'], $data['end_time'], $from, $until,
+            );
+            if ($check['conflicts'] !== []) {
+                return ['schedule' => null, 'conflicts' => $check['conflicts'], 'warnings' => $check['warnings'], 'generated_count' => 0];
+            }
+
+            $schedule = $class->schedules()->create([
+                'classroom_id' => $classroomId,
+                'day_of_week' => (int) $data['day_of_week'],
+                'start_time' => $data['start_time'],
+                'end_time' => $data['end_time'],
+                'effective_from' => $from->toDateString(),
+                'effective_until' => $until?->toDateString(),
+                'title' => $data['title'] ?? null,
+                'attendance_mode' => $data['attendance_mode'] ?? 'both',
+                'is_active' => true,
+            ]);
+
+            $weeks = (int) ($data['generate_weeks'] ?? 0);
+            $generated = $weeks > 0 ? $this->generateUnlocked($schedule, $from, $from->addWeeks($weeks)) : null;
+
+            return [
+                'schedule' => $schedule,
+                'conflicts' => [],
+                'warnings' => $check['warnings'],
+                'generated_count' => $generated ? count($generated['created']) : 0,
+            ];
+        });
+    }
+
+    /**
      * @return array{created: list<ClassSession>, skipped_existing: int, skipped_conflicts: list<array<string, mixed>>, warnings: list<array<string, mixed>>}
      */
     public function generate(ClassSchedule $schedule, CarbonImmutable $from, CarbonImmutable $until): array
+    {
+        return $this->serialised(fn (): array => $this->generateUnlocked($schedule, $from, $until));
+    }
+
+    /**
+     * Runs $work while holding a per-tenant advisory lock: conflict checks span classes (teacher) and halls,
+     * so a row lock on one class is not enough. Session-level lock, released in `finally` even on error.
+     *
+     * @template T
+     *
+     * @param  callable(): T  $work
+     * @return T
+     */
+    private function serialised(callable $work): mixed
+    {
+        $connection = DB::connection('tenant');
+        $key = 'class_schedule:'.(TenantContext::getActiveTenant()?->id ?? 'none');
+
+        $connection->select('SELECT pg_advisory_lock(hashtext(?))', [$key]);
+        try {
+            return $work();
+        } finally {
+            $connection->select('SELECT pg_advisory_unlock(hashtext(?))', [$key]);
+        }
+    }
+
+    /**
+     * @return array{created: list<ClassSession>, skipped_existing: int, skipped_conflicts: list<array<string, mixed>>, warnings: list<array<string, mixed>>}
+     */
+    private function generateUnlocked(ClassSchedule $schedule, CarbonImmutable $from, CarbonImmutable $until): array
     {
         $schedule->loadMissing(['schoolClass', 'classroom']);
 
