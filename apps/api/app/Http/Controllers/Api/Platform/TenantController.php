@@ -14,11 +14,13 @@ use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
+use App\Tenancy\TenantProfile;
 use App\Tenancy\TenantProvisioningService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -27,6 +29,7 @@ class TenantController extends Controller
     public const ALLOWED_TYPES = [
         'individual_teacher',
         'organization',
+        TenantProfile::CONTENT_CREATOR,
         'center',
         'academy',
         'school',
@@ -94,6 +97,11 @@ class TenantController extends Controller
             'owner.password' => 'required_with:owner|string|min:8',
         ]);
 
+        // ADR-012: a content creator is online only.
+        if (! empty($validated['services']) && array_diff($validated['services'], TenantProfile::allowedServices($validated['type']))) {
+            throw ValidationException::withMessages(['services' => ['هذه الخدمة غير متاحة لهذا النوع من الحسابات.']]);
+        }
+
         try {
             $tenant = $provisioningService->provision(
                 $validated,
@@ -102,6 +110,8 @@ class TenantController extends Controller
             );
 
             return ApiResponse::success(['tenant' => $tenant], Response::HTTP_CREATED);
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
             Log::error('Tenant provisioning failed', [
                 'slug' => $validated['slug'] ?? null,
@@ -138,6 +148,13 @@ class TenantController extends Controller
             'contact_phone' => 'nullable|string|max:50',
             'brand_settings' => 'nullable|array',
         ]);
+
+        // ADR-012: moving into or out of `content_creator` changes roles, modules and the learner
+        // profile; a plain metadata update must not do it.
+        if (isset($validated['type']) && $validated['type'] !== $tenant->type
+            && (TenantProfile::isCreator($validated['type']) || TenantProfile::isCreator($tenant->type))) {
+            return ApiResponse::error('TYPE_CONVERSION_NOT_SUPPORTED', 'لا يمكن تغيير نوع حساب صانع المحتوى.', Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
 
         $tenant->update($validated);
         $tenant->load(['domains', 'databaseConfig', 'features']);
@@ -216,6 +233,12 @@ class TenantController extends Controller
         ]);
 
         $allConfiguredModules = array_keys(config('authorization.modules', []));
+        $forced = array_intersect($validated['modules'], TenantProfile::forcedDisabledModules($tenant->type));
+        if ($forced) {
+            throw ValidationException::withMessages([
+                'modules' => ['لا يمكن تفعيل هذه الوحدات لهذا النوع من الحسابات: '.implode(', ', $forced)],
+            ]);
+        }
         $enabledModules = $validated['modules'];
 
         foreach ($allConfiguredModules as $moduleKey) {
@@ -251,6 +274,12 @@ class TenantController extends Controller
         $validated = $request->validate([
             'organization_kind' => ['required', 'string', Rule::in(self::ALLOWED_ORGANIZATION_KINDS)],
         ]);
+
+        // ADR-012: a creator's learners are adults without parents or school profile; converting
+        // would put them under school rules. Not supported.
+        if (TenantProfile::isCreator($tenant->type)) {
+            return ApiResponse::error('TYPE_CONVERSION_NOT_SUPPORTED', 'لا يمكن تحويل حساب صانع محتوى إلى مؤسسة.', Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
 
         $tenant->update([
             'type' => 'organization',

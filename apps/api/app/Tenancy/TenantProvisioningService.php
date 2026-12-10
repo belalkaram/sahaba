@@ -105,9 +105,17 @@ class TenantProvisioningService
             }
 
             // Save requested modules (or derived from OD-31 services)
-            if (! empty($data['services']) && is_array($data['services'])) {
+            // ADR-012: a type may restrict its services (a content creator is online only).
+            $services = ! empty($data['services']) && is_array($data['services'])
+                ? $data['services']
+                : (TenantProfile::isCreator($type) ? TenantProfile::defaultServices($type) : null);
+            if ($services !== null && array_diff($services, TenantProfile::allowedServices($type))) {
+                throw ValidationException::withMessages(['services' => ['هذه الخدمة غير متاحة لهذا النوع من الحسابات.']]);
+            }
+
+            if ($services !== null) {
                 $resolvedModules = config('tenant_profiles.services.core.modules', []);
-                foreach ($data['services'] as $serviceKey) {
+                foreach ($services as $serviceKey) {
                     $svcModules = config("tenant_profiles.services.{$serviceKey}.modules", []);
                     $resolvedModules = array_merge($resolvedModules, $svcModules);
                 }
@@ -115,6 +123,9 @@ class TenantProvisioningService
             } else {
                 $enabledModules = $data['modules'] ?? array_keys(config('authorization.modules', []));
             }
+
+            // ADR-012: modules this type may never enable (creator: offline, parents, credentials).
+            $enabledModules = TenantProfile::filterModules($type, $enabledModules);
 
             $allModulesToRecord = array_values(array_unique(array_merge(
                 array_keys(config('authorization.modules', [])),
@@ -154,7 +165,7 @@ class TenantProvisioningService
 
                 $staff = Staff::create([
                     'user_id' => $ownerUser->id,
-                    'staff_type' => $type === 'individual_teacher' ? 'teacher' : 'admin',
+                    'staff_type' => $type === 'organization' ? 'admin' : 'teacher',
                     'status' => 'active',
                 ]);
 

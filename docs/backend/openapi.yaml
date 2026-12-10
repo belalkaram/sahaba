@@ -3309,7 +3309,7 @@ paths:
   /tenants/{id}/convert-to-organization:
     post:
       summary: "platform.tenants.convert_to_organization"
-      description: "Auth: platform.auth."
+      description: "Auth: platform.auth. 422 TYPE_CONVERSION_NOT_SUPPORTED for a content_creator tenant (ADR-012)."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -3320,7 +3320,7 @@ paths:
   /tenants/{id}/modules:
     put:
       summary: "platform.tenants.update_modules"
-      description: "Auth: platform.auth."
+      description: "Auth: platform.auth. 422 VALIDATION_FAILED when a module the tenant type forbids is enabled (content_creator: offline, parents, credentials; ADR-012)."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -3893,7 +3893,7 @@ paths:
                   nullable: true
                 type:
                   type: string
-                  enum: [individual_teacher, organization, center, academy, school, institute, educational_center, university]
+                  enum: [individual_teacher, organization, content_creator, center, academy, school, institute, educational_center, university]
                 organization_kind:
                   type: string
                   enum: [center, academy, school, institute]

@@ -7,6 +7,7 @@ use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\TenantToken;
 use App\Models\TenantUser;
+use App\Tenancy\TenantProfile;
 
 /**
  * AuthPayloadBuilder (R1-A6)
@@ -102,6 +103,8 @@ class AuthPayloadBuilder
             'auth_mode' => $tenant->auth_mode ?? 'hybrid',
             // OD-35: shown to students/parents so the UI states the academy's own rule (null = no rule).
             'min_attendance_for_exams' => app(ExamAttendanceGate::class)->minimum(),
+            // ADR-012: what the tenant type implies for forms and labels (parent required, learner profile).
+            'profile' => TenantProfile::forTenant($tenant),
             'branding' => [
                 'logo_url' => $tenant->logo_url ?? null,
                 'primary_color' => $tenant->primary_color ?? '#0C7F6D',
