@@ -268,7 +268,7 @@ Plan: `docs/plans/2026-12-10-all-segments-production-plan.md`.
 | SEG-0 | ADR-012 + plan + tracker rows | DONE | `docs/decisions/ADR-012-content-creator-tenant-platform-plans-instalments.md`, `docs/plans/2026-12-10-all-segments-production-plan.md` |
 | SEG-1 | `content_creator` tenant type: profile, provisioning, roles, forced-off modules | DONE (backend) | `ContentCreatorTenantTest` (6 PASS), `docs/recovery-reports/SEG.md` |
 | SEG-2 | Parent required per tenant type | DONE | `CreatorParentOptionalTest` (4 PASS) + `ParentLinkRequiredTest`, `StudentImportTest`, `UserManagementApiTest` still pass |
-| SEG-3 | Adult learner profile + adult self-registration (creators) | TODO | — |
+| SEG-3 | Adult learner profile + adult self-registration (creators) | DONE (backend) | `LearnerSignupTest` (7 PASS), `OpenApiCoverageTest` PASS |
 | SEG-4 | Device limit set by the creator | TODO | — |
 | SEG-5 | Direct purchase from the public course page (manual transfer adapter) | TODO | — |
 | SEG-6 | Platform plan per tenant (monthly / lifetime) + invoices | TODO | — |

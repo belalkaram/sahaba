@@ -23,6 +23,7 @@ class Student extends TenantModel
         'address',
         'education_stage',
         'guardian_occupation',
+        'country',
     ];
 
     /** The national ID and its hash never leave the API in a student payload. */

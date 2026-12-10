@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Http\Controllers\Api\Public;
+
+use App\Domain\Authorization\Services\AuthPayloadBuilder;
+use App\Domain\Identity\Services\LearnerSignupService;
+use App\Http\Controllers\Controller;
+use App\Models\TenantToken;
+use App\Support\ApiResponse;
+use App\Support\Phone\InternationalPhone;
+use App\Tenancy\TenantContext;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * POST /public/learners/signup — adult learner sign-up for a content creator (ADR-012 §3).
+ * The tenant comes from the resolved host/header (TenantResolutionMiddleware), never from the body.
+ */
+class LearnerSignupController extends Controller
+{
+    public function __construct(protected LearnerSignupService $service) {}
+
+    public function store(Request $request, TenantContext $context): JsonResponse
+    {
+        $tenant = $context->getTenantOrFail();
+
+        if (! $this->service->isOpen($tenant)) {
+            return ApiResponse::error('SIGNUP_NOT_AVAILABLE', 'التسجيل غير متاح لهذا الحساب.', Response::HTTP_FORBIDDEN);
+        }
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:200'],
+            'email' => ['required', 'email:rfc', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'country' => ['required', 'string', 'regex:/^[A-Za-z]{2}$/'],
+            'password' => ['required', 'string', 'min:8', 'max:100', 'confirmed', 'regex:/[A-Za-z]/', 'regex:/\d/'],
+        ]);
+
+        $phone = null;
+        if (! empty($data['phone'])) {
+            $phone = InternationalPhone::normalize($data['phone']);
+            if ($phone === null) {
+                throw ValidationException::withMessages(['phone' => ['رقم الجوال غير صالح. اكتبه بالصيغة الدولية مثل ‎+201001234567.']]);
+            }
+        }
+
+        $student = $this->service->signup([
+            'name' => trim($data['name']),
+            'email' => strtolower(trim($data['email'])),
+            'phone' => $phone,
+            'country' => strtoupper($data['country']),
+            'password' => $data['password'],
+        ]);
+
+        $user = $student->user->load(['roles.permissions', 'student', 'staff', 'parentProfile']);
+        $tokenResult = TenantToken::createTokenFor($user);
+
+        return ApiResponse::success(array_merge([
+            'token' => $tokenResult['plainTextToken'],
+            'token_type' => 'Bearer',
+            'auth_method' => 'password',
+        ], AuthPayloadBuilder::build($user, $tenant, $tokenResult['token'])), Response::HTTP_CREATED);
+    }
+}

@@ -35,3 +35,17 @@ creator cases fixed and re-run 6/6).
 - Self-registration (`/public/registration`) is the school form; creators get their own adult form in SEG-3.
 
 Tests ran: `php artisan test --filter='CreatorParentOptionalTest|ParentLinkRequiredTest|StudentImportTest|UserManagementApiTest'` → 23/23 pass.
+
+## SEG-3 — Adult learner profile and sign-up (2026-12-10)
+
+**Status:** DONE (backend). Sign-up page = SEG-9.
+
+- `App\Support\Phone\InternationalPhone`: E.164 (`+` and 8–15 digits), Arabic digits and `00` prefix accepted.
+- Tenant migration `2026_12_10_000001`: `students.country` (ISO alpha-2, nullable).
+- `POST /public/learners/signup` (`LearnerSignupController` + `LearnerSignupService`): only for tenants whose type has
+  `learner_profile=adult`, active and accepting registrations; tenant from host/header; throttled 10/min; no review step;
+  goes through `createStudent` (unique email/phone, seat quota, parent refused); returns a token. The account has no
+  content until a purchase (SEG-5).
+- `createStudent` accepts a null actor (self sign-up, audited as `self_signup`).
+
+Tests ran: `LearnerSignupTest` 7/7; `OpenApiCoverageTest`, `UserManagementApiTest`, `StudentRegistrationTest` 21/21.

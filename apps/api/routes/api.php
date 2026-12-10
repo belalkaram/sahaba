@@ -73,6 +73,7 @@ use App\Http\Controllers\Api\Platform\PlatformSettingsController;
 use App\Http\Controllers\Api\Platform\SupportAccessController;
 use App\Http\Controllers\Api\Platform\TenantController;
 use App\Http\Controllers\Api\Public\ContactMessageController;
+use App\Http\Controllers\Api\Public\LearnerSignupController;
 use App\Http\Controllers\Api\Public\OrganizationApplicationStatusController;
 use App\Http\Controllers\Api\Public\PublicAcademyController;
 use App\Http\Controllers\Api\Public\PublicConfigController;
@@ -227,6 +228,11 @@ Route::middleware(['tenant'])->group(function () {
     Route::get('/tenant/current', TenantCurrentController::class)->name('api.tenant.current');
 
     // Public academy landing data (opt-in content only)
+    // ADR-012 §3: adult learner sign-up for content creators (tenant from host/header).
+    Route::post('/public/learners/signup', [LearnerSignupController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('api.public.learners.signup');
+
     Route::prefix('public/academy')->group(function () {
         Route::get('/profile', [PublicAcademyController::class, 'profile'])->name('api.public.academy.profile');
         Route::get('/logo', [PublicAcademyController::class, 'logo'])->name('api.public.academy.logo');

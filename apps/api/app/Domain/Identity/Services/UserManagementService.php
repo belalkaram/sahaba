@@ -95,7 +95,10 @@ class UserManagementService
     /**
      * Create a new student (user + student profile + optional parent link).
      */
-    public function createStudent(array $data, TenantUser $creator): Student
+    /**
+     * @param  TenantUser|null  $creator  null = the learner signed up on their own (ADR-012, content creators)
+     */
+    public function createStudent(array $data, ?TenantUser $creator): Student
     {
         // OD-33 as amended by ADR-012: the tenant type decides. School tenants need a parent;
         // a content creator's learners are adults and never get one.
@@ -143,6 +146,7 @@ class UserManagementService
                 'user_id' => $user->id,
                 'student_code' => $studentCode,
                 'grade_level' => $data['grade_level'] ?? null,
+                'country' => $data['country'] ?? null,
                 'global_identity_id' => $globalId,
                 'status' => $user->status,
             ]);
@@ -188,8 +192,8 @@ class UserManagementService
                     'student_code' => $student->student_code,
                     'grade_level' => $student->grade_level,
                 ],
-                actorId: $creator->id,
-                actorType: 'tenant_user'
+                actorId: $creator?->id ?? $user->id,
+                actorType: $creator ? 'tenant_user' : 'self_signup'
             );
 
             return $student->load(['user', 'parents.user']);

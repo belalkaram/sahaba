@@ -2577,6 +2577,16 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /public/learners/signup:
+    post:
+      summary: "public.learners.signup"
+      description: "Auth: public, tenant from host/X-Tenant-Slug, throttle 10/min. ADR-012 §3: adult learner sign-up for a content_creator tenant that accepts registrations. Body: name, email, phone (E.164, optional), country (ISO-3166 alpha-2), password + password_confirmation. 201 = token + /auth/me payload; 403 SIGNUP_NOT_AVAILABLE; 409 CAPACITY_EXCEEDED; 422 VALIDATION_FAILED."
+      security: []
+      responses:
+        '201':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /public/academy/profile:
     get:
       summary: "public.academy.profile"
