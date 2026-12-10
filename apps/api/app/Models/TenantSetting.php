@@ -19,6 +19,9 @@ class TenantSetting extends TenantModel
     /** PAY-SET-1: accepted payment methods and receiving account for academy packages. */
     public const PAYMENT_SETTINGS = 'payment_settings';
 
+    /** ADR-012 §4: devices per learner in a content-creator tenant (1–5). */
+    public const LEARNER_DEVICE_LIMIT = 'learner_device_limit';
+
     public const WHATSAPP_ENABLED = 'whatsapp_enabled';
 
     public const WHATSAPP_PHONE_NUMBER_ID = 'whatsapp_phone_number_id';

@@ -47,6 +47,7 @@ use App\Http\Controllers\Api\Education\VideoEventController;
 use App\Http\Controllers\Api\HealthCheckController;
 use App\Http\Controllers\Api\Identity\AssistantAssignmentController;
 use App\Http\Controllers\Api\Identity\IdentityController;
+use App\Http\Controllers\Api\Identity\LearnerDeviceController;
 use App\Http\Controllers\Api\Identity\ParentController;
 use App\Http\Controllers\Api\Identity\RegistrationRequestController;
 use App\Http\Controllers\Api\Identity\StaffController;
@@ -368,6 +369,13 @@ Route::middleware(['tenant'])->group(function () {
             Route::get('/connect', [GoogleIntegrationController::class, 'connect'])->middleware('throttle:10,1')->name('api.integrations.google.connect');
             Route::delete('/', [GoogleIntegrationController::class, 'destroy'])->name('api.integrations.google.destroy');
         });
+        // ADR-012 §4: device limit for a content creator's learners.
+        Route::get('/tenant/learner-access', [LearnerDeviceController::class, 'showSettings'])
+            ->middleware('tenant.can:tenant.settings')
+            ->name('api.tenant.learner_access.show');
+        Route::put('/tenant/learner-access', [LearnerDeviceController::class, 'updateSettings'])
+            ->middleware('tenant.can:tenant.settings')
+            ->name('api.tenant.learner_access.update');
         Route::get('/tenant/academic-settings', [AcademicSettingsController::class, 'show'])
             ->middleware('tenant.can:tenant.settings')
             ->name('api.tenant.academic_settings.show');
@@ -399,6 +407,10 @@ Route::middleware(['tenant'])->group(function () {
         Route::get('/students', [StudentController::class, 'index'])->name('api.students.index');
         Route::post('/students', [StudentController::class, 'store'])->name('api.students.store');
         Route::get('/students/{id}', [StudentController::class, 'show'])->name('api.students.show');
+        Route::get('/students/{id}/devices', [LearnerDeviceController::class, 'index'])
+            ->middleware('tenant.can:students.view')->name('api.students.devices.index');
+        Route::delete('/students/{id}/devices', [LearnerDeviceController::class, 'reset'])
+            ->middleware('tenant.can:students.update')->name('api.students.devices.reset');
         Route::put('/students/{id}', [StudentController::class, 'update'])->name('api.students.update');
         Route::post('/students/{id}/suspend', [StudentController::class, 'suspend'])->name('api.students.suspend');
         Route::post('/students/{id}/activate', [StudentController::class, 'activate'])->name('api.students.activate');

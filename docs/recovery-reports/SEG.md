@@ -49,3 +49,18 @@ Tests ran: `php artisan test --filter='CreatorParentOptionalTest|ParentLinkRequi
 - `createStudent` accepts a null actor (self sign-up, audited as `self_signup`).
 
 Tests ran: `LearnerSignupTest` 7/7; `OpenApiCoverageTest`, `UserManagementApiTest`, `StudentRegistrationTest` 21/21.
+
+## SEG-4 — Device limit chosen by the creator (2026-12-10)
+
+**Status:** DONE (backend). Frontend must send a stable `device_id` on login/sign-up for creator tenants (SEG-9).
+
+- Tenant migration `2026_12_10_000002`: `learner_devices` (user, device_id, user agent, first/last seen; unique per user+device).
+- `LearnerDeviceGuard` (limit 1–5 from `TenantSetting::LEARNER_DEVICE_LIMIT`, default 2; row lock on the user so two
+  new devices cannot both pass) and `LearnerDeviceCheck` (HTTP step) used by password login and learner sign-up.
+  Applies only to students of tenants with `learner_profile=adult`; school tenants keep codes (OD-38) untouched.
+- `GET/PUT /tenant/learner-access` (`tenant.settings`, 422 `NOT_APPLICABLE` for school tenants, audited).
+- `GET/DELETE /students/{id}/devices` (`students.view` / `students.update` in scope, audited). **Security fix during the
+  task:** the student role has `students.update` at `self` scope, so the first version let a learner reset their own
+  devices (defeats the limit); now refused with 403, covered by `test_learner_cannot_read_or_reset_devices`.
+
+Tests ran: `LearnerDeviceLimitTest|LearnerSignupTest|AuthMeContractTest|CredentialLoginTest|LoginTest` → 19/19; `OpenApiCoverageTest` 1/1.

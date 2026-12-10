@@ -64,6 +64,7 @@ class LearnerSignupTest extends TestCase
             'country' => 'eg',
             'password' => 'Secret1234',
             'password_confirmation' => 'Secret1234',
+            'device_id' => 'device-signup',
         ], $override);
     }
 
@@ -96,7 +97,7 @@ class LearnerSignupTest extends TestCase
         $this->signup()->assertStatus(201);
 
         $this->withHeaders(['X-Tenant-Slug' => $this->tenant->slug])
-            ->postJson('/api/v1/auth/login', ['identifier' => '+201001234567', 'password' => 'Secret1234'])
+            ->postJson('/api/v1/auth/login', ['identifier' => '+201001234567', 'password' => 'Secret1234', 'device_id' => 'device-signup'])
             ->assertOk();
     }
 

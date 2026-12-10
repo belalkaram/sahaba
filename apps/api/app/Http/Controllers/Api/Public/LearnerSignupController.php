@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Public;
 
 use App\Domain\Authorization\Services\AuthPayloadBuilder;
+use App\Domain\Identity\Devices\LearnerDeviceCheck;
 use App\Domain\Identity\Services\LearnerSignupService;
 use App\Http\Controllers\Controller;
 use App\Models\TenantToken;
@@ -36,6 +37,8 @@ class LearnerSignupController extends Controller
             'phone' => ['nullable', 'string', 'max:30'],
             'country' => ['required', 'string', 'regex:/^[A-Za-z]{2}$/'],
             'password' => ['required', 'string', 'min:8', 'max:100', 'confirmed', 'regex:/[A-Za-z]/', 'regex:/\d/'],
+            // ADR-012 §4: the sign-up device is the learner's first device.
+            'device_id' => ['required', 'string', 'max:100'],
         ]);
 
         $phone = null;
@@ -55,6 +58,9 @@ class LearnerSignupController extends Controller
         ]);
 
         $user = $student->user->load(['roles.permissions', 'student', 'staff', 'parentProfile']);
+        if ($refused = app(LearnerDeviceCheck::class)($request, $user, $tenant)) {
+            return $refused;
+        }
         $tokenResult = TenantToken::createTokenFor($user);
 
         return ApiResponse::success(array_merge([
