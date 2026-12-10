@@ -2,23 +2,22 @@
 
 import React from 'react';
 import { BookOpen, Users } from 'lucide-react';
-import { CardGrid, CourseCard, GridSkeleton, TeacherCard } from './cards';
-import type { LoadState } from './use-public-data';
+import { CardGrid, CourseCard, TeacherCard } from './cards';
+import type { PublicResult } from './types';
 import type { PublicCourse, PublicTeacher } from '../../lib/public-api';
 import { EmptyState } from '../../components/ui/empty-state';
-import { ErrorState } from '../../components/ui/error-state';
+import { PublicErrorState } from './public-error-state';
 import { useAcademy } from './academy-context';
 import { tenantWording } from '../../lib/tenant-wording';
 
-/** Renders loading / error / empty / ready for a public list so each state is explicit. */
-function ListState<T>({ state, empty, children }: { state: LoadState<T[]>; empty: React.ReactNode; children: (items: T[]) => React.ReactNode }) {
-  if (state.status === 'loading') return <GridSkeleton />;
-  if (state.status === 'error') return <ErrorState title="ما قدرنا نحمّل القائمة" description="تأكد من الاتصال وجرّب مرة ثانية." onRetry={state.retry} />;
+/** Renders error / empty / ready for a server-loaded public list so each state is explicit. */
+function ListState<T>({ state, empty, children }: { state: PublicResult<T[]>; empty: React.ReactNode; children: (items: T[]) => React.ReactNode }) {
+  if (state.status === 'error') return <PublicErrorState title="ما قدرنا نحمّل القائمة" />;
   if (state.status === 'not_found') return <>{empty}</>;
   return state.data.length === 0 ? <>{empty}</> : <>{children(state.data)}</>;
 }
 
-export function CourseList({ state, slug }: { state: LoadState<PublicCourse[]>; slug: string }) {
+export function CourseList({ state, slug }: { state: PublicResult<PublicCourse[]>; slug: string }) {
   const w = tenantWording(useAcademy());
   return (
     <ListState
@@ -36,7 +35,7 @@ export function CourseList({ state, slug }: { state: LoadState<PublicCourse[]>; 
   );
 }
 
-export function TeacherList({ state, slug }: { state: LoadState<PublicTeacher[]>; slug: string }) {
+export function TeacherList({ state, slug }: { state: PublicResult<PublicTeacher[]>; slug: string }) {
   return (
     <ListState
       state={state}
