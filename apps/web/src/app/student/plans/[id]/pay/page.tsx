@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
-import { billingApi, PackageItem, type PaymentSettings } from '../../../../../lib/billing-api';
+import { billingApi, PackageItem, type PackageInstalmentPlanSummary, type PaymentSettings } from '../../../../../lib/billing-api';
+import { Switch } from '../../../../../components/ui/switch';
 import { Card } from '../../../../../components/ui/card';
 import { Button } from '../../../../../components/ui/button';
 import { Input } from '../../../../../components/ui/input';
@@ -27,6 +28,8 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
   const packageId = resolvedParams.id;
 
   const [pkg, setPkg] = useState<PackageItem | null>(null);
+  const [instalmentPlan, setInstalmentPlan] = useState<PackageInstalmentPlanSummary | null>(null);
+  const [payInInstalments, setPayInInstalments] = useState(false);
   const [bankInfo, setBankInfo] = useState<PaymentSettings | null>(null);
   const accepted = bankInfo?.accepted_methods ?? [];
 
@@ -50,16 +53,18 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
       try {
         setLoading(true);
         setLoadFailed(false);
-        const [pkgData, pricingData] = await Promise.all([
+        const [pkgData, pricingData, instRes] = await Promise.all([
           // Only a real 404 means "package does not exist"; any other failure is a load error.
           billingApi.getPackage(packageId).catch((err: unknown) => {
             if (err instanceof ApiError && err.status === 404) return null;
             throw err;
           }),
           billingApi.getPaymentSettings(),
+          billingApi.getPackageInstalmentPlan(packageId).catch(() => null),
         ]);
         setPkg(pkgData);
         setBankInfo(pricingData);
+        setInstalmentPlan(instRes?.plan?.is_active ? instRes.plan : null);
         // Start on the first method the academy accepts.
         if (pricingData.accepted_methods[0]) setPaymentMethod(pricingData.accepted_methods[0]);
       } catch {
@@ -110,7 +115,10 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
       const formData = new FormData();
       formData.append('package_id', pkg.id);
       formData.append('period_month', periodMonth);
-      // The server charges the package price; no amount is sent.
+      // The server charges the package price (or part 1 when paying in instalments); no amount is sent.
+      if (payInInstalments && instalmentPlan?.is_active) {
+        formData.append('pay_in_instalments', '1');
+      }
       formData.append('payment_method', paymentMethod);
       if (senderPhone.trim()) {
         formData.append('sender_phone', senderPhone.trim());
@@ -240,6 +248,16 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
       {/* Payment Form Card */}
       <Card className="p-6 rounded-lg space-y-6 bg-surface border border-border shadow-xs">
         <form onSubmit={handleSubmit} className="space-y-6">
+          {instalmentPlan?.is_active && (
+            <div className="rounded-lg border border-primary/25 bg-primary-subtle/30 p-4 space-y-2">
+              <Switch
+                checked={payInInstalments}
+                onChange={setPayInInstalments}
+                label={`الدفع بالتقسيط (${formatNumber(instalmentPlan.instalment_count)} أقساط شهرية)`}
+                description={`مبلغ القسط الأول الآن: ${formatNumber(instalmentPlan.amounts[0] ?? 0)} ${pkg.currency} — مهلة السماح ${formatNumber(instalmentPlan.grace_days)} أيام لكل قسط.`}
+              />
+            </div>
+          )}
           {/* Step 1: Payment Method Selection */}
           <div className="space-y-3">
             <label className="text-xs font-bold text-fg uppercase tracking-wider block">

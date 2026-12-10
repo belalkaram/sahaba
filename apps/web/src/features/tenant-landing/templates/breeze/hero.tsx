@@ -27,7 +27,7 @@ export function BreezeHero({ academy, stats, showStats }: HeroProps) {
           <h1 className="mx-auto max-w-3xl break-words font-display text-4xl leading-tight text-fg sm:text-5xl">{academy.name}</h1>
           {academy.brand_tagline && <p className="mx-auto max-w-2xl text-lg text-fg-muted">{academy.brand_tagline}</p>}
 
-          {showStats && (
+          {showStats && statItems(stats, academy).length > 0 && (
             <dl className="flex flex-wrap justify-center gap-4">
               {statItems(stats, academy).map((s, i) => (
                 <div

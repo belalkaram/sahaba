@@ -111,11 +111,11 @@
 | P8 | P8 | Offline service: student mode, assistant workspace, homework checks, paper scores | OD-32 | DONE | `OfflineServiceTest` (8 tests PASS), `apps/web/tests/access-model.test.ts` (13 tests PASS), `/staff/sessions/[id]`, `offline_homework_checks`, `offline_assessments`, printable card |
 | P9 | P9 | Mandatory parent link, notification routing, WhatsApp adapter | OD-33, F-10 | DONE | ParentLinkRequiredTest (7 tests PASS), NotificationRoutingTest (7 tests PASS), WhatsAppChannelTest (7 tests PASS), admin users/new & /admin/users unlinked view |
 | P4 | P4 | Student 10 SAR/month manual payment reviewed by the super admin (ADR-004) | OD-27, F-17 | DONE | `ADR-004`, `PlatformPaymentReviewTest` (6 tests PASS), `BillingGateTest` (1 test PASS), `/platform/payments` review inbox, `/pricing` updated, read-only teacher payments |
-| P2 | P2 | Leads inbox; organization sign-up reviewed first | OD-26 | TODO | |
+| P2 | P2 | Leads inbox; organization sign-up reviewed first | OD-26 | DONE (2026-12-02, F6) | `organization_applications` table, `/platform/applications`, `TenantProvisioningTest`; no applicant email yet |
 | P3 | P3 | Full platform console incl. student PII with audit (ADR-005), +PS-4 | OD-28, F-11, F-12 | TODO | |
-| P5 | P5 | Places, external centers, halls, recurring schedule, conflicts | OD-30 | TODO | |
+| P5 | P5 | Places, external centers, halls, recurring schedule, conflicts | OD-30 | DONE (SEG-10) | `SchedulingConflictTest` (5 PASS), `RecurringSessionGenerationTest` (2 PASS), `/staff/schedule` |
 | PS | PS-3 | Exam creation UI and question-bank management | F-7..F-9 | PARTIAL | Exam creation UI added 2026-11-06 (`features/assessment/create-exam-form.tsx`), checked in the browser as teacher: create, add question, publish; no E2E test; question-bank management not reviewed |
-| P7 | P7 | Global staff identity and workspace switcher (ADR-003) | OD-25 | TODO | |
+| P7 | P7 | Global identity and workspace switcher (ADR-003) | OD-25 | IMPLEMENTED, closed (2026-12-02) | see MAP G-11 |
 | AS | AS-1 | Separate exams and assignments pages with counters, filters, grading links | owner request (outside audit IDs) | PARTIAL | `AssessmentOverviewTest`; checked in the browser as teacher on seeded data (filter, submissions dialog, grading, grading deep link, phone width); not checked with large data, as admin, or on Postgres; no E2E test |
 | PS | PS-5 | Analytics UI, credential activation, live landing numbers | F-13, F-15, F-18 | TODO | |
 | PS | PS-6 | CI guard: unused API methods and routes | â€” | TODO | |
@@ -134,7 +134,7 @@
 | AUD | CAP-1 | Seat quota (student = code), capacity requests, super-admin grant | OD-38, OD-39, ADR-006 | DONE | `CapacityTest` (6 tests PASS), full suite 320/321 then OpenAPI regenerated (`OpenApiCoverageTest` PASS); `/admin/capacity`, `/platform/capacity`; browser 2026-11-12 on local sqlite: quota initialised to usage (2/2) -> request 20 seats with proof -> super admin granted 15 -> 2/17; no E2E; PLAT-FEE-1 still open |
 | AUD | PLAT-FEE-1 | Retire the student 10 SAR platform-fee flow | OD-39, ADR-006 | DONE | `PlatformPaymentReviewTest::test_package_less_platform_fee_payment_is_refused` + updated pricing test; full suite 322/322 (sqlite); `/pricing` rewritten for seats (checked in browser); package payments unchanged, still reviewed by the super admin (OD-34 open question) |
 | AUD | PAY-REV-1 | Academy reviews its own package payments; platform console refuses them | OD-34 | DONE | full suite green on sqlite (346/346 on 2026-11-16); NO dedicated test for the platform 403 yet; academy review page `/teacher/payments` existed |
-| AUD | PAY-UX-1 | Student UI labels each payment as academy package or platform fee; nav/KPI wording per ADR-004 | OD-34, J-06, J-07 | TODO | |
+| AUD | PAY-UX-1 | Student UI labels each payment as academy package or platform fee; nav/KPI wording per ADR-004 | OD-34, J-06, J-07 | DONE (SEG-14) | `student/payments/page.tsx` labels each payment + tenant-aware wording; verified by `e2e/segments.spec.ts` |
 | TL | TL-0 | Tenant landing: ADR-007 accepted, OD-41..OD-46 decided | owner request (`docs/design/TENANT-LANDING-THEMES-PLAN.md`) | DONE | Plan + ADR-007 accepted 2026-11-13; OD-41..OD-46 decided |
 | TL | TL-1 | Backend: `tenant_landing_settings`, `TenantLandingService`, admin + public routes, `tenant.branding` granted, OpenAPI | ADR-007 | PARTIAL | migration + model + service + controller + 5 routes + 15 tests pass (346/346 on 2026-11-16) - code is UNTRACKED in git (not committed) |
 | TL | TL-2 | Theme engine: `deriveTenantTheme` (AA enforced, dark derived), server-injected tokens, `/a/[slug]` layout to Server + ISR tag | ADR-007 | PARTIAL | `lib/theme/derive-tenant-theme.ts` tests pass (37/37), layout is a Server Component with ISR tag - code UNTRACKED in git |
@@ -155,9 +155,9 @@
 | REV | REV-3 | Break up pages > 300 lines (39 files); unblocks the coverage-matrix gate row Master 63 | T-UX-06 | TODO | R7-2 row |
 | REV | REV-4 | Student dashboard sessions for every class, not only the first | J-11 | PARTIAL | 2026-11-24: `student/dashboard/page.tsx` loads the sessions of every class (concurrency 4, de-duplicated by id) instead of `classList[0]`; tsc + lint:design pass, ESLint 0 errors. NOT verified: no test with a student in 2 classes, not checked in the browser; still N requests (a single upcoming-sessions endpoint is J-13/P2) |
 | REV | REV-5 | Assistant landing/dashboard: use `GET /grading/pending`, gate the assistant nav item by permission | J-04, J-05 | PARTIAL | 2026-11-24: `teacher/assistant/page.tsx` takes the pending count from `GET /grading/pending` (one request, same scope as `/teacher/grading`; "—" when the user lacks `exams.grade` or the call fails) and filters today's sessions from the full list; nav item `admin-assistant` now needs `attendance.scan` / `exams.grade` / `assignments.grade`; test `access-model.test.ts` (38/38 PASS), tsc, lint:design, ESLint clean. NOT done: a landing path by `staff_type` (assistant still lands on `/teacher/dashboard`; teachers with grading permission still see the item); not checked in the browser |
-| REV | REV-6 | Replace native `alert()`/`confirm()` with `ConfirmDialog` and toast | J-09 | TODO | same audit |
-| REV | REV-7 | Guard `/staff/*` with `ExperienceGuard` and AppShell | J-10 | TODO | same audit |
-| REV | REV-8 | Remove the duplicate `/student/assessments`; no full reload from the grades page | J-12 | TODO | same audit |
+| REV | REV-6 | Replace native `alert()`/`confirm()` with `ConfirmDialog` and toast | J-09 | DONE | Replaced all 62 native dialogs across 20 pages with `ToastProvider` (`fromError`), `ConfirmProvider`, and `lib/error-message.ts` (`error-message.test.ts` 6/6 PASS) |
+| REV | REV-7 | Guard `/staff/*` with `ExperienceGuard` and AppShell | J-10 | DONE | `apps/web/src/app/staff/layout.tsx` guards `/staff/*` with `ExperienceGuard` + `AppShell`; verified by `e2e/segments.spec.ts` |
+| REV | REV-8 | Remove the duplicate `/student/assessments`; no full reload from the grades page | J-12 | DONE (SEG-14) | `/student/assessments` redirects to `/student/exams`; `/student/grades` uses `router.push`; verified by `e2e/segments.spec.ts` |
 | REV | REV-9 | Paginated summary endpoint for the admin dashboard | J-13 | TODO | same audit |
 | REV | REV-10 | Class to course link or an explicit attendance-by-course decision | J-16 | TODO | same audit |
 | REV | REV-11 | Contract tests: response shapes vs OpenAPI and TS types generated in CI | T-QA-04 | TODO | R9-2 row |
@@ -182,8 +182,105 @@
 | AUD | AUD-8 | Materials: PDF/Office only, 100MB, audit log; nginx 110M for that route | owner decision | IMPLEMENTED | mat_01..02 pass; server PHP-FPM limits not applied (RUNBOOK §11) |
 | AUD | AUD-12 | Per-course attendance analytics queried a missing `classes.course_id` (500 on Postgres) | code finding | IMPLEMENTED | `AnalyticsCalculationService` returns null per course until REV-10; test ana_01; Postgres 63/63 on affected tests |
 | AUD | AUD-9 | Teacher assigns their own assistants to classes/courses | owner decision | DONE | `GET/POST/DELETE /{classes,courses}/{id}/assistants` (`AssistantAssignmentService`, scope via `classes.update`/`courses.update`, assistants only, audited); panel on teacher class page + course settings tab; `TeacherAssistantAssignmentTest` 9/9, full API 438/438 on Postgres; browser-checked; `docs/recovery-reports/AUD-9.md` |
-| AUD | AUD-10 | Teacher-defined instalments | owner decision | TODO | not started |
+| AUD | AUD-10 | Teacher-defined instalments | owner decision | DONE (backend, SEG-7) | `InstalmentTest` |
 | AUD | AUD-11 | DB unique constraints on tenant user phone/email | code finding | TODO | needs a duplicate check on production data first |
+| MAP | F1 | Module names unified (G-1/G-7/G-9): services → real module keys, repair migration, grades outside `assessment`, parent portal closed when `parents` is off | system map 2026-12-02 | DONE | `TenantServiceModulesTest` (6), `access-model.test.ts`; `docs/system-map/05-fix-plan.md` |
+| MAP | F2 | Independent teacher owner approves payments (G-2); `lms:sync-roles --tenant=<slug>` fixed | OD-34 | DONE | `IndependentTeacherPaymentReviewTest` (4) |
+| MAP | F3 | Finance builds packages: `/packages/course-options`, packages page at `/teacher/packages`, student access panel (G-3) | system map | DONE | `ExperienceRoutingTest` |
+| MAP | F4 | Admin experience only for tenant-scoped admin permissions; branch manager lands on staff portal (G-4) | OD-50 | DONE | `ExperienceRoutingTest` |
+| MAP | F5 | `/staff` layout (G-8), nav names only real permissions/modules (G-10), platform payments view-only (G-5) | system map | DONE | `PermissionCatalogIntegrityTest`, web tests |
+| MAP | F6 | Organization applications reviewed by the super admin (G-6) | OD-26 | DONE | = P2 |
+| MAP | G-11 | Global identity (P7): ADR-003 implemented and CLOSED behind `IDENTITY_ENABLED=false`; WhatsApp OTP via pluggable `OtpSender`, no gateway yet | OD-25 | IMPLEMENTED (flag closed, not production ready) | `GlobalIdentityWorkspaceTest` (9), `docs/decisions/ADR-003-global-staff-identity.md` |
+| MAP | G-13 | Old M3-001 student auto-link by email/phone conflicts with OD-25 | found in ADR-003 | DONE (owner decision 2026-12-02: invitation only) | `UserManagementApiTest` no-match test |
+| MAP | G-12 | Offline-student nav filter now fed by `study_mode` from `/auth/me` | found in F1 | DONE | `ExperienceRoutingTest` |
+| MAP | F8 | Applicant emails (receipt/approve/reject) + public status page | P2 follow-up | DONE | `TenantProvisioningTest` |
+
+### Performance program 2026-12-10 (PERF)
+
+Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch `belal/perf-NN-*`, base `belal`. Each task edits only its own Status/Evidence lines below.
+
+#### PERF-01 — Indexes on hot tenant columns [migration]
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-02 — Cache and rate limiter off the database
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-03 — Lesson access: no query per lesson
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-04 — Platform payments: SQL aggregates and SQL paging
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-05 — Web bundle: lazy GSAP, static public pages on the server
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-06 — Web: debounced search, visibility-aware polling, stable contexts
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-07 — Dashboard summary endpoints (admin, teacher)
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-08 — Queued notification fan-out (ADR-012)
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-09 — Database connections: persistent where safe
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-10 — Student /me/assignments and /me/exams (enrolled courses only)
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-11 — Public academy pages rendered on the server
+
+- Status: TODO
+- Evidence: —
+
+#### PERF-12 — Exam builder split into components
+
+- Status: TODO
+- Evidence: —
+
+## Segments program (ADR-012, 2026-12-10)
+
+Plan: `docs/plans/2026-12-10-all-segments-production-plan.md`.
+
+| Task | Title | Status | Evidence |
+|---|---|---|---|
+| SEG-0 | ADR-012 + plan + tracker rows | DONE | `docs/decisions/ADR-012-content-creator-tenant-platform-plans-instalments.md`, `docs/plans/2026-12-10-all-segments-production-plan.md` |
+| SEG-1 | `content_creator` tenant type: profile, provisioning, roles, forced-off modules | DONE (backend) | `ContentCreatorTenantTest` (6 PASS), `docs/recovery-reports/SEG.md` |
+| SEG-2 | Parent required per tenant type | DONE | `CreatorParentOptionalTest` (4 PASS) + `ParentLinkRequiredTest`, `StudentImportTest`, `UserManagementApiTest` still pass |
+| SEG-3 | Adult learner profile + adult self-registration (creators) | DONE (backend) | `LearnerSignupTest` (7 PASS), `OpenApiCoverageTest` PASS |
+| SEG-4 | Device limit set by the creator | DONE (backend) | `LearnerDeviceLimitTest` (6 PASS), `LearnerSignupTest` 7 PASS |
+| SEG-5 | Direct purchase from the public course page (manual transfer adapter) | DONE (backend) | `CreatorDirectPurchaseTest` (4 PASS); gateway adapter deferred until a real gateway (owner chose manual) |
+| SEG-6 | Platform plan per tenant (monthly / lifetime) + invoices | DONE (backend) | `PlatformPlanTest` (6 PASS) |
+| SEG-7 | Instalments with grace then suspension (closes AUD-10) | DONE (backend) | `InstalmentTest` (5 PASS) |
+| SEG-8 | Super admin creator controls + creator sign-up | DONE | `CreatorSignupControlsTest` (5 PASS) + `PlatformSettingsAndContactTest`, `TenantProvisioningTest`, `OpenApiCoverageTest` (20/20 PASS); super admin toggle in `/platform/settings` & `/platform/applications` |
+| SEG-9 | Frontend for SEG-1..8 | DONE | Creator nav (`access-model.test.ts`), `/a/[slug]/signup`, `/a/[slug]/courses/[id]` offers, `/platform/plans`, `/admin/plan`, `/student/instalments`, package instalment editor, device limit/reset; `tsc` + `npm test` (48/48) + `lint:design` + `npm run build` PASS |
+| SEG-10 | P5 places, halls, recurring schedule, conflicts | DONE | `SchedulingConflictTest` (5 PASS) + `RecurringSessionGenerationTest` (2 PASS) + `AttendanceGateTest` + `OpenApiCoverageTest` (13/13 PASS); `/staff/schedule` |
+| SEG-11 | Google Drive + Meet on sahabaplatform.com | READY_FOR_CREDENTIALS (owner) | `lms:ops:readiness` + `PRODUCTION-CONNECT-CHECKLIST.md` + `.env.production.example`; `ProductionReadinessCommandTest|GoogleDrive` (32/32 PASS). Waiting on owner OAuth creds & consent publish |
+| SEG-12 | Operations (REV-14) | READY_FOR_CREDENTIALS (owner) | `lms:ops:readiness --send-test-mail` + Postgres `backup.sh`/`restore.sh` + SMTP/S3 `.env.production.example` + checklist; waiting on owner SMTP/S3 creds & server restore drill |
+| SEG-13 | Every screen tested (E2E per role and tenant type) | VERIFIED | `e2e/segments.spec.ts` (4/4 PASS, 0 axe critical/serious) + `e2e/flows.spec.ts` (16/16 PASS); `route-matrix.spec.ts` updated with all SEG-8..10 routes |
+| SEG-14 | Independent teacher gaps | PARTIAL (owner: OTP gateway) | `PAY-UX-1`, `REV-6`, `REV-7`, `REV-8` DONE; `G-11` built & gated behind `IDENTITY_ENABLED=false` pending owner OTP gateway |
+| SEG-15 | Release gate + owner sign-off | VERIFIED_PENDING_OWNER | All automated gates green (Pint, PHPUnit, tsc, ESLint 0 errors, lint:design, 48/48 web tests, 91/91 build, npm audit 0, 20/20 E2E+axe). Blocked on owner creds (SEG-11/12/G-11) & pre-existing `REV-3`/low guzzle advisory |
 
 ## External prerequisites (owner action)
 

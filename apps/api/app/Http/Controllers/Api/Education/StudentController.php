@@ -9,6 +9,7 @@ use App\Models\StudentAnalyticsSnapshot;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Authorization\ScopeResolver;
+use App\Tenancy\TenantProfile;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -160,10 +161,16 @@ class StudentController extends Controller
             'relation_type' => 'nullable|string|in:father,mother,guardian',
         ]);
 
-        if (empty($validated['parent_id']) && (empty($validated['parent_name']) || empty($validated['parent_phone']))) {
+        $parentRequired = TenantProfile::parentRequired(TenantProfile::currentType());
+        $hasParent = ! empty($validated['parent_id']) || ! empty($validated['parent_name']) || ! empty($validated['parent_phone']);
+        if ($parentRequired && empty($validated['parent_id']) && (empty($validated['parent_name']) || empty($validated['parent_phone']))) {
             throw ValidationException::withMessages([
                 'parent' => ['بيانات ولي الأمر إلزامية (يرجى اختيار ولي أمر موجود، أو إدخال اسم ورقم هاتف ولي الأمر).'],
             ]);
+        }
+        if (! $parentRequired && $hasParent) {
+            // ADR-012: a content creator's learners are adults; parent data is refused, not stored.
+            throw ValidationException::withMessages(['parent' => ['هذا الحساب لا يستخدم أولياء الأمور.']]);
         }
 
         $student = $this->userService->createStudent($validated, $user);

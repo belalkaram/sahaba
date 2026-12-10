@@ -19,16 +19,18 @@ class RoleSynchronizer
      * Synchronize permissions and system roles in the current tenant database.
      *
      * @param  string[]|null  $roleNames
+     * @param  string|null  $tenantType  applies `tenant_profiles.types.<type>.role_overrides`; always pass it
+     *                                   for a real tenant, or a resync drops the overrides (G-2).
      * @return array{permissions: int, roles: int}
      */
-    public function sync(?array $roleNames = null): array
+    public function sync(?array $roleNames = null, ?string $tenantType = null): array
     {
         $db = DB::connection('tenant');
 
         // Set-based on purpose: each statement is a network round trip on a remote database, and the
         // catalog is ~90 permissions and ~300 role/permission links. A per-row upsert made registering
         // a school take minutes; this takes a handful of queries.
-        return $db->transaction(function () use ($db, $roleNames) {
+        return $db->transaction(function () use ($db, $roleNames, $tenantType) {
             $now = now();
 
             // 1. Permissions
@@ -53,7 +55,7 @@ class RoleSynchronizer
             $permissionMap = array_intersect_key($permissionMap, $catalogNames);
 
             // 2. System roles (optionally filtered by profile)
-            $catalogRoles = PermissionCatalog::roles();
+            $catalogRoles = self::rolesFor($tenantType);
             if ($roleNames !== null) {
                 $catalogRoles = array_intersect_key($catalogRoles, array_flip($roleNames));
             }
@@ -110,5 +112,25 @@ class RoleSynchronizer
                 'roles' => count($catalogRoles),
             ];
         });
+    }
+
+    /**
+     * The catalog roles with this tenant type's overrides applied (G-2: in an `individual_teacher`
+     * tenant the owner is the teacher, so the owner reviews package payments — OD-34 / OD-36).
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function rolesFor(?string $tenantType): array
+    {
+        $roles = PermissionCatalog::roles();
+        $overrides = $tenantType ? config("tenant_profiles.types.{$tenantType}.role_overrides", []) : [];
+
+        foreach ($overrides as $roleName => $permissions) {
+            if (isset($roles[$roleName])) {
+                $roles[$roleName]['permissions'] = array_merge($roles[$roleName]['permissions'], $permissions);
+            }
+        }
+
+        return $roles;
     }
 }

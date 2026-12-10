@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api\Public;
 
 use App\Domain\Media\Services\ProfileImageService;
 use App\Domain\Platform\Services\TenantLandingService;
+use App\Http\Controllers\Api\Billing\PaymentSettingsController;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\Package;
 use App\Models\Staff;
 use App\Support\ApiResponse;
 use App\Tenancy\TenantContext;
@@ -77,7 +79,35 @@ class PublicAcademyController extends Controller
             'description' => $course->description,
             'modules' => $course->modules->map(fn ($m) => ['title' => $m->title])->values(),
             'lesson_count' => $course->lessons()->count(),
+            // ADR-012 §6: what a visitor can buy to open this course, and how they can pay.
+            'offers' => $this->offersFor($course),
+            'payment_methods' => PaymentSettingsController::current()['accepted_methods'],
         ]]);
+    }
+
+    /**
+     * Active packages that unlock this course (directly, or all courses / all online content).
+     * Price and currency come from the package; the buyer never sends an amount (AUD-5).
+     */
+    protected function offersFor(Course $course): array
+    {
+        $keys = ['course:'.$course->id, 'all_courses', 'ONLINE_ACCESS'];
+
+        return Package::query()
+            ->where('status', 'active')
+            ->whereHas('entitlements', fn ($q) => $q->whereIn('entitlement_key', $keys))
+            ->orderBy('price')
+            ->get(['id', 'name', 'description', 'price', 'currency', 'billing_cycle'])
+            ->map(fn (Package $p) => [
+                'package_id' => $p->id,
+                'name' => $p->name,
+                'description' => $p->description,
+                'price' => (float) $p->price,
+                'currency' => $p->currency ?? 'SAR',
+                'billing_cycle' => $p->billing_cycle,
+            ])
+            ->values()
+            ->all();
     }
 
     public function teachers(): JsonResponse

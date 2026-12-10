@@ -11,6 +11,9 @@ class PlatformSetting extends Model
 {
     public const DEMO_LOGIN_ENABLED = 'demo_login_enabled';
 
+    /** ADR-012 §1 (SEG-8): super admin switch for public content-creator sign-ups (default off). */
+    public const CREATOR_SIGNUP_ENABLED = 'creator_signup_enabled';
+
     protected $primaryKey = 'key';
 
     protected $keyType = 'string';

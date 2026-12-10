@@ -23,7 +23,7 @@ export function CourseList({ state, slug }: { state: LoadState<PublicCourse[]>; 
   return (
     <ListState
       state={state}
-      empty={<EmptyState icon={<BookOpen size={20} aria-hidden />} title="ما فيه مقررات معروضة للحين" description={`هنا بتطلع المقررات اللي ${w.g('تختار', 'يختار')} ${w.the} ${w.g('تعرضها', 'يعرضها')} للزوار.`} />}
+      empty={<EmptyState compact icon={<BookOpen size={20} aria-hidden />} title="ما فيه مقررات معروضة للحين" description={`هنا بتطلع المقررات اللي ${w.g('تختار', 'يختار')} ${w.the} ${w.g('تعرضها', 'يعرضها')} للزوار.`} />}
     >
       {(courses) => (
         <CardGrid>
@@ -40,7 +40,7 @@ export function TeacherList({ state, slug }: { state: LoadState<PublicTeacher[]>
   return (
     <ListState
       state={state}
-      empty={<EmptyState icon={<Users size={20} aria-hidden />} title="ما فيه معلمين معروضين للحين" description="هنا بيطلعون المعلمين اللي فعّلوا عرض ملفهم العام." />}
+      empty={<EmptyState compact icon={<Users size={20} aria-hidden />} title="ما فيه معلمين معروضين للحين" description="هنا بيطلعون المعلمين اللي فعّلوا عرض ملفهم العام." />}
     >
       {(teachers) => (
         <CardGrid className="lg:grid-cols-4">
@@ -55,10 +55,10 @@ export function TeacherList({ state, slug }: { state: LoadState<PublicTeacher[]>
 
 export function SectionTitle({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-5 flex items-end justify-between gap-4 sm:mb-6">
       <div className="min-w-0">
         <h2 className="tl-title heading-accent break-words font-display text-2xl text-fg">{title}</h2>
-        {subtitle && <p className="mt-2 max-w-2xl text-fg-muted">{subtitle}</p>}
+        {subtitle && <p className="mt-2 max-w-2xl text-sm text-fg-muted sm:text-base">{subtitle}</p>}
       </div>
       {action}
     </div>

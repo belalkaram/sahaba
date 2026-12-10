@@ -15,6 +15,7 @@ use App\Models\Tenant;
 use App\Models\TenantUser;
 use App\Support\Audit\AuditLogger;
 use App\Tenancy\TenantContext;
+use App\Tenancy\TenantProfile;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -94,10 +95,20 @@ class UserManagementService
     /**
      * Create a new student (user + student profile + optional parent link).
      */
-    public function createStudent(array $data, TenantUser $creator): Student
+    /**
+     * @param  TenantUser|null  $creator  null = the learner signed up on their own (ADR-012, content creators)
+     */
+    public function createStudent(array $data, ?TenantUser $creator): Student
     {
-        if (empty($data['parent_id']) && empty($data['parent_phone'])) {
-            throw new \InvalidArgumentException('Parent information (name and phone, or parent_id) is mandatory for student creation (OD-33).');
+        // OD-33 as amended by ADR-012: the tenant type decides. School tenants need a parent;
+        // a content creator's learners are adults and never get one.
+        $hasParent = ! empty($data['parent_id']) || ! empty($data['parent_phone']);
+        if (TenantProfile::parentRequired(TenantProfile::currentType())) {
+            if (! $hasParent) {
+                throw new \InvalidArgumentException('Parent information (name and phone, or parent_id) is mandatory for student creation (OD-33).');
+            }
+        } elseif ($hasParent) {
+            throw ValidationException::withMessages(['parent' => ['هذا الحساب لا يستخدم أولياء الأمور.']]);
         }
 
         $this->ensureUniquePhoneAndEmail($data['email'] ?? null, $data['phone'] ?? null);
@@ -135,6 +146,7 @@ class UserManagementService
                 'user_id' => $user->id,
                 'student_code' => $studentCode,
                 'grade_level' => $data['grade_level'] ?? null,
+                'country' => $data['country'] ?? null,
                 'global_identity_id' => $globalId,
                 'status' => $user->status,
             ]);
@@ -180,8 +192,8 @@ class UserManagementService
                     'student_code' => $student->student_code,
                     'grade_level' => $student->grade_level,
                 ],
-                actorId: $creator->id,
-                actorType: 'tenant_user'
+                actorId: $creator?->id ?? $user->id,
+                actorType: $creator ? 'tenant_user' : 'self_signup'
             );
 
             return $student->load(['user', 'parents.user']);
@@ -523,33 +535,24 @@ class UserManagementService
         return $prefix.$rand;
     }
 
+    /**
+     * Every student of this organization gets its own identity record. It is never matched to an existing one by
+     * phone or email: OD-25 / ADR-003 allow linking across organizations only by invitation + OTP (the new
+     * `/identity` flow), because a matching number is not proof of the same person.
+     */
     private function resolveGlobalIdentity(string $name, ?string $phone, ?string $email): ?string
     {
         if (! $phone && ! $email) {
             return null;
         }
 
-        $query = GlobalIdentity::query();
-        if ($phone) {
-            $query->where('phone', $phone);
-        } elseif ($email) {
-            $query->where('email', $email);
-        }
-
-        $existing = $query->first();
-        if ($existing) {
-            return $existing->id;
-        }
-
-        $created = GlobalIdentity::create([
+        return GlobalIdentity::create([
             'name' => $name,
             'phone' => $phone,
             'email' => $email,
             'type' => 'student',
             'status' => 'active',
-        ]);
-
-        return $created->id;
+        ])->id;
     }
 
     private function findOrCreateParentByPhone(string $name, string $phone, TenantUser $creator): ParentProfile

@@ -10,6 +10,7 @@ import { Card } from '../../../../../components/ui/card';
 import { Button } from '../../../../../components/ui/button';
 import { Badge } from '../../../../../components/ui/badge';
 import { Modal } from '../../../../../components/ui/modal';
+import { useToast } from '../../../../../components/ui/toast';
 import { formatNumber, formatPercent, formatTime } from '../../../../../lib/format';
 import { partial } from '../../../../../lib/partial-failure';
 import {
@@ -41,6 +42,7 @@ interface RecentScanItem {
 }
 
 export default function StaffAttendanceSessionScannerPage() {
+  const toast = useToast();
   const params = useParams();
   const router = useRouter();
   const sessionId = params?.sessionId as string;
@@ -297,7 +299,7 @@ export default function StaffAttendanceSessionScannerPage() {
         attendanceApi.getSessionReport(sessionId).then(setReport).catch(partial(undefined));
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا نتراجع عن المسح.');
+      toast.fromError(err, 'ما قدرنا نتراجع عن المسح');
     } finally {
       setIsUndoing(false);
     }
@@ -321,7 +323,7 @@ export default function StaffAttendanceSessionScannerPage() {
       const rep = await attendanceApi.getSessionReport(sessionId);
       setReport(rep);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا نسجّل حضوره يدوي.');
+      toast.fromError(err, 'ما قدرنا نسجّل حضوره يدوي');
     } finally {
       setManualRecordingId(null);
     }
@@ -337,7 +339,7 @@ export default function StaffAttendanceSessionScannerPage() {
       stopScanner();
       router.push('/teacher/attendance');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا نقفل الحصة.');
+      toast.fromError(err, 'ما قدرنا نقفل الحصة');
     } finally {
       setIsEnding(false);
     }

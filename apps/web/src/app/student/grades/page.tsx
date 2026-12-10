@@ -6,6 +6,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 import { useAuth } from '../../../context/auth-context';
 import { assessmentApi } from '../../../lib/assessment-api';
@@ -23,6 +24,7 @@ import { CalendarDays, GraduationCap } from 'lucide-react';
 import { formatNumber, formatPercent, pctValue } from '../../../lib/format';
 import { partial } from '../../../lib/partial-failure';
 export default function StudentGradesPage() {
+  const router = useRouter();
   const { user } = useAuth();
   const [grades, setGrades] = useState<Grade[]>([]);
   const [snapshot, setSnapshot] = useState<StudentAnalyticsSnapshot | null>(null);
@@ -125,9 +127,9 @@ export default function StudentGradesPage() {
           title="ما فيه درجات مرصودة للحين"
           description="للحين ما انرصدت لك درجات. كمّل على واجباتك واختباراتك وبتطلع لك هنا أول بأول."
           action={{
-            label: 'شوف التقييمات والواجبات',
+            label: 'شوف الاختبارات',
             onClick: () => {
-              window.location.href = '/student/assessments';
+              router.push('/student/exams');
             },
           }}
           icon={<GraduationCap size={20} strokeWidth={1.75} aria-hidden />}

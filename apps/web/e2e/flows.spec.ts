@@ -179,15 +179,16 @@ test('platform: sign in, demo switch is off, and the console loads', async ({ pa
   await expect(page.getByRole('switch').first()).toHaveAttribute('aria-checked', 'false');
 });
 
-test('provisioning: a registered school can sign in to its own new workspace', async ({ page, request }) => {
+test('provisioning: a registered independent teacher can sign in to their new workspace right away (organizations are reviewed first, OD-26)', async ({ page, request }) => {
   const email = 'owner@provisioned.test';
   const res = await request.post(`${API}/public/register-school`, {
     headers: { Accept: 'application/json' },
-    data: { school_name: 'مدرسة الاختبار الجديدة', slug: f.provisioned_slug, type: 'school', admin_name: 'مدير المدرسة', admin_email: email, password: f.password },
+    data: { school_name: 'الأستاذ الجديد للاختبار', slug: f.provisioned_slug, type: 'individual_teacher', admin_name: 'مدير المدرسة', admin_email: email, password: f.password },
   });
   expect(res.status(), `register: ${await res.text()}`).toBe(201);
 
   await page.goto(`/login?tenant=${f.provisioned_slug}`);
+  await settled(page);
   await page.getByLabel('البريد الإلكتروني').fill(email);
   await page.locator('input[autocomplete="current-password"]').fill(f.password);
   await page.locator('form').getByRole('button', { name: 'تسجيل الدخول' }).click();

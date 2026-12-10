@@ -89,7 +89,7 @@ export function BeaconHeader() {
             href={loginHref}
             className={cn(
               buttonClasses('primary', 'md'),
-              'hidden rounded-none sm:inline-flex',
+              'rounded-none max-sm:hidden',
             )}
           >
             <ArrowLeft size={16} aria-hidden />

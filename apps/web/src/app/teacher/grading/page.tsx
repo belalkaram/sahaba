@@ -15,6 +15,8 @@ import { X } from 'lucide-react';
 import { formatDateTime, formatNumber, formatPercent } from '../../../lib/format';
 import { partial } from '../../../lib/partial-failure';
 import { Select } from '../../../components/ui/select';
+import { useToast } from '../../../components/ui/toast';
+import { useConfirm } from '../../../components/ui/confirm-dialog';
 export default function TeacherGradingInboxPage() {
   return (
     <Suspense fallback={null}>
@@ -24,6 +26,8 @@ export default function TeacherGradingInboxPage() {
 }
 
 function GradingInbox() {
+  const toast = useToast();
+  const confirm = useConfirm();
   // Set by the "تصحيح" button on a row of the exams or assignments page.
   const searchParams = useSearchParams();
   const examFilter = searchParams.get('exam');
@@ -117,8 +121,8 @@ function GradingInbox() {
       setActiveSubmission(null);
       setFeedback({ type: 'success', text: 'انرصدت درجة الواجب!' });
       loadData();
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'ما قدرنا نرصد الدرجة.');
+    } catch (err: unknown) {
+      toast.fromError(err, 'ما قدرنا نرصد الدرجة');
     } finally {
       setSubmittingAssignGrade(false);
     }
@@ -168,8 +172,8 @@ function GradingInbox() {
       setActiveAttempt(null);
       setFeedback({ type: 'success', text: 'انرصدت درجات الاختبار!' });
       loadData();
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'ما قدرنا نرصد درجات الاختبار.');
+    } catch (err: unknown) {
+      toast.fromError(err, 'ما قدرنا نرصد درجات الاختبار');
     } finally {
       setSubmittingExamGrade(false);
     }
@@ -183,7 +187,13 @@ function GradingInbox() {
     const assignIds = Array.from(new Set((isItemView ? filteredSubmissions : data.submissions).map((s) => s.assignment_id)));
 
     if (examIds.length === 0 && assignIds.length === 0) return;
-    if (!confirm('متأكد تبي تنشر كل الدرجات للطلاب مرة وحدة؟')) return;
+    const ok = await confirm({
+      title: 'نشر الدرجات',
+      description: 'متأكد تبي تنشر كل الدرجات للطلاب مرة وحدة؟',
+      confirmText: 'نشر الدرجات',
+      isDestructive: false,
+    });
+    if (!ok) return;
 
     setBulkPublishing(true);
     try {
@@ -193,8 +203,8 @@ function GradingInbox() {
       });
       setFeedback({ type: 'success', text: `انتشرت الدرجات لـ ${res.published_count} تقييم!` });
       loadData();
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'ما قدرنا ننشر الدرجات.');
+    } catch (err: unknown) {
+      toast.fromError(err, 'ما قدرنا ننشر الدرجات');
     } finally {
       setBulkPublishing(false);
     }

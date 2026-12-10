@@ -10,7 +10,12 @@ import { adminApi, type Branch, type Classroom } from '../../../lib/admin-api';
 import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import { formatNumber } from '../../../lib/format';
 import { Select } from '../../../components/ui/select';
+import { useToast } from '../../../components/ui/toast';
+import { useConfirm } from '../../../components/ui/confirm-dialog';
+
 export default function BranchesPage() {
+  const toast = useToast();
+  const confirm = useConfirm();
   const [branches, setBranches] = useState<Branch[]>([]);
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
@@ -113,21 +118,28 @@ export default function BranchesPage() {
         setSelectedBranch(created);
       }
       setIsBranchModalOpen(false);
+      toast.success(editingBranch ? 'تم تحديث الفرع بنجاح' : 'تم إضافة الفرع بنجاح');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا نحفظ الفرع');
+      toast.fromError(err, 'ما قدرنا نحفظ الفرع');
     }
   };
 
   const handleDeleteBranch = async (branchId: string) => {
-    if (!confirm('متأكد تبي تحذف الفرع؟')) return;
+    const ok = await confirm({
+      title: 'حذف الفرع',
+      description: 'متأكد تبي تحذف الفرع؟',
+      confirmText: 'حذف',
+    });
+    if (!ok) return;
     try {
       await adminApi.deleteBranch(branchId);
       setBranches((prev) => prev.filter((b) => b.id !== branchId));
       if (selectedBranch?.id === branchId) {
         setSelectedBranch(branches.find((b) => b.id !== branchId) || null);
       }
+      toast.success('تم حذف الفرع بنجاح');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا نحذف الفرع');
+      toast.fromError(err, 'ما قدرنا نحذف الفرع');
     }
   };
 
@@ -167,18 +179,25 @@ export default function BranchesPage() {
         setClassrooms((prev) => [...prev, created]);
       }
       setIsClassroomModalOpen(false);
+      toast.success(editingClassroom ? 'تم تحديث القاعة بنجاح' : 'تم إضافة القاعة بنجاح');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا نحفظ القاعة');
+      toast.fromError(err, 'ما قدرنا نحفظ القاعة');
     }
   };
 
   const handleDeleteClassroom = async (roomId: string) => {
-    if (!confirm('متأكد تبي تحذف القاعة؟')) return;
+    const ok = await confirm({
+      title: 'حذف القاعة',
+      description: 'متأكد تبي تحذف القاعة؟',
+      confirmText: 'حذف',
+    });
+    if (!ok) return;
     try {
       await adminApi.deleteClassroom(roomId);
       setClassrooms((prev) => prev.filter((r) => r.id !== roomId));
+      toast.success('تم حذف القاعة بنجاح');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا نحذف القاعة');
+      toast.fromError(err, 'ما قدرنا نحذف القاعة');
     }
   };
 

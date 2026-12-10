@@ -18,7 +18,7 @@ export function AtlasHero({ academy, stats, showStats }: HeroProps) {
   return (
     <section className="relative bg-gradient-brand text-white">
       <span className="absolute inset-0" style={{ backgroundImage: HEX }} aria-hidden />
-      <div className={`relative mx-auto grid max-w-[var(--content-max)] gap-10 px-4 py-14 sm:px-6 lg:py-16 ${showStats ? 'lg:grid-cols-2 lg:items-center' : ''}`}>
+      <div className={`relative mx-auto grid max-w-[var(--content-max)] gap-10 px-4 py-14 sm:px-6 lg:py-16 ${showStats && items.length > 0 ? 'lg:grid-cols-2 lg:items-center' : ''}`}>
         <div className="space-y-5">
           <div className="flex items-center gap-4">
             <HeroLogo academy={academy} className="h-16 w-16 rounded-sm border border-white/40 bg-white p-2" />
@@ -38,7 +38,7 @@ export function AtlasHero({ academy, stats, showStats }: HeroProps) {
           <JoinNote academy={academy} className="text-white/70" />
         </div>
 
-        {showStats && (
+        {showStats && items.length > 0 && (
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-white/30 bg-white/30">
             {items.map((s) => (
               <div key={s.label} className="flex flex-col bg-black/15 p-6 backdrop-blur-sm">

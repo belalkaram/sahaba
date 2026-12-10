@@ -15,7 +15,12 @@ import { PageHeader } from '../../../components/ui/page-header';
 import { FileTextIcon, CheckCircleIcon, XCircleIcon, ClockIcon } from '../../../components/icons';
 
 import { formatDateTime } from '../../../lib/format';
+import { useAuth } from '../../../context/auth-context';
+import { tenantWording } from '../../../lib/tenant-wording';
+
 export default function StudentPaymentsPage() {
+  const { tenant } = useAuth();
+  const w = tenantWording(tenant);
   const [payments, setPayments] = useState<PaymentRequestItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -77,7 +82,7 @@ export default function StudentPaymentsPage() {
       {/* Header */}
       <PageHeader
         title="مدفوعاتي"
-        subtitle="تابع إيصالات تحويلاتك ووين وصلت طلبات اشتراكك."
+        subtitle={`تابع إيصالات تحويلاتك وباقات الاشتراك الخاصة بـ${w.the} وموقف كل طلب.`}
         actions={
           <Link href="/student/plans">
             <Button variant="primary" size="sm">
@@ -170,10 +175,15 @@ export default function StudentPaymentsPage() {
                       </div>
                     </td>
 
-                    {/* Package */}
+                    {/* Package / Payment Kind (PAY-UX-1, ADR-004) */}
                     <td className="py-3.5 px-4">
-                      <div className="font-semibold text-fg">
-                        {p.package?.name || 'باقة اشتراك'}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-semibold text-fg">
+                          {p.package?.name || (p.package_id ? 'باقة اشتراك' : 'رسوم منصة')}
+                        </span>
+                        <Badge variant={p.package_id ? 'info' : 'neutral'} size="sm">
+                          {p.package_id ? `باقة ${w.the}` : 'رسوم منصة'}
+                        </Badge>
                       </div>
                       {p.package?.code && (
                         <div className="text-xs text-fg-muted font-mono">

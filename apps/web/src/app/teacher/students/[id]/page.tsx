@@ -17,12 +17,15 @@ import { BookOpen, KeyRound, Users } from 'lucide-react';
 import { formatDate, formatDateTime, formatPercent } from '../../../../lib/format';
 import { partial } from '../../../../lib/partial-failure';
 import { useAuth } from '../../../../context/auth-context';
+import { useCan } from '../../../../hooks/useCan';
+import { StudentAccessPanel } from '../../../../features/packages/components/student-access-panel';
+import { StudentDevicesPanel } from '../../../../features/creator/components/student-devices-panel';
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
 export default function TeacherStudentDetailPage({ params }: PageProps) {
-  const { permissions } = useAuth();
+  const { permissions, tenant } = useAuth();
   const resolvedParams = use(params);
   const studentId = resolvedParams.id;
 
@@ -32,6 +35,8 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('overview');
+  // F3 / G-3: finance (and admins) handle a student's subscriptions and manual access here too.
+  const canSeeAccess = useCan('entitlements.view');
 
   useEffect(() => {
     if (!studentId) return;
@@ -178,6 +183,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
     { id: 'courses', label: 'مقرراته', count: student.enrollments?.length ?? 0 },
     { id: 'credentials', label: 'أجهزته', count: credentials.length },
     { id: 'parents', label: 'أولياء الأمور', count: student.parents?.length ?? 0 },
+    ...(canSeeAccess ? [{ id: 'access', label: 'الاشتراكات والوصول' }] : []),
   ];
 
   return (
@@ -387,6 +393,14 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
             </div>
           )}
         </Card>
+      )}
+
+      {/* Tab 5: Subscriptions & access (shown only with entitlements.view) */}
+      {activeTab === 'access' && canSeeAccess && (
+        <div className="space-y-6">
+          <StudentAccessPanel studentId={student.id} />
+          {tenant?.type === 'content_creator' && <StudentDevicesPanel studentId={student.id} />}
+        </div>
       )}
 
       {/* Tab 4: Parents */}

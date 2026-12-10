@@ -19,7 +19,11 @@ class PublicConfigController extends Controller
     {
         return ApiResponse::success([
             // OD-20: off unless a platform admin explicitly enables it.
+            // ADR-003: the workspace switcher / OTP sign-in is shown only when the platform opened the feature.
+            'identity_enabled' => (bool) config('identity.enabled'),
             'demo_login_enabled' => (bool) PlatformSetting::getValue(PlatformSetting::DEMO_LOGIN_ENABLED, false),
+            // ADR-012 §1 (SEG-8): public content-creator sign-up is closed unless the super admin turns it on.
+            'creator_signup_enabled' => (bool) PlatformSetting::getValue(PlatformSetting::CREATOR_SIGNUP_ENABLED, false),
         ]);
     }
 }

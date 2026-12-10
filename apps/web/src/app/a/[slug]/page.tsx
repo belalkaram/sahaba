@@ -40,13 +40,16 @@ export default function AcademyHomePage() {
     faq: sections.faq ?? false,
   };
   const content = academy.landing?.content;
+  // A visitor gains nothing from an empty teachers band; it shows once a teacher is public.
+  const teachersEmpty = teachers.status === 'ready' && teachers.data.length === 0;
+  const coursesEmpty = courses.status === 'ready' && courses.data.length === 0;
 
   const { Hero } = getTemplateEntry(academy.landing?.template ?? 'oasis');
 
   // Each block is a full-width band so a template can alternate backgrounds (templates.css).
   const band = (key: string, node: React.ReactNode) => (
     <div key={key} className="tl-band">
-      <div className="tl-content mx-auto max-w-[var(--content-max)] px-4 py-10 sm:px-6 sm:py-14">{node}</div>
+      <div className="tl-content mx-auto max-w-[var(--content-max)] px-4 py-8 sm:px-6 sm:py-14">{node}</div>
     </div>
   );
 
@@ -68,16 +71,18 @@ export default function AcademyHomePage() {
               title="المقررات"
               subtitle={w.isTeacher ? 'كل المقررات اللي نشرها المعلم للزوار.' : `المقررات اللي ${w.g('نشرتها', 'نشرها')} ${w.the} للزوار.`}
               action={
-                <Link href={`/a/${academy.slug}/courses`} className="text-sm font-semibold text-primary hover:underline">
-                  شوف الكل
-                </Link>
+                coursesEmpty ? undefined : (
+                  <Link href={`/a/${academy.slug}/courses`} className="shrink-0 text-sm font-semibold text-primary hover:underline">
+                    شوف الكل
+                  </Link>
+                )
               }
             />
             <CourseList state={featuredCourses} slug={academy.slug} />
           </section>,
         )}
 
-      {show.teachers && !w.isTeacher &&
+      {show.teachers && !w.isTeacher && !teachersEmpty &&
         band(
           'teachers',
           <section>
@@ -85,7 +90,7 @@ export default function AcademyHomePage() {
               title="المعلمين"
               subtitle={`معلمين ${w.the} اللي فعّلوا ملفهم العام.`}
               action={
-                <Link href={`/a/${academy.slug}/teachers`} className="text-sm font-semibold text-primary hover:underline">
+                <Link href={`/a/${academy.slug}/teachers`} className="shrink-0 text-sm font-semibold text-primary hover:underline">
                   شوف الكل
                 </Link>
               }
@@ -100,21 +105,21 @@ export default function AcademyHomePage() {
 
       {band(
         'cta',
-        <section className="tl-panel rounded-2xl border border-border bg-surface p-6 text-center shadow-sm sm:p-10">
-          <h2 className="font-display text-2xl text-fg">{w.isTeacher ? `تبي تدرس مع ${academy.name}؟` : `تبي مقعد في ${academy.name}؟`}</h2>
+        <section className="tl-panel rounded-2xl border border-border bg-surface p-5 text-center shadow-sm sm:p-10">
+          <h2 className="text-balance font-display text-xl leading-snug text-fg sm:text-2xl">{w.isTeacher ? `تبي تدرس مع ${academy.name}؟` : `تبي مقعد في ${academy.name}؟`}</h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-fg-muted">
             {academy.accepts_registrations
               ? `أرسل طلب تسجيلك، و${w.the} ${w.g('بتتواصل', 'بيتواصل')} معك عشان تكمّلون الإجراءات.`
               : `${w.this} ما ${w.g('تستقبل', 'يستقبل')} طلبات تسجيل عن طريق المنصة حالياً. تواصل ${w.g('معها', 'معه')} مباشرة.`}
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
             {academy.accepts_registrations && (
-              <Link href={`/register?academy=${encodeURIComponent(academy.slug)}`} className={buttonClasses('primary', 'lg', 'tl-btn')}>
+              <Link href={`/register?academy=${encodeURIComponent(academy.slug)}`} className={buttonClasses('primary', 'lg', 'tl-btn w-full sm:w-auto')}>
                 أرسل طلب التسجيل
                 <IconNext size={18} />
               </Link>
             )}
-            <Link href="/academies" className={buttonClasses('secondary', 'lg', 'tl-btn')}>
+            <Link href="/academies" className={buttonClasses('secondary', 'lg', 'tl-btn w-full whitespace-normal text-center sm:w-auto')}>
               شوف أكاديميات ومعلمين غيرهم
             </Link>
           </div>

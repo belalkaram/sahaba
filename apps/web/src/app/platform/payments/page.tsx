@@ -49,13 +49,7 @@ export default function PlatformPaymentsPage() {
   // Modals & Drawers
   const [inspectingPayment, setInspectingPayment] = useState<PlatformPaymentItem | null>(null);
   const [previewProofPayment, setPreviewProofPayment] = useState<PlatformPaymentItem | null>(null);
-  const [approvingPayment, setApprovingPayment] = useState<PlatformPaymentItem | null>(null);
-  const [approvalNotes, setApprovalNotes] = useState('');
-  const [isApproving, setIsApproving] = useState(false);
 
-  const [rejectingPayment, setRejectingPayment] = useState<PlatformPaymentItem | null>(null);
-  const [rejectionReason, setRejectionReason] = useState('');
-  const [isRejecting, setIsRejecting] = useState(false);
 
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -91,59 +85,6 @@ export default function PlatformPaymentsPage() {
     loadData();
   }, [loadData]);
 
-  const handleApprove = async () => {
-    if (!approvingPayment) return;
-    try {
-      setIsApproving(true);
-      await platformApi.approvePayment(approvingPayment.tenant.id, approvingPayment.id, {
-        notes: approvalNotes.trim() || undefined,
-      });
-      setFeedback({
-        type: 'success',
-        text: `تم اعتماد التحويل للطالب وتفعيل اشتراك الشهر بنجاح.`,
-      });
-      setApprovingPayment(null);
-      setApprovalNotes('');
-      if (inspectingPayment?.id === approvingPayment.id) {
-        setInspectingPayment(null);
-      }
-      await loadData();
-    } catch {
-      setFeedback({ type: 'error', text: 'تعذر اعتماد التحويل. يرجى المحاولة لاحقاً.' });
-    } finally {
-      setIsApproving(false);
-    }
-  };
-
-  const handleReject = async () => {
-    if (!rejectingPayment) return;
-    if (!rejectionReason.trim()) {
-      setFeedback({ type: 'error', text: 'يجب كتابة سبب الرفض لتوضيحه للطالب وولي الأمر.' });
-      return;
-    }
-
-    try {
-      setIsRejecting(true);
-      await platformApi.rejectPayment(rejectingPayment.tenant.id, rejectingPayment.id, {
-        reason: rejectionReason.trim(),
-      });
-      setFeedback({
-        type: 'success',
-        text: 'تم رفض طلب السداد وإشعار الطالب وولي الأمر بالسبب.',
-      });
-      setRejectingPayment(null);
-      setRejectionReason('');
-      if (inspectingPayment?.id === rejectingPayment.id) {
-        setInspectingPayment(null);
-      }
-      await loadData();
-    } catch {
-      setFeedback({ type: 'error', text: 'تعذر رفض الطلب. يرجى المحاولة لاحقاً.' });
-    } finally {
-      setIsRejecting(false);
-    }
-  };
-
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'approved':
@@ -173,8 +114,8 @@ export default function PlatformPaymentsPage() {
     <div className="space-y-6 pb-12 text-start">
       {/* Header */}
       <PageHeader
-        title="مراجعة واعتماد مدفوعات الطلاب (OD-27)"
-        subtitle="الصندوق المركزي لمراجعة إيصالات التحويل البنكي وتأكيد الاشتراكات الشهرية وتفعيل الوصول الأكاديمي."
+        title="مدفوعات الطلاب في المؤسسات"
+        subtitle="عرض وتقارير فقط: كل أكاديمية بتراجع مدفوعات باقاتها بنفسها (OD-34)، ورسوم الطالب للمنصة اتلغت (OD-39)."
         actions={
           <Button variant="secondary" size="sm" onClick={loadData} disabled={loading}>
             <RefreshCw size={14} className={`me-1.5 ${loading ? 'animate-spin' : ''}`} />
@@ -407,32 +348,6 @@ export default function PlatformPaymentsPage() {
                       >
                         تفاصيل
                       </Button>
-                      {p.status === 'pending' && (
-                        <>
-                          <Button
-                            variant="primary"
-                            size="sm"
-                            onClick={() => {
-                              setApprovingPayment(p);
-                              setApprovalNotes('');
-                            }}
-                            className="text-xs h-7 px-2"
-                          >
-                            اعتماد
-                          </Button>
-                          <Button
-                            variant="danger"
-                            size="sm"
-                            onClick={() => {
-                              setRejectingPayment(p);
-                              setRejectionReason('');
-                            }}
-                            className="text-xs h-7 px-2"
-                          >
-                            رفض
-                          </Button>
-                        </>
-                      )}
                     </div>
                   </td>
                 </tr>
@@ -574,28 +489,9 @@ export default function PlatformPaymentsPage() {
             )}
 
             {inspectingPayment.status === 'pending' && (
-              <div className="flex items-center gap-3 pt-4 border-t border-border">
-                <Button
-                  variant="primary"
-                  className="flex-1"
-                  onClick={() => {
-                    setApprovingPayment(inspectingPayment);
-                    setApprovalNotes('');
-                  }}
-                >
-                  اعتماد وتفعيل الاشتراك
-                </Button>
-                <Button
-                  variant="danger"
-                  className="flex-1"
-                  onClick={() => {
-                    setRejectingPayment(inspectingPayment);
-                    setRejectionReason('');
-                  }}
-                >
-                  رفض الطلب
-                </Button>
-              </div>
+              <p className="pt-4 border-t border-border text-sm text-fg-muted">
+                الطلب ده بتراجعه الأكاديمية نفسها (المدرس أو مساعده المفوَّض) من صفحة مراجعة المدفوعات عندها، مش المنصة.
+              </p>
             )}
           </div>
         )}
@@ -639,109 +535,6 @@ export default function PlatformPaymentsPage() {
         </div>
       )}
 
-      {/* Approve Modal */}
-      {approvingPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <Card className="max-w-md w-full p-5 space-y-4 bg-surface border-border">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <h3 className="text-base font-bold text-fg">تأكيد اعتماد التحويل وتفعيل الاشتراك</h3>
-              <button
-                onClick={() => setApprovingPayment(null)}
-                className="text-fg-muted hover:text-fg"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <p className="text-xs text-fg-muted leading-relaxed">
-              سيتم تفعيل الاشتراك لشهر{' '}
-              <span className="font-bold text-fg">
-                {approvingPayment.period_month || '2026-11'}
-              </span>{' '}
-              للطالب{' '}
-              <span className="font-bold text-fg">
-                {approvingPayment.student?.user?.name}
-              </span>
-              ، ومنح كافة صلاحيات الوصول الأكاديمي، وإرسال إشعار فوري للطالب وولي أمره.
-            </p>
-            <div className="space-y-1.5">
-              <label className="text-xs text-fg font-medium">ملاحظات التحقق (اختياري)</label>
-              <Input
-                type="text"
-                placeholder="مثال: تم التأكد من كشف الحساب بمصرف الراجحي..."
-                value={approvalNotes}
-                onChange={(e) => setApprovalNotes(e.target.value)}
-                className="text-xs"
-              />
-            </div>
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setApprovingPayment(null)}
-                disabled={isApproving}
-              >
-                إلغاء
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={handleApprove}
-                disabled={isApproving}
-              >
-                {isApproving ? 'جارٍ الاعتماد...' : 'تأكيد الاعتماد'}
-              </Button>
-            </div>
-          </Card>
-        </div>
-      )}
-
-      {/* Reject Modal */}
-      {rejectingPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <Card className="max-w-md w-full p-5 space-y-4 bg-surface border-border">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <h3 className="text-base font-bold text-danger">رفض طلب السداد</h3>
-              <button
-                onClick={() => setRejectingPayment(null)}
-                className="text-fg-muted hover:text-fg"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <p className="text-xs text-fg-muted leading-relaxed">
-              يجب تدوين سبب الرفض بوضوح ليتم تضمينه في الإشعار المرسل إلى الطالب وولي الأمر.
-            </p>
-            <div className="space-y-1.5">
-              <label className="text-xs text-fg font-medium">سبب الرفض (إجباري)</label>
-              <textarea
-                rows={3}
-                placeholder="مثال: صورة الإيصال غير واضحة، يرجى إعادة رفع إشعار التحويل البنكي..."
-                value={rejectionReason}
-                onChange={(e) => setRejectionReason(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-md border border-border bg-surface text-fg focus:outline-hidden focus:border-primary"
-              />
-            </div>
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setRejectingPayment(null)}
-                disabled={isRejecting}
-              >
-                إلغاء
-              </Button>
-              <Button
-                variant="danger"
-                size="sm"
-                onClick={handleReject}
-                disabled={isRejecting}
-              >
-                {isRejecting ? 'جارٍ الرفض...' : 'تأكيد الرفض وإشعار الطالب'}
-              </Button>
-            </div>
-          </Card>
-        </div>
-      )}
     </div>
   );
 }

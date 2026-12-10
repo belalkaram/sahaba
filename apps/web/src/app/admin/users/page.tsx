@@ -12,7 +12,12 @@ import type { ApiMeta } from '../../../lib/api-client';
 import { Check, Import, KeyRound, MessageSquare, Plus, Unlink, UserPlus, Users, X, AlertTriangle } from 'lucide-react';
 
 import { Select } from '../../../components/ui/select';
+import { useToast } from '../../../components/ui/toast';
+import { useConfirm } from '../../../components/ui/confirm-dialog';
+
 export default function AdminUsersPage() {
+  const toast = useToast();
+  const confirm = useConfirm();
   const [users, setUsers] = useState<UserSummary[]>([]);
   const [meta, setMeta] = useState<ApiMeta | null>(null);
   const [loading, setLoading] = useState(true);
@@ -107,8 +112,9 @@ export default function AdminUsersPage() {
     try {
       const res = await adminApi.resetPassword(resetModalUser.id);
       setResetResult({ temporary_password: res.temporary_password });
+      toast.success('تم إصدار كلمة مرور مؤقتة');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا نغيّر كلمة المرور');
+      toast.fromError(err, 'ما قدرنا نغيّر كلمة المرور');
     } finally {
       setIsResetting(false);
     }
@@ -127,11 +133,12 @@ export default function AdminUsersPage() {
             u.id === user.id ? { ...u, status: u.status === 'active' ? 'suspended' : 'active' } : u
           )
         );
+        toast.success(user.status === 'active' ? 'تم إيقاف حساب الطالب' : 'تم تفعيل حساب الطالب');
       } catch (err: unknown) {
-        alert(err instanceof Error ? err.message : 'ما قدرنا نغيّر حالة الطالب');
+        toast.fromError(err, 'ما قدرنا نغيّر حالة الطالب');
       }
     } else {
-      alert('إيقاف أو تفعيل هذا النوع يكون من صفحة المستخدم نفسه.');
+      toast.info('إيقاف أو تفعيل هذا النوع يكون من صفحة المستخدم نفسه.');
     }
   };
 
@@ -179,7 +186,12 @@ export default function AdminUsersPage() {
   };
 
   const handleUnlinkChild = async (parentId: string, studentId: string, studentName: string) => {
-    if (!confirm(`متأكد تبي تفك ربط الطالب "${studentName}" من ولي الأمر هذا؟`)) {
+    const ok = await confirm({
+      title: 'فك ربط الطالب',
+      description: `متأكد تبي تفك ربط الطالب "${studentName}" من ولي الأمر هذا؟`,
+      confirmText: 'فك الربط',
+    });
+    if (!ok) {
       return;
     }
 
@@ -187,8 +199,9 @@ export default function AdminUsersPage() {
       await adminApi.unlinkParentChild(parentId, studentId);
       await fetchUsers();
       await fetchUnlinkedStudents();
+      toast.success('تم فك ربط الطالب بنجاح');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا نفك ربط الطالب.');
+      toast.fromError(err, 'ما قدرنا نفك ربط الطالب');
     }
   };
 
@@ -196,8 +209,9 @@ export default function AdminUsersPage() {
     try {
       await adminApi.setParentWhatsAppOptIn(parentId, !currentOptIn);
       await fetchUsers();
+      toast.success('تم تحديث إعدادات الواتساب');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'ما قدرنا نغيّر حالة الواتساب.');
+      toast.fromError(err, 'ما قدرنا نغيّر حالة الواتساب');
     }
   };
 

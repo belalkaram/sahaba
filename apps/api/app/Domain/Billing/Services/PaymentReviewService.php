@@ -74,7 +74,29 @@ class PaymentReviewService
                 'logged_at' => now(),
             ]);
 
-            // Subscription period: defaults to full calendar month or 30 days
+            // ADR-012 §7: a later instalment part pays into the existing subscription; no new access is created.
+            if ($paymentRequest->instalment_id !== null && (int) $paymentRequest->instalment_sequence !== 1) {
+                $part = app(InstalmentService::class)->markPaid($paymentRequest);
+                AuditLogger::log(
+                    action: 'payment.approved',
+                    entityType: 'PaymentRequest',
+                    entityId: $paymentRequest->id,
+                    payload: ['amount' => $paymentRequest->amount, 'instalment_id' => $part->id, 'sequence' => $part->sequence],
+                    actorType: $isPlatform ? 'platform_admin' : 'staff',
+                    actorId: $platformUserId ?: (string) $tenantUserId
+                );
+
+                return [
+                    'payment_request' => $paymentRequest->fresh(),
+                    'subscription' => $part->subscription()->first(),
+                    'entitlements' => [],
+                    'enrollments' => [],
+                ];
+            }
+
+            // Subscription period from the package cycle: monthly = that calendar month, yearly = 12 months from it,
+            // one_time = no end (ADR-012 §6: a course bought once stays open). `term` has no decided length yet and
+            // keeps the old one-month behaviour until the owner decides it (reported in SEG.md).
             try {
                 $periodDate = Carbon::createFromFormat('Y-m', $targetPeriod);
                 $startsAt = $periodDate->copy()->startOfMonth();
@@ -82,6 +104,13 @@ class PaymentReviewService
             } catch (\Throwable) {
                 $startsAt = now();
                 $endsAt = now()->addMonth();
+            }
+            $paymentRequest->loadMissing('package');
+            $cycle = $paymentRequest->package?->billing_cycle;
+            if ($cycle === 'one_time') {
+                $endsAt = null;
+            } elseif ($cycle === 'yearly') {
+                $endsAt = $startsAt->copy()->addYear()->subSecond();
             }
 
             // 3. Activate Subscription (Payment ≠ Subscription)
@@ -94,6 +123,11 @@ class PaymentReviewService
                 'starts_at' => $startsAt,
                 'ends_at' => $endsAt,
             ]);
+
+            // ADR-012 §7: part 1 of an instalment plan creates the schedule of the remaining parts.
+            if ((int) $paymentRequest->instalment_sequence === 1) {
+                app(InstalmentService::class)->createSchedule($paymentRequest, $subscription);
+            }
 
             // 4. Grant Entitlements (Subscription ≠ Entitlement)
             $grantedEntitlements = [];

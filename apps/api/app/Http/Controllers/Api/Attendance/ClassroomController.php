@@ -65,6 +65,7 @@ class ClassroomController extends Controller
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
             'capacity' => 'nullable|integer|min:1',
+            'room_type' => 'nullable|string|max:50',
             'status' => 'sometimes|string|in:active,inactive',
             'branch_id' => 'nullable|string',
         ]);

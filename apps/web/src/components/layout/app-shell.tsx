@@ -14,8 +14,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronsLeft, Clock, LogOut, MoreHorizontal, Search, UserRound, X } from 'lucide-react';
+import { Building2, ChevronsLeft, Clock, LogOut, MoreHorizontal, Search, UserRound, X } from 'lucide-react';
 import { useAuth } from '../../context/auth-context';
+import { publicApi } from '../../lib/public-api';
 import { filterNavItems, NAV_GROUP_LABELS, type NavGroup, type NavItem } from '../../config/navigation-registry';
 import { navIcon } from '../../config/nav-icons';
 import { BRAND } from '../../config/brand';
@@ -139,6 +140,11 @@ function SaudiLiveClock({ compact }: { compact?: boolean }) {
 export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride, area = 'tenant', identity }) => {
   const { session, experience: authExp, permissions, tenant, logout } = useAuth();
   const studyMode = session?.profiles?.student?.study_mode;
+  const [identityOpen, setIdentityOpen] = useState(false);
+  useEffect(() => {
+    // ADR-003: the switcher only exists while the platform has opened the global identity.
+    publicApi.getConfig().then((c) => setIdentityOpen(c.identity_enabled === true)).catch(() => setIdentityOpen(false));
+  }, []);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -150,8 +156,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
   // OD-37: academy announcements reach students and parents (support sessions do not trigger receipts).
   const receivesAnnouncements = area === 'tenant' && (authExp === 'student' || authExp === 'parent') && activeExperience === authExp && !session?.support_session;
   const navItems = useMemo(
-    () => filterNavItems(activeExperience, tenant?.modules ?? [], permissions, area, tenant?.type, tenant?.services, studyMode),
-    [activeExperience, tenant?.modules, permissions, area, tenant?.type, tenant?.services, studyMode],
+    () => filterNavItems(activeExperience, tenant?.modules ?? [], permissions, area, tenant?.type, studyMode),
+    [activeExperience, tenant?.modules, permissions, area, tenant?.type, studyMode],
   );
   const groups = useMemo(() => groupItems(navItems), [navItems]);
   const mobilePrimary = useMemo(() => navItems.filter((i) => i.primary).slice(0, 4), [navItems]);
@@ -422,6 +428,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
                 avatarKind={area === 'platform' ? 'formal' : avatarKindFor(activeExperience)}
                 role={roleLabel}
                 profileHref={activeExperience === 'student' && area === 'tenant' ? '/student/profile' : undefined}
+                switchHref={area === 'tenant' && identityOpen ? '/workspaces' : undefined}
                 onLogout={handleLogout}
               />
             </div>
@@ -525,6 +532,7 @@ function UserMenu({
   name,
   role,
   profileHref,
+  switchHref,
   onLogout,
   avatarSeed,
   avatarKind,
@@ -534,6 +542,8 @@ function UserMenu({
   avatarSeed: string | null;
   avatarKind: AvatarKind;
   profileHref?: string;
+  /** ADR-003: link to the workspace switcher, present only while the feature is open. */
+  switchHref?: string;
   onLogout: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -582,6 +592,17 @@ function UserMenu({
             >
               <UserRound size={16} strokeWidth={1.75} aria-hidden />
               ملفي وجهازي
+            </Link>
+          )}
+          {switchHref && (
+            <Link
+              href={switchHref}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="mt-1 flex items-center gap-2.5 rounded-sm px-3 py-2 text-sm text-fg hover:bg-surface-muted"
+            >
+              <Building2 size={16} strokeWidth={1.75} aria-hidden />
+              تبديل المؤسسة
             </Link>
           )}
           <button

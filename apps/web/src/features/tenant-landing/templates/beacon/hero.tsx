@@ -36,7 +36,7 @@ export function BeaconHero({ academy, stats, showStats }: HeroProps) {
         <div className="relative flex flex-col justify-between gap-8 bg-gradient-brand p-8 text-white">
           <span className="absolute -end-3 -top-3 h-16 w-16 bg-accent" aria-hidden />
           <HeroLogo academy={academy} className="relative h-16 w-16 bg-white p-2" />
-          {showStats ? (
+          {showStats && statItems(stats, academy).length > 0 ? (
             <dl className="relative divide-y divide-white/25">
               {statItems(stats, academy).map((s, i) => (
                 <div key={s.label} className="flex items-baseline justify-between gap-4 py-3">

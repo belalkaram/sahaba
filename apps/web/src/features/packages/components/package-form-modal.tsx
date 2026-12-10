@@ -5,7 +5,7 @@ import { Modal } from '../../../components/ui/modal';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import { Select } from '../../../components/ui/select';
-import type { Course } from '../../../types';
+import type { PackageCourseOption } from '../../../lib/billing-api';
 
 import { Check } from 'lucide-react';
 export interface PackageFormData {
@@ -24,7 +24,7 @@ export interface PackageFormModalProps {
   onSubmit: (e: React.FormEvent) => Promise<void>;
   formData: PackageFormData;
   onFormChange: (data: PackageFormData) => void;
-  courses: Course[];
+  courses: Pick<PackageCourseOption, 'id' | 'title'>[];
   isLoading: boolean;
   isEditing?: boolean;
 }

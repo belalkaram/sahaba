@@ -46,6 +46,13 @@ class ProductionConfigCheck extends Command
             $this->line(sprintf('  [%s] CORS allowed_origins: %s', $corsSafe ? ' OK ' : 'FAIL', implode(', ', $corsOrigins) ?: '(patterns only)'));
         }
 
+        // ADR-003: an open identity feature with no way to deliver the WhatsApp code locks everyone out of it.
+        if (config('identity.enabled')) {
+            $gatewayReady = config('identity.otp.driver') === 'http' && config('identity.otp.gateway_url') !== '' && config('identity.otp.gateway_token') !== '';
+            $failed += $gatewayReady ? 0 : 1;
+            $this->line(sprintf('  [%s] IDENTITY_ENABLED needs OTP_DRIVER=http with OTP_GATEWAY_URL and OTP_GATEWAY_TOKEN', $gatewayReady ? ' OK ' : 'FAIL'));
+        }
+
         if ($failed > 0) {
             $this->error("{$failed} setting(s) still point at a development host or a non-PostgreSQL database. Fix .env, then run php artisan config:cache.");
 

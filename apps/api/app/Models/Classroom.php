@@ -13,6 +13,7 @@ class Classroom extends TenantModel
         'branch_id',
         'name',
         'capacity',
+        'room_type',
         'status',
     ];
 

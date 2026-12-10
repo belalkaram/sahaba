@@ -75,6 +75,11 @@ export interface Branch {
   name: string;
   code: string;
   address: string | null;
+  ownership?: 'owned' | 'rented' | 'external_center';
+  host_name?: string | null;
+  city?: string | null;
+  map_url?: string | null;
+  contact_phone?: string | null;
   phone: string | null;
   is_active: boolean;
   classrooms_count?: number;
@@ -317,6 +322,11 @@ export const adminApi = {
     password?: string | null;
     national_id?: string | null;
     address?: string | null;
+    ownership?: 'owned' | 'rented' | 'external_center';
+    host_name?: string | null;
+    city?: string | null;
+    map_url?: string | null;
+    contact_phone?: string | null;
     children?: { student_id: string; relation_type?: string }[];
   }): Promise<{ user: UserSummary; parent: unknown }> {
     const res = await apiClient.post<{ user: UserSummary; parent: unknown }>('/parents', payload);
@@ -362,6 +372,11 @@ export const adminApi = {
     name: string;
     code: string;
     address?: string | null;
+    ownership?: 'owned' | 'rented' | 'external_center';
+    host_name?: string | null;
+    city?: string | null;
+    map_url?: string | null;
+    contact_phone?: string | null;
     phone?: string | null;
     is_active?: boolean;
   }): Promise<Branch> {

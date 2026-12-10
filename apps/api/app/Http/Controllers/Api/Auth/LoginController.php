@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Auth;
 
 use App\Domain\Authorization\Services\AuthPayloadBuilder;
+use App\Domain\Identity\Devices\LearnerDeviceCheck;
+use App\Domain\Identity\Services\ParentPortalGate;
 use App\Http\Controllers\Controller;
 use App\Models\AccessCredential;
 use App\Models\TenantToken;
@@ -145,6 +147,19 @@ class LoginController extends Controller
                 message: 'Your account is suspended or pending verification.',
                 status: Response::HTTP_FORBIDDEN
             );
+        }
+
+        if (ParentPortalGate::isClosedFor($user, $tenant)) {
+            return ApiResponse::error(
+                code: ParentPortalGate::ERROR_CODE,
+                message: ParentPortalGate::MESSAGE,
+                status: Response::HTTP_FORBIDDEN
+            );
+        }
+
+        // ADR-012 §4: adult learners of a content creator are limited to the creator's device count.
+        if ($refused = app(LearnerDeviceCheck::class)($request, $user, $tenant)) {
+            return $refused;
         }
 
         $tokenResult = TenantToken::createTokenFor($user);

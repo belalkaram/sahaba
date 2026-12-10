@@ -108,7 +108,7 @@ class PublicDirectoryController extends Controller
             $query->where('tenants.city', 'like', "%{$city}%");
         }
 
-        if (in_array($type = (string) $request->query('type'), ['individual_teacher', 'organization'], true)) {
+        if (in_array($type = (string) $request->query('type'), ['individual_teacher', 'organization', 'content_creator'], true)) {
             $query->where('tenants.type', $type);
         }
 

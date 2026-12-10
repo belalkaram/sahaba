@@ -2,6 +2,82 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Frontend UX] - 2026-12-10 — Unified Frontend Alerts & Backend Error Formatting
+
+- Added `apps/web/src/lib/error-message.ts` (`getErrorMessage`, `formatAlertError`) with unit tests (`apps/web/tests/error-message.test.ts`) to surface backend/database validation and domain messages cleanly in Arabic while hiding raw SQL/server traces.
+- Upgraded `ToastProvider` (`apps/web/src/components/ui/toast.tsx`) with semantic severity borders/icons, hover-to-pause timers, stack cap, and `toast.fromError(err, fallbackTitle)`.
+- Added `ConfirmProvider` and `useConfirm()` (`apps/web/src/components/ui/confirm-dialog.tsx`) wired globally in `apps/web/src/components/providers.tsx`.
+- Replaced all 62 native browser `alert()` / `confirm()` popups across 20 admin, platform, staff, student, and teacher pages with frontend toast alerts and confirmation dialogs.
+
+## [Performance] - 2026-12-10 — Performance program (PERF-01 … PERF-12)
+
+Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces only the `- Pending.` line under its own heading.
+
+### PERF-01 — Indexes on hot tenant columns [migration]
+
+- Pending.
+
+### PERF-02 — Cache and rate limiter off the database
+
+- Pending.
+
+### PERF-03 — Lesson access: no query per lesson
+
+- Pending.
+
+### PERF-04 — Platform payments: SQL aggregates and SQL paging
+
+- Pending.
+
+### PERF-05 — Web bundle: lazy GSAP, static public pages on the server
+
+- Pending.
+
+### PERF-06 — Web: debounced search, visibility-aware polling, stable contexts
+
+- Pending.
+
+### PERF-07 — Dashboard summary endpoints (admin, teacher)
+
+- Pending.
+
+### PERF-08 — Queued notification fan-out (ADR-012)
+
+- Pending.
+
+### PERF-09 — Database connections: persistent where safe
+
+- Pending.
+
+### PERF-10 — Student /me/assignments and /me/exams (enrolled courses only)
+
+- Pending.
+
+### PERF-11 — Public academy pages rendered on the server
+
+- Pending.
+
+### PERF-12 — Exam builder split into components
+
+- Pending.
+
+## [Fixed] - 2026-12-06 — Academy landing page on phones (header, hero, sections)
+
+- Header: the "تسجيل الدخول" button carried both `hidden` and `inline-flex`; `inline-flex` won, so on phones it sat on top of the academy name. Fixed in the oasis, beacon, breeze and atlas headers and the academy chrome (`max-sm:hidden`); on phones it lives in the menu. A long academy name now truncates instead of running under the icons.
+- Hero (all templates): a stat whose value is 0 is no longer shown, and the stats block disappears when nothing is left (was "٠ مقرر · ٠ معلم"). Oasis: smaller balanced title on phones, stats as small cards, full-width buttons.
+- Home: the teachers band is hidden while no teacher is public; empty lists use the compact empty state; "شوف الكل" hides when there are no courses; the closing CTA stacks full-width on phones.
+- Checked: tsc, web unit tests (41), browser at 375px and desktop against the local API. Not checked: the zero/empty states with live data (local CORS blocked the list requests on port 3001).
+- Known: the display font (`sahaba-display-arabic`) draws "ت" about twice as wide as Plex, so words like "للغات" look stretched. Not changed.
+
+## [Added] - 2026-12-02 — Global identity and workspace switcher, built but closed (ADR-003, G-11)
+
+- One verified phone can now be linked, by invitation + WhatsApp OTP, to a user in several academies (staff, students, parents). Opening a workspace issues the usual per-tenant token; no permission crosses tenants and each academy sees only its own links. Existing per-tenant passwords keep working.
+- **Closed:** every `/identity/*` route answers 404 and the UI is hidden until `IDENTITY_ENABLED=true`. The OTP gateway settings (`OTP_DRIVER`, `OTP_GATEWAY_URL`, `OTP_GATEWAY_TOKEN`) are empty; `lms:config:check` fails if the flag is on without a gateway.
+- New: control-DB tables `identity_accounts`, `identity_links`, `identity_otps`, `identity_sessions`; `OtpSender` adapter; `/workspaces` page, "تبديل المؤسسة" menu item, invite panel on the user page.
+- Removed the old automatic linking of students by matching phone/email (G-13): linking between academies is by invitation + OTP only.
+- Checked: `GlobalIdentityWorkspaceTest` (9), web typecheck/lint/design check. Not checked: a real WhatsApp gateway, Playwright.
+- Also this day: organization sign-ups reviewed by the platform (OD-26), module naming repaired (G-1), independent teacher payment review (G-2), finance packages (G-3), staff portal layout, student study mode in the navigation (G-12), applicant emails and status page. See `docs/system-map/05-fix-plan.md`.
+
 ## [Fixed] - 2026-12-02 — Logout resets the URL
 
 - Logging out cleared the session first, so the dashboard URL stayed and showed "يلزم تسجيل الدخول" before an in-app push to /login; Back and "back to home" led back to protected pages. Logout now does `window.location.replace('/login')` after clearing the token and cookies: the URL resets at once, Back cannot reopen the dashboard, and "العودة إلى الرئيسية" reaches the landing page.

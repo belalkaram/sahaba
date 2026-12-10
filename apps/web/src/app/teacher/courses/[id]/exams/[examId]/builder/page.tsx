@@ -17,6 +17,8 @@ import { ModelAnswerReleasePanel } from '../../../../../../../features/assessmen
 import { partial } from '../../../../../../../lib/partial-failure';
 import { Select } from '../../../../../../../components/ui/select';
 import { DatePicker } from '../../../../../../../components/ui/date-picker';
+import { useToast } from '@/components/ui/toast';
+import { useConfirm } from '@/components/ui/confirm-dialog';
 interface PageProps {
   params: Promise<{
     id: string;
@@ -25,6 +27,8 @@ interface PageProps {
 }
 
 export default function ExamBuilderPage({ params }: PageProps) {
+  const toast = useToast();
+  const confirm = useConfirm();
   const resolvedParams = use(params);
   const courseId = resolvedParams.id;
   const examId = resolvedParams.examId;
@@ -233,7 +237,10 @@ export default function ExamBuilderPage({ params }: PageProps) {
         try {
           await applyMediaChanges(courseId, 'exams', examId, savedId, qMedia);
         } catch {
-          alert('انحفظ السؤال بس الصورة ما ارتفعت. افتح السؤال وجرّب مرة ثانية (JPG/PNG/WebP لين ٣ ميجابايت).');
+          toast.warning(
+            'انحفظ السؤال بس الصورة ما ارتفعت',
+            'افتح السؤال وجرّب مرة ثانية (JPG/PNG/WebP لين ٣ ميجابايت).'
+          );
         }
         setQuestions(await assessmentApi.getExamQuestions(courseId, examId, true).catch(() => questions));
       }
@@ -243,20 +250,27 @@ export default function ExamBuilderPage({ params }: PageProps) {
       setExam(exRes.exam);
 
       setIsQuestionModalOpen(false);
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'ما قدرنا نحفظ السؤال.');
+      toast.success(editingQuestion ? 'تم تحديث السؤال' : 'تمت إضافة السؤال');
+    } catch (err: unknown) {
+      toast.fromError(err, 'ما قدرنا نحفظ السؤال');
     }
   };
 
   const handleDeleteQuestion = async (qId: string) => {
-    if (!confirm('متأكد تبي تحذف السؤال؟')) return;
+    const ok = await confirm({
+      title: 'حذف السؤال',
+      description: 'متأكد تبي تحذف السؤال؟',
+      confirmText: 'حذف',
+    });
+    if (!ok) return;
     try {
       await assessmentApi.deleteExamQuestion(courseId, examId, qId);
       setQuestions((prev) => prev.filter((item) => item.id !== qId));
       const exRes = await assessmentApi.getExam(courseId, examId);
       setExam(exRes.exam);
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'ما قدرنا نحذف السؤال.');
+      toast.success('تم حذف السؤال');
+    } catch (err: unknown) {
+      toast.fromError(err, 'ما قدرنا نحذف السؤال');
     }
   };
 
@@ -307,8 +321,8 @@ export default function ExamBuilderPage({ params }: PageProps) {
       await loadData();
       setIsBankModalOpen(false);
       setFeedback({ type: 'success', text: `استوردنا ${selectedBankQIds.length} سؤال من بنك الأسئلة!` });
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'ما قدرنا نستورد الأسئلة من البنك.');
+    } catch (err: unknown) {
+      toast.fromError(err, 'ما قدرنا نستورد الأسئلة من البنك');
     } finally {
       setImportingFromBank(false);
     }

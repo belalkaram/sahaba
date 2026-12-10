@@ -22,6 +22,7 @@ import { SupportAccessModal } from '../../../features/platform/components/suppor
 import { TenantModulesModal } from '../../../features/platform/components/tenant-modules-modal';
 
 import { partial } from '../../../lib/partial-failure';
+import { useToast } from '../../../components/ui/toast';
 const initialFormData: CreateTenantFormData = {
   name: '',
   slug: '',
@@ -34,6 +35,7 @@ const initialFormData: CreateTenantFormData = {
 };
 
 export default function PlatformTenantsPage() {
+  const toast = useToast();
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [metrics, setMetrics] = useState<PlatformMetricsResponse | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -119,8 +121,9 @@ export default function PlatformTenantsPage() {
       setSupportTenant(null);
       setSupportReason('');
       window.open(`/login?support_code=${session.support_code}&tenant=${session.tenant}`, '_blank', 'noopener');
+      toast.success('تم بدء جلسة الدعم الفني');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل بدء جلسة الدعم الفني.');
+      toast.fromError(err, 'فشل بدء جلسة الدعم الفني');
     } finally {
       setIsGeneratingSupport(false);
     }
@@ -137,8 +140,9 @@ export default function PlatformTenantsPage() {
       setTenants((prev) =>
         prev.map((t) => (t.id === tenantId ? { ...t, status: isCurrentlyActive ? 'suspended' : 'active' } : t))
       );
+      toast.success(isCurrentlyActive ? 'تم إيقاف المؤسسة' : 'تم تفعيل المؤسسة');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'فشل في تعديل حالة المؤسسة');
+      toast.fromError(err, 'فشل في تعديل حالة المؤسسة');
     }
   };
 
@@ -194,7 +198,7 @@ export default function PlatformTenantsPage() {
           onCopyLoginUrl={(slug) => {
             // Tenants sign in on the platform's own origin; the academy code travels in ?tenant=.
             navigator.clipboard?.writeText(`${window.location.origin}/login?tenant=${encodeURIComponent(slug)}`);
-            alert(`تم نسخ رابط تسجيل دخول المستأجر (${slug})`);
+            toast.success('تم نسخ رابط تسجيل الدخول', `المستأجر: ${slug}`);
           }}
           onOpenSupportModal={setSupportTenant}
           onOpenCreateModal={() => setIsModalOpen(true)}

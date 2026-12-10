@@ -12,6 +12,7 @@ class ClassSession extends TenantModel
     protected $fillable = [
         'class_id',
         'classroom_id',
+        'schedule_id',
         'title',
         'starts_at',
         'ends_at',
@@ -34,6 +35,11 @@ class ClassSession extends TenantModel
     public function classroom(): BelongsTo
     {
         return $this->belongsTo(Classroom::class, 'classroom_id');
+    }
+
+    public function schedule(): BelongsTo
+    {
+        return $this->belongsTo(ClassSchedule::class, 'schedule_id');
     }
 
     public function attendanceRecords(): HasMany

@@ -2,13 +2,19 @@
 
 namespace App\Http\Controllers\Api\Public;
 
+use App\Domain\Identity\Services\ApplicationNotifier;
 use App\Http\Controllers\Controller;
+use App\Models\OrganizationApplication;
+use App\Models\PlatformSetting;
 use App\Models\Tenant;
 use App\Support\ApiResponse;
+use App\Support\Audit\AuditLogger;
 use App\Tenancy\TenantProvisioningService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -61,7 +67,7 @@ class SchoolRegistrationController extends Controller
                 'max:40',
                 'regex:/^[a-z0-9][a-z0-9-]*[a-z0-9]$/',
             ],
-            'type' => ['nullable', 'string', Rule::in(['individual_teacher', 'organization', 'school', 'center', 'tutor', 'academy', 'university'])],
+            'type' => ['nullable', 'string', Rule::in(['individual_teacher', 'organization', 'content_creator', 'school', 'center', 'tutor', 'academy', 'university'])],
             'organization_kind' => ['nullable', 'string', Rule::in(['center', 'academy', 'school', 'institute'])],
             'services' => 'nullable|array',
             'services.*' => 'string|in:online,offline',
@@ -75,16 +81,32 @@ class SchoolRegistrationController extends Controller
         $slug = strtolower($validated['slug']);
 
         $rawType = $validated['type'] ?? 'organization';
-        if (in_array($rawType, ['individual_teacher', 'tutor'], true)) {
+        if ($rawType === 'content_creator') {
+            if (! (bool) PlatformSetting::getValue(PlatformSetting::CREATOR_SIGNUP_ENABLED, false)) {
+                return ApiResponse::error(
+                    'CREATOR_SIGNUP_DISABLED',
+                    'تسجيل صناع المحتوى مغلق حالياً من إدارة المنصة.',
+                    Response::HTTP_FORBIDDEN
+                );
+            }
+            if (isset($validated['services']) && in_array('offline', $validated['services'], true)) {
+                throw ValidationException::withMessages([
+                    'services' => ['بوابة صناع المحتوى تدعم التعليم الأونلاين فقط.'],
+                ]);
+            }
+            $type = 'content_creator';
+            $organizationKind = 'content_creator';
+            $services = ['online'];
+        } elseif (in_array($rawType, ['individual_teacher', 'tutor'], true)) {
             $type = 'individual_teacher';
             $organizationKind = null;
+            $services = $validated['services'] ?? ['online', 'offline'];
         } else {
             $type = 'organization';
             $organizationKind = $validated['organization_kind']
                 ?? (in_array($rawType, ['center', 'academy', 'school', 'institute'], true) ? $rawType : 'center');
+            $services = $validated['services'] ?? ['online', 'offline'];
         }
-
-        $services = $validated['services'] ?? ['online', 'offline'];
 
         // 3. Reserved slug validation
         if (in_array($slug, self::RESERVED_SLUGS, true)) {
@@ -93,11 +115,58 @@ class SchoolRegistrationController extends Controller
             ]);
         }
 
-        // 4. Duplicate slug validation
-        if (Tenant::where('slug', $slug)->exists()) {
+        // 4. Duplicate slug validation (a pending organization application holds its slug too)
+        if (Tenant::where('slug', $slug)->exists()
+            || OrganizationApplication::where('slug', $slug)->where('status', 'pending')->exists()) {
             throw ValidationException::withMessages([
                 'slug' => ['اسم النطاق مستخدم بالفعل، يرجى اختيار اسم آخر.'],
             ]);
+        }
+
+        // 4b. OD-26 (F6) & ADR-012 §1 (SEG-8): organizations and content creators enter the review queue first;
+        // the platform super admin approves before any tenant is created. Independent teachers activate immediately.
+        if (in_array($type, ['organization', 'content_creator'], true)) {
+            $trackingCode = Str::random(40);
+            $application = OrganizationApplication::create([
+                'tracking_hash' => OrganizationApplication::hashTrackingCode($trackingCode),
+                'name' => $validated['school_name'],
+                'slug' => $slug,
+                'organization_kind' => $organizationKind,
+                'services' => $services,
+                'city' => $validated['city'] ?? null,
+                'admin_name' => $validated['admin_name'],
+                'admin_email' => $validated['admin_email'],
+                'admin_phone' => $validated['admin_phone'] ?? null,
+                'password_hash' => Hash::make($validated['password']),
+                'status' => 'pending',
+            ]);
+
+            AuditLogger::log(
+                action: $type === 'content_creator' ? 'creator_application.submitted' : 'organization_application.submitted',
+                entityType: 'OrganizationApplication',
+                entityId: $application->id,
+                payload: ['slug' => $slug, 'organization_kind' => $organizationKind],
+                actorType: 'self_registration',
+            );
+
+            app(ApplicationNotifier::class)->submitted($application, $trackingCode);
+
+            $pendingMessage = $type === 'content_creator'
+                ? 'وصلنا طلب تسجيل صانع المحتوى. فريق المنصة بيراجعه، وأول ما يتفعّل تقدر تدخل بالإيميل والباسورد اللي اخترتهم.'
+                : 'وصلنا طلب تسجيل المؤسسة. فريق المنصة بيراجعه، وأول ما يتفعّل تقدر تدخل بالإيميل والباسورد اللي اخترتهم.';
+
+            return ApiResponse::success([
+                'status' => 'pending_review',
+                'tracking_code' => $trackingCode,
+                'message' => $pendingMessage,
+                'application' => [
+                    'id' => $application->id,
+                    'name' => $application->name,
+                    'slug' => $slug,
+                    'organization_kind' => $organizationKind,
+                ],
+                'login_url' => null,
+            ], Response::HTTP_ACCEPTED);
         }
 
         // 5. Provision tenant. Tenant schema migration over a remote DB (Neon) can
@@ -126,6 +195,7 @@ class SchoolRegistrationController extends Controller
             ], actorType: 'self_registration');
 
             return ApiResponse::success([
+                'status' => 'active',
                 'message' => 'تم إنشاء المؤسسة التعليمية بنجاح!',
                 'tenant' => [
                     'id' => $tenant->id,

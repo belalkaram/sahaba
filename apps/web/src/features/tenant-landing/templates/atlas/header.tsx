@@ -66,7 +66,7 @@ export function AtlasHeader() {
       {/* Main header row */}
       <div className="mx-auto grid h-[64px] max-w-[var(--content-max)] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-6 md:grid-cols-[1fr_auto_1fr]">
         {/* Logo + name */}
-        <Link href={base} className="flex min-w-0 items-center gap-3 justify-self-start">
+        <Link href={base} className="flex min-w-0 max-w-full items-center gap-3 justify-self-start">
           {academy.logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -111,7 +111,7 @@ export function AtlasHeader() {
           <ThemeSwitcher />
           <Link
             href={loginHref}
-            className={cn(buttonClasses('primary', 'md'), 'hidden rounded-md sm:inline-flex')}
+            className={cn(buttonClasses('primary', 'md'), 'rounded-md max-sm:hidden')}
           >
             تسجيل الدخول
           </Link>

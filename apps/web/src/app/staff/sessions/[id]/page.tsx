@@ -35,9 +35,11 @@ import { formatDateTime, formatNumber, formatPercent } from '../../../../lib/for
 import { partial } from '../../../../lib/partial-failure';
 
 import { Select } from '../../../../components/ui/select';
+import { useToast } from '../../../../components/ui/toast';
 type TabKey = 'attendance' | 'homework' | 'scores';
 
 export default function StaffSessionWorkspacePage() {
+  const toast = useToast();
   const params = useParams();
   const router = useRouter();
   const sessionId = params?.id as string;
@@ -166,9 +168,9 @@ export default function StaffSessionWorkspacePage() {
       ]);
       setSession(sessData);
       if (repData) setReport(repData);
+      toast.success('تم تسجيل الحضور');
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'ما قدرنا نسجّل الحضور.');
+      toast.fromError(err, 'ما قدرنا نسجّل الحضور');
     }
   };
 
@@ -208,10 +210,9 @@ export default function StaffSessionWorkspacePage() {
       }
       const updated = await offlineApi.getHomeworkChecks(sessionId);
       setHomeworkChecks(updated);
-      alert('انحفظ تقييم الواجبات.');
+      toast.success('انحفظ تقييم الواجبات');
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'ما قدرنا نحفظ الواجبات.');
+      toast.fromError(err, 'ما قدرنا نحفظ الواجبات');
     } finally {
       setSavingHw(false);
     }
@@ -244,10 +245,9 @@ export default function StaffSessionWorkspacePage() {
       await offlineApi.recordOfflineScores(selectedAssessmentId, payload);
       const updated = await offlineApi.getOfflineAssessment(selectedAssessmentId);
       setSelectedAssessment(updated);
-      alert('انرصدت الدرجات وانحفظت في كشف الطلاب.');
+      toast.success('انرصدت الدرجات وانحفظت في كشف الطلاب');
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'ما قدرنا نرصد الدرجات.');
+      toast.fromError(err, 'ما قدرنا نرصد الدرجات');
     } finally {
       setSavingScores(false);
     }
@@ -273,9 +273,9 @@ export default function StaffSessionWorkspacePage() {
       setAssessments(classAssessments);
       setSelectedAssessmentId(created.id);
       setSelectedAssessment(created);
+      toast.success('تم إنشاء الاختبار الورقي');
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'ما قدرنا نسوّي الاختبار الورقي.');
+      toast.fromError(err, 'ما قدرنا نسوّي الاختبار الورقي');
     } finally {
       setCreatingAssessment(false);
     }

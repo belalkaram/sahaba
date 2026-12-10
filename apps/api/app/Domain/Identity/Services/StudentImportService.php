@@ -6,6 +6,7 @@ use App\Jobs\ImportStudentsCsv;
 use App\Models\StudentImport;
 use App\Models\TenantUser;
 use App\Tenancy\TenantContext;
+use App\Tenancy\TenantProfile;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -111,11 +112,18 @@ class StudentImportService
                 continue;
             }
 
-            if (empty($parentName) || empty($parentPhone)) {
+            // OD-33 / ADR-012: required for school tenants, refused for content creators.
+            $parentRequired = TenantProfile::parentRequired(TenantProfile::currentType());
+            $parentError = match (true) {
+                $parentRequired && (empty($parentName) || empty($parentPhone)) => 'بيانات ولي الأمر إلزامية (اسم ورقم هاتف ولي الأمر مطلوبان).',
+                ! $parentRequired && (! empty($parentName) || ! empty($parentPhone)) => 'هذا الحساب لا يستخدم أولياء الأمور؛ احذف أعمدة ولي الأمر.',
+                default => null,
+            };
+            if ($parentError !== null) {
                 $results[] = [
                     'row' => $rowNumber,
                     'status' => 'failed',
-                    'error' => 'بيانات ولي الأمر إلزامية (اسم ورقم هاتف ولي الأمر مطلوبان).',
+                    'error' => $parentError,
                 ];
                 $failedCount++;
 

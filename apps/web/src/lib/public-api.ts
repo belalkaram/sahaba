@@ -2,6 +2,10 @@ import { apiClient } from './api-client';
 
 export interface PublicConfig {
   demo_login_enabled: boolean;
+  /** ADR-003: the global identity / workspace switcher is open. */
+  identity_enabled?: boolean;
+  /** ADR-012 §1 (SEG-8): public content-creator sign-up toggle. */
+  creator_signup_enabled?: boolean;
 }
 
 export interface ContactPayload {
@@ -198,6 +202,15 @@ export interface PublicTeacherRef {
   name: string;
 }
 
+export interface PublicCourseOffer {
+  package_id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  currency: string;
+  billing_cycle: 'monthly' | 'term' | 'yearly' | 'one_time' | string;
+}
+
 export interface PublicCourse {
   id: string;
   title: string;
@@ -209,6 +222,9 @@ export interface PublicCourse {
   description?: string | null;
   modules?: { title: string }[];
   lesson_count?: number;
+  /** SEG-5 / ADR-012 §6: active packages unlocking this course and accepted payment method names. */
+  offers?: PublicCourseOffer[];
+  payment_methods?: string[];
 }
 
 export interface PublicTeacher {

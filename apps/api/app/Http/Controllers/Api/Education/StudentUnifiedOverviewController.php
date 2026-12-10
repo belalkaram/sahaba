@@ -21,35 +21,12 @@ class StudentUnifiedOverviewController extends Controller
         $user = $request->user();
         $currentTenant = $context->getTenantOrFail();
 
-        // 1. Locate Global Identity by matching student email or phone, or existing link
-        $globalIdentity = null;
-
+        // 1. Only a link that already exists for this student. No matching by email or phone (OD-25 / ADR-003):
+        // a number is not proof of identity, so linking across academies happens only through the invitation flow.
         $existingLink = StudentIdentityLink::where('tenant_id', $currentTenant->id)
-            ->where('tenant_student_id', $user->id)
+            ->whereIn('tenant_student_id', array_filter([$user->id, $user->student?->id]))
             ->first();
-
-        if ($existingLink) {
-            $globalIdentity = $existingLink->globalIdentity;
-        } elseif ($user->email || $user->phone) {
-            $globalIdentity = GlobalIdentity::where(function ($q) use ($user) {
-                if ($user->email) {
-                    $q->where('email', $user->email);
-                }
-                if ($user->phone) {
-                    $q->orWhere('phone', $user->phone);
-                }
-            })->first();
-
-            // Auto-link if not yet linked
-            if ($globalIdentity) {
-                StudentIdentityLink::firstOrCreate([
-                    'global_identity_id' => $globalIdentity->id,
-                    'tenant_id' => $currentTenant->id,
-                ], [
-                    'tenant_student_id' => $user->id,
-                ]);
-            }
-        }
+        $globalIdentity = $existingLink?->globalIdentity;
 
         // If still no global identity found, synthesize a local-only entry
         if (! $globalIdentity) {

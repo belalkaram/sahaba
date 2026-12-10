@@ -8,7 +8,12 @@ import { BookOpenIcon, ClockIcon, SearchIcon, PlusIcon, EditIcon } from '../../.
 
 import { X } from 'lucide-react';
 import { Select } from '../../../components/ui/select';
+import { useToast } from '../../../components/ui/toast';
+import { useConfirm } from '../../../components/ui/confirm-dialog';
+
 export default function TeacherCoursesPage() {
+  const toast = useToast();
+  const confirm = useConfirm();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,9 +68,9 @@ export default function TeacherCoursesPage() {
       setNewDesc('');
       setIsCreating(false);
       await loadCourses();
+      toast.success('تم إنشاء المقرر بنجاح');
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'صار خطأ وإحنا نسوّي المقرر.');
+      toast.fromError(err, 'صار خطأ وإحنا نسوّي المقرر');
     } finally {
       setSubmitting(false);
     }
@@ -74,7 +79,13 @@ export default function TeacherCoursesPage() {
   const handleTogglePublish = async (course: Course) => {
     const isCurrentlyPublished = course.status === 'published';
     const actionName = isCurrentlyPublished ? 'إلغاء نشر' : 'نشر';
-    if (!confirm(`هل أنت متأكد من ${actionName} مقرر "${course.title}"؟`)) return;
+    const ok = await confirm({
+      title: `${actionName} المقرر`,
+      description: `هل أنت متأكد من ${actionName} مقرر "${course.title}"؟`,
+      confirmText: actionName,
+      isDestructive: isCurrentlyPublished,
+    });
+    if (!ok) return;
 
     try {
       if (isCurrentlyPublished) {
@@ -83,9 +94,9 @@ export default function TeacherCoursesPage() {
         await educationApi.publishCourse(course.id);
       }
       await loadCourses();
+      toast.success(isCurrentlyPublished ? 'تم إلغاء نشر المقرر' : 'تم نشر المقرر بنجاح');
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || `تعذر ${actionName} المقرر.`);
+      toast.fromError(err, `تعذر ${actionName} المقرر`);
     }
   };
 

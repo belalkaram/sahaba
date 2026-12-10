@@ -80,8 +80,8 @@ export default function StudentAssignmentsPage() {
       setSubmittingId(null);
       setSubmissionContent('');
       loadAssignments();
-    } catch {
-      alert('صار خطأ وأنت تسلّم الواجب، جرّب مرة ثانية.');
+    } catch (err) {
+      toast.fromError(err, 'صار خطأ وأنت تسلّم الواجب، جرّب مرة ثانية');
     }
   };
 

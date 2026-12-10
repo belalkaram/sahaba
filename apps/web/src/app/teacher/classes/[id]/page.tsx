@@ -15,7 +15,11 @@ import { partial } from '../../../../lib/partial-failure';
 import { Select } from '../../../../components/ui/select';
 import { DatePicker } from '../../../../components/ui/date-picker';
 import { AssistantsPanel } from '../../../../features/assistants/assistants-panel';
+import { useToast } from '../../../../components/ui/toast';
+import { useConfirm } from '../../../../components/ui/confirm-dialog';
 export default function TeacherClassDetailPage() {
+  const toast = useToast();
+  const confirm = useConfirm();
   const params = useParams();
   const router = useRouter();
   const classId = params?.id as string;
@@ -89,22 +93,27 @@ export default function TeacherClassDetailPage() {
       await attendanceApi.enrollStudent(classId, studentId);
       await loadData();
       setIsAddingStudent(false);
+      toast.success('تم إضافة الطالب للمجموعة');
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'ما قدرنا نضيف الطالب للمجموعة.');
+      toast.fromError(err, 'ما قدرنا نضيف الطالب للمجموعة');
     } finally {
       setEnrollingStudentId(null);
     }
   };
 
   const handleRemoveStudent = async (studentId: string, studentName: string) => {
-    if (!confirm(`متأكد تبي تشيل الطالب "${studentName}" من المجموعة؟`)) return;
+    const ok = await confirm({
+      title: 'إزالة طالب من المجموعة',
+      description: `متأكد تبي تشيل الطالب "${studentName}" من المجموعة؟`,
+      confirmText: 'إزالة',
+    });
+    if (!ok) return;
     try {
       await attendanceApi.removeStudent(classId, studentId);
       await loadData();
+      toast.success('تمت إزالة الطالب من المجموعة');
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'ما قدرنا نشيل الطالب.');
+      toast.fromError(err, 'ما قدرنا نشيل الطالب');
     }
   };
 
@@ -128,9 +137,9 @@ export default function TeacherClassDetailPage() {
       setIsSchedulingSession(false);
       await loadData();
       setActiveTab('sessions');
+      toast.success('تم جدولة الحصة بنجاح');
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { message?: string } } };
-      alert(e.response?.data?.message || 'ما قدرنا نجدول الحصة.');
+      toast.fromError(err, 'ما قدرنا نجدول الحصة');
     } finally {
       setSessionSubmitting(false);
     }

@@ -2,10 +2,11 @@
 
 import React, { use } from 'react';
 import Link from 'next/link';
-import { ListChecks, PlayCircle } from 'lucide-react';
+import { ListChecks } from 'lucide-react';
 import { useAcademy } from '../../../../../features/public-academy/academy-context';
 import { usePublicData } from '../../../../../features/public-academy/use-public-data';
 import { PublicImage } from '../../../../../features/public-academy/cards';
+import { CoursePurchasePanel } from '../../../../../features/public-academy/course-purchase-panel';
 import { publicAcademyApi } from '../../../../../lib/public-api';
 import { Badge } from '../../../../../components/ui/badge';
 import { IconBack } from '../../../../../components/icons';
@@ -55,21 +56,7 @@ export default function AcademyCoursePage({ params }: { params: Promise<{ id: st
         </div>
 
         <aside className="min-w-0 space-y-5">
-          <div className="space-y-4 rounded-xl border border-border bg-surface p-5">
-            <div className="flex items-center gap-3 text-fg-muted">
-              <PlayCircle size={18} aria-hidden />
-              <span>{c.lesson_count ?? 0} درس</span>
-            </div>
-            {c.teacher && (
-              <Link href={`/a/${academy.slug}/teachers/${c.teacher.id}`} className="block text-sm">
-                <span className="text-fg-subtle">المعلم: </span>
-                <span className="font-semibold text-primary hover:underline">{c.teacher.name}</span>
-              </Link>
-            )}
-            <Link href={`/login?tenant=${encodeURIComponent(academy.slug)}`} className={buttonClasses('primary', 'lg', 'w-full')}>
-              سجّل دخولك وانضم
-            </Link>
-          </div>
+          <CoursePurchasePanel academy={academy} course={c} />
 
           {c.modules && c.modules.length > 0 && (
             <div className="rounded-xl border border-border bg-surface p-5">

@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api\Billing;
 
+use App\Domain\Billing\Services\InstalmentService;
 use App\Domain\Billing\Services\PaymentReviewScope;
 use App\Domain\Billing\Services\PaymentReviewService;
 use App\Domain\Communication\NotificationCatalog;
 use App\Domain\Communication\NotificationService;
 use App\Http\Controllers\Controller;
+use App\Models\Instalment;
 use App\Models\Package;
 use App\Models\PaymentRequest;
 use App\Models\PlatformPricing;
@@ -64,7 +66,10 @@ class PaymentRequestController extends Controller
 
         $validated = $request->validate([
             // OD-39 / PLAT-FEE-1: students no longer pay the platform a monthly fee; a payment is always for an academy package.
-            'package_id' => 'required|uuid|exists:tenant.packages,id',
+            'package_id' => 'required_without:instalment_id|uuid|exists:tenant.packages,id',
+            // ADR-012 §7: pay part 1 of the package's instalment plan, or a later part of an existing schedule.
+            'pay_in_instalments' => 'nullable|boolean',
+            'instalment_id' => 'nullable|uuid',
             'period_month' => ['nullable', 'string', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
             'amount' => 'nullable|numeric|min:0',
             'payment_method' => 'required|string|in:instapay,cash,bank_transfer',
@@ -86,11 +91,30 @@ class PaymentRequestController extends Controller
         $tenant = $tenantContext->getTenant();
         $pricing = PlatformPricing::getForTenant($tenant?->id);
 
-        // A student can only pay for a package the academy is offering.
-        $package = Package::where('status', 'active')->findOrFail($validated['package_id']);
-        // The student pays the package price; the amount is never taken from the request (owner decision
-        // 2026-12-01: for the student a package is a fixed amount — instalments are set up by the teacher).
-        $amount = (float) $package->price;
+        $instalment = null;
+        $instalmentSequence = null;
+        if (! empty($validated['instalment_id'])) {
+            // A later part: only the learner's own, unpaid part (another student's id is a 404).
+            $instalment = Instalment::where('student_id', $user->student->id)->where('status', 'pending')
+                ->findOrFail($validated['instalment_id']);
+            $package = Package::findOrFail($instalment->package_id);
+            $amount = (float) $instalment->amount;
+            $instalmentSequence = $instalment->sequence;
+        } else {
+            // A student can only pay for a package the academy is offering.
+            $package = Package::where('status', 'active')->findOrFail($validated['package_id']);
+            // The student pays the package price; the amount is never taken from the request (owner decision
+            // 2026-12-01: for the student a package is a fixed amount — instalments are set up by the teacher).
+            $amount = (float) $package->price;
+            if ($request->boolean('pay_in_instalments')) {
+                $first = app(InstalmentService::class)->firstPartAmount($package);
+                if ($first === null) {
+                    return ApiResponse::error('INSTALMENTS_NOT_OFFERED', 'هذه الباقة لا تُتيح الدفع بالتقسيط.', Response::HTTP_UNPROCESSABLE_ENTITY);
+                }
+                $amount = (float) $first;
+                $instalmentSequence = 1;
+            }
+        }
         $currency = $package->currency ?? $pricing->currency ?? 'SAR';
         $periodMonth = $validated['period_month'] ?? now()->format('Y-m');
 
@@ -98,13 +122,17 @@ class PaymentRequestController extends Controller
 
         // One open request per student, package and month: checked under a lock on the student row so two
         // quick submits cannot both pass, and before the proof file is stored.
-        $paymentRequest = DB::connection('tenant')->transaction(function () use ($request, $validated, $tenant, $package, $amount, $currency, $periodMonth, $studentId) {
+        $paymentRequest = DB::connection('tenant')->transaction(function () use ($request, $validated, $tenant, $package, $amount, $currency, $periodMonth, $studentId, $instalment, $instalmentSequence) {
             Student::whereKey($studentId)->lockForUpdate()->first();
 
+            // One open request per instalment part, otherwise per package and month.
             $pending = PaymentRequest::where('student_id', $studentId)
-                ->where('package_id', $package->id)
-                ->where('period_month', $periodMonth)
                 ->where('status', 'pending')
+                ->when(
+                    $instalment,
+                    fn ($q) => $q->where('instalment_id', $instalment->id),
+                    fn ($q) => $q->where('package_id', $package->id)->where('period_month', $periodMonth)->whereNull('instalment_id'),
+                )
                 ->exists();
             if ($pending) {
                 return null;
@@ -129,6 +157,8 @@ class PaymentRequestController extends Controller
                 'proof_path' => $proofPath,
                 'status' => 'pending',
                 'submitted_at' => now(),
+                'instalment_id' => $instalment?->id,
+                'instalment_sequence' => $instalmentSequence,
             ]);
         });
 

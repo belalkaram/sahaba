@@ -13,9 +13,11 @@ import { Pagination } from '../../../components/ui/pagination';
 import { Skeleton } from '../../../components/ui/skeleton';
 import { platformApi, type ContactMessagesResponse, type PlatformSettings } from '../../../lib/platform-api';
 import { formatDateTime } from '../../../lib/format';
+import { useToast } from '../../../components/ui/toast';
 
-/** R7F — platform settings (OD-20 demo login switch) and messages from the public contact form. */
+/** R7F / SEG-8 — platform settings (OD-20 demo login switch, ADR-012 creator sign-up switch) and contact form messages. */
 export default function PlatformSettingsPage() {
+  const toast = useToast();
   const [settings, setSettings] = useState<PlatformSettings | null>(null);
   const [messages, setMessages] = useState<ContactMessagesResponse | null>(null);
   const [page, setPage] = useState(1);
@@ -38,13 +40,15 @@ export default function PlatformSettingsPage() {
     load();
   }, [load]);
 
-  const toggleDemo = async (next: boolean) => {
+  const updateFlag = async (patch: Partial<PlatformSettings>, successMsg: string) => {
     setSaving(true);
     setSaveError(null);
     try {
-      setSettings(await platformApi.updateSettings({ demo_login_enabled: next }));
-    } catch {
+      setSettings(await platformApi.updateSettings(patch));
+      toast.success(successMsg);
+    } catch (err) {
       setSaveError('لم يُحفظ التغيير. حاول مرة أخرى.');
+      toast.fromError(err, 'لم يُحفظ التغيير');
     } finally {
       setSaving(false);
     }
@@ -66,11 +70,39 @@ export default function PlatformSettingsPage() {
       />
 
       <Card>
+        <CardHeader
+          title="تسجيل صناع المحتوى (ADR-012)"
+          description="يتحكم في إتاحة خيار تسجيل صناع المحتوى والمستقلين من صفحة التسجيل العامة. الطلبات تمر على قائمة المراجعة قبل الإنشاء."
+        />
+        {settings ? (
+          <Switch
+            checked={settings.creator_signup_enabled}
+            onChange={(next) =>
+              void updateFlag(
+                { creator_signup_enabled: next },
+                next ? 'تم فتح تسجيل صناع المحتوى' : 'تم إغلاق تسجيل صناع المحتوى',
+              )
+            }
+            disabled={saving}
+            label="تفعيل تسجيل صناع المحتوى للزوار"
+            description="مغلق افتراضياً. عند التفعيل يظهر خيار «صانع محتوى / مستقل» في صفحة التسجيل وتصل الطلبات لقائمة المراجعة."
+          />
+        ) : (
+          <Skeleton className="h-10 w-full" />
+        )}
+      </Card>
+
+      <Card>
         <CardHeader title="الدخول التجريبي" description="يتحكم في ظهور الحسابات التجريبية بصفحة تسجيل الدخول في بيئة الإنتاج." />
         {settings ? (
           <Switch
             checked={settings.demo_login_enabled}
-            onChange={toggleDemo}
+            onChange={(next) =>
+              void updateFlag(
+                { demo_login_enabled: next },
+                next ? 'تم تفعيل الحسابات التجريبية' : 'تم إخفاء الحسابات التجريبية',
+              )
+            }
             disabled={saving}
             label="إظهار الحسابات التجريبية في صفحة الدخول"
             description="يجب أن يبقى مطفأً في الإنتاج الفعلي. الإخفاء لا يحذف الحسابات: لا تشغّل بيانات العرض في الإنتاج."

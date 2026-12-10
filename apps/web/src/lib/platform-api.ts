@@ -84,6 +84,8 @@ export interface PlatformUserInfo {
 
 export interface PlatformSettings {
   demo_login_enabled: boolean;
+  /** ADR-012 §1 (SEG-8): public content-creator sign-up toggle (default off). */
+  creator_signup_enabled: boolean;
 }
 
 export interface PlatformAuditItem {
@@ -425,7 +427,7 @@ export const platformApi = {
   },
 
   /** OD-20: toggles the demo accounts shown on the login page. */
-  async updateSettings(payload: PlatformSettings): Promise<PlatformSettings> {
+  async updateSettings(payload: Partial<PlatformSettings>): Promise<PlatformSettings> {
     const res = await apiClient.put<PlatformSettings>('/platform/settings', payload, {
       headers: platformAuthHeader(),
       skipUnauthorizedHandler: true,

@@ -3,9 +3,11 @@
 namespace App\Domain\Authorization\Services;
 
 use App\Domain\Attendance\Services\ExamAttendanceGate;
+use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\TenantToken;
 use App\Models\TenantUser;
+use App\Tenancy\TenantProfile;
 
 /**
  * AuthPayloadBuilder (R1-A6)
@@ -64,6 +66,7 @@ class AuthPayloadBuilder
                 'id' => $user->student->id,
                 'student_code' => $user->student->student_code,
                 'grade_level' => $user->student->grade_level,
+                'study_mode' => self::studyMode($user->student),
             ] : null,
             'staff' => $user->staff ? [
                 'id' => $user->staff->id,
@@ -100,6 +103,8 @@ class AuthPayloadBuilder
             'auth_mode' => $tenant->auth_mode ?? 'hybrid',
             // OD-35: shown to students/parents so the UI states the academy's own rule (null = no rule).
             'min_attendance_for_exams' => app(ExamAttendanceGate::class)->minimum(),
+            // ADR-012: what the tenant type implies for forms and labels (parent required, learner profile).
+            'profile' => TenantProfile::forTenant($tenant),
             'branding' => [
                 'logo_url' => $tenant->logo_url ?? null,
                 'primary_color' => $tenant->primary_color ?? '#0C7F6D',
@@ -112,8 +117,14 @@ class AuthPayloadBuilder
         } elseif ($persona === 'parent') {
             $experience = 'parent';
         } else {
+            // F4 / G-4 (owner decision 2026-12-02): the institution portal is for tenant-wide
+            // administration. Admin permissions limited to a branch (branch_manager, or a custom role
+            // scoped the same way) open the staff portal, whose pages already follow their scope.
             $hasAdminPerms = false;
             foreach ($permissions as $perm => $scope) {
+                if ($scope !== 'tenant') {
+                    continue;
+                }
                 if (
                     str_starts_with($perm, 'users.') ||
                     str_starts_with($perm, 'roles.') ||
@@ -181,5 +192,22 @@ class AuthPayloadBuilder
             'status' => $user->status,
             'profile' => $legacyProfile,
         ];
+    }
+
+    /**
+     * OD-32 / G-12: 'offline' when every active enrollment is offline (the account is follow-up only),
+     * 'online' when none is, otherwise 'both'. No active enrollment hides nothing.
+     */
+    private static function studyMode(Student $student): string
+    {
+        $modes = $student->enrollments()->where('status', 'active')->pluck('mode')->unique()->values()->all();
+        if ($modes === []) {
+            return 'both';
+        }
+        if ($modes === ['offline']) {
+            return 'offline';
+        }
+
+        return $modes === ['online'] ? 'online' : 'both';
     }
 }

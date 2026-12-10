@@ -21,7 +21,7 @@ export function HorizonHero({ academy, stats, showStats }: HeroProps) {
 
         <hr className="my-10 w-16 border-t border-primary" />
 
-        {showStats && (
+        {showStats && statItems(stats, academy).length > 0 && (
           <dl className="mb-10 flex flex-wrap gap-x-10 gap-y-3 text-fg-muted">
             {statItems(stats, academy).map((s) => (
               <div key={s.label} className="flex items-baseline gap-2">

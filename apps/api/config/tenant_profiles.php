@@ -11,10 +11,22 @@ return [
             'label' => 'معلم مستقل',
             'requires_organization_kind' => false,
             'roles' => ['owner', 'assistant', 'student', 'parent'],
+            // G-2: the owner *is* the teacher here (OD-36), and the teacher reviews package payments
+            // (OD-34 / PAY-REV-2). Organization owners stay read-only. Applied by RoleSynchronizer.
+            'role_overrides' => [
+                'owner' => [
+                    'payments.approve' => 'tenant',
+                    'payments.reject' => 'tenant',
+                ],
+            ],
             'labels' => [
                 'branches' => 'أماكن التدريس والقاعات',
             ],
             'default_services' => ['online', 'offline'],
+            'allowed_services' => ['online', 'offline'],
+            'forced_disabled_modules' => [],
+            'parent_required' => true,
+            'learner_profile' => 'school',
         ],
         'organization' => [
             'label' => 'مؤسسة تعليمية',
@@ -34,6 +46,34 @@ return [
                 'branches' => 'الفروع والقاعات',
             ],
             'default_services' => ['online', 'offline'],
+            'allowed_services' => ['online', 'offline'],
+            'forced_disabled_modules' => [],
+            'parent_required' => true,
+            'learner_profile' => 'school',
+        ],
+        // ADR-012 / OD-51: freelancers selling videos and files to adults. No parents, no attendance,
+        // no classes, no access codes (the creator chooses a device limit instead), online only.
+        'content_creator' => [
+            'label' => 'صانع محتوى',
+            'requires_organization_kind' => false,
+            'roles' => ['owner', 'assistant', 'student'],
+            // The creator reviews the payments for their own content (same rule as G-2).
+            'role_overrides' => [
+                'owner' => [
+                    'payments.approve' => 'tenant',
+                    'payments.reject' => 'tenant',
+                ],
+            ],
+            'labels' => [
+                'students' => 'المشتركين',
+                'courses' => 'المحتوى',
+            ],
+            'default_services' => ['online'],
+            'allowed_services' => ['online'],
+            // Never enabled for this type, not even by the super admin.
+            'forced_disabled_modules' => ['offline', 'parents', 'credentials'],
+            'parent_required' => false,
+            'learner_profile' => 'adult',
         ],
     ],
 
@@ -41,21 +81,29 @@ return [
     |--------------------------------------------------------------------------
     | Service Bundles (OD-31)
     |--------------------------------------------------------------------------
+    |
+    | Every name in `modules` MUST be a key of `authorization.modules`: these are
+    | the rows written to `tenant_features` and checked by `tenant.module:<key>`.
+    | (Before 2026-12-02 they held other names, so `assessment` and `parents`
+    | were written as disabled for every tenant created with services — G-1.)
+    | `TenantProfilesIntegrityTest` keeps them aligned.
+    |
     */
     'services' => [
         'online' => [
             'label' => 'التعليم الأونلاين',
             'description' => 'المقررات، الفيديوهات، الحصص المباشرة، التقييمات والاختبارات الرقمية',
-            'modules' => ['courses', 'assessments', 'meetings', 'media', 'online'],
+            'modules' => ['online', 'assessment'],
         ],
         'offline' => [
             'label' => 'التعليم الحضوري (الأوفلاين)',
             'description' => 'الفصول، الحصص، رصد الحضور بالـQR، القاعات والمقرات، المساعدين',
-            'modules' => ['attendance', 'classes', 'sessions', 'offline', 'credentials'],
+            'modules' => ['offline'],
         ],
         'core' => [
             'label' => 'النظام الأساسي',
-            'modules' => ['core', 'billing', 'analytics'],
+            // credentials: a student = a code, online or offline (OD-38). parents: every student has a parent (OD-33).
+            'modules' => ['core', 'billing', 'analytics', 'credentials', 'parents'],
         ],
     ],
 ];

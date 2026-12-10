@@ -339,9 +339,9 @@ paths:
   /classes/{id}/assistants:
     get:
       summary: "classes.assistants.index"
-      description: "Auth: tenant.auth. Permission: classes.update (scope checked on the class). AUD-9: assigned assistants and the active assistants that can still be added. data: { assistants: [{staff_id, name, email, assigned_at}], candidates: [...] }."
+      description: "Auth: tenant.auth. Permission: classes.update."
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: id, in: path, required: true, schema: { type: string } }
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -349,26 +349,24 @@ paths:
           description: Standard error envelope { error, meta }
     post:
       summary: "classes.assistants.store"
-      description: "Auth: tenant.auth. Permission: classes.update (scope checked). AUD-9: body { staff_id }; only an active staff member of type assistant (else 422 VALIDATION_FAILED). 201 when added, 200 when already assigned. Audit: class.assistant_assigned."
+      description: "Auth: tenant.auth. Permission: classes.update."
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: id, in: path, required: true, schema: { type: string } }
       responses:
-        '201':
-          description: "Standard success envelope { data: { assistants }, meta }"
         '200':
-          description: Already assigned (no change)
+          description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
   /classes/{id}/assistants/{staffId}:
     delete:
       summary: "classes.assistants.destroy"
-      description: "Auth: tenant.auth. Permission: classes.update (scope checked). AUD-9: removes the assistant; 404 ASSISTANT_NOT_ASSIGNED when not assigned. Audit: class.assistant_unassigned."
+      description: "Auth: tenant.auth. Permission: classes.update."
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
-        - { name: staffId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: staffId, in: path, required: true, schema: { type: string } }
       responses:
         '200':
-          description: "Standard success envelope { data: { assistants }, meta }"
+          description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
   /classes/{id}/students:
@@ -1201,9 +1199,9 @@ paths:
   /courses/{id}/assistants:
     get:
       summary: "courses.assistants.index"
-      description: "Auth: tenant.auth. Permission: courses.update (scope checked on the course). AUD-9: assigned assistants and the active assistants that can still be added. data: { assistants: [{staff_id, name, email, assigned_at}], candidates: [...] }."
+      description: "Auth: tenant.auth. Permission: courses.update."
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: id, in: path, required: true, schema: { type: string } }
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -1211,26 +1209,24 @@ paths:
           description: Standard error envelope { error, meta }
     post:
       summary: "courses.assistants.store"
-      description: "Auth: tenant.auth. Permission: courses.update (scope checked). AUD-9: body { staff_id }; only an active staff member of type assistant (else 422 VALIDATION_FAILED). 201 when added, 200 when already assigned. Audit: course.assistant_assigned."
+      description: "Auth: tenant.auth. Permission: courses.update."
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: id, in: path, required: true, schema: { type: string } }
       responses:
-        '201':
-          description: "Standard success envelope { data: { assistants }, meta }"
         '200':
-          description: Already assigned (no change)
+          description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
   /courses/{id}/assistants/{staffId}:
     delete:
       summary: "courses.assistants.destroy"
-      description: "Auth: tenant.auth. Permission: courses.update (scope checked). AUD-9: removes the assistant; 404 ASSISTANT_NOT_ASSIGNED when not assigned. Audit: course.assistant_unassigned."
+      description: "Auth: tenant.auth. Permission: courses.update."
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
-        - { name: staffId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: staffId, in: path, required: true, schema: { type: string } }
       responses:
         '200':
-          description: "Standard success envelope { data: { assistants }, meta }"
+          description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
   /courses/{id}/cover:
@@ -1436,6 +1432,130 @@ paths:
       summary: "health"
       description: "Auth: public."
       security: []
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /identity/invitations:
+    get:
+      summary: "identity.invitations"
+      description: "Auth: public."
+      security: []
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /identity/invitations/{id}/accept:
+    post:
+      summary: "identity.invitations.accept"
+      description: "Auth: public."
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /identity/invitations/{id}/decline:
+    post:
+      summary: "identity.invitations.decline"
+      description: "Auth: public."
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /identity/links:
+    get:
+      summary: "identity.links.index"
+      description: "Auth: tenant.auth. Permission: users.update."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    post:
+      summary: "identity.links.store"
+      description: "Auth: tenant.auth. Permission: users.update."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /identity/links/{id}:
+    delete:
+      summary: "identity.links.destroy"
+      description: "Auth: tenant.auth. Permission: users.update."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /identity/logout:
+    post:
+      summary: "identity.logout"
+      description: "Auth: public."
+      security: []
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /identity/otp/request:
+    post:
+      summary: "identity.otp.request"
+      description: "Auth: public."
+      security: []
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /identity/otp/verify:
+    post:
+      summary: "identity.otp.verify"
+      description: "Auth: public."
+      security: []
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /identity/schedule:
+    get:
+      summary: "identity.schedule"
+      description: "Auth: public."
+      security: []
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /identity/workspaces:
+    get:
+      summary: "identity.workspaces"
+      description: "Auth: public."
+      security: []
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /identity/workspaces/{linkId}/token:
+    post:
+      summary: "identity.workspaces.token"
+      description: "Auth: public."
+      security: []
+      parameters:
+        - { name: linkId, in: path, required: true, schema: { type: string } }
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -1651,6 +1771,34 @@ paths:
     get:
       summary: "me.entitlements"
       description: "Auth: tenant.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /me/payment-reviewers:
+    get:
+      summary: "payments.reviewers.index"
+      description: "Auth: tenant.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    post:
+      summary: "payments.reviewers.store"
+      description: "Auth: tenant.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /me/payment-reviewers/{staffId}:
+    delete:
+      summary: "payments.reviewers.destroy"
+      description: "Auth: tenant.auth."
+      parameters:
+        - { name: staffId, in: path, required: true, schema: { type: string } }
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -1922,6 +2070,66 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /packages/course-options:
+    get:
+      summary: "packages.course_options"
+      description: "Auth: tenant.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /packages/{id}/instalment-plan:
+    get:
+      summary: "packages.instalment_plan.show"
+      description: "Auth: tenant.auth, module billing. ADR-012 §7: {package_id, price, plan: {instalment_count, grace_days, is_active, amounts[]} | null}."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    put:
+      summary: "packages.instalment_plan.update"
+      description: "Auth: packages.manage. Body instalment_count 2..12, grace_days 0..60 (default 7), is_active. 422 PACKAGE_IS_FREE. Audited."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    delete:
+      summary: "packages.instalment_plan.delete"
+      description: "Auth: packages.manage. New buyers pay in full; running schedules continue."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /me/instalments:
+    get:
+      summary: "me.instalments"
+      description: "Auth: tenant.auth (student). The learner schedule with status and overdue flag."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /students/{studentId}/instalments:
+    get:
+      summary: "students.instalments"
+      description: "Auth: payments.view, student in scope (students.view)."
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /packages/{id}:
     get:
       summary: "packages.show"
@@ -2027,7 +2235,7 @@ paths:
           description: Standard error envelope { error, meta }
     post:
       summary: "payments.store"
-      description: "Auth: tenant.auth."
+      description: "Auth: tenant.auth (student). Body package_id (or instalment_id for a later part), pay_in_instalments (part 1 of the package plan), payment_method, reference/proof. The amount is always server-side (package price, first part, or the part amount). 422 INSTALMENTS_NOT_OFFERED; 404 for another learner's part; 409 PAYMENT_ALREADY_PENDING; 402 PLAN_PAST_DUE does not apply here (learner payments are never blocked by the platform plan)."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -2044,38 +2252,10 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
-  /me/payment-reviewers:
-    get:
-      summary: "payments.reviewers.index"
-      description: "Auth: tenant.auth. Active teacher only (403 otherwise). Returns { allowed: [{staff_id,name}], candidates: [{staff_id,name}] } (PAY-REV-2)."
-      responses:
-        '200':
-          description: Standard success envelope { data, meta }
-        default:
-          description: Standard error envelope { error, meta }
-    post:
-      summary: "payments.reviewers.store"
-      description: "Auth: tenant.auth. Active teacher only. Body { staff_id } of an active assistant; 201 created, 200 already allowed, 422 not an assistant. Audited."
-      responses:
-        '201':
-          description: Standard success envelope { data, meta }
-        default:
-          description: Standard error envelope { error, meta }
-  /me/payment-reviewers/{staffId}:
-    delete:
-      summary: "payments.reviewers.destroy"
-      description: "Auth: tenant.auth. Active teacher only. 404 when that assistant was not allowed. Audited."
-      parameters:
-        - { name: staffId, in: path, required: true, schema: { type: string, format: uuid } }
-      responses:
-        '200':
-          description: Standard success envelope { data, meta }
-        default:
-          description: Standard error envelope { error, meta }
   /payment-requests/{id}/approve:
     post:
       summary: "payments.approve"
-      description: "Auth: tenant.auth. Permission: payments.approve (teacher = own packages, assistant = delegated teachers; PAY-REV-2). 403 when the payment is outside the actor's scope."
+      description: "Auth: tenant.auth. Permission: payments.approve."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -2097,7 +2277,7 @@ paths:
   /payment-requests/{id}/reject:
     post:
       summary: "payments.reject"
-      description: "Auth: tenant.auth. Permission: payments.reject (same scope as approve; PAY-REV-2)."
+      description: "Auth: tenant.auth. Permission: payments.reject."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -2262,6 +2442,37 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /platform/organization-applications:
+    get:
+      summary: "platform.organization_applications.index"
+      description: "Auth: platform.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/organization-applications/{id}/approve:
+    post:
+      summary: "platform.organization_applications.approve"
+      description: "Auth: platform.auth."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/organization-applications/{id}/reject:
+    post:
+      summary: "platform.organization_applications.reject"
+      description: "Auth: platform.auth."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /platform/payments:
     get:
       summary: "platform.payments.index"
@@ -2386,7 +2597,7 @@ paths:
   /public/academy/courses/{id}:
     get:
       summary: "public.academy.course"
-      description: "Auth: public."
+      description: "Auth: public. ADR-012 §6: includes offers[] (active packages that open this course: package_id, name, price, currency, billing_cycle) and payment_methods[] (method names only)."
       security: []
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -2414,6 +2625,16 @@ paths:
       security: []
       responses:
         '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /public/learners/signup:
+    post:
+      summary: "public.learners.signup"
+      description: "Auth: public, tenant from host/X-Tenant-Slug, throttle 10/min. ADR-012 §3: adult learner sign-up for a content_creator tenant that accepts registrations. Body: name, email, phone (E.164, optional), country (ISO-3166 alpha-2), password + password_confirmation. 201 = token + /auth/me payload; 403 SIGNUP_NOT_AVAILABLE; 409 CAPACITY_EXCEEDED; 422 VALIDATION_FAILED."
+      security: []
+      responses:
+        '201':
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
@@ -2474,6 +2695,16 @@ paths:
   /public/directory/teachers:
     get:
       summary: "public.directory.teachers"
+      description: "Auth: public."
+      security: []
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /public/organization-applications/status:
+    get:
+      summary: "public.organization_application_status"
       description: "Auth: public."
       security: []
       responses:
@@ -2913,6 +3144,27 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /students/{id}/devices:
+    get:
+      summary: "students.devices.index"
+      description: "Auth: tenant.auth, students.view in scope. ADR-012 §4: devices of a content-creator learner and the limit."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    delete:
+      summary: "students.devices.reset"
+      description: "Auth: tenant.auth, students.update in scope; the learner cannot reset their own devices (403). Audited student.devices.reset."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /students/{id}:
     get:
       summary: "students.show"
@@ -3139,7 +3391,7 @@ paths:
   /tenants/{id}/convert-to-organization:
     post:
       summary: "platform.tenants.convert_to_organization"
-      description: "Auth: platform.auth."
+      description: "Auth: platform.auth. 422 TYPE_CONVERSION_NOT_SUPPORTED for a content_creator tenant (ADR-012)."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -3150,7 +3402,7 @@ paths:
   /tenants/{id}/modules:
     put:
       summary: "platform.tenants.update_modules"
-      description: "Auth: platform.auth."
+      description: "Auth: platform.auth. 422 VALIDATION_FAILED when a module the tenant type forbids is enabled (content_creator: offline, parents, credentials; ADR-012)."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -3476,6 +3728,105 @@ paths:
           description: Unauthenticated
         '403':
           description: Missing tenant.branding permission
+  /platform/plans:
+    get:
+      summary: "platform.plans.index"
+      description: "Auth: platform.auth. ADR-012 §5: tenants with their plan (null = not billed) and open invoice count. Filters search, type."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/tenants/{id}/plan:
+    put:
+      summary: "platform.plans.set"
+      description: "Auth: platform.auth. Body billing_cycle (monthly|lifetime), amount ≥0, currency, grace_days 0..90, starts_at, notes. Voids open invoices of the old plan, issues due ones. Audited platform.plan.set."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/invoices:
+    get:
+      summary: "platform.invoices.index"
+      description: "Auth: platform.auth. Filters status (pending|submitted|paid|void), tenant_id."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/invoices/{id}/proof:
+    get:
+      summary: "platform.invoices.proof"
+      description: "Auth: platform.auth. The transfer proof file; 404 PROOF_NOT_FOUND."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/invoices/{id}/mark-paid:
+    post:
+      summary: "platform.invoices.mark_paid"
+      description: "Auth: platform.auth. 409 INVOICE_ALREADY_DECIDED. Refreshes the plan status."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/invoices/{id}/return:
+    post:
+      summary: "platform.invoices.return"
+      description: "Auth: platform.auth. Body reason (required). Back to pending."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /tenant/plan:
+    get:
+      summary: "tenant.plan.show"
+      description: "Auth: tenant.auth, tenant.settings. ADR-012 §5: this tenant plan and its last 24 invoices."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /tenant/plan/invoices/{id}/proof:
+    post:
+      summary: "tenant.plan.invoice_proof"
+      description: "Auth: tenant.auth, tenant.settings, throttle 10/min. Multipart proof (jpg/png/webp/pdf ≤5MB), reference. 404 for another tenant invoice; 409 INVOICE_NOT_OPEN."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /tenant/learner-access:
+    get:
+      summary: "tenant.learner_access.show"
+      description: "Auth: tenant.auth, tenant.settings. ADR-012 §4: {device_limit, min, max}; 422 NOT_APPLICABLE for school tenants."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    put:
+      summary: "tenant.learner_access.update"
+      description: "Auth: tenant.auth, tenant.settings. Body {device_limit: 1..5}. Audited."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /tenant/academic-settings:
     get:
       summary: Absence notification and at-risk thresholds (tenant.settings)
@@ -3527,11 +3878,11 @@ paths:
           description: Metrics summary
   /public/config:
     get:
-      summary: Public runtime flags (OD-20)
+      summary: Public runtime flags (OD-20, ADR-012 §1 / SEG-8)
       security: []
       responses:
         '200':
-          description: "{ demo_login_enabled: boolean }"
+          description: "{ identity_enabled: boolean, demo_login_enabled: boolean, creator_signup_enabled: boolean }"
   /public/contact:
     post:
       summary: Store a message from the public contact form
@@ -3546,9 +3897,9 @@ paths:
       summary: Read platform settings (platform.auth)
       responses:
         '200':
-          description: "{ demo_login_enabled: boolean }"
+          description: "{ demo_login_enabled: boolean, creator_signup_enabled: boolean }"
     put:
-      summary: Update platform settings, audited (platform.auth)
+      summary: Update platform settings (demo_login_enabled, creator_signup_enabled), audited (platform.auth)
       responses:
         '200':
           description: Updated settings
@@ -3573,6 +3924,7 @@ paths:
   /auth/login:
     post:
       summary: Login
+      description: "ADR-012 §4: a student of a content_creator tenant must send device_id (string ≤100, stable per browser). 422 DEVICE_ID_REQUIRED; 403 DEVICE_LIMIT_REACHED with details.limit."
       tags: [Auth]
       security: []
       parameters:
@@ -3723,7 +4075,7 @@ paths:
                   nullable: true
                 type:
                   type: string
-                  enum: [individual_teacher, organization, center, academy, school, institute, educational_center, university]
+                  enum: [individual_teacher, organization, content_creator, center, academy, school, institute, educational_center, university]
                 organization_kind:
                   type: string
                   enum: [center, academy, school, institute]
@@ -3823,3 +4175,65 @@ paths:
       responses:
         '200':
           description: Unified multi-tenant academies for the student
+  /schedules:
+    get:
+      summary: List recurring weekly class schedules in scope (SEG-10 / P5)
+      tags: [Attendance]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+  /schedule/weekly:
+    get:
+      summary: Weekly calendar sessions and capacity warnings (SEG-10 / P5)
+      tags: [Attendance]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+        - in: query
+          name: week_start
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+  /classes/{classId}/schedules:
+    get:
+      summary: List recurring schedules for a class (SEG-10 / P5)
+      tags: [Attendance]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+        - { name: classId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+    post:
+      summary: Create recurring weekly schedule with conflict detection (SEG-10 / P5)
+      tags: [Attendance]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+        - { name: classId, in: path, required: true, schema: { type: string } }
+      responses:
+        '201':
+          description: Schedule created
+        '409':
+          description: Hall, teacher, or class schedule conflict
+  /schedules/{id}:
+    delete:
+      summary: Delete a recurring weekly schedule (SEG-10 / P5)
+      tags: [Attendance]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Deleted
+  /schedules/{id}/generate:
+    post:
+      summary: Idempotently generate sessions from a recurring schedule (SEG-10 / P5)
+      tags: [Attendance]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Generation summary { created_count, skipped_existing, skipped_conflicts, warnings }

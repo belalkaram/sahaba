@@ -80,7 +80,7 @@ export default function TenantAdminDashboardPage() {
               <span>مستخدم جديد</span>
             </Link>
             <Link
-              href="/admin/packages"
+              href="/teacher/packages"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-raised transition-colors"
             >
               <CreditCardIcon size={14} />
@@ -193,7 +193,7 @@ export default function TenantAdminDashboardPage() {
               </Link>
 
               <Link
-                href="/admin/packages"
+                href="/teacher/packages"
                 className="p-4 rounded-md bg-surface-sunken border border-border hover:border-primary/40 transition-all space-y-1.5 block group"
               >
                 <div className="font-bold text-fg group-hover:text-primary transition-colors flex items-center justify-between">
@@ -245,7 +245,7 @@ export default function TenantAdminDashboardPage() {
                   الباقات اللي يقدر الطلاب يشتركون فيها.
                 </p>
               </div>
-              <Link href="/admin/packages" className="text-xs text-primary font-semibold hover:underline">
+              <Link href="/teacher/packages" className="text-xs text-primary font-semibold hover:underline">
                 الباقات
               </Link>
             </div>

@@ -10,6 +10,8 @@ import { ErrorState } from '../../../components/ui/error-state';
 import { Skeleton } from '../../../components/ui/skeleton';
 import { apiClient } from '../../../lib/api-client';
 import { normalizeDigits } from '../../../lib/format';
+import { useAuth } from '../../../context/auth-context';
+import { LearnerDeviceLimitCard } from '../../../features/creator/components/learner-device-limit-card';
 
 interface AcademicSettings {
   notify_parents_on_absence: boolean;
@@ -21,6 +23,7 @@ interface AcademicSettings {
 
 /** R8 — tenant notification and at-risk settings. */
 export default function AcademicSettingsPage() {
+  const { tenant } = useAuth();
   const [settings, setSettings] = useState<AcademicSettings | null>(null);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -71,6 +74,7 @@ export default function AcademicSettingsPage() {
         description="تنبيهات أولياء الأمور، ونسبة الحضور المطلوبة للاختبارات، ومتى نعتبر الطالب معرّض للتعثر."
         breadcrumbs={[{ label: 'لوحة المؤسسة', href: '/admin' }, { label: 'الإعدادات الأكاديمية' }]}
       />
+      {tenant?.type === 'content_creator' && <LearnerDeviceLimitCard />}
       {!settings ? (
         <Skeleton className="h-64 w-full" />
       ) : (

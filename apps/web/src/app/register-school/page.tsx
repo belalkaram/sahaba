@@ -6,28 +6,30 @@
  * Zero mock setTimeout, handles real validation errors.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Card } from '../../components/ui/card';
 import { CheckCircleIcon, ShieldIcon } from '../../components/icons';
 import { apiClient, ApiError } from '../../lib/api-client';
+import { publicApi } from '../../lib/public-api';
 
 import { TriangleAlert } from 'lucide-react';
 import { IconNext } from '../../components/icons/directional';
 import { PublicPage } from '../../components/layout/public-chrome';
 import { Select } from '../../components/ui/select';
+/**
+ * OD-26 (F6): an independent teacher is active at once (`status: 'active'`, tenant + login_url);
+ * an organization is an application the platform team reviews first (`status: 'pending_review'`).
+ */
 interface RegistrationSuccessData {
+  status: 'active' | 'pending_review';
   message: string;
-  tenant: {
-    id: string;
-    name: string;
-    slug: string;
-  };
-  owner: {
-    email: string;
-    name: string;
-  };
-  login_url: string;
+  tenant?: { id: string; name: string; slug: string };
+  application?: { id: string; name: string; slug: string };
+  owner?: { email: string; name: string };
+  login_url: string | null;
+  /** Secret that opens /register-school/status; only returned for a pending organization. */
+  tracking_code?: string;
 }
 
 export default function RegisterSchoolPage() {
@@ -48,6 +50,14 @@ export default function RegisterSchoolPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successData, setSuccessData] = useState<RegistrationSuccessData | null>(null);
+  const [creatorSignupEnabled, setCreatorSignupEnabled] = useState(false);
+
+  useEffect(() => {
+    publicApi
+      .getConfig()
+      .then((cfg) => setCreatorSignupEnabled(Boolean(cfg.creator_signup_enabled)))
+      .catch(() => setCreatorSignupEnabled(false));
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +75,8 @@ export default function RegisterSchoolPage() {
     setIsSubmitting(true);
 
     try {
-      if (formData.services.length === 0) {
+      const effectiveServices = formData.institutionType === 'content_creator' ? ['online'] : formData.services;
+      if (effectiveServices.length === 0) {
         setError('اختار خدمة وحدة على الأقل (أونلاين أو حضوري)');
         return;
       }
@@ -75,7 +86,7 @@ export default function RegisterSchoolPage() {
         slug: formData.slug.trim().toLowerCase(),
         type: formData.institutionType,
         organization_kind: formData.institutionType === 'organization' ? formData.organizationKind : undefined,
-        services: formData.services,
+        services: effectiveServices,
         city: formData.city.trim() || undefined,
         admin_name: formData.adminName.trim(),
         admin_email: formData.adminEmail.trim().toLowerCase(),
@@ -184,10 +195,20 @@ export default function RegisterSchoolPage() {
                     </label>
                     <Select className="w-full" aria-label="نوع الحساب"
                       value={formData.institutionType}
-                      onChange={(e) => setFormData({ ...formData, institutionType: e.target.value })}
+                      onChange={(e) => {
+                        const nextType = e.target.value;
+                        setFormData({
+                          ...formData,
+                          institutionType: nextType,
+                          services: nextType === 'content_creator' ? ['online'] : formData.services,
+                        });
+                      }}
                     >
                       <option className="bg-surface text-fg py-1.5" value="individual_teacher">معلم مستقل</option>
                       <option className="bg-surface text-fg py-1.5" value="organization">مؤسسة تعليمية (مركز، أكاديمية، مدرسة...)</option>
+                      {creatorSignupEnabled && (
+                        <option className="bg-surface text-fg py-1.5" value="content_creator">صانع محتوى / مستقل (دورات أونلاين للبالغين)</option>
+                      )}
                     </Select>
                   </div>
 
@@ -222,6 +243,7 @@ export default function RegisterSchoolPage() {
                   </div>
                 </div>
 
+                {formData.institutionType !== 'content_creator' && (
                 <div className="p-4 rounded-xl border border-border bg-surface-raised space-y-2">
                   <label className="block text-xs font-bold text-fg">
                     وش الخدمات اللي تحتاجها؟ (وحدة على الأقل) *
@@ -264,6 +286,7 @@ export default function RegisterSchoolPage() {
                     </label>
                   </div>
                 </div>
+                )}
               </div>
 
               {/* Step 2: Administrator Profile */}
@@ -356,37 +379,63 @@ export default function RegisterSchoolPage() {
               <CheckCircleIcon size={32} />
             </div>
 
-            <div>
-              <h2 className="text-2xl font-bold text-fg">مبروك! أكاديميتك جاهزة</h2>
-              <p className="text-xs text-secondary mt-2">
-                جهّزنا قاعدة بياناتك الخاصة وحساب المدير حقك. تقدر تسجّل دخولك الحين.
-              </p>
-            </div>
+            {(() => {
+              const pending = successData.status === 'pending_review';
+              const record = successData.tenant ?? successData.application;
+              const email = successData.owner?.email ?? formData.adminEmail.trim().toLowerCase();
+              return (
+                <>
+                  <div>
+                    <h2 className="text-2xl font-bold text-fg">
+                      {pending ? 'وصلنا طلبك، وفريق المنصة بيراجعه' : 'مبروك! أكاديميتك جاهزة'}
+                    </h2>
+                    <p className="text-xs text-secondary mt-2">
+                      {pending
+                        ? 'تسجيل المؤسسات بيتراجع الأول. أول ما نوافق تقدر تدخل بالإيميل والباسورد اللي اخترتهم، ومحدش يقدر ياخد المعرّف ده وطلبك تحت المراجعة.'
+                        : 'جهّزنا قاعدة بياناتك الخاصة وحساب المدير حقك. تقدر تسجّل دخولك الحين.'}
+                    </p>
+                  </div>
 
-            <div className="p-4 bg-background/80 rounded-xl border border-border text-start text-xs space-y-2">
-              <div className="flex justify-between py-1 border-b border-border/80">
-                <span className="text-secondary">المؤسسة:</span>
-                <span className="text-fg font-semibold">{successData.tenant.name}</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-border/80">
-                <span className="text-secondary">المعرّف:</span>
-                <span className="text-primary font-mono font-bold">{successData.tenant.slug}</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-border/80">
-                <span className="text-secondary">إيميل الإدارة:</span>
-                <span className="text-fg font-mono" dir="ltr">{successData.owner.email}</span>
-              </div>
-            </div>
+                  <div className="p-4 bg-background/80 rounded-xl border border-border text-start text-xs space-y-2">
+                    <div className="flex justify-between py-1 border-b border-border/80">
+                      <span className="text-secondary">المؤسسة:</span>
+                      <span className="text-fg font-semibold">{record?.name}</span>
+                    </div>
+                    <div className="flex justify-between py-1 border-b border-border/80">
+                      <span className="text-secondary">المعرّف:</span>
+                      <span className="text-primary font-mono font-bold">{record?.slug}</span>
+                    </div>
+                    <div className="flex justify-between py-1 border-b border-border/80">
+                      <span className="text-secondary">إيميل الإدارة:</span>
+                      <span className="text-fg font-mono" dir="ltr">{email}</span>
+                    </div>
+                  </div>
 
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                href={`/login?tenant=${successData.tenant.slug}`}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-lg bg-primary hover:bg-primary text-primary-fg font-bold text-xs shadow-lg shadow-primary/30 transition-all"
-              >
-                <span>ادخل حسابك الحين</span>
-                <span><IconNext size={16} /></span>
-              </Link>
-            </div>
+                  {pending && successData.tracking_code && record && (
+                    <div className="pt-2 flex justify-center">
+                      <Link
+                        href={`/register-school/status?slug=${encodeURIComponent(record.slug)}&code=${encodeURIComponent(successData.tracking_code)}`}
+                        className="text-xs font-bold text-primary underline"
+                      >
+                        تابع حالة طلبك
+                      </Link>
+                    </div>
+                  )}
+
+                  {!pending && successData.tenant && (
+                    <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                      <Link
+                        href={`/login?tenant=${successData.tenant.slug}`}
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-lg bg-primary hover:bg-primary text-primary-fg font-bold text-xs shadow-lg shadow-primary/30 transition-all"
+                      >
+                        <span>ادخل حسابك الحين</span>
+                        <span><IconNext size={16} /></span>
+                      </Link>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
           </Card>
         )}
       </div>

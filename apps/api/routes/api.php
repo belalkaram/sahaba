@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\Attendance\AttendanceController;
 use App\Http\Controllers\Api\Attendance\BranchController;
 use App\Http\Controllers\Api\Attendance\ClassController;
 use App\Http\Controllers\Api\Attendance\ClassroomController;
+use App\Http\Controllers\Api\Attendance\ClassScheduleController;
 use App\Http\Controllers\Api\Attendance\OfflineAssessmentController;
 use App\Http\Controllers\Api\Attendance\OfflineHomeworkCheckController;
 use App\Http\Controllers\Api\Attendance\SessionController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Api\Auth\MeController;
 use App\Http\Controllers\Api\Auth\SupportExchangeController;
 use App\Http\Controllers\Api\Authorization\RoleController;
 use App\Http\Controllers\Api\Billing\EntitlementController;
+use App\Http\Controllers\Api\Billing\InstalmentController;
 use App\Http\Controllers\Api\Billing\PackageController;
 use App\Http\Controllers\Api\Billing\PaymentRequestController;
 use App\Http\Controllers\Api\Billing\PaymentReviewerController;
@@ -46,10 +48,13 @@ use App\Http\Controllers\Api\Education\StudentUnifiedOverviewController;
 use App\Http\Controllers\Api\Education\VideoEventController;
 use App\Http\Controllers\Api\HealthCheckController;
 use App\Http\Controllers\Api\Identity\AssistantAssignmentController;
+use App\Http\Controllers\Api\Identity\IdentityController;
+use App\Http\Controllers\Api\Identity\LearnerDeviceController;
 use App\Http\Controllers\Api\Identity\ParentController;
 use App\Http\Controllers\Api\Identity\RegistrationRequestController;
 use App\Http\Controllers\Api\Identity\StaffController;
 use App\Http\Controllers\Api\Identity\StudentImportController;
+use App\Http\Controllers\Api\Identity\TenantIdentityLinkController;
 use App\Http\Controllers\Api\Identity\UserController;
 use App\Http\Controllers\Api\Integration\GoogleIntegrationController;
 use App\Http\Controllers\Api\Integration\MediaController;
@@ -60,16 +65,20 @@ use App\Http\Controllers\Api\Me\MyAnnouncementController;
 use App\Http\Controllers\Api\Me\MyResourceController;
 use App\Http\Controllers\Api\Me\NotificationPreferenceController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\Platform\OrganizationApplicationController;
 use App\Http\Controllers\Api\Platform\PlatformAuthController;
 use App\Http\Controllers\Api\Platform\PlatformCapacityController;
 use App\Http\Controllers\Api\Platform\PlatformDirectoryController;
 use App\Http\Controllers\Api\Platform\PlatformDriveAccountController;
 use App\Http\Controllers\Api\Platform\PlatformPaymentController;
+use App\Http\Controllers\Api\Platform\PlatformPlanController;
 use App\Http\Controllers\Api\Platform\PlatformPricingController;
 use App\Http\Controllers\Api\Platform\PlatformSettingsController;
 use App\Http\Controllers\Api\Platform\SupportAccessController;
 use App\Http\Controllers\Api\Platform\TenantController;
 use App\Http\Controllers\Api\Public\ContactMessageController;
+use App\Http\Controllers\Api\Public\LearnerSignupController;
+use App\Http\Controllers\Api\Public\OrganizationApplicationStatusController;
 use App\Http\Controllers\Api\Public\PublicAcademyController;
 use App\Http\Controllers\Api\Public\PublicConfigController;
 use App\Http\Controllers\Api\Public\PublicDirectoryController;
@@ -78,6 +87,7 @@ use App\Http\Controllers\Api\Public\SchoolRegistrationController;
 use App\Http\Controllers\Api\Reporting\ReportController;
 use App\Http\Controllers\Api\TenantCurrentController;
 use App\Http\Controllers\Api\TenantLandingController;
+use App\Http\Controllers\Api\TenantPlanController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -98,6 +108,23 @@ Route::post('/platform/auth/login', [PlatformAuthController::class, 'login'])
 Route::post('/public/register-school', [SchoolRegistrationController::class, 'register'])
     ->middleware('throttle:auth')
     ->name('api.public.register_school');
+Route::get('/public/organization-applications/status', [OrganizationApplicationStatusController::class, 'show'])
+    ->middleware('throttle:auth')
+    ->name('api.public.organization_application_status');
+// ADR-003 (G-11): global identity. Built but closed: 404 until IDENTITY_ENABLED=true. No tenant header needed.
+Route::prefix('identity')->middleware('identity.enabled')->group(function () {
+    Route::post('/otp/request', [IdentityController::class, 'requestOtp'])->middleware('throttle:identity-otp')->name('api.identity.otp.request');
+    Route::post('/otp/verify', [IdentityController::class, 'verifyOtp'])->middleware('throttle:identity-verify')->name('api.identity.otp.verify');
+    Route::middleware('identity.auth')->group(function () {
+        Route::post('/logout', [IdentityController::class, 'logout'])->name('api.identity.logout');
+        Route::get('/invitations', [IdentityController::class, 'invitations'])->name('api.identity.invitations');
+        Route::post('/invitations/{id}/accept', [IdentityController::class, 'accept'])->name('api.identity.invitations.accept');
+        Route::post('/invitations/{id}/decline', [IdentityController::class, 'decline'])->name('api.identity.invitations.decline');
+        Route::get('/workspaces', [IdentityController::class, 'workspaces'])->name('api.identity.workspaces');
+        Route::post('/workspaces/{linkId}/token', [IdentityController::class, 'openWorkspace'])->name('api.identity.workspaces.token');
+        Route::get('/schedule', [IdentityController::class, 'schedule'])->name('api.identity.schedule');
+    });
+});
 Route::get('/public/config', [PublicConfigController::class, 'show'])
     ->name('api.public.config');
 Route::get('/public/directory/teachers', [PublicDirectoryController::class, 'teachers'])
@@ -177,7 +204,19 @@ Route::middleware(['platform.auth'])->group(function () {
     Route::post('/platform/payments/{tenantId}/{paymentId}/approve', [PlatformPaymentController::class, 'approve'])->name('api.platform.payments.approve');
     Route::post('/platform/payments/{tenantId}/{paymentId}/reject', [PlatformPaymentController::class, 'reject'])->name('api.platform.payments.reject');
 
+    // ADR-012 §5 (SEG-6): platform plan per tenant (monthly / lifetime) and invoices
+    Route::get('/platform/plans', [PlatformPlanController::class, 'index'])->name('api.platform.plans.index');
+    Route::put('/platform/tenants/{id}/plan', [PlatformPlanController::class, 'setPlan'])->whereUuid('id')->name('api.platform.plans.set');
+    Route::get('/platform/invoices', [PlatformPlanController::class, 'invoices'])->name('api.platform.invoices.index');
+    Route::get('/platform/invoices/{id}/proof', [PlatformPlanController::class, 'proof'])->whereUuid('id')->name('api.platform.invoices.proof');
+    Route::post('/platform/invoices/{id}/mark-paid', [PlatformPlanController::class, 'markPaid'])->whereUuid('id')->name('api.platform.invoices.mark_paid');
+    Route::post('/platform/invoices/{id}/return', [PlatformPlanController::class, 'returnInvoice'])->whereUuid('id')->name('api.platform.invoices.return');
+
     // ADR-006 (CAP-1): academy capacity, granted by the super admin only
+    // F6 / OD-26: organization sign-ups reviewed before a tenant exists
+    Route::get('/platform/organization-applications', [OrganizationApplicationController::class, 'index'])->name('api.platform.organization_applications.index');
+    Route::post('/platform/organization-applications/{id}/approve', [OrganizationApplicationController::class, 'approve'])->whereUuid('id')->name('api.platform.organization_applications.approve');
+    Route::post('/platform/organization-applications/{id}/reject', [OrganizationApplicationController::class, 'reject'])->whereUuid('id')->name('api.platform.organization_applications.reject');
     Route::get('/platform/capacity/requests', [PlatformCapacityController::class, 'requests'])->name('api.platform.capacity.requests');
     Route::get('/platform/capacity/requests/{id}/proof', [PlatformCapacityController::class, 'proof'])->name('api.platform.capacity.proof');
     Route::post('/platform/capacity/requests/{id}/approve', [PlatformCapacityController::class, 'approve'])->name('api.platform.capacity.approve');
@@ -202,6 +241,11 @@ Route::middleware(['tenant'])->group(function () {
     Route::get('/tenant/current', TenantCurrentController::class)->name('api.tenant.current');
 
     // Public academy landing data (opt-in content only)
+    // ADR-012 §3: adult learner sign-up for content creators (tenant from host/header).
+    Route::post('/public/learners/signup', [LearnerSignupController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('api.public.learners.signup');
+
     Route::prefix('public/academy')->group(function () {
         Route::get('/profile', [PublicAcademyController::class, 'profile'])->name('api.public.academy.profile');
         Route::get('/logo', [PublicAcademyController::class, 'logo'])->name('api.public.academy.logo');
@@ -226,6 +270,13 @@ Route::middleware(['tenant'])->group(function () {
 
     Route::middleware('tenant.auth')->group(function () {
         Route::get('/auth/me', MeController::class)->name('api.auth.me');
+
+        // ADR-003 (tenant side): invite / list / revoke this organization's own links. Closed until IDENTITY_ENABLED.
+        Route::prefix('identity/links')->middleware(['tenant.can:users.update', 'identity.enabled'])->group(function () {
+            Route::get('/', [TenantIdentityLinkController::class, 'index'])->name('api.identity.links.index');
+            Route::post('/', [TenantIdentityLinkController::class, 'store'])->name('api.identity.links.store');
+            Route::delete('/{id}', [TenantIdentityLinkController::class, 'destroy'])->name('api.identity.links.destroy');
+        });
         Route::post('/auth/logout', LogoutController::class)->name('api.auth.logout');
 
         // Scoped "My" Resource Endpoints (R1-A8, R3-4)
@@ -303,6 +354,15 @@ Route::middleware(['tenant'])->group(function () {
             ->middleware('tenant.can:roles.view')
             ->name('api.users.effective_permissions');
 
+        // ADR-012 §5 (SEG-6): what this tenant pays the platform; proof upload.
+        Route::get('/tenant/plan', [TenantPlanController::class, 'show'])
+            ->middleware('tenant.can:tenant.settings')
+            ->name('api.tenant.plan.show');
+        Route::post('/tenant/plan/invoices/{id}/proof', [TenantPlanController::class, 'submitProof'])
+            ->middleware(['tenant.can:tenant.settings', 'throttle:10,1'])
+            ->whereUuid('id')
+            ->name('api.tenant.plan.invoice_proof');
+
         // ADR-006 (CAP-1): seats (student = code). The academy can read and request; only the platform can grant.
         Route::get('/tenant/capacity', [CapacityController::class, 'show'])
             ->middleware('tenant.can:students.view')
@@ -330,6 +390,13 @@ Route::middleware(['tenant'])->group(function () {
             Route::get('/connect', [GoogleIntegrationController::class, 'connect'])->middleware('throttle:10,1')->name('api.integrations.google.connect');
             Route::delete('/', [GoogleIntegrationController::class, 'destroy'])->name('api.integrations.google.destroy');
         });
+        // ADR-012 §4: device limit for a content creator's learners.
+        Route::get('/tenant/learner-access', [LearnerDeviceController::class, 'showSettings'])
+            ->middleware('tenant.can:tenant.settings')
+            ->name('api.tenant.learner_access.show');
+        Route::put('/tenant/learner-access', [LearnerDeviceController::class, 'updateSettings'])
+            ->middleware('tenant.can:tenant.settings')
+            ->name('api.tenant.learner_access.update');
         Route::get('/tenant/academic-settings', [AcademicSettingsController::class, 'show'])
             ->middleware('tenant.can:tenant.settings')
             ->name('api.tenant.academic_settings.show');
@@ -361,6 +428,10 @@ Route::middleware(['tenant'])->group(function () {
         Route::get('/students', [StudentController::class, 'index'])->name('api.students.index');
         Route::post('/students', [StudentController::class, 'store'])->name('api.students.store');
         Route::get('/students/{id}', [StudentController::class, 'show'])->name('api.students.show');
+        Route::get('/students/{id}/devices', [LearnerDeviceController::class, 'index'])
+            ->middleware('tenant.can:students.view')->name('api.students.devices.index');
+        Route::delete('/students/{id}/devices', [LearnerDeviceController::class, 'reset'])
+            ->middleware('tenant.can:students.update')->name('api.students.devices.reset');
         Route::put('/students/{id}', [StudentController::class, 'update'])->name('api.students.update');
         Route::post('/students/{id}/suspend', [StudentController::class, 'suspend'])->name('api.students.suspend');
         Route::post('/students/{id}/activate', [StudentController::class, 'activate'])->name('api.students.activate');
@@ -374,6 +445,10 @@ Route::middleware(['tenant'])->group(function () {
         Route::get('/imports', [StudentImportController::class, 'index'])->name('api.imports.index');
         Route::get('/imports/{id}', [StudentImportController::class, 'show'])->name('api.imports.show');
         Route::get('/student/academies', StudentUnifiedOverviewController::class)->name('api.student.academies');
+
+        // Grades are not an online-assessment thing only: paper quizzes (offline module) write the same
+        // `grades` rows, so an offline-only academy's students and parents read them here too (G-1).
+        Route::get('/students/{studentId}/grades', [GradeController::class, 'studentGrades'])->name('api.students.grades');
 
         // Core - Staff (R2-1)
         Route::get('/staff', [StaffController::class, 'index'])->name('api.staff.index');
@@ -577,6 +652,28 @@ Route::middleware(['tenant'])->group(function () {
                 ->middleware('tenant.can:sessions.create')
                 ->name('api.sessions.create');
             Route::get('/classes/{classId}/sessions/{id}', [SessionController::class, 'show'])->name('api.sessions.show');
+
+            // SEG-10 (P5 / OD-30): recurring weekly schedules & conflict overview
+            Route::get('/schedules', [ClassScheduleController::class, 'index'])
+                ->middleware('tenant.can:sessions.view')
+                ->name('api.schedules.index');
+            Route::get('/schedule/weekly', [ClassScheduleController::class, 'weekly'])
+                ->middleware('tenant.can:sessions.view')
+                ->name('api.schedule.weekly');
+            Route::get('/classes/{classId}/schedules', [ClassScheduleController::class, 'forClass'])
+                ->middleware('tenant.can:sessions.view')
+                ->name('api.classes.schedules.index');
+            Route::post('/classes/{classId}/schedules', [ClassScheduleController::class, 'store'])
+                ->middleware('tenant.can:sessions.create')
+                ->name('api.classes.schedules.store');
+            Route::delete('/schedules/{id}', [ClassScheduleController::class, 'destroy'])
+                ->whereUuid('id')
+                ->middleware('tenant.can:sessions.create')
+                ->name('api.schedules.destroy');
+            Route::post('/schedules/{id}/generate', [ClassScheduleController::class, 'generate'])
+                ->whereUuid('id')
+                ->middleware('tenant.can:sessions.create')
+                ->name('api.schedules.generate');
 
             // Attendance - Records, Corrections & Reporting
             Route::post('/sessions/{sessionId}/attendance', [AttendanceController::class, 'record'])
@@ -782,9 +879,6 @@ Route::middleware(['tenant'])->group(function () {
             Route::post('/grading/publish-bulk', [GradingInboxController::class, 'bulkPublish'])
                 ->middleware('tenant.can:exams.grade')
                 ->name('api.grading.bulk_publish');
-
-            // Grades
-            Route::get('/students/{studentId}/grades', [GradeController::class, 'studentGrades'])->name('api.students.grades');
         });
 
         // Billing Module (packages, payment requests, subscriptions, entitlements)
@@ -794,6 +888,7 @@ Route::middleware(['tenant'])->group(function () {
             Route::post('/packages', [PackageController::class, 'store'])
                 ->middleware('tenant.can:packages.create')
                 ->name('api.packages.create');
+            Route::get('/packages/course-options', [PackageController::class, 'courseOptions'])->name('api.packages.course_options');
             Route::get('/packages/{id}', [PackageController::class, 'show'])->name('api.packages.show');
             Route::put('/packages/{id}', [PackageController::class, 'update'])
                 ->middleware('tenant.can:packages.manage')
@@ -801,6 +896,18 @@ Route::middleware(['tenant'])->group(function () {
             Route::post('/packages/{id}/archive', [PackageController::class, 'archive'])
                 ->middleware('tenant.can:packages.manage')
                 ->name('api.packages.archive');
+            // ADR-012 §7 (SEG-7): instalments
+            Route::get('/packages/{id}/instalment-plan', [InstalmentController::class, 'showPlan'])->name('api.packages.instalment_plan.show');
+            Route::put('/packages/{id}/instalment-plan', [InstalmentController::class, 'upsertPlan'])
+                ->middleware('tenant.can:packages.manage')
+                ->name('api.packages.instalment_plan.update');
+            Route::delete('/packages/{id}/instalment-plan', [InstalmentController::class, 'deletePlan'])
+                ->middleware('tenant.can:packages.manage')
+                ->name('api.packages.instalment_plan.delete');
+            Route::get('/me/instalments', [InstalmentController::class, 'mine'])->name('api.me.instalments');
+            Route::get('/students/{studentId}/instalments', [InstalmentController::class, 'forStudent'])
+                ->middleware('tenant.can:payments.view')
+                ->name('api.students.instalments');
 
             // Payment Requests (R3-3, OD-27)
             Route::get('/billing/pricing', [PaymentRequestController::class, 'pricing'])->name('api.billing.pricing');
