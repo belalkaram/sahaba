@@ -79,7 +79,9 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-12 — Exam builder split into components
 
-- Pending.
+- `teacher/courses/[id]/exams/[examId]/builder/page.tsx` went from 1,160 lines to a 113-line page that composes `features/assessment/exam-builder/` (hooks for data/mutations and bank import, memoized question list/preview/settings/checklist components, a question editor modal that owns its draft, pure helpers in `lib/`).
+- Typing in the question modal now re-renders only the modal (before: the whole page, list, totals and preview). Points total is memoized; question rows are memoized with stable callbacks.
+- Same API calls, validation, Arabic texts and UI states. 16 new unit tests in `apps/web/tests/exam-builder.test.ts`. Report: `docs/recovery-reports/PERF-12.md`.
 
 ## [Fixed] - 2026-12-06 — Academy landing page on phones (header, hero, sections)
 
