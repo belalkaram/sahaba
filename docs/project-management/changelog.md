@@ -63,7 +63,10 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-08 — Queued notification fan-out (ADR-012)
 
-- Pending.
+- Bell announcements, grade publishing and session-end absences no longer deliver notifications inside the request. The request saves the action and queues `DeliverNotificationBatch` jobs of 500 recipients each. Each batch runs a fixed number of queries: one dedupe lookup, one preference read, a bulk insert, and the WhatsApp settings only when needed.
+- New tenant migration: `notifications.dedupe_key` with a partial unique index. It replaces `data LIKE '%…%'`, and a retried batch never delivers twice. No backfill; see ADR-012 §3.
+- `SessionController::end` now goes through `SessionClosingService`, which bulk-inserts the absences.
+- Routing, preferences and channels are unchanged. Production needs the queue worker running (ADR-012 §7).
 
 ### PERF-09 — Database connections: persistent where safe
 
