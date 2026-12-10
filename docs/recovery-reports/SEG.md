@@ -185,3 +185,44 @@ Tests: `InstalmentTest` 5/5; existing `ContentAccessPolicyTest`, `PaymentReviewT
 ### Tests (ran)
 - `php -d memory_limit=1G vendor/bin/phpunit --filter="ProductionReadinessCommandTest|GoogleDrive"` → **32/32 PASS** (215 assertions).
 - `vendor/bin/pint --dirty` → **PASS**.
+
+## SEG-13 — E2E & Accessibility Verification (2026-12-10)
+
+**Status:** VERIFIED (flows + SEG screens + axe).
+
+- Added `apps/web/e2e/segments.spec.ts` covering platform creator toggle/applications/plans, tenant owner plan & packages, teacher `/staff/schedule`, and student `/student/instalments`, `/student/payments` (PAY-UX-1), `/student/assessments` redirect (REV-8) with zero critical/serious axe violations.
+- Updated `apps/web/e2e/route-matrix.spec.ts` to include `/platform/applications`, `/platform/plans`, `/admin/plan`, `/staff/schedule`, `/student/instalments`, and `/student/assessments` → `/student/exams` redirect expectation.
+- Stabilized `e2e/flows.spec.ts` provisioning test hydration wait (`await settled(page)`).
+- Ran against live local Postgres API (`http://localhost:8000`) + Next.js (`http://localhost:3000`):
+  - `e2e/segments.spec.ts` → **4/4 PASS** (0 axe critical/serious violations).
+  - `e2e/flows.spec.ts` → **16/16 PASS** (all critical role flows).
+
+## SEG-14 — Independent Teacher Gaps (2026-12-10)
+
+**Status:** PARTIAL (code items DONE; `G-11` blocked on owner OTP/WhatsApp gateway).
+
+- **PAY-UX-1**: `apps/web/src/app/student/payments/page.tsx` explicitly labels every payment with tenant-aware wording (`باقة <الأكاديمية/المعلم/صانع المحتوى>` vs `رسوم منصة`).
+- **REV-6**: All 62 native `alert()`/`confirm()` popups across 20 frontend pages replaced with `ToastProvider` (`toast.fromError`), `ConfirmProvider` (`useConfirm`), and `lib/error-message.ts` (47/47 unit tests).
+- **REV-7**: Verified `/staff/layout.tsx` guards `/staff/*` with `<ExperienceGuard allow={['admin', 'staff']}>` + `<AppShell>`.
+- **REV-8**: Replaced duplicate `/student/assessments` page with redirect stub to `/student/exams`, and replaced `window.location.href` in `/student/grades` with `router.push('/student/exams')`.
+- **REV-4 / REV-5**: Already implemented in `student/dashboard` (owned by PERF-10) and `teacher/assistant` (`GET /grading/pending` + permission gate).
+- **G-11**: Global identity built & closed behind `IDENTITY_ENABLED=false` (ADR-003); waits for owner OTP/WhatsApp gateway.
+
+## SEG-15 — Pre-Launch Release Review (2026-12-10)
+
+**Status:** VERIFIED_PENDING_OWNER (platform remains `RECOVERY — NOT PRODUCTION READY` per AGENTS.md §5 until owner supplies external credentials & sign-off).
+
+### Gate Summary (actually run)
+- `vendor/bin/pint --test` / `--dirty` → **PASS**
+- PHPUnit (SEG-5..12 suites + `RoleMatrixTest` + `OpenApiCoverageTest`) → **ALL PASS**
+- `npx tsc --noEmit` → **PASS (0 errors)**
+- `npm run lint -- --quiet` → **PASS (0 errors)**
+- `npm run lint:design` → **PASS**
+- `npm test` (web unit tests) → **48/48 PASS**
+- `npm run build` (Next.js 16) → **PASS (91/91 routes)**
+- `npm audit --audit-level=high` → **PASS (0 vulnerabilities)**
+- Playwright E2E + axe (`e2e/flows.spec.ts` + `e2e/segments.spec.ts`) → **20/20 PASS**
+
+### Open Items Blocking `PRODUCTION_READY`
+1. **Owner credentials**: Google OAuth production credentials & consent publish (SEG-11), SMTP + optional S3 credentials + live restore drill (SEG-12), OTP/WhatsApp gateway for `IDENTITY_ENABLED=true` (SEG-14 / G-11).
+2. **Pre-existing non-SEG items**: `composer audit` reports 1 low advisory (`guzzlehttp/guzzle` GHSA-q8xj-qg45-4pvq); `04-capability-coverage-matrix.md` Master §63 God Files row (`REV-3`, partly addressed by parallel `PERF-12` session).

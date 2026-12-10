@@ -17,6 +17,7 @@ const id = f.ids;
 /** Backward-compatibility stubs that redirect on purpose (see each page's comment). */
 function expectedPath(route: string): string {
   if (route === '/teacher/assessments') return '/teacher/exams';
+  if (route === '/student/assessments') return '/student/exams';
   const scan = /^\/teacher\/attendance\/scan\/(.+)$/.exec(route);
   if (scan) return `/staff/attendance/scan/${scan[1]}`;
   const session = /^\/teacher\/sessions\/(.+)$/.exec(route);
@@ -46,6 +47,7 @@ const ROUTES: Record<string, { user: string | 'platform' | null; routes: string[
       `/student/plans/${id.package}/pay`,
       '/student/subscriptions',
       '/student/payments',
+      '/student/instalments',
       '/student/card',
       '/student/profile',
       '/notifications',
@@ -67,6 +69,7 @@ const ROUTES: Record<string, { user: string | 'platform' | null; routes: string[
       `/teacher/classes/${id.class}`,
       '/teacher/sessions',
       `/teacher/sessions/${id.session}`,
+      '/staff/schedule',
       '/teacher/assessments',
       '/teacher/grading',
       '/teacher/meetings',
@@ -92,6 +95,7 @@ const ROUTES: Record<string, { user: string | 'platform' | null; routes: string[
       '/admin/roles',
       '/admin/branches',
       '/admin/packages',
+      '/admin/plan',
       '/admin/reports',
       '/admin/audit',
       '/admin/integrations',
@@ -103,7 +107,15 @@ const ROUTES: Record<string, { user: string | 'platform' | null; routes: string[
   },
   platform: {
     user: 'platform',
-    routes: ['/platform/dashboard', '/platform/tenants', '/platform/support-sessions', '/platform/audit', '/platform/settings'],
+    routes: [
+      '/platform/dashboard',
+      '/platform/tenants',
+      '/platform/applications',
+      '/platform/plans',
+      '/platform/support-sessions',
+      '/platform/audit',
+      '/platform/settings',
+    ],
   },
 };
 

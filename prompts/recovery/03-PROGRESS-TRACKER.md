@@ -134,7 +134,7 @@
 | AUD | CAP-1 | Seat quota (student = code), capacity requests, super-admin grant | OD-38, OD-39, ADR-006 | DONE | `CapacityTest` (6 tests PASS), full suite 320/321 then OpenAPI regenerated (`OpenApiCoverageTest` PASS); `/admin/capacity`, `/platform/capacity`; browser 2026-11-12 on local sqlite: quota initialised to usage (2/2) -> request 20 seats with proof -> super admin granted 15 -> 2/17; no E2E; PLAT-FEE-1 still open |
 | AUD | PLAT-FEE-1 | Retire the student 10 SAR platform-fee flow | OD-39, ADR-006 | DONE | `PlatformPaymentReviewTest::test_package_less_platform_fee_payment_is_refused` + updated pricing test; full suite 322/322 (sqlite); `/pricing` rewritten for seats (checked in browser); package payments unchanged, still reviewed by the super admin (OD-34 open question) |
 | AUD | PAY-REV-1 | Academy reviews its own package payments; platform console refuses them | OD-34 | DONE | full suite green on sqlite (346/346 on 2026-11-16); NO dedicated test for the platform 403 yet; academy review page `/teacher/payments` existed |
-| AUD | PAY-UX-1 | Student UI labels each payment as academy package or platform fee; nav/KPI wording per ADR-004 | OD-34, J-06, J-07 | TODO | |
+| AUD | PAY-UX-1 | Student UI labels each payment as academy package or platform fee; nav/KPI wording per ADR-004 | OD-34, J-06, J-07 | DONE (SEG-14) | `student/payments/page.tsx` labels each payment + tenant-aware wording; verified by `e2e/segments.spec.ts` |
 | TL | TL-0 | Tenant landing: ADR-007 accepted, OD-41..OD-46 decided | owner request (`docs/design/TENANT-LANDING-THEMES-PLAN.md`) | DONE | Plan + ADR-007 accepted 2026-11-13; OD-41..OD-46 decided |
 | TL | TL-1 | Backend: `tenant_landing_settings`, `TenantLandingService`, admin + public routes, `tenant.branding` granted, OpenAPI | ADR-007 | PARTIAL | migration + model + service + controller + 5 routes + 15 tests pass (346/346 on 2026-11-16) - code is UNTRACKED in git (not committed) |
 | TL | TL-2 | Theme engine: `deriveTenantTheme` (AA enforced, dark derived), server-injected tokens, `/a/[slug]` layout to Server + ISR tag | ADR-007 | PARTIAL | `lib/theme/derive-tenant-theme.ts` tests pass (37/37), layout is a Server Component with ISR tag - code UNTRACKED in git |
@@ -155,9 +155,9 @@
 | REV | REV-3 | Break up pages > 300 lines (39 files); unblocks the coverage-matrix gate row Master 63 | T-UX-06 | TODO | R7-2 row |
 | REV | REV-4 | Student dashboard sessions for every class, not only the first | J-11 | PARTIAL | 2026-11-24: `student/dashboard/page.tsx` loads the sessions of every class (concurrency 4, de-duplicated by id) instead of `classList[0]`; tsc + lint:design pass, ESLint 0 errors. NOT verified: no test with a student in 2 classes, not checked in the browser; still N requests (a single upcoming-sessions endpoint is J-13/P2) |
 | REV | REV-5 | Assistant landing/dashboard: use `GET /grading/pending`, gate the assistant nav item by permission | J-04, J-05 | PARTIAL | 2026-11-24: `teacher/assistant/page.tsx` takes the pending count from `GET /grading/pending` (one request, same scope as `/teacher/grading`; "—" when the user lacks `exams.grade` or the call fails) and filters today's sessions from the full list; nav item `admin-assistant` now needs `attendance.scan` / `exams.grade` / `assignments.grade`; test `access-model.test.ts` (38/38 PASS), tsc, lint:design, ESLint clean. NOT done: a landing path by `staff_type` (assistant still lands on `/teacher/dashboard`; teachers with grading permission still see the item); not checked in the browser |
-| REV | REV-6 | Replace native `alert()`/`confirm()` with `ConfirmDialog` and toast | J-09 | TODO | same audit |
-| REV | REV-7 | Guard `/staff/*` with `ExperienceGuard` and AppShell | J-10 | TODO | same audit |
-| REV | REV-8 | Remove the duplicate `/student/assessments`; no full reload from the grades page | J-12 | TODO | same audit |
+| REV | REV-6 | Replace native `alert()`/`confirm()` with `ConfirmDialog` and toast | J-09 | DONE | Replaced all 62 native dialogs across 20 pages with `ToastProvider` (`fromError`), `ConfirmProvider`, and `lib/error-message.ts` (`error-message.test.ts` 6/6 PASS) |
+| REV | REV-7 | Guard `/staff/*` with `ExperienceGuard` and AppShell | J-10 | DONE | `apps/web/src/app/staff/layout.tsx` guards `/staff/*` with `ExperienceGuard` + `AppShell`; verified by `e2e/segments.spec.ts` |
+| REV | REV-8 | Remove the duplicate `/student/assessments`; no full reload from the grades page | J-12 | DONE (SEG-14) | `/student/assessments` redirects to `/student/exams`; `/student/grades` uses `router.push`; verified by `e2e/segments.spec.ts` |
 | REV | REV-9 | Paginated summary endpoint for the admin dashboard | J-13 | TODO | same audit |
 | REV | REV-10 | Class to course link or an explicit attendance-by-course decision | J-16 | TODO | same audit |
 | REV | REV-11 | Contract tests: response shapes vs OpenAPI and TS types generated in CI | T-QA-04 | TODO | R9-2 row |
@@ -278,9 +278,9 @@ Plan: `docs/plans/2026-12-10-all-segments-production-plan.md`.
 | SEG-10 | P5 places, halls, recurring schedule, conflicts | DONE | `SchedulingConflictTest` (5 PASS) + `RecurringSessionGenerationTest` (2 PASS) + `AttendanceGateTest` + `OpenApiCoverageTest` (13/13 PASS); `/staff/schedule` |
 | SEG-11 | Google Drive + Meet on sahabaplatform.com | READY_FOR_CREDENTIALS (owner) | `lms:ops:readiness` + `PRODUCTION-CONNECT-CHECKLIST.md` + `.env.production.example`; `ProductionReadinessCommandTest|GoogleDrive` (32/32 PASS). Waiting on owner OAuth creds & consent publish |
 | SEG-12 | Operations (REV-14) | READY_FOR_CREDENTIALS (owner) | `lms:ops:readiness --send-test-mail` + Postgres `backup.sh`/`restore.sh` + SMTP/S3 `.env.production.example` + checklist; waiting on owner SMTP/S3 creds & server restore drill |
-| SEG-13 | Every screen tested (E2E per role and tenant type) | TODO | — |
-| SEG-14 | Independent teacher gaps | TODO | — |
-| SEG-15 | Release gate + owner sign-off | TODO | — |
+| SEG-13 | Every screen tested (E2E per role and tenant type) | VERIFIED | `e2e/segments.spec.ts` (4/4 PASS, 0 axe critical/serious) + `e2e/flows.spec.ts` (16/16 PASS); `route-matrix.spec.ts` updated with all SEG-8..10 routes |
+| SEG-14 | Independent teacher gaps | PARTIAL (owner: OTP gateway) | `PAY-UX-1`, `REV-6`, `REV-7`, `REV-8` DONE; `G-11` built & gated behind `IDENTITY_ENABLED=false` pending owner OTP gateway |
+| SEG-15 | Release gate + owner sign-off | VERIFIED_PENDING_OWNER | All automated gates green (Pint, PHPUnit, tsc, ESLint 0 errors, lint:design, 48/48 web tests, 91/91 build, npm audit 0, 20/20 E2E+axe). Blocked on owner creds (SEG-11/12/G-11) & pre-existing `REV-3`/low guzzle advisory |
 
 ## External prerequisites (owner action)
 

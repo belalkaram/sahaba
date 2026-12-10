@@ -188,6 +188,7 @@ test('provisioning: a registered independent teacher can sign in to their new wo
   expect(res.status(), `register: ${await res.text()}`).toBe(201);
 
   await page.goto(`/login?tenant=${f.provisioned_slug}`);
+  await settled(page);
   await page.getByLabel('البريد الإلكتروني').fill(email);
   await page.locator('input[autocomplete="current-password"]').fill(f.password);
   await page.locator('form').getByRole('button', { name: 'تسجيل الدخول' }).click();
