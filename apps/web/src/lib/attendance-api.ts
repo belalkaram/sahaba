@@ -135,6 +135,12 @@ export const attendanceApi = {
     return res.data.sessions ?? [];
   },
 
+  /** REV-4 / J-11: sessions of every class the signed-in user belongs to (one request, server-scoped). */
+  async getMySessions(params?: { from?: string; to?: string }): Promise<ClassSession[]> {
+    const res = await apiClient.get<ClassSession[]>('/me/sessions', { params });
+    return res.data ?? [];
+  },
+
   async getMyTodaySessions(): Promise<ClassSession[]> {
     const res = await apiClient.get<ClassSession[]>('/me/sessions', {
       params: { date: 'today' },
