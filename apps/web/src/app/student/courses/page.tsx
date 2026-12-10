@@ -25,6 +25,7 @@ import { PlayIcon } from '../../../components/icons';
 import { BookOpen } from 'lucide-react';
 import { formatPercent } from '../../../lib/format';
 import { partial } from '../../../lib/partial-failure';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 const levelLabels: Record<string, string> = {
   beginner: 'مبتدئ',
   intermediate: 'متوسط',
@@ -32,6 +33,7 @@ const levelLabels: Record<string, string> = {
 };
 
 export default function StudentCoursesPage() {
+  const kind = useTenantKind();
   const [courses, setCourses] = useState<Course[]>([]);
   const [progressList, setProgressList] = useState<Array<LessonProgressData & { lesson?: Lesson }>>([]);
   const [loading, setLoading] = useState(true);
@@ -57,7 +59,7 @@ export default function StudentCoursesPage() {
         setProgressList(myProgress);
       } catch (err: unknown) {
         const e = err as { response?: { data?: { message?: string } } };
-        setError(e.response?.data?.message || 'ما قدرنا نحمّل المقررات.');
+        setError(e.response?.data?.message || kind.t('ما قدرنا نحمّل المقررات.'));
       } finally {
         setLoading(false);
       }
@@ -134,8 +136,8 @@ export default function StudentCoursesPage() {
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="موادي ومقرراتي"
-        description="شوف مقرراتك اللي مشترك فيها، أو تصفّح المقررات المتاحة، وتابع تقدّمك في الدروس."
+        title={kind.t('موادي ومقرراتي')}
+        description={kind.t('شوف مقرراتك اللي مشترك فيها، أو تصفّح المقررات المتاحة، وتابع تقدّمك في الدروس.')}
         breadcrumbs={[
           { label: 'الرئيسية', href: '/student/dashboard' },
           { label: 'موادي الدراسية' },
@@ -153,8 +155,8 @@ export default function StudentCoursesPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <Tabs
             tabs={[
-              { id: 'enrolled', label: `مقرراتي (${enrolledCourses.length})` },
-              { id: 'catalog', label: `كل المقررات (${courses.length})` },
+              { id: 'enrolled', label: kind.t(`مقرراتي (${enrolledCourses.length})`) },
+              { id: 'catalog', label: kind.t(`كل المقررات (${courses.length})`) },
             ]}
             activeTab={activeTab}
             onChange={(t) => setActiveTab(t as any)}
@@ -163,7 +165,7 @@ export default function StudentCoursesPage() {
           <FilterBar
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
-            searchPlaceholder="دوّر باسم المقرر أو الكود أو اسم المعلم..."
+            searchPlaceholder={kind.t('دوّر باسم المقرر أو الكود أو اسم المعلم...')}
             actions={
               <Select
                 value={levelFilter}
@@ -192,16 +194,16 @@ export default function StudentCoursesPage() {
       {/* Empty State */}
       {!loading && !error && displayedCourses.length === 0 && (
         <EmptyState
-          title={activeTab === 'enrolled' ? 'للحين ما سجّلت في أي مقرر' : 'ما فيه مقررات متاحة'}
+          title={activeTab === 'enrolled' ? kind.t('للحين ما سجّلت في أي مقرر') : kind.t('ما فيه مقررات متاحة')}
           description={
             activeTab === 'enrolled'
-              ? 'تصفّح المقررات المتاحة واختار اللي يناسبك عشان تفعّل اشتراكك.'
-              : 'ما لقينا مقررات تطابق بحثك.'
+              ? kind.t('تصفّح المقررات المتاحة واختار اللي يناسبك عشان تفعّل اشتراكك.')
+              : kind.t('ما لقينا مقررات تطابق بحثك.')
           }
           action={
             activeTab === 'enrolled'
               ? {
-                  label: 'تصفّح المقررات',
+                  label: kind.t('تصفّح المقررات'),
                   onClick: () => setActiveTab('catalog'),
                 }
               : undefined
@@ -250,13 +252,13 @@ export default function StudentCoursesPage() {
                     {course.title}
                   </h3>
                   <p className="text-xs text-fg-muted mt-1.5 line-clamp-2 leading-relaxed h-8">
-                    {course.description || 'شوف وش في هذا المقرر وتابع دروسه.'}
+                    {course.description || kind.t('شوف وش في هذا المقرر وتابع دروسه.')}
                   </p>
 
                   {course.teacher?.user && (
                     <div className="mt-3 text-xs text-fg-muted flex items-center gap-2">
                       <Avatar name={course.teacher.user.name} seed={course.teacher.user.id} kind="formal" size="xs" />
-                      <span>المعلم: {course.teacher.user.name}</span>
+                      <span>{kind.t('المعلم:')} {course.teacher.user.name}</span>
                     </div>
                   )}
 
@@ -288,8 +290,8 @@ export default function StudentCoursesPage() {
                       {hasAccess
                         ? progress.avgPercent > 0
                           ? 'كمّل التعلّم'
-                          : 'ابدأ المقرر'
-                        : 'شوف محتوى المقرر'}
+                          : kind.t('ابدأ المقرر')
+                        : kind.t('شوف محتوى المقرر')}
                     </span>
                   </Link>
                 </div>

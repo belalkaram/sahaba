@@ -108,6 +108,20 @@ class LearnerDeviceLimitTest extends TestCase
         $this->login('dev-2')->assertStatus(403)->assertJsonPath('error.details.limit', 1);
     }
 
+    public function test_owner_turns_exams_and_assignments_on_and_off(): void
+    {
+        $this->owner()->putJson('/api/v1/tenant/learner-access', ['assessments_enabled' => false])
+            ->assertOk()
+            ->assertJsonPath('data.assessments_enabled', false)
+            ->assertJsonPath('data.device_limit', 2);
+        $this->assertFalse($this->tenant->fresh()->hasFeature('assessment'));
+
+        $this->owner()->putJson('/api/v1/tenant/learner-access', ['assessments_enabled' => true])
+            ->assertOk()
+            ->assertJsonPath('data.assessments_enabled', true);
+        $this->assertTrue($this->tenant->fresh()->hasFeature('assessment'));
+    }
+
     public function test_owner_lists_and_resets_a_learners_devices(): void
     {
         $this->signup();

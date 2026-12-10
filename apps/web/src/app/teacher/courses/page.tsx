@@ -10,8 +10,10 @@ import { X } from 'lucide-react';
 import { Select } from '../../../components/ui/select';
 import { useToast } from '../../../components/ui/toast';
 import { useConfirm } from '../../../components/ui/confirm-dialog';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 
 export default function TeacherCoursesPage() {
+  const kind = useTenantKind();
   const toast = useToast();
   const confirm = useConfirm();
   const [courses, setCourses] = useState<Course[]>([]);
@@ -133,7 +135,7 @@ export default function TeacherCoursesPage() {
             مقرراتي
           </h1>
           <p className="text-sm text-secondary mt-1">
-            سوّ مقرراتك، رتّب دروسها ووحداتها، وتابع وين وصل طلابك.
+            {kind.t('سوّ مقرراتك، رتّب دروسها ووحداتها، وتابع وين وصل طلابك.')}
           </p>
         </div>
         <button
@@ -302,7 +304,7 @@ export default function TeacherCoursesPage() {
 
                   <button
                     onClick={() => handleTogglePublish(course)}
-                    title={isPublished ? 'وقّف النشر ورجّعه مسودة' : 'انشر المقرر للطلاب'}
+                    title={isPublished ? 'وقّف النشر ورجّعه مسودة' : kind.t('انشر المقرر للطلاب')}
                     className={`px-3 py-2 rounded-[14px] text-xs font-semibold border transition-colors ${
                       isPublished
                         ? 'border-border text-secondary hover:text-foreground hover:bg-background'
@@ -379,7 +381,7 @@ export default function TeacherCoursesPage() {
                 <label className="block text-xs font-semibold text-secondary mb-1">وصف المقرر</label>
                 <textarea aria-label="وصف المقرر"
                   rows={3}
-                  placeholder="باختصار: وش يتعلّم الطالب في هذا المقرر..."
+                  placeholder={kind.t('باختصار: وش يتعلّم الطالب في هذا المقرر...')}
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-3.5 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
@@ -390,7 +392,7 @@ export default function TeacherCoursesPage() {
                 <div>
                   <span className="text-xs font-bold text-foreground block">مقرر مجاني (للكل)</span>
                   <span className="text-xs text-secondary">
-                    إذا فعّلته، أي طالب مسجّل يقدر يدخل المحتوى بدون باقة.
+                    {kind.t('إذا فعّلته، أي طالب مسجّل يقدر يدخل المحتوى بدون باقة.')}
                   </span>
                 </div>
                 <input

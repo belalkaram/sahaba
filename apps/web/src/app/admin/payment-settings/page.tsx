@@ -11,6 +11,7 @@ import { ErrorState } from '../../../components/ui/error-state';
 import { Skeleton } from '../../../components/ui/skeleton';
 import { ApiError } from '../../../lib/api-client';
 import { billingApi, type PaymentMethod, type PaymentSettings } from '../../../lib/billing-api';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 
 const METHODS: { id: PaymentMethod; label: string; hint: string }[] = [
   { id: 'bank_transfer', label: 'تحويل بنكي', hint: 'يحتاج رقم الآيبان.' },
@@ -20,6 +21,7 @@ const METHODS: { id: PaymentMethod; label: string; hint: string }[] = [
 
 /** PAY-SET-1 — how students pay this academy for its packages. Nothing is enabled until the academy chooses. */
 export default function PaymentSettingsPage() {
+  const creator = useTenantKind().isCreator; // ADR-012: subscribers on devices, not students on codes
   const [settings, setSettings] = useState<PaymentSettings | null>(null);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -68,8 +70,8 @@ export default function PaymentSettingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="طرق الدفع"
-        description="اللي يشوفه الطالب وقت يدفع قيمة باقة. ما بتطلع له أي طريقة لين تحددها هنا."
-        breadcrumbs={[{ label: 'لوحة المؤسسة', href: '/admin' }, { label: 'طرق الدفع' }]}
+        description={`اللي يشوفه ${creator ? 'المشترك' : 'الطالب'} وقت يدفع قيمة باقة. ما بتطلع له أي طريقة لين تحددها هنا.`}
+        breadcrumbs={[{ label: creator ? 'لوحة صانع المحتوى' : 'لوحة المؤسسة', href: '/admin' }, { label: 'طرق الدفع' }]}
       />
       {!settings ? (
         <Skeleton className="h-64 w-full" />
@@ -78,7 +80,7 @@ export default function PaymentSettingsPage() {
           <Card>
             <CardHeader number="٠١" title="الطرق المقبولة" />
             <div className="space-y-3">
-              {METHODS.map((m) => (
+              {METHODS.filter((m) => !(creator && m.id === 'cash')).map((m) => (
                 <Checkbox
                   key={m.id}
                   id={`method-${m.id}`}
@@ -128,7 +130,7 @@ export default function PaymentSettingsPage() {
           )}
 
           <Card>
-            <CardHeader title="تعليمات للطالب" description="اختياري. تطلع للطالب تحت بيانات الدفع." />
+            <CardHeader title={creator ? 'تعليمات للمشترك' : 'تعليمات للطالب'} description={`اختياري. تطلع ${creator ? 'للمشترك' : 'للطالب'} تحت بيانات الدفع.`} />
             <Textarea value={settings.instructions ?? ''} onChange={(e) => set({ instructions: e.target.value })} rows={3} />
           </Card>
 

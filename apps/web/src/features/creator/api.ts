@@ -12,6 +12,8 @@ export interface AdultSignupPayload {
 }
 
 export interface LearnerAccessSettings {
+  /** The creator chooses whether to offer exams and assignments (module `assessment`). */
+  assessments_enabled: boolean;
   device_limit: number;
   min: number;
   max: number;
@@ -50,8 +52,10 @@ export const creatorApi = {
     return (await apiClient.get<LearnerAccessSettings>('/tenant/learner-access')).data;
   },
 
-  async updateLearnerAccess(deviceLimit: number): Promise<LearnerAccessSettings> {
-    return (await apiClient.put<LearnerAccessSettings>('/tenant/learner-access', { device_limit: deviceLimit })).data;
+  async updateLearnerAccess(
+    changes: { device_limit?: number; assessments_enabled?: boolean },
+  ): Promise<LearnerAccessSettings> {
+    return (await apiClient.put<LearnerAccessSettings>('/tenant/learner-access', changes)).data;
   },
 
   async getStudentDevices(studentId: string): Promise<{ devices: LearnerDeviceItem[]; limit: number }> {

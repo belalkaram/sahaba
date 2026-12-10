@@ -7,6 +7,8 @@ import { Button } from '../../../components/ui/button';
 import { Select } from '../../../components/ui/select';
 import { Skeleton } from '../../../components/ui/skeleton';
 import { useToast } from '../../../components/ui/toast';
+import { Switch } from '../../../components/ui/switch';
+import { useAuth } from '../../../context/auth-context';
 import { creatorApi, type LearnerAccessSettings } from '../api';
 
 /**
@@ -15,6 +17,8 @@ import { creatorApi, type LearnerAccessSettings } from '../api';
  */
 export function LearnerDeviceLimitCard() {
   const toast = useToast();
+  const { refreshSession } = useAuth();
+  const [togglingAssessments, setTogglingAssessments] = useState(false);
   const [settings, setSettings] = useState<LearnerAccessSettings | null>(null);
   const [limit, setLimit] = useState<number>(2);
   const [loading, setLoading] = useState(true);
@@ -35,7 +39,7 @@ export function LearnerDeviceLimitCard() {
     e.preventDefault();
     setSaving(true);
     try {
-      const updated = await creatorApi.updateLearnerAccess(limit);
+      const updated = await creatorApi.updateLearnerAccess({ device_limit: limit });
       setSettings(updated);
       setLimit(updated.device_limit);
       toast.success('تم تحديث حد الأجهزة للمشتركين');
@@ -43,6 +47,21 @@ export function LearnerDeviceLimitCard() {
       toast.fromError(err, 'ما قدرنا نحفظ حد الأجهزة');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleAssessments = async (enabled: boolean) => {
+    setTogglingAssessments(true);
+    try {
+      const updated = await creatorApi.updateLearnerAccess({ assessments_enabled: enabled });
+      setSettings(updated);
+      // The sidebar follows the modules in the session, so refresh it.
+      await refreshSession();
+      toast.success(enabled ? 'فعّلنا الاختبارات والواجبات' : 'قفلنا الاختبارات والواجبات');
+    } catch (err) {
+      toast.fromError(err, 'ما قدرنا نغيّر الاختبارات والواجبات');
+    } finally {
+      setTogglingAssessments(false);
     }
   };
 
@@ -55,9 +74,22 @@ export function LearnerDeviceLimitCard() {
   });
 
   return (
+    <>
     <Card className="p-5 space-y-4">
       <CardHeader
-        title="حد أجهزة المشتركين (ADR-012)"
+        title="الاختبارات والواجبات"
+        description="اختياري. لو محتواك فيديوهات وملفات بس، خلّها مقفولة. وإذا فعّلتها يظهر لك ولمشتركينك الاختبارات والواجبات والتصحيح."
+      />
+      <Switch
+        checked={settings.assessments_enabled}
+        onChange={handleAssessments}
+        disabled={togglingAssessments}
+        label="قدّم اختبارات وواجبات مع المحتوى"
+      />
+    </Card>
+    <Card className="p-5 space-y-4">
+      <CardHeader
+        title="حد أجهزة المشتركين"
         description="عدد الأجهزة المسموح لكل مشترك بتسجيل الدخول منها بحسابه. يمكنك إعادة تعيين أجهزة أي مشترك من ملفه."
       />
       <form onSubmit={handleSave} className="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -74,5 +106,6 @@ export function LearnerDeviceLimitCard() {
         </Button>
       </form>
     </Card>
+    </>
   );
 }

@@ -173,6 +173,9 @@ export function filterNavItems(
     // «مهامي كمساعد» is the assistant's attendance/grading queue: nothing in it exists for a creator.
     if (isContentCreator && ['admin-roles', 'registrations', 'admin-assistant'].includes(item.id)) return false;
 
+    // Grades and certificates come from exams and assignments: without them the page has nothing to show.
+    if (isContentCreator && item.id === 'student-grades' && !modules.includes('assessment')) return false;
+
     // OD-32: Offline student account is follow-up only (attendance, card, grades, payments, no online courses/exams)
     if (experience === 'student' && userMode === 'offline') {
       const isOnlineOnly = ['student-courses', 'student-meetings', 'student-exams', 'student-assignments'].includes(item.id);
@@ -201,7 +204,9 @@ export function filterNavItems(
         'admin-courses': 'المحتوى والدروس',
         'admin-students': 'المشتركين',
         'admin-capacity': 'المشتركين والأجهزة',
-        'admin-users': 'المشتركين والمساعدين',
+        'admin-users': 'إدارة المشتركين',
+        'staff-meetings': 'البث المباشر',
+        'student-meetings': 'البث المباشر',
         'admin-settings': 'إعدادات حسابي',
         'admin-academic-settings': 'حد الأجهزة والإعدادات',
         'student-courses': 'محتواي',

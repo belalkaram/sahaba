@@ -28,7 +28,7 @@ export function AtlasHeader() {
   const links = [
     { href: base, label: 'الرئيسية', exact: true },
     { href: `${base}/courses`, label: 'المقررات' },
-    { href: `${base}/teachers`, label: tenantWording(academy).isTeacher ? 'عن المعلم' : 'المعلمين' },
+    { href: `${base}/teachers`, label: tenantWording(academy).isCreator ? 'عن المقدّم' : tenantWording(academy).isTeacher ? 'عن المعلم' : 'المعلمين' },
   ];
   const isActive = (l: (typeof links)[number]) =>
     l.exact ? pathname === l.href : pathname.startsWith(l.href);

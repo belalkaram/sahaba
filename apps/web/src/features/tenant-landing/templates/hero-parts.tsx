@@ -31,7 +31,7 @@ export function heroLinks(academy: AcademyProfile) {
   return {
     courses: `/a/${academy.slug}/courses`,
     join: academy.accepts_registrations
-      ? { href: `/register?academy=${encodeURIComponent(academy.slug)}`, label: w.isTeacher ? 'سجّل مع المعلم' : `سجّل في ${w.the}` }
+      ? { href: `/register?academy=${encodeURIComponent(academy.slug)}`, label: w.isCreator ? 'انضم الآن' : w.isTeacher ? 'سجّل مع المعلم' : `سجّل في ${w.the}` }
       : { href: `/login?tenant=${encodeURIComponent(academy.slug)}`, label: 'عندي حساب — تسجيل الدخول' },
   };
 }
@@ -68,7 +68,7 @@ export function HeroMeta({ academy, className, chipClassName }: { academy: Acade
 export function statItems(stats: HeroStats, academy?: AcademyProfile): Array<{ label: string; value: number | null }> {
   const items: Array<{ label: string; value: number | null }> = [{ label: 'مقرر منشور', value: stats.courses }];
   // An independent teacher is the only teacher: a teacher count says nothing.
-  if (!tenantWording(academy).isTeacher) items.push({ label: 'معلم', value: stats.teachers });
+  if (!tenantWording(academy).isTeacher && !tenantWording(academy).isCreator) items.push({ label: 'معلم', value: stats.teachers });
   if (stats.free !== null && stats.free > 0) items.push({ label: 'مقرر مجاني', value: stats.free });
   return items.filter((s) => s.value !== 0);
 }
@@ -86,6 +86,7 @@ export function HeroLogo({ academy, className }: { academy: AcademyProfile; clas
 export function JoinNote({ academy, className }: { academy: AcademyProfile; className?: string }) {
   if (!academy.accepts_registrations) return null;
   const w = tenantWording(academy);
+  if (w.isCreator) return <p className={cn('text-xs', className)}>حسابك يتفعّل بعد الدفع.</p>;
   return <p className={cn('text-xs', className)}>{w.the} {w.g('تراجع', 'يراجع')} طلبك قبل ما يتفعّل حسابك.</p>;
 }
 

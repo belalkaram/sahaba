@@ -19,7 +19,9 @@ import {
 } from '../../../components/icons'
 
 import { formatNumber } from '../../../lib/format';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 export default function StudentPlansPage() {
+  const kind = useTenantKind();
   const [packages, setPackages] = useState<PackageItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +59,7 @@ export default function StudentPlansPage() {
     }
     if (key.startsWith('course:')) {
       const courseId = key.replace('course:', '');
-      return `تدخل محتوى المقرر كامل (#${courseId.slice(0, 8)})`;
+      return kind.t(`تدخل محتوى المقرر كامل (#${courseId.slice(0, 8)})`);
     }
     return `صلاحية: ${key}`;
   };
@@ -74,7 +76,7 @@ export default function StudentPlansPage() {
           اختار الباقة اللي تناسبك
         </h1>
         <p className="text-xs sm:text-sm text-fg-muted leading-relaxed">
-          اشتراكات مرنة: تشوف الدروس المسجّلة، وتحضر الحصص المباشرة، وتحل الاختبارات وبنوك الأسئلة.
+          {kind.t('اشتراكات مرنة: تشوف الدروس المسجّلة، وتحضر الحصص المباشرة، وتحل الاختبارات وبنوك الأسئلة.')}
         </p>
       </div>
 
@@ -129,7 +131,7 @@ export default function StudentPlansPage() {
         <div className="max-w-md mx-auto">
           <EmptyState
             title="ما فيه باقات متاحة حالياً"
-            description="للحين ما نزلت باقات. كلّم إدارة المركز أو معلمك."
+            description={kind.t('للحين ما نزلت باقات. كلّم إدارة المركز أو معلمك.')}
           />
         </div>
       ) : (
@@ -208,7 +210,7 @@ export default function StudentPlansPage() {
                         <span className="p-0.5 rounded-full bg-primary-subtle text-primary shrink-0">
                           <CheckIcon size={12} />
                         </span>
-                        <span>تدخل المقررات والدروس الأساسية</span>
+                        <span>{kind.t('تدخل المقررات والدروس الأساسية')}</span>
                       </div>
                     )}
                   </div>

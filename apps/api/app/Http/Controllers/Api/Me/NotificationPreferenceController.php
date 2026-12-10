@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\NotificationPreference;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -62,7 +63,11 @@ class NotificationPreferenceController extends Controller
     {
         $saved = NotificationPreference::where('user_id', $user->id)->get()->keyBy('event_key');
 
+        // ADR-012: a content creator has no classes, attendance or parents, so those events are not offered.
+        $creator = app(TenantContext::class)->getTenantOrFail()->type === 'content_creator';
+
         return collect(NotificationCatalog::all())
+            ->reject(fn (array $template, string $event) => $creator && in_array($event, NotificationCatalog::SCHOOL_ONLY, true))
             ->map(fn (array $template, string $event) => [
                 'event' => $event,
                 'label' => $template['label'],

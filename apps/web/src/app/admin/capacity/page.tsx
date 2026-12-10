@@ -16,6 +16,7 @@ import { ErrorState } from '../../../components/ui/error-state';
 import { Forbidden } from '../../../components/ui/forbidden';
 import { useToast } from '../../../components/ui/toast';
 import { formatDateTime, formatNumber, normalizeDigits } from '../../../lib/format';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 
 const STATUS = {
   pending: { label: 'عند إدارة المنصة للمراجعة', variant: 'warning' },
@@ -27,6 +28,7 @@ type Load = { s: 'loading' } | { s: 'forbidden' } | { s: 'error' } | { s: 'ready
 
 /** ADR-006 (CAP-1): seats of the academy and requests to the platform for more. Only the super admin grants seats. */
 export default function CapacityPage() {
+  const creator = useTenantKind().isCreator; // ADR-012: subscribers on devices, not students on codes
   const toast = useToast();
   const [load, setLoad] = useState<Load>({ s: 'loading' });
   const [seats, setSeats] = useState('');
@@ -81,9 +83,13 @@ export default function CapacityPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="السعة: الطلاب والأكواد"
-        description="كل طالب = كود واحد على جهاز واحد. وإذا يبي جهاز ثاني فهذا مقعد زيادة. تبي تزوّد؟ حوّل واطلب من إدارة المنصة."
-        breadcrumbs={[{ label: 'لوحة المؤسسة', href: '/admin' }, { label: 'السعة' }]}
+        title={creator ? 'المشتركين والأجهزة' : 'السعة: الطلاب والأكواد'}
+        description={
+          creator
+            ? 'عدد المشتركين المسموح لحسابك. تبي تزوّد؟ حوّل واطلب من إدارة المنصة.'
+            : 'كل طالب = كود واحد على جهاز واحد. وإذا يبي جهاز ثاني فهذا مقعد زيادة. تبي تزوّد؟ حوّل واطلب من إدارة المنصة.'
+        }
+        breadcrumbs={[{ label: creator ? 'لوحة صانع المحتوى' : 'لوحة المؤسسة', href: '/admin' }, { label: 'السعة' }]}
       />
 
       {load.s === 'loading' ? (
@@ -102,7 +108,9 @@ export default function CapacityPage() {
             </div>
             {load.capacity.available === 0 && (
               <p role="alert" className="mt-3 rounded-md border border-danger/30 bg-danger-subtle p-3 text-sm text-danger-subtle-fg">
-                المقاعد خلصت: ما تقدر تضيف طالب أو تطلّع كود لجهاز زيادة لين توافق إدارة المنصة على الزيادة.
+                {creator
+                  ? 'المقاعد خلصت: ما تقدر تضيف مشترك جديد لين توافق إدارة المنصة على الزيادة.'
+                  : 'المقاعد خلصت: ما تقدر تضيف طالب أو تطلّع كود لجهاز زيادة لين توافق إدارة المنصة على الزيادة.'}
               </p>
             )}
           </Card>

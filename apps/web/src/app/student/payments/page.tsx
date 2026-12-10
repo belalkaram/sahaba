@@ -21,6 +21,7 @@ import { tenantWording } from '../../../lib/tenant-wording';
 export default function StudentPaymentsPage() {
   const { tenant } = useAuth();
   const w = tenantWording(tenant);
+  const kind = w;
   const [payments, setPayments] = useState<PaymentRequestItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -275,7 +276,7 @@ export default function StudentPaymentsPage() {
               <div className="p-4 rounded-md border border-success/30 bg-success-subtle text-success space-y-1">
                 <div className="font-bold">انعتمد الدفع وتفعّلت باقتك!</div>
                 <div>
-                  يمكنك الآن الوصول لكافة المقررات والدروس المشمولة في باقة {selectedPayment.package?.name}.
+                  {kind.t('يمكنك الآن الوصول لكافة المقررات والدروس المشمولة في باقة')} {selectedPayment.package?.name}.
                 </div>
                 <div className="mt-3">
                   <Link href="/student/courses">

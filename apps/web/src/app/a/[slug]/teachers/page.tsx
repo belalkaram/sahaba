@@ -13,7 +13,9 @@ export default function AcademyTeachersPage() {
 
   return (
     <div className="mx-auto max-w-[var(--content-max)] px-4 py-12 sm:px-6">
-      {tenantWording(academy).isTeacher ? (
+      {tenantWording(academy).isCreator ? (
+        <SectionTitle title="عن المقدّم" subtitle="تعرّف على مقدّم المحتوى ومحتواه." />
+      ) : tenantWording(academy).isTeacher ? (
         <SectionTitle title="عن المعلم" subtitle="تعرّف على معلمك ومقرراته." />
       ) : (
         <SectionTitle title="المعلمين" subtitle="تعرّف على فريق التدريس ومقرراتهم." />

@@ -45,6 +45,11 @@ final class NotificationCatalog
 
     public const WEEKLY_REPORT = 'weekly_report';
 
+    /** Events that only make sense for a school: hidden from a content creator's preferences (ADR-012). */
+    public const SCHOOL_ONLY = [
+        self::ATTENDANCE_ABSENT, self::ATTENDANCE_LATE, self::HOMEWORK_MISSING, self::SESSION_REMINDER, self::WEEKLY_REPORT,
+    ];
+
     public const CREDENTIAL_ISSUED = 'credential_issued';
 
     public const DEVICE_UNBOUND = 'device_unbound';

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTenantKind } from '../../../hooks/useTenantKind';
 import React, { useMemo } from 'react';
 import {
   GraduationCapIcon,
@@ -23,6 +24,7 @@ export const StudentProgressWidget: React.FC<StudentProgressWidgetProps> = ({
   courses,
   progressList = [],
 }) => {
+  const creator = useTenantKind().isCreator; // ADR-012: no attendance or overall score for a creator's subscriber
   // Aggregate stats
   const progressStats = useMemo(() => {
     let totalLessonsCount = 0;
@@ -79,21 +81,23 @@ export const StudentProgressWidget: React.FC<StudentProgressWidgetProps> = ({
           <div>
             <h2 className="text-base font-bold text-fg">وين وصلت</h2>
             <p className="text-xs text-fg-muted mt-0.5">
-              دروسك المكتملة، وحضورك، ومتوسط درجاتك
+              {creator ? 'دروسك المكتملة وتقدّمك في المحتوى' : 'دروسك المكتملة، وحضورك، ومتوسط درجاتك'}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
+          {!creator && (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-primary-subtle text-primary-subtle-fg border border-primary/20">
             <AwardIcon size={13} />
             المعدل العام: {pctValue(snapshot?.overall_score)}
           </span>
+          )}
         </div>
       </div>
 
       {/* Top 3 KPI Badges */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className={`grid grid-cols-1 gap-3 ${creator ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
         <div className="p-3 rounded-md bg-surface-raised/50 border border-border">
           <div className="flex items-center justify-between text-xs text-fg-muted mb-1">
             <span>الدروس اللي خلّصتها</span>
@@ -134,6 +138,7 @@ export const StudentProgressWidget: React.FC<StudentProgressWidgetProps> = ({
           </div>
         </div>
 
+        {!creator && (
         <div className="p-3 rounded-md bg-surface-raised/50 border border-border">
           <div className="flex items-center justify-between text-xs text-fg-muted mb-1">
             <span>حضورك</span>
@@ -153,6 +158,7 @@ export const StudentProgressWidget: React.FC<StudentProgressWidgetProps> = ({
             />
           </div>
         </div>
+        )}
       </div>
 
       {/* Per Course Breakdown */}

@@ -24,6 +24,8 @@ interface AcademicSettings {
 /** R8 — tenant notification and at-risk settings. */
 export default function AcademicSettingsPage() {
   const { tenant } = useAuth();
+  // ADR-012: none of the school rules below (absence alerts, attendance gate, at-risk) exist for a creator.
+  const creator = tenant?.type === 'content_creator';
   const [settings, setSettings] = useState<AcademicSettings | null>(null);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -41,8 +43,8 @@ export default function AcademicSettingsPage() {
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    if (!creator) load();
+  }, [load, creator]);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,6 +67,19 @@ export default function AcademicSettingsPage() {
     }
   };
 
+  if (creator) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="حد الأجهزة والإعدادات"
+          description="كم جهاز يقدر المشترك يدخل منه، وهل تقدّم اختبارات وواجبات مع محتواك."
+          breadcrumbs={[{ label: 'لوحة صانع المحتوى', href: '/admin' }, { label: 'حد الأجهزة والإعدادات' }]}
+        />
+        <LearnerDeviceLimitCard />
+      </div>
+    );
+  }
+
   if (failed) return <ErrorState onRetry={load} />;
 
   return (
@@ -74,7 +89,6 @@ export default function AcademicSettingsPage() {
         description="تنبيهات أولياء الأمور، ونسبة الحضور المطلوبة للاختبارات، ومتى نعتبر الطالب معرّض للتعثر."
         breadcrumbs={[{ label: 'لوحة المؤسسة', href: '/admin' }, { label: 'الإعدادات الأكاديمية' }]}
       />
-      {tenant?.type === 'content_creator' && <LearnerDeviceLimitCard />}
       {!settings ? (
         <Skeleton className="h-64 w-full" />
       ) : (

@@ -30,6 +30,7 @@ import { partial } from '../../../../lib/partial-failure';
 import { ApiError } from '../../../../lib/api-client';
 import { AssistantsPanel } from '../../../../features/assistants/assistants-panel';
 import { useConfirm } from '../../../../components/ui/confirm-dialog';
+import { useTenantKind } from '../../../../hooks/useTenantKind';
 
 /** Lesson materials: PDF and Microsoft Office files up to 100MB (owner decision 2026-12-01; the API enforces it too). */
 const MATERIAL_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
@@ -40,6 +41,7 @@ interface PageProps {
 }
 
 export default function TeacherCourseBuilderPage({ params }: PageProps) {
+  const kind = useTenantKind();
   const confirm = useConfirm();
   const { id } = use(params);
   const router = useRouter();
@@ -357,7 +359,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
               {course.code || 'COURSE'}
             </span>
             <Badge variant={course.status === 'published' ? 'success' : 'neutral'}>
-              {course.status === 'published' ? 'منشور للطلاب' : course.status}
+              {course.status === 'published' ? kind.t('منشور للطلاب') : course.status}
             </Badge>
             {course.is_free && <Badge variant="neutral">مقرر مجاني</Badge>}
           </div>
@@ -371,7 +373,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
           <Link href={`/student/courses/${course.id}`} target="_blank">
             <Button variant="secondary" size="sm">
               
- شوفه كأنك طالب <IconExternal size={16} />
+ {kind.t('شوفه كأنك طالب')} <IconExternal size={16} />
  </Button>
           </Link>
           <Button
@@ -411,7 +413,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
       <Tabs
         tabs={[
           { id: 'outline', label: 'المحتوى والوحدات', badge: course.modules?.length || 0 },
-          { id: 'students', label: 'الطلاب ووين وصلوا', badge: progressOverview?.total_students || 0 },
+          { id: 'students', label: kind.t('الطلاب ووين وصلوا'), badge: progressOverview?.total_students || 0 },
           { id: 'settings', label: 'إعدادات المقرر' },
         ]}
         activeTab={activeTab}
@@ -442,7 +444,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             <Card className="p-12 text-center">
               <EmptyState
                 title="للحين ما فيه وحدات في المقرر"
-                description="ابدأ بأول وحدة عشان ترتب دروسك للطلاب."
+                description={kind.t('ابدأ بأول وحدة عشان ترتب دروسك للطلاب.')}
                 action={{
                   label: 'سوّ أول وحدة',
                   onClick: () => setIsAddModuleModalOpen(true),
@@ -588,7 +590,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <StatCard
-              title="عدد الطلاب"
+              title={kind.t('عدد الطلاب')}
               value={progressOverview?.total_students || 0}
               icon={<UsersIcon size={20} />}
               variant="default"
@@ -616,18 +618,18 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
 
           <Card className="overflow-hidden">
             <div className="p-4 border-b border-border font-bold text-foreground text-xs">
-              وين وصل كل طالب:
+              {kind.t('وين وصل كل طالب:')}
             </div>
             {!progressOverview?.students || progressOverview.students.length === 0 ? (
               <div className="p-12 text-center text-xs text-secondary">
-                للحين ما فيه طلاب مسجّلين في هذا المقرر.
+                {kind.t('للحين ما فيه طلاب مسجّلين في هذا المقرر.')}
               </div>
             ) : (
               <div tabIndex={0} className="overflow-x-auto">
                 <table className="w-full text-start text-xs">
                   <thead className="bg-card/60 border-b border-border text-secondary">
                     <tr>
-                      <th className="py-3 px-4 font-semibold">الطالب / الكود</th>
+                      <th className="py-3 px-4 font-semibold">{kind.t('الطالب / الكود')}</th>
                       <th className="py-3 px-4 font-semibold">الدروس المكتملة</th>
                       <th className="py-3 px-4 font-semibold">نسبة الإكمال</th>
                       <th className="py-3 px-4 font-semibold">آخر نشاط</th>
@@ -637,7 +639,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                     {progressOverview.students.map((student) => (
                       <tr key={student.student_id} className="hover:bg-card/40">
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-foreground">{student.name || 'طالب مسجل'}</div>
+                          <div className="font-semibold text-foreground">{student.name || kind.t('طالب مسجل')}</div>
                           <div className="text-xs text-secondary font-mono mt-0.5">
                             {student.student_code}
                           </div>
@@ -733,7 +735,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                 <Select
                   options={[
                     { value: 'draft', label: 'مسودة' },
-                    { value: 'published', label: 'منشور للطلاب' },
+                    { value: 'published', label: kind.t('منشور للطلاب') },
                     { value: 'archived', label: 'مؤرشف' },
                   ]}
                   value={settingsForm.status}
@@ -791,7 +793,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                     }
                   }}
                   label="طلّع المقرر في الصفحة العامة"
-                  description="ما يطلع للزوار إلا إذا كان المقرر «منشور للطلاب»."
+                  description={kind.t('ما يطلع للزوار إلا إذا كان المقرر «منشور للطلاب».')}
                 />
                 <div className="flex items-center gap-2 pr-8">
                   <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
@@ -943,7 +945,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             <label className="text-fg font-medium mb-1 block">ملاحظات الدرس أو نصه</label>
             <textarea aria-label="ملاحظات الدرس أو نصه"
               rows={3}
-              placeholder="اكتب نبذة عن الدرس أو نصه كامل للطلاب..."
+              placeholder={kind.t('اكتب نبذة عن الدرس أو نصه كامل للطلاب...')}
               className="w-full rounded-md border border-border bg-background p-3 text-xs text-fg focus:outline-none focus:ring-1 focus:ring-primary"
               value={lessonContent}
               onChange={(e) => setLessonContent(e.target.value)}
@@ -966,7 +968,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
         isOpen={isAddMaterialModalOpen}
         onClose={() => setIsAddMaterialModalOpen(false)}
         title="ارفق ملف للدرس"
-        subtitle="ارفع ملف PDF أو ملخص، أو حط رابط خارجي يفيد الطلاب."
+        subtitle={kind.t('ارفع ملف PDF أو ملخص، أو حط رابط خارجي يفيد الطلاب.')}
         size="md"
       >
         <form onSubmit={handleAddMaterial} className="space-y-4 py-2 text-xs">

@@ -17,6 +17,7 @@ import { AssignmentSubmissionsModal } from '../../../features/assessment/overvie
 import { CreateAssignmentForm } from '../../../features/assessment/overview/create-assignment-form';
 import { OverviewFilters } from '../../../features/assessment/overview/overview-filters';
 import { AssessmentTabs, KpiFilterButton } from '../../../features/assessment/overview/overview-parts';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 
 const STATUS_OPTIONS = [
   { value: 'published', label: 'منشور' },
@@ -41,6 +42,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function TeacherAssignmentsPage() {
+  const kind = useTenantKind();
   const canCreate = useCan('assignments.create');
   const canGrade = useCan('assignments.grade');
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -67,7 +69,7 @@ export default function TeacherAssignmentsPage() {
     try {
       setIsPublishing(true);
       await assessmentApi.bulkPublishGrades({ assignment_ids: [publishing.id] });
-      setMessage({ type: 'success', text: `انتشرت درجات «${publishing.title}» للطلاب.` });
+      setMessage({ type: 'success', text: kind.t(`انتشرت درجات «${publishing.title}» للطلاب.`) });
       list.retry();
     } catch (err) {
       setMessage({ type: 'error', text: describeCreateError(err, 'ما قدرنا ننشر الدرجات.') });
@@ -169,8 +171,8 @@ export default function TeacherAssignmentsPage() {
         isOpen={publishing !== null}
         onClose={() => setPublishing(null)}
         onConfirm={publishGrades}
-        title="انشر الدرجات للطلاب"
-        description={`بتطلع درجات «${publishing?.title ?? ''}» للطلاب ويوصلهم تنبيه.`}
+        title={kind.t('انشر الدرجات للطلاب')}
+        description={kind.t(`بتطلع درجات «${publishing?.title ?? ''}» للطلاب ويوصلهم تنبيه.`)}
         confirmText="نشر الدرجات"
         isDestructive={false}
         isLoading={isPublishing}

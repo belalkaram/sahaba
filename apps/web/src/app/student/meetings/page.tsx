@@ -20,6 +20,7 @@ import { integrationApi } from '../../../lib/integration-api';
 import { ApiError } from '../../../lib/api-client';
 import { formatDual, formatNumber, formatTime } from '../../../lib/format';
 import type { Meeting } from '../../../types';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 
 type MeetingState = 'upcoming' | 'live' | 'ended' | 'cancelled';
 
@@ -41,6 +42,7 @@ function meetingState(meeting: Meeting, now: number): MeetingState {
 }
 
 export default function StudentMeetingsPage() {
+  const kind = useTenantKind();
   const [meetings, setMeetings] = useState<Meeting[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [joining, setJoining] = useState<string | null>(null);
@@ -72,7 +74,7 @@ export default function StudentMeetingsPage() {
     } catch (err) {
       setJoinError({
         id: meeting.id,
-        message: err instanceof ApiError ? err.message : 'ما قدرنا ندخلك الحصة. جرّب مرة ثانية.',
+        message: err instanceof ApiError ? err.message : kind.t('ما قدرنا ندخلك الحصة. جرّب مرة ثانية.'),
       });
     } finally {
       setJoining(null);
@@ -83,7 +85,7 @@ export default function StudentMeetingsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="الحصص المباشرة" description="هنا حصصك المجدولة، وزر الدخول يفتح قبل موعد الحصة بشوي." />
+      <PageHeader title={kind.t('الحصص المباشرة')} description={kind.t('هنا حصصك المجدولة، وزر الدخول يفتح قبل موعد الحصة بشوي.')} />
 
       {!meetings ? (
         <div className="grid gap-4 md:grid-cols-2">
@@ -93,8 +95,8 @@ export default function StudentMeetingsPage() {
       ) : meetings.length === 0 ? (
         <EmptyState
           icon={<Video size={24} strokeWidth={1.75} aria-hidden />}
-          title="ما فيه حصص مباشرة"
-          description="أول ما يجدول معلمك حصة مباشرة في مقرراتك بتطلع لك هنا."
+          title={kind.t('ما فيه حصص مباشرة')}
+          description={kind.t('أول ما يجدول معلمك حصة مباشرة في مقرراتك بتطلع لك هنا.')}
         />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -132,7 +134,7 @@ export default function StudentMeetingsPage() {
                     onClick={() => join(meeting)}
                     iconEnd={<IconExternal size={16} />}
                   >
-                    ادخل الحصة
+                    {kind.t('ادخل الحصة')}
                   </Button>
                 )}
               </Card>

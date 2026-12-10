@@ -1,5 +1,6 @@
 'use client';
 
+import { useTenantKind } from '../../../hooks/useTenantKind';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { VideoIcon, BookOpenIcon } from '../../../components/icons';
@@ -34,6 +35,8 @@ export const StudentHeroBanner: React.FC<StudentHeroBannerProps> = ({
   studentCode,
   meetings,
 }) => {
+  // ADR-012: a creator's subscriber follows content and live broadcasts, not classes and attendance.
+  const creator = useTenantKind().isCreator;
   // Re-check every 30s so the button appears when the lecture starts and disappears when it ends.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -62,7 +65,7 @@ export const StudentHeroBanner: React.FC<StudentHeroBannerProps> = ({
       }
     } catch {
       tab?.close();
-      setJoinError('ما قدرنا نفتح الحصة الحين. جرّب بعد شوي.');
+      setJoinError(creator ? 'ما قدرنا نفتح البث الحين. جرّب بعد شوي.' : 'ما قدرنا نفتح الحصة الحين. جرّب بعد شوي.');
     } finally {
       setJoining(false);
     }
@@ -74,15 +77,15 @@ export const StudentHeroBanner: React.FC<StudentHeroBannerProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center text-sm font-semibold text-accent">
-              طالب نشط
+              {creator ? 'مشترك نشط' : 'طالب نشط'}
             </span>
-            <span className="text-xs text-fg-muted font-mono">{studentCode}</span>
+            {!creator && <span className="text-xs text-fg-muted font-mono">{studentCode}</span>}
           </div>
           <h1 className="mt-3 font-display text-3xl sm:text-5xl leading-tight text-fg-strong">
             يا هلا، {name}  
  </h1>
           <p className="mt-3 text-sm sm:text-base text-fg-muted max-w-xl leading-relaxed">
-            كمّل دروسك، تابع حصصك المباشرة، وخلّ درجاتك فوق.
+            {creator ? 'كمّل مشاهدة محتواك، وتابع البث المباشر.' : 'كمّل دروسك، تابع حصصك المباشرة، وخلّ درجاتك فوق.'}
           </p>
         </div>
 
@@ -98,12 +101,12 @@ export const StudentHeroBanner: React.FC<StudentHeroBannerProps> = ({
             >
               <span className="h-2 w-2 rounded-full bg-[var(--live-dot)] shadow-[0_0_8px_var(--live-dot)]" aria-hidden />
               <VideoIcon size={16} />
-              {joining ? 'نفتح الحصة…' : 'ادخل الحصة المباشرة'}
+              {joining ? (creator ? 'نفتح البث…' : 'نفتح الحصة…') : creator ? 'ادخل البث المباشر' : 'ادخل الحصة المباشرة'}
             </button>
           )}
           <Link href="/student/courses" className="flex h-[var(--control-h-lg)] items-center justify-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-7 font-semibold text-sm text-fg shadow-[var(--glass-highlight)] hover:bg-surface-raised transition-colors">
               <BookOpenIcon size={16} />
-              شوف مقرراتي
+              {creator ? 'شوف محتواي' : 'شوف مقرراتي'}
             </Link>
           {joinError && (
             <p role="alert" className="w-full text-sm text-danger">

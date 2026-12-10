@@ -92,7 +92,8 @@ export default function AdminUsersPage() {
       setLoading(true);
       setError(null);
       const res = await adminApi.getUsers({
-        persona: personaTab === 'all' ? undefined : personaTab,
+        // A creator has subscribers only (no assistants, no parents): the list is always the learners.
+        persona: creator ? 'student' : personaTab === 'all' ? undefined : personaTab,
         status: statusFilter === 'all' ? undefined : statusFilter,
         search: searchQuery.trim() || undefined,
         page: currentPage,
@@ -297,7 +298,7 @@ export default function AdminUsersPage() {
           </h1>
           <p className="text-sm text-secondary mt-1">
             {creator
-              ? 'كل المشتركين في محتواك ومساعديك: ابحث، أوقف، أو أعد تعيين كلمة المرور.'
+              ? 'كل المشتركين في محتواك: ابحث، أوقف، أو أعد تعيين كلمة المرور.'
               : 'كل حسابات الطلاب والمعلمين والمشرفين وأولياء الأمور، ومين مربوط بمين.'}
           </p>
         </div>
@@ -323,6 +324,7 @@ export default function AdminUsersPage() {
       <Card className="p-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Persona Tabs */}
+          {!creator && (
           <div className="flex items-center gap-1.5 p-1 bg-background rounded-lg border border-border text-xs overflow-x-auto">
             <button
               onClick={() => {
@@ -399,6 +401,7 @@ export default function AdminUsersPage() {
               </>
             )}
           </div>
+          )}
 
           {/* Search & Status Filters */}
           {personaTab !== 'unlinked' && (

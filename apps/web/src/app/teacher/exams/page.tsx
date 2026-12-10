@@ -15,6 +15,7 @@ import { CreateExamForm, describeCreateError } from '../../../features/assessmen
 import { ExamOverviewCard } from '../../../features/assessment/overview/exam-overview-card';
 import { OverviewFilters } from '../../../features/assessment/overview/overview-filters';
 import { AssessmentTabs, KpiFilterButton } from '../../../features/assessment/overview/overview-parts';
+import { useTenantKind } from '../../../hooks/useTenantKind';
 
 const STATUS_OPTIONS = [
   { value: 'published', label: 'منشور' },
@@ -39,6 +40,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function TeacherExamsPage() {
+  const kind = useTenantKind();
   const canCreate = useCan('exams.create');
   const canGrade = useCan('exams.grade');
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -64,7 +66,7 @@ export default function TeacherExamsPage() {
     try {
       setIsPublishing(true);
       await assessmentApi.bulkPublishGrades({ exam_ids: [publishing.id] });
-      setMessage({ type: 'success', text: `انتشرت درجات «${publishing.title}» للطلاب.` });
+      setMessage({ type: 'success', text: kind.t(`انتشرت درجات «${publishing.title}» للطلاب.`) });
       list.retry();
     } catch (err) {
       setMessage({ type: 'error', text: describeCreateError(err, 'ما قدرنا ننشر الدرجات.') });
@@ -110,7 +112,7 @@ export default function TeacherExamsPage() {
         <KpiFilterButton label="كل الاختبارات" value={summary?.total ?? null} />
         <KpiFilterButton label="منشورة" value={summary?.published ?? null} tone="success" active={filters.status === 'published'} onClick={() => toggleStatus('published')} />
         <KpiFilterButton label="مسودات" value={summary?.draft ?? null} active={filters.status === 'draft'} onClick={() => toggleStatus('draft')} />
-        <KpiFilterButton label="فيه طلاب يحلّون الحين" value={summary?.in_progress ?? null} tone="info" active={filters.needs === 'in_progress'} onClick={() => toggleNeeds('in_progress')} />
+        <KpiFilterButton label={kind.t('فيه طلاب يحلّون الحين')} value={summary?.in_progress ?? null} tone="info" active={filters.needs === 'in_progress'} onClick={() => toggleNeeds('in_progress')} />
         <KpiFilterButton label="بانتظار التصحيح" value={summary?.pending_grading ?? null} tone={summary?.pending_grading ? 'warning' : 'neutral'} active={filters.needs === 'pending_grading'} onClick={() => toggleNeeds('pending_grading')} />
         <KpiFilterButton label="متوسط الدرجات" value={summary?.average_percent != null ? `${formatNumber(summary.average_percent, 1)}٪` : '—'} />
       </section>
@@ -154,8 +156,8 @@ export default function TeacherExamsPage() {
         isOpen={publishing !== null}
         onClose={() => setPublishing(null)}
         onConfirm={publishGrades}
-        title="انشر الدرجات للطلاب"
-        description={`بتطلع درجات «${publishing?.title ?? ''}» للطلاب ويوصلهم تنبيه.`}
+        title={kind.t('انشر الدرجات للطلاب')}
+        description={kind.t(`بتطلع درجات «${publishing?.title ?? ''}» للطلاب ويوصلهم تنبيه.`)}
         confirmText="نشر الدرجات"
         isDestructive={false}
         isLoading={isPublishing}
