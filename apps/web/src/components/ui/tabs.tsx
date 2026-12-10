@@ -2,7 +2,7 @@
 
 import React, { useLayoutEffect, useRef } from 'react';
 import { cn } from '../../lib/cn';
-import { gsap, MOTION, prefersReducedMotion } from '../../lib/motion';
+import { loadedMotion, usePreloadMotion } from '../../lib/motion/lazy';
 
 export interface TabItem {
   id: string;
@@ -25,18 +25,27 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const firstRun = useRef(true);
 
+  // GSAP is only needed for the slide, so it is loaded on demand (PERF-05): Tabs is on the landing.
+  usePreloadMotion();
+
   useLayoutEffect(() => {
     const list = listRef.current;
     const indicator = indicatorRef.current;
     const active = list?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(activeTab)}"]`);
     if (!list || !indicator || !active) return;
-    const vars = { x: active.offsetLeft, width: active.offsetWidth };
-    if (firstRun.current || prefersReducedMotion()) {
-      gsap.set(indicator, vars);
-      firstRun.current = false;
+    const x = active.offsetLeft;
+    const width = active.offsetWidth;
+    const motion = loadedMotion();
+    if (!motion) {
+      // Before GSAP arrives: place it directly (same transform GSAP writes), no slide.
+      indicator.style.transform = `translate(${x}px, 0px)`;
+      indicator.style.width = `${width}px`;
+    } else if (firstRun.current || motion.prefersReducedMotion()) {
+      motion.gsap.set(indicator, { x, width });
     } else {
-      gsap.to(indicator, { ...vars, duration: MOTION.duration.base, ease: MOTION.ease.out });
+      motion.gsap.to(indicator, { x, width, duration: motion.MOTION.duration.base, ease: motion.MOTION.ease.out });
     }
+    firstRun.current = false;
   }, [activeTab, tabs.length]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {

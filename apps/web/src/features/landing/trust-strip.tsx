@@ -6,7 +6,7 @@ import type { DirectoryAcademy, PublicStats } from '../../lib/public-api';
 import { LOGOS } from './content';
 import { SafeImage } from './showcase';
 import { SampleTag } from './sample-tag';
-import { useCountUp } from '../../lib/motion/hooks';
+import { useCountUp } from '../../lib/motion/count-up';
 import { formatNumber } from '../../lib/format';
 
 /** Generated marks for the fictional academies kept until real ones opt in (OD-21). */

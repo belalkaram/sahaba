@@ -221,8 +221,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-05 — Web bundle: lazy GSAP, static public pages on the server
 
-- Status: TODO
-- Evidence: —
+- Status: IMPLEMENTED (PR into `belal`; tsc, lint, build, unit tests pass; landing first-load JS 254.3 → 218.2 KB gzip, GSAP no longer in it; motion checked by hand in a browser, no automated motion test)
+- Evidence: `docs/recovery-reports/PERF-05.md`
 
 #### PERF-06 — Web: debounced search, visibility-aware polling, stable contexts
 

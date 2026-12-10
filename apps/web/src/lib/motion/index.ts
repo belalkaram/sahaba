@@ -4,18 +4,20 @@
  * Motion system (plan §10). GSAP is registered once, client-side only.
  * Rules: animate transform/opacity only; every tween lives inside useGSAP (auto-reverted on
  * unmount); prefers-reduced-motion collapses movement to a short fade.
+ *
+ * Importing this module puts GSAP in the importer's bundle. Code that only enhances an already
+ * visible page (public pages, landing) should use ./lazy instead, which loads it on demand.
  */
 
 import { gsap } from 'gsap';
-import { Flip } from 'gsap/Flip';
 import { useGSAP } from '@gsap/react';
 
 if (typeof window !== 'undefined') {
-  gsap.registerPlugin(useGSAP, Flip);
+  gsap.registerPlugin(useGSAP);
   gsap.defaults({ ease: 'power3.out', duration: 0.25 });
 }
 
-export { gsap, Flip, useGSAP };
+export { gsap, useGSAP };
 
 export const MOTION = {
   duration: { fast: 0.15, base: 0.25, slow: 0.45, page: 0.5, count: 0.8 },
