@@ -236,8 +236,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-08 — Queued notification fan-out (ADR-012)
 
-- Status: TODO
-- Evidence: —
+- Status: VERIFIED (PR open; production needs a running queue worker — ADR-012 §7)
+- Evidence: `docs/recovery-reports/PERF-08.md`, `docs/decisions/ADR-012-queued-notification-fan-out.md`, `tests/Feature/NotificationFanOutTest.php`
 
 #### PERF-09 — Database connections: persistent where safe
 

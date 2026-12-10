@@ -35,7 +35,7 @@ paths:
           description: Standard error envelope { error, meta }
     post:
       summary: "announcements.store"
-      description: "Auth: tenant.auth. Permission: notifications.send."
+      description: "Auth: tenant.auth. Permission: notifications.send. The announcement is published when this answers; bell notifications are delivered afterwards by the queue worker (ADR-012)."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -2882,7 +2882,7 @@ paths:
   /sessions/{id}/end:
     post:
       summary: "sessions.end"
-      description: "Auth: tenant.auth. Permission: sessions.update."
+      description: "Auth: tenant.auth. Permission: sessions.update. With mark_absent_remaining, absences are recorded before this answers; the absence notifications are delivered afterwards by the queue worker (ADR-012)."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:

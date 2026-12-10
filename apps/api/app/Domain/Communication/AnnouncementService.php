@@ -2,6 +2,7 @@
 
 namespace App\Domain\Communication;
 
+use App\Domain\Communication\FanOut\NotificationFanOut;
 use App\Models\Announcement;
 use App\Models\AnnouncementRecipient;
 use App\Models\Course;
@@ -28,7 +29,7 @@ class AnnouncementService
 {
     public const TARGETS = ['all', 'courses', 'classes', 'grades', 'students'];
 
-    public function __construct(private readonly NotificationService $notifications) {}
+    public function __construct(private readonly NotificationFanOut $fanOut) {}
 
     /**
      * @param  array{target: string, ids?: array<int, string>, students?: bool, parents?: bool}  $audience
@@ -119,10 +120,11 @@ class AnnouncementService
             return $announcement;
         });
 
+        // ADR-012: the announcement is published now; the bell notifications are delivered by the queue worker.
         if ($announcement->display === 'bell') {
-            $this->notifications->send(
+            $this->fanOut->toUsers(
                 NotificationCatalog::ANNOUNCEMENT,
-                $people->pluck('user'),
+                $people->map(fn ($p) => $p['user']->id),
                 ['title' => $announcement->title, 'body' => $announcement->body],
                 null,
                 $this->bellKey($announcement->id),
