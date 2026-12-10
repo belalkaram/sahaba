@@ -13,6 +13,7 @@ export interface TenantKindSource {
 
 export interface TenantWording {
   isTeacher: boolean;
+  isCreator: boolean;
   /** Feminine noun (أكاديمية، مدرسة). */
   fem: boolean;
   /** «أكاديمية» / «مركز» / «مدرسة» / «معهد» / «معلم مستقل» */
@@ -40,10 +41,28 @@ export function isIndependentTeacher(tenant: TenantKindSource | null | undefined
   return tenant?.type === 'individual_teacher';
 }
 
+export function isContentCreator(tenant: TenantKindSource | null | undefined): boolean {
+  return tenant?.type === 'content_creator';
+}
+
 export function tenantWording(tenant: TenantKindSource | null | undefined): TenantWording {
+  if (isContentCreator(tenant)) {
+    return {
+      isTeacher: false,
+      isCreator: true,
+      fem: false,
+      kind: 'صانع محتوى',
+      the: 'صانع المحتوى',
+      this: 'صانع المحتوى هذا',
+      verified: 'صانع محتوى معتمد',
+      featured: 'مميّز',
+      g: (_f, m) => m,
+    };
+  }
   if (isIndependentTeacher(tenant)) {
     return {
       isTeacher: true,
+      isCreator: false,
       fem: false,
       kind: 'معلم مستقل',
       the: 'المعلم',
@@ -56,6 +75,7 @@ export function tenantWording(tenant: TenantKindSource | null | undefined): Tena
   const org = ORG[tenant?.organization_kind ?? ''] ?? ORG.academy;
   return {
     isTeacher: false,
+    isCreator: false,
     fem: org.fem,
     kind: org.kind,
     the: org.the,

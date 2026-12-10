@@ -4,6 +4,7 @@
  */
 import { apiClient, ApiError } from './api-client';
 import { tokenStore } from './token-store';
+import { getDeviceIdentity } from './device-identity';
 import type { AuthSession } from '../types/auth';
 
 export interface LoginCredentials {
@@ -23,10 +24,12 @@ export interface LoginResult {
 export async function login(credentials: LoginCredentials): Promise<LoginResult> {
   apiClient.setTenant(credentials.tenantSlug);
 
+  const device = getDeviceIdentity();
   const response = await apiClient.post<{ token: string }>('/auth/login', {
     identifier: credentials.email,
     email: credentials.email,
     password: credentials.password,
+    device_id: device.id,
   });
 
   const { token } = response.data;

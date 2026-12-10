@@ -19,6 +19,7 @@ import {
   PackageFormModal,
   PackageFormData,
 } from '../../../features/packages/components/package-form-modal';
+import { InstalmentPlanModal } from '../../../features/packages/components/instalment-plan-modal';
 
 import { X } from 'lucide-react';
 const initialFormData: PackageFormData = {
@@ -41,6 +42,7 @@ export default function AdminPackagesPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingPackage, setEditingPackage] = useState<PackageItem | null>(null);
   const [archivingPackage, setArchivingPackage] = useState<PackageItem | null>(null);
+  const [instalmentPackage, setInstalmentPackage] = useState<PackageItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState<PackageFormData>(initialFormData);
@@ -205,6 +207,7 @@ export default function AdminPackagesPage() {
           loading={loading}
           onEdit={openEditModal}
           onArchive={setArchivingPackage}
+          onManageInstalments={setInstalmentPackage}
           onOpenCreate={openCreateModal}
         />
       </Card>
@@ -231,6 +234,12 @@ export default function AdminPackagesPage() {
         description={`متأكد تبي تأرشف الباقة "${archivingPackage?.name}"؟ الطلاب الجدد ما بيقدرون يشتركون فيها.`}
         confirmText="أكّد الأرشفة"
         isLoading={isSubmitting}
+      />
+
+      <InstalmentPlanModal
+        pkg={instalmentPackage}
+        onClose={() => setInstalmentPackage(null)}
+        onSaved={() => void loadData()}
       />
     </div>
   );

@@ -8,12 +8,13 @@ import { SkeletonTable } from '../../../components/ui/skeleton';
 import { PackageItem } from '../../../lib/billing-api';
 import { EditIcon, TrashIcon, ShieldIcon } from '../../../components/icons';
 
-import { Package } from 'lucide-react';
+import { Package, ReceiptText } from 'lucide-react';
 export interface PackageTableProps {
   packages: PackageItem[];
   loading: boolean;
   onEdit: (pkg: PackageItem) => void;
   onArchive: (pkg: PackageItem) => void;
+  onManageInstalments?: (pkg: PackageItem) => void;
   onOpenCreate: () => void;
 }
 
@@ -22,6 +23,7 @@ export const PackageTable: React.FC<PackageTableProps> = ({
   loading,
   onEdit,
   onArchive,
+  onManageInstalments,
   onOpenCreate,
 }) => {
   if (loading) {
@@ -137,6 +139,12 @@ export const PackageTable: React.FC<PackageTableProps> = ({
                       <EditIcon size={14} />
                       <span>تعديل</span>
                     </Button>
+                    {onManageInstalments && Number(pkg.price) > 0 && (
+                      <Button variant="outline" size="sm" onClick={() => onManageInstalments(pkg)}>
+                        <ReceiptText size={14} aria-hidden />
+                        <span>الأقساط</span>
+                      </Button>
+                    )}
                     {isActive && (
                       <Button variant="danger" size="sm" onClick={() => onArchive(pkg)}>
                         <TrashIcon size={14} />

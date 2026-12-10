@@ -140,3 +140,20 @@ Tests: `InstalmentTest` 5/5; existing `ContentAccessPolicyTest`, `PaymentReviewT
 ### Tests (ran)
 - `php -d memory_limit=1G vendor/bin/phpunit --filter="CreatorSignupControlsTest|PlatformSettingsAndContactTest|TenantProvisioningTest|OpenApiCoverageTest"` → **20/20 PASS** (139 assertions).
 - `vendor/bin/pint --dirty`, `npx tsc --noEmit`, `npm run lint:design` → **PASS**.
+
+## SEG-9 — Frontend for SEG-1..8 (2026-12-10)
+
+**Closes:** ADR-012 frontend (creator nav, adult sign-up + checkout, device limit/reset, platform plans/invoices, instalments). **Status:** DONE.
+
+### What changed
+- **Creator nav & wording**: `types/auth.ts`, `lib/tenant-wording.ts`, `config/navigation-registry.ts` — hides offline/parents/codes/roles/registrations for `content_creator`, renames labels to «المشتركين» and «المحتوى والدروس», adds `/platform/plans`, `/admin/plan`, `/student/instalments`. Unit test added in `tests/access-model.test.ts`.
+- **Device ID & creator device controls**: `lib/auth-api.ts` sends `device_id` on password login; `features/creator/api.ts`, `LearnerDeviceLimitCard` (wired into `/admin/academic-settings`), `StudentDevicesPanel` (wired into `/teacher/students/[id]`).
+- **Adult sign-up & direct purchase**: `/a/[slug]/signup` (international E.164 phone, country, no parent/stage/grade), `CoursePurchasePanel` in `/a/[slug]/courses/[id]` displaying server-side package offers and payment methods.
+- **Platform plans & invoices**: `features/platform-plans/api.ts`, `/platform/plans` (super admin plans + invoice review/proof preview), `/admin/plan` (tenant owner plan view, `past_due` alert, invoice proof upload).
+- **Instalments**: `lib/billing-api.ts` instalment endpoints, `InstalmentPlanModal` wired into `/teacher/packages`, instalment toggle on `/student/plans/[id]/pay`, and `/student/instalments` learner schedule + payment submission.
+
+### Checks (ran)
+- `npx tsc --noEmit` → **PASS** (0 errors).
+- `npm test` → **48/48 PASS**.
+- `npm run lint:design` → **PASS**.
+- `npm run build` → **PASS** (Next.js 16 production build).

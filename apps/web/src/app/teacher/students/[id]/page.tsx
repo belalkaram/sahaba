@@ -19,12 +19,13 @@ import { partial } from '../../../../lib/partial-failure';
 import { useAuth } from '../../../../context/auth-context';
 import { useCan } from '../../../../hooks/useCan';
 import { StudentAccessPanel } from '../../../../features/packages/components/student-access-panel';
+import { StudentDevicesPanel } from '../../../../features/creator/components/student-devices-panel';
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
 export default function TeacherStudentDetailPage({ params }: PageProps) {
-  const { permissions } = useAuth();
+  const { permissions, tenant } = useAuth();
   const resolvedParams = use(params);
   const studentId = resolvedParams.id;
 
@@ -395,7 +396,12 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
       )}
 
       {/* Tab 5: Subscriptions & access (shown only with entitlements.view) */}
-      {activeTab === 'access' && canSeeAccess && <StudentAccessPanel studentId={student.id} />}
+      {activeTab === 'access' && canSeeAccess && (
+        <div className="space-y-6">
+          <StudentAccessPanel studentId={student.id} />
+          {tenant?.type === 'content_creator' && <StudentDevicesPanel studentId={student.id} />}
+        </div>
+      )}
 
       {/* Tab 4: Parents */}
       {activeTab === 'parents' && (

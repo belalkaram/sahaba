@@ -89,13 +89,19 @@ export interface AuthTenant {
   id: string;
   slug: string;
   name: string;
-  type?: 'individual_teacher' | 'organization' | string;
+  type?: 'individual_teacher' | 'organization' | 'content_creator' | string;
   organization_kind?: 'center' | 'academy' | 'school' | 'institute' | string | null;
   city?: string | null;
   contact_phone?: string | null;
   services?: ('online' | 'offline' | string)[];
   modules: string[];
   auth_mode: 'password' | 'coupon' | 'hybrid' | string;
+  /** ADR-012 (SEG-1): resolved tenant profile metadata from /auth/me. */
+  profile?: {
+    parent_required: boolean;
+    learner_profile: 'school' | 'adult' | string;
+    labels?: Record<string, string>;
+  };
   /** OD-35: the academy's minimum attendance % to sit exams; null = no rule. */
   min_attendance_for_exams?: number | null;
   branding: AuthTenantBranding;

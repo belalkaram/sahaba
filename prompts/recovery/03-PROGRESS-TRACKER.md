@@ -274,7 +274,7 @@ Plan: `docs/plans/2026-12-10-all-segments-production-plan.md`.
 | SEG-6 | Platform plan per tenant (monthly / lifetime) + invoices | DONE (backend) | `PlatformPlanTest` (6 PASS) |
 | SEG-7 | Instalments with grace then suspension (closes AUD-10) | DONE (backend) | `InstalmentTest` (5 PASS) |
 | SEG-8 | Super admin creator controls + creator sign-up | DONE | `CreatorSignupControlsTest` (5 PASS) + `PlatformSettingsAndContactTest`, `TenantProvisioningTest`, `OpenApiCoverageTest` (20/20 PASS); super admin toggle in `/platform/settings` & `/platform/applications` |
-| SEG-9 | Frontend for SEG-1..8 | TODO | — |
+| SEG-9 | Frontend for SEG-1..8 | DONE | Creator nav (`access-model.test.ts`), `/a/[slug]/signup`, `/a/[slug]/courses/[id]` offers, `/platform/plans`, `/admin/plan`, `/student/instalments`, package instalment editor, device limit/reset; `tsc` + `npm test` (48/48) + `lint:design` + `npm run build` PASS |
 | SEG-10 | P5 places, halls, recurring schedule, conflicts | TODO | — |
 | SEG-11 | Google Drive + Meet on sahabaplatform.com | TODO (owner items) | — |
 | SEG-12 | Operations (REV-14) | TODO (owner items) | — |

@@ -72,6 +72,7 @@ export const NAVIGATION_REGISTRY: NavItem[] = [
   { id: 'admin-payments', href: '/teacher/payments', label: 'مراجعة المدفوعات', iconName: 'receipts', experience: ['admin', 'staff'], group: 'finance', module: 'billing', anyOf: ['payments.view', 'payments.approve', 'payments.reject'] },
   { id: 'admin-packages', href: '/teacher/packages', label: 'الباقات والأسعار', iconName: 'packages', experience: ['admin', 'staff'], group: 'finance', module: 'billing', anyOf: ['packages.view', 'packages.create', 'packages.manage'] },
   { id: 'admin-capacity', href: '/admin/capacity', label: 'السعة: الطلاب والأكواد', iconName: 'capacity', experience: 'admin', group: 'management', anyOf: ['tenant.settings', 'students.view'] },
+  { id: 'admin-plan', href: '/admin/plan', label: 'خطة المنصة والفواتير', iconName: 'receipts', experience: 'admin', group: 'management', anyOf: ['tenant.settings'] },
   { id: 'admin-credentials', href: '/teacher/credentials', label: 'أكواد الدخول والأجهزة', iconName: 'credentials', experience: ['admin', 'staff'], group: 'management', module: 'credentials', anyOf: ['credentials.view'] },
   { id: 'admin-users', href: '/admin/users', label: 'المستخدمون', iconName: 'users', experience: 'admin', group: 'management', anyOf: ['users.view', 'students.view', 'staff.manage'] },
   { id: 'admin-roles', href: '/admin/roles', label: 'الأدوار والصلاحيات', iconName: 'roles', experience: 'admin', group: 'management', anyOf: ['roles.view', 'roles.manage'] },
@@ -95,6 +96,7 @@ export const NAVIGATION_REGISTRY: NavItem[] = [
   { id: 'student-plans', href: '/student/plans', label: 'باقات الاشتراك', iconName: 'packages', experience: 'student', group: 'finance', module: 'billing' },
   { id: 'student-subscriptions', href: '/student/subscriptions', label: 'اشتراكاتي', iconName: 'subscriptions', experience: 'student', group: 'finance', module: 'billing' },
   { id: 'student-payments', href: '/student/payments', label: 'مدفوعاتي', iconName: 'wallet', experience: 'student', group: 'finance', module: 'billing' },
+  { id: 'student-instalments', href: '/student/instalments', label: 'أقساطي', iconName: 'receipts', experience: 'student', group: 'finance', module: 'billing' },
   { id: 'announcements', href: '/teacher/announcements', label: 'الإعلانات', iconName: 'announcements', experience: ['admin', 'staff'], group: 'teaching', anyOf: ['notifications.send'] },
   { id: 'registrations', href: '/teacher/registrations', label: 'طلبات التسجيل', iconName: 'students', experience: ['admin', 'staff'], group: 'teaching', anyOf: ['students.create'] },
   { id: 'staff-profile', href: '/teacher/profile', label: 'ملفي العام', iconName: 'profile', experience: 'staff', group: 'account' },
@@ -112,6 +114,7 @@ export const NAVIGATION_REGISTRY: NavItem[] = [
   { id: 'platform-applications', href: '/platform/applications', label: 'طلبات تسجيل المؤسسات', iconName: 'students', experience: 'admin', group: 'platform', area: 'platform' },
   { id: 'platform-payments', href: '/platform/payments', label: 'مراجعة المدفوعات', iconName: 'finance', experience: 'admin', group: 'platform', area: 'platform', primary: true },
   { id: 'platform-capacity', href: '/platform/capacity', label: 'السعة وطلبات الزيادة', iconName: 'capacity', experience: 'admin', group: 'platform', area: 'platform' },
+  { id: 'platform-plans', href: '/platform/plans', label: 'خطط وفواتير المنصة', iconName: 'receipts', experience: 'admin', group: 'platform', area: 'platform' },
   { id: 'platform-support-sessions', href: '/platform/support-sessions', label: 'جلسات الدعم الفني', iconName: 'support', experience: 'admin', group: 'platform', area: 'platform', primary: true },
   { id: 'platform-storage', href: '/platform/storage', label: 'تخزين الفيديوهات (Google Drive)', iconName: 'media', experience: 'admin', group: 'platform', area: 'platform', primary: true },
   { id: 'platform-audit', href: '/platform/audit', label: 'سجل التدقيق العام', iconName: 'audit', experience: 'admin', group: 'platform', area: 'platform' },
@@ -153,6 +156,7 @@ export function filterNavItems(
   userMode?: 'online' | 'offline' | 'both'
 ): NavItem[] {
   const isIndividualTeacher = tenantType === 'individual_teacher';
+  const isContentCreator = tenantType === 'content_creator';
 
   return NAVIGATION_REGISTRY.filter((item) => {
     // Platform-console items live only in the platform area (and vice versa)
@@ -163,6 +167,9 @@ export function filterNavItems(
 
     // OD-24: Independent teacher UI is simplified (no complex roles management)
     if (isIndividualTeacher && item.id === 'admin-roles') return false;
+
+    // ADR-012 (SEG-9): Content creator UI has no complex roles or school registration requests
+    if (isContentCreator && (item.id === 'admin-roles' || item.id === 'registrations')) return false;
 
     // OD-32: Offline student account is follow-up only (attendance, card, grades, payments, no online courses/exams)
     if (experience === 'student' && userMode === 'offline') {
@@ -184,6 +191,20 @@ export function filterNavItems(
     // OD-24: For individual teacher, rename "الفروع والقاعات" to "أماكن التدريس والقاعات"
     if (isIndividualTeacher && item.id === 'admin-branches') {
       return { ...item, label: 'أماكن التدريس والقاعات' };
+    }
+    // ADR-012 §1 (SEG-9): Content creator labels («المشتركين», «المحتوى»)
+    if (isContentCreator) {
+      const creatorLabels: Record<string, string> = {
+        'admin-dashboard': 'لوحة صانع المحتوى',
+        'admin-courses': 'المحتوى والدروس',
+        'admin-students': 'المشتركين',
+        'admin-capacity': 'السعة والمشتركين',
+        'admin-academic-settings': 'حد الأجهزة والإعدادات',
+        'student-courses': 'محتواي',
+      };
+      if (creatorLabels[item.id]) {
+        return { ...item, label: creatorLabels[item.id] };
+      }
     }
     return item;
   });

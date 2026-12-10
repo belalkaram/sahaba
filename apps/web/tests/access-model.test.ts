@@ -290,5 +290,29 @@ describe('Registry stays in sync with the backend', () => {
     assert.ok(!tenantItems.some((i) => i.area === 'platform'));
     const platformItems = filterNavItems('admin', [], {}, 'platform');
     assert.ok(platformItems.length > 0 && platformItems.every((i) => i.area === 'platform'));
+    assert.ok(platformItems.some((i) => i.id === 'platform-plans'), 'super admin sees platform plans');
+  });
+
+  test('ADR-012 / SEG-9: content_creator hides offline/parents/codes/roles/registrations and renames labels', () => {
+    const creatorModules = ['core', 'online', 'assessment', 'billing', 'analytics'];
+    const creatorPerms: PermissionsMap = {
+      'courses.view': 'tenant',
+      'students.view': 'tenant',
+      'students.create': 'tenant',
+      'roles.view': 'tenant',
+      'tenant.settings': 'tenant',
+      'payments.approve': 'tenant',
+      'packages.manage': 'tenant',
+    };
+    const items = filterNavItems('admin', creatorModules, creatorPerms, 'tenant', 'content_creator');
+    const ids = items.map((i) => i.id);
+    assert.ok(!ids.includes('admin-attendance'));
+    assert.ok(!ids.includes('admin-branches'));
+    assert.ok(!ids.includes('admin-credentials'));
+    assert.ok(!ids.includes('admin-roles'));
+    assert.ok(!ids.includes('registrations'));
+    assert.ok(ids.includes('admin-plan'));
+    assert.strictEqual(items.find((i) => i.id === 'admin-students')?.label, 'المشتركين');
+    assert.strictEqual(items.find((i) => i.id === 'admin-courses')?.label, 'المحتوى والدروس');
   });
 });

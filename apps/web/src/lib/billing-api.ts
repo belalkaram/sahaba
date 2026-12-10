@@ -22,6 +22,35 @@ export interface PaymentSettings {
   instructions: string | null;
 }
 
+export interface PackageInstalmentPlanSummary {
+  instalment_count: number;
+  grace_days: number;
+  is_active: boolean;
+  amounts: number[];
+}
+
+export interface PackageInstalmentPlanResponse {
+  package_id: string;
+  price: number;
+  plan: PackageInstalmentPlanSummary | null;
+}
+
+export interface InstalmentItem {
+  id: string;
+  package: string | null;
+  package_id: string;
+  subscription_id: string;
+  sequence: number;
+  total: number;
+  amount: number;
+  currency: string;
+  due_at: string;
+  grace_days: number;
+  status: 'pending' | 'paid' | 'overdue' | string;
+  overdue: boolean;
+  paid_at: string | null;
+}
+
 export interface PackageItem {
   id: string;
   name: string;
@@ -29,9 +58,14 @@ export interface PackageItem {
   description?: string | null;
   price: number;
   currency: string;
-  billing_cycle?: 'monthly' | 'term' | 'yearly';
+  billing_cycle?: 'monthly' | 'term' | 'yearly' | 'one_time';
   status: 'active' | 'archived';
   entitlements?: PackageEntitlementItem[];
+  instalment_plan?: {
+    instalment_count: number;
+    grace_days: number;
+    is_active: boolean;
+  } | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -243,5 +277,34 @@ export const billingApi = {
 
   async revokeEntitlement(id: string, reason: string): Promise<void> {
     await apiClient.post(`/entitlements/${id}/revoke`, { reason });
+  },
+
+  // SEG-7 / ADR-012 §7: Package Instalment Plans & Schedules
+  async getPackageInstalmentPlan(packageId: string): Promise<PackageInstalmentPlanResponse> {
+    const res = await apiClient.get<PackageInstalmentPlanResponse>(`/packages/${packageId}/instalment-plan`);
+    return res.data;
+  },
+
+  async upsertPackageInstalmentPlan(
+    packageId: string,
+    payload: { instalment_count: number; grace_days?: number; is_active?: boolean },
+  ): Promise<PackageInstalmentPlanResponse> {
+    const res = await apiClient.put<PackageInstalmentPlanResponse>(`/packages/${packageId}/instalment-plan`, payload);
+    return res.data;
+  },
+
+  async deletePackageInstalmentPlan(packageId: string): Promise<PackageInstalmentPlanResponse> {
+    const res = await apiClient.delete<PackageInstalmentPlanResponse>(`/packages/${packageId}/instalment-plan`);
+    return res.data;
+  },
+
+  async getMyInstalments(): Promise<InstalmentItem[]> {
+    const res = await apiClient.get<{ instalments: InstalmentItem[] }>('/me/instalments');
+    return res.data.instalments ?? [];
+  },
+
+  async getStudentInstalments(studentId: string): Promise<InstalmentItem[]> {
+    const res = await apiClient.get<{ instalments: InstalmentItem[] }>(`/students/${studentId}/instalments`);
+    return res.data.instalments ?? [];
   },
 };
