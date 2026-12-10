@@ -12,6 +12,12 @@ class Branch extends TenantModel
         'name',
         'code',
         'status',
+        'ownership',
+        'host_name',
+        'address',
+        'city',
+        'map_url',
+        'contact_phone',
     ];
 
     public function classrooms(): HasMany

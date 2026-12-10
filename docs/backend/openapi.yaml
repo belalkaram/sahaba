@@ -4175,3 +4175,65 @@ paths:
       responses:
         '200':
           description: Unified multi-tenant academies for the student
+  /schedules:
+    get:
+      summary: List recurring weekly class schedules in scope (SEG-10 / P5)
+      tags: [Attendance]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+  /schedule/weekly:
+    get:
+      summary: Weekly calendar sessions and capacity warnings (SEG-10 / P5)
+      tags: [Attendance]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+        - in: query
+          name: week_start
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+  /classes/{classId}/schedules:
+    get:
+      summary: List recurring schedules for a class (SEG-10 / P5)
+      tags: [Attendance]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+        - { name: classId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+    post:
+      summary: Create recurring weekly schedule with conflict detection (SEG-10 / P5)
+      tags: [Attendance]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+        - { name: classId, in: path, required: true, schema: { type: string } }
+      responses:
+        '201':
+          description: Schedule created
+        '409':
+          description: Hall, teacher, or class schedule conflict
+  /schedules/{id}:
+    delete:
+      summary: Delete a recurring weekly schedule (SEG-10 / P5)
+      tags: [Attendance]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Deleted
+  /schedules/{id}/generate:
+    post:
+      summary: Idempotently generate sessions from a recurring schedule (SEG-10 / P5)
+      tags: [Attendance]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Generation summary { created_count, skipped_existing, skipped_conflicts, warnings }

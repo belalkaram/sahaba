@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Attendance;
 
+use App\Domain\Attendance\Services\ScheduleConflictService;
 use App\Domain\Communication\NotificationCatalog;
 use App\Domain\Communication\NotificationService;
 use App\Http\Controllers\Controller;
@@ -13,6 +14,7 @@ use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\ScopeResolver;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -79,11 +81,26 @@ class SessionController extends Controller
             'status' => 'nullable|string|in:scheduled,in_progress,completed,cancelled',
         ]);
 
+        $startsAt = isset($validated['starts_at']) ? CarbonImmutable::parse($validated['starts_at']) : CarbonImmutable::now();
+        $endsAt = isset($validated['ends_at']) ? CarbonImmutable::parse($validated['ends_at']) : null;
+        $classroomId = $validated['classroom_id'] ?? null;
+
+        // SEG-10 (P5): block hall/teacher/class double-booking when an explicit slot or classroom is requested.
+        $check = app(ScheduleConflictService::class)->detectForSlot($class, $classroomId, $startsAt, $endsAt);
+        if (($classroomId || isset($validated['ends_at'])) && $check['conflicts'] !== []) {
+            return ApiResponse::error(
+                'SCHEDULE_CONFLICT',
+                $check['conflicts'][0]['message'],
+                Response::HTTP_CONFLICT,
+                ['conflicts' => $check['conflicts']]
+            );
+        }
+
         $session = $class->sessions()->create([
-            'classroom_id' => $validated['classroom_id'] ?? null,
+            'classroom_id' => $classroomId,
             'title' => $validated['title'] ?? 'Session',
-            'starts_at' => $validated['starts_at'] ?? now(),
-            'ends_at' => $validated['ends_at'] ?? null,
+            'starts_at' => $startsAt,
+            'ends_at' => $endsAt,
             'attendance_mode' => $validated['attendance_mode'] ?? 'both',
             'timing_mode' => $validated['timing_mode'] ?? 'scheduled',
             'grace_period_minutes' => $validated['grace_period_minutes'] ?? 30,
@@ -97,7 +114,10 @@ class SessionController extends Controller
             ]);
         }
 
-        return ApiResponse::success(['session' => $session->load(['classroom', 'schoolClass'])], Response::HTTP_CREATED);
+        return ApiResponse::success([
+            'session' => $session->load(['classroom', 'schoolClass']),
+            'warnings' => $check['warnings'],
+        ], Response::HTTP_CREATED);
     }
 
     /**

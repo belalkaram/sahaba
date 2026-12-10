@@ -157,3 +157,18 @@ Tests: `InstalmentTest` 5/5; existing `ContentAccessPolicyTest`, `PaymentReviewT
 - `npm test` → **48/48 PASS**.
 - `npm run lint:design` → **PASS**.
 - `npm run build` → **PASS** (Next.js 16 production build).
+
+## SEG-10 — P5: Places, external centers, halls, recurring schedules & conflict detection (2026-12-10)
+
+**Closes:** P5 / OD-30. **Status:** DONE.
+
+### What changed
+- Tenant migration `2026_12_10_000004_create_places_and_class_schedules.php`: adds `ownership` (`owned|rented|external_center`), `host_name`, `address`, `city`, `map_url`, `contact_phone` to `branches`; `room_type` to `classrooms`; new `class_schedules` table; nullable `sessions.schedule_id` with unique `(schedule_id, starts_at)` for DB-level idempotent session generation.
+- `App\Domain\Attendance\Services\ScheduleConflictService`: blocks hall double-booking (`classroom_conflict`), same-teacher overlap (`teacher_conflict`), and same-class overlap (`class_conflict`) with `409 SCHEDULE_CONFLICT` on both concrete session creation and recurring schedule creation; emits non-blocking `capacity_warning` when enrolled students exceed classroom capacity.
+- `App\Domain\Attendance\Services\RecurringScheduleService`: idempotently generates concrete sessions within bounded windows (up to 16 weeks), skipping already-generated slots and any colliding slots.
+- `ClassScheduleController`: `GET /schedules`, `GET /schedule/weekly`, `GET/POST /classes/{classId}/schedules`, `DELETE /schedules/{id}`, `POST /schedules/{id}/generate` — all under `tenant.module:offline`, scoped via `ScopeResolver`, audited, and documented in `docs/backend/openapi.yaml`.
+- Frontend: `features/schedule/api.ts`, `/staff/schedule` weekly schedule + recurring rule manager + capacity warning banner, added `staff-schedule` to `navigation-registry.ts`, updated `Branch` fields in `admin-api.ts`.
+
+### Tests (ran)
+- `php -d memory_limit=1G vendor/bin/phpunit --filter="SchedulingConflictTest|RecurringSessionGenerationTest|AttendanceGateTest|OpenApiCoverageTest"` → **13/13 PASS** (66 assertions).
+- `vendor/bin/pint --dirty`, `npx tsc --noEmit`, `npm run lint:design` → **PASS**.

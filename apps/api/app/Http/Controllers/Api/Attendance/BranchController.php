@@ -75,6 +75,12 @@ class BranchController extends Controller
             'name' => 'required|string|max:255',
             'code' => 'nullable|string|max:50',
             'status' => 'nullable|string|in:active,inactive',
+            'ownership' => 'nullable|string|in:owned,rented,external_center',
+            'host_name' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:500',
+            'city' => 'nullable|string|max:100',
+            'map_url' => 'nullable|url|max:500',
+            'contact_phone' => 'nullable|string|max:40',
         ]);
 
         $branch = Branch::create($validated);
@@ -110,6 +116,12 @@ class BranchController extends Controller
             'name' => 'sometimes|string|max:255',
             'code' => 'nullable|string|max:50',
             'status' => 'sometimes|string|in:active,inactive',
+            'ownership' => 'sometimes|string|in:owned,rented,external_center',
+            'host_name' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:500',
+            'city' => 'nullable|string|max:100',
+            'map_url' => 'nullable|url|max:500',
+            'contact_phone' => 'nullable|string|max:40',
         ]);
 
         $branch->update($validated);
@@ -198,6 +210,7 @@ class BranchController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'capacity' => 'nullable|integer|min:1',
+            'room_type' => 'nullable|string|max:50',
             'status' => 'nullable|string|in:active,inactive',
         ]);
 

@@ -61,6 +61,7 @@ export const NAVIGATION_REGISTRY: NavItem[] = [
   { id: 'admin-attendance', href: '/teacher/attendance', label: 'الحصص والحضور', iconName: 'attendance', experience: ['admin', 'staff'], group: 'teaching', primary: true, module: 'offline', anyOf: ['attendance.view', 'attendance.scan'] },
   { id: 'staff-classes', href: '/teacher/classes', label: 'الشُّعب الدراسية', iconName: 'classes', experience: ['admin', 'staff'], group: 'teaching', module: 'offline', anyOf: ['classes.view'] },
   { id: 'staff-sessions', href: '/teacher/sessions', label: 'الحصص', iconName: 'sessions', experience: ['admin', 'staff'], group: 'teaching', module: 'offline', anyOf: ['sessions.view'] },
+  { id: 'staff-schedule', href: '/staff/schedule', label: 'الجدول الأسبوعي', iconName: 'sessions', experience: ['admin', 'staff'], group: 'teaching', module: 'offline', anyOf: ['sessions.view'] },
   { id: 'staff-exams', href: '/teacher/exams', label: 'الاختبارات', iconName: 'exams', experience: ['admin', 'staff'], group: 'teaching', module: 'assessment', anyOf: ['exams.view', 'exams.create'] },
   { id: 'staff-assignments', href: '/teacher/assignments', label: 'الواجبات', iconName: 'assignments', experience: ['admin', 'staff'], group: 'teaching', module: 'assessment', anyOf: ['assignments.view', 'assignments.create'] },
   { id: 'staff-grading', href: '/teacher/grading', label: 'التصحيح', iconName: 'grading', experience: ['admin', 'staff'], group: 'teaching', module: 'assessment', anyOf: ['assignments.grade', 'exams.grade'] },

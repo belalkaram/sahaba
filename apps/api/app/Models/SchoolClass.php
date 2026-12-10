@@ -33,6 +33,11 @@ class SchoolClass extends TenantModel
         return $this->hasMany(ClassSession::class, 'class_id');
     }
 
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(ClassSchedule::class, 'class_id');
+    }
+
     public function offlineAssessments(): HasMany
     {
         return $this->hasMany(OfflineAssessment::class, 'class_id');

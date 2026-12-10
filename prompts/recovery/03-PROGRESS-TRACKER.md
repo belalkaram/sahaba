@@ -113,7 +113,7 @@
 | P4 | P4 | Student 10 SAR/month manual payment reviewed by the super admin (ADR-004) | OD-27, F-17 | DONE | `ADR-004`, `PlatformPaymentReviewTest` (6 tests PASS), `BillingGateTest` (1 test PASS), `/platform/payments` review inbox, `/pricing` updated, read-only teacher payments |
 | P2 | P2 | Leads inbox; organization sign-up reviewed first | OD-26 | DONE (2026-12-02, F6) | `organization_applications` table, `/platform/applications`, `TenantProvisioningTest`; no applicant email yet |
 | P3 | P3 | Full platform console incl. student PII with audit (ADR-005), +PS-4 | OD-28, F-11, F-12 | TODO | |
-| P5 | P5 | Places, external centers, halls, recurring schedule, conflicts | OD-30 | TODO | |
+| P5 | P5 | Places, external centers, halls, recurring schedule, conflicts | OD-30 | DONE (SEG-10) | `SchedulingConflictTest` (5 PASS), `RecurringSessionGenerationTest` (2 PASS), `/staff/schedule` |
 | PS | PS-3 | Exam creation UI and question-bank management | F-7..F-9 | PARTIAL | Exam creation UI added 2026-11-06 (`features/assessment/create-exam-form.tsx`), checked in the browser as teacher: create, add question, publish; no E2E test; question-bank management not reviewed |
 | P7 | P7 | Global identity and workspace switcher (ADR-003) | OD-25 | IMPLEMENTED, closed (2026-12-02) | see MAP G-11 |
 | AS | AS-1 | Separate exams and assignments pages with counters, filters, grading links | owner request (outside audit IDs) | PARTIAL | `AssessmentOverviewTest`; checked in the browser as teacher on seeded data (filter, submissions dialog, grading, grading deep link, phone width); not checked with large data, as admin, or on Postgres; no E2E test |
@@ -275,7 +275,7 @@ Plan: `docs/plans/2026-12-10-all-segments-production-plan.md`.
 | SEG-7 | Instalments with grace then suspension (closes AUD-10) | DONE (backend) | `InstalmentTest` (5 PASS) |
 | SEG-8 | Super admin creator controls + creator sign-up | DONE | `CreatorSignupControlsTest` (5 PASS) + `PlatformSettingsAndContactTest`, `TenantProvisioningTest`, `OpenApiCoverageTest` (20/20 PASS); super admin toggle in `/platform/settings` & `/platform/applications` |
 | SEG-9 | Frontend for SEG-1..8 | DONE | Creator nav (`access-model.test.ts`), `/a/[slug]/signup`, `/a/[slug]/courses/[id]` offers, `/platform/plans`, `/admin/plan`, `/student/instalments`, package instalment editor, device limit/reset; `tsc` + `npm test` (48/48) + `lint:design` + `npm run build` PASS |
-| SEG-10 | P5 places, halls, recurring schedule, conflicts | TODO | — |
+| SEG-10 | P5 places, halls, recurring schedule, conflicts | DONE | `SchedulingConflictTest` (5 PASS) + `RecurringSessionGenerationTest` (2 PASS) + `AttendanceGateTest` + `OpenApiCoverageTest` (13/13 PASS); `/staff/schedule` |
 | SEG-11 | Google Drive + Meet on sahabaplatform.com | TODO (owner items) | — |
 | SEG-12 | Operations (REV-14) | TODO (owner items) | — |
 | SEG-13 | Every screen tested (E2E per role and tenant type) | TODO | — |

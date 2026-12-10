@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\Attendance\AttendanceController;
 use App\Http\Controllers\Api\Attendance\BranchController;
 use App\Http\Controllers\Api\Attendance\ClassController;
 use App\Http\Controllers\Api\Attendance\ClassroomController;
+use App\Http\Controllers\Api\Attendance\ClassScheduleController;
 use App\Http\Controllers\Api\Attendance\OfflineAssessmentController;
 use App\Http\Controllers\Api\Attendance\OfflineHomeworkCheckController;
 use App\Http\Controllers\Api\Attendance\SessionController;
@@ -651,6 +652,28 @@ Route::middleware(['tenant'])->group(function () {
                 ->middleware('tenant.can:sessions.create')
                 ->name('api.sessions.create');
             Route::get('/classes/{classId}/sessions/{id}', [SessionController::class, 'show'])->name('api.sessions.show');
+
+            // SEG-10 (P5 / OD-30): recurring weekly schedules & conflict overview
+            Route::get('/schedules', [ClassScheduleController::class, 'index'])
+                ->middleware('tenant.can:sessions.view')
+                ->name('api.schedules.index');
+            Route::get('/schedule/weekly', [ClassScheduleController::class, 'weekly'])
+                ->middleware('tenant.can:sessions.view')
+                ->name('api.schedule.weekly');
+            Route::get('/classes/{classId}/schedules', [ClassScheduleController::class, 'forClass'])
+                ->middleware('tenant.can:sessions.view')
+                ->name('api.classes.schedules.index');
+            Route::post('/classes/{classId}/schedules', [ClassScheduleController::class, 'store'])
+                ->middleware('tenant.can:sessions.create')
+                ->name('api.classes.schedules.store');
+            Route::delete('/schedules/{id}', [ClassScheduleController::class, 'destroy'])
+                ->whereUuid('id')
+                ->middleware('tenant.can:sessions.create')
+                ->name('api.schedules.destroy');
+            Route::post('/schedules/{id}/generate', [ClassScheduleController::class, 'generate'])
+                ->whereUuid('id')
+                ->middleware('tenant.can:sessions.create')
+                ->name('api.schedules.generate');
 
             // Attendance - Records, Corrections & Reporting
             Route::post('/sessions/{sessionId}/attendance', [AttendanceController::class, 'record'])
