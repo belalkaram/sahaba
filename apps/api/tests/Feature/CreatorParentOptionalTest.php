@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
+use App\Domain\Communication\NotificationCatalog;
 use App\Domain\Identity\Services\StudentImportService;
 use App\Models\Role;
 use App\Models\Student;
@@ -122,7 +123,7 @@ class CreatorParentOptionalTest extends TestCase
         $res->assertOk();
         $events = collect($res->json('data.preferences'))->pluck('event')->all();
         $this->assertNotEmpty($events);
-        $this->assertSame([], array_values(array_intersect($events, \App\Domain\Communication\NotificationCatalog::SCHOOL_ONLY)));
+        $this->assertSame([], array_values(array_intersect($events, NotificationCatalog::SCHOOL_ONLY)));
     }
 
     public function test_creator_refuses_parent_fields(): void
