@@ -13,6 +13,8 @@ use App\Models\TenantUser;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
@@ -210,6 +212,40 @@ class TenantLandingSettingsTest extends TestCase
         // Draft cleared after publish
         $row = TenantLandingSettings::where('tenant_id', $env['tenant']->id)->first();
         $this->assertNull($row->draft);
+    }
+
+    /** 3b. Publish asks the web app to drop its cached academy pages (ADR-007 §8). */
+    public function test_publish_asks_web_to_revalidate_academy_pages(): void
+    {
+        config([
+            'services.web_revalidate.url' => 'http://web.test/internal/revalidate',
+            'services.web_revalidate.secret' => 'test-revalidate-secret',
+        ]);
+        Http::fake(['web.test/*' => Http::response(['revalidated' => 'tenant-landing-tl_rev'], 200)]);
+
+        $env = $this->createTenantEnv('tl_rev');
+        $this->putJson('/api/v1/tenant/landing/draft', $this->validDraft(), $this->headers('tl_rev', $env['ownerToken']))->assertOk();
+        $this->postJson('/api/v1/tenant/landing/publish', [], $this->headers('tl_rev', $env['ownerToken']))->assertOk();
+
+        Http::assertSent(fn ($request) => $request->url() === 'http://web.test/internal/revalidate'
+            && $request->hasHeader('X-Revalidate-Secret', 'test-revalidate-secret')
+            && $request['tag'] === 'tenant-landing-tl_rev');
+    }
+
+    /** 3c. A failing web revalidation never fails the publish; the pages refresh on their own timer. */
+    public function test_publish_succeeds_when_web_revalidation_is_down(): void
+    {
+        config([
+            'services.web_revalidate.url' => 'http://web.test/internal/revalidate',
+            'services.web_revalidate.secret' => 'test-revalidate-secret',
+        ]);
+        Http::fake(fn () => throw new ConnectionException('web is down'));
+
+        $env = $this->createTenantEnv('tl_down');
+        $this->putJson('/api/v1/tenant/landing/draft', $this->validDraft(), $this->headers('tl_down', $env['ownerToken']))->assertOk();
+        $this->postJson('/api/v1/tenant/landing/publish', [], $this->headers('tl_down', $env['ownerToken']))
+            ->assertOk()
+            ->assertJsonPath('data.version', 1);
     }
 
     /** 4. Owner discards draft. */

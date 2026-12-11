@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Landing publish] - 2026-12-11 — Published landing shows up at once (ADR-007 §8)
+
+- **Publish saves the draft on screen first.** The editor cancels the pending 2s auto-save and saves the current draft before `POST /tenant/landing/publish`, so a publish right after an edit no longer publishes the older draft.
+- **Publish refreshes the public academy pages.** After the commit the API sends `POST {WEB_REVALIDATE_URL}` with `X-Revalidate-Secret` and tag `tenant-landing-{slug}`; the web route `app/internal/revalidate` calls `revalidateTag(tag, { expire: 0 })`. Failures are logged; publish still succeeds and the pages refresh on their 60s timer.
+- New env: API `WEB_REVALIDATE_URL`, `REVALIDATE_SECRET`; web `REVALIDATE_SECRET` (same value). Without them the API logs a warning and falls back to the timer.
+- Tests: `TenantLandingSettingsTest` 18/18 (new: revalidation request sent; publish succeeds when web is down). `tsc` exit 0; ESLint 0 errors on the changed files. Not run: browser check of the publish flow.
+
 ## [Content creator] - 2026-12-10 — Phases 4–6: admin, subscriber and public screens (ADR-012)
 
 - **Exams and assignments are an option.** `PUT /learner-access` accepts `assessments_enabled`; it toggles the `assessment` tenant feature. The device-limit card gets a switch; the nav hides exams, assignments and grades when the module is off, and the subscriber dashboard hides the score cards.

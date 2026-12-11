@@ -41,6 +41,13 @@ return [
         ],
     ],
 
+    // ADR-007 §8: after a landing publish the API asks the web app to drop the cached public pages.
+    // Both values are server-to-server only; never expose them to the browser.
+    'web_revalidate' => [
+        'url' => env('WEB_REVALIDATE_URL'),
+        'secret' => env('REVALIDATE_SECRET'),
+    ],
+
     'integrations' => [
         'webhook_secret' => env('INTEGRATIONS_WEBHOOK_SECRET', ''),
     ],
