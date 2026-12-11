@@ -3485,6 +3485,192 @@ paths:
         default:
           description: Standard error envelope { error, meta }
   # END GENERATED ROUTES
+  # WAAPI WhatsApp gateway (tenant admin). Hand-written: scripts/generate-openapi.php does not emit these yet.
+  # Auth for every route: tenant.auth + tenant.can:tenant.settings. Provider errors: 4xx/5xx from WAAPI are
+  # returned as { error: { code: WAAPI_ERROR } }; a missing or disabled connection is refused before any call.
+  /integrations/waapi/settings:
+    get:
+      summary: "integrations.waapi.settings.show"
+      description: "Auth: tenant.auth, tenant.settings. Returns the connection status (secrets are masked)."
+      responses:
+        '200':
+          description: "Standard success envelope { data: { waapi }, meta }"
+        default:
+          description: Standard error envelope { error, meta }
+    put:
+      summary: "integrations.waapi.settings.update"
+      description: "Auth: tenant.settings. Body (all optional): enabled, base_url (url), auth_key (4..255), app_key, default_device_id (max 120)."
+      responses:
+        '200':
+          description: "Updated status in { data: { waapi }, meta }"
+        '422':
+          description: Validation failed
+        default:
+          description: Standard error envelope { error, meta }
+    delete:
+      summary: "integrations.waapi.settings.disconnect"
+      description: "Auth: tenant.settings. Removes the stored WAAPI connection for this academy."
+      responses:
+        '200':
+          description: Status after disconnect
+        default:
+          description: Standard error envelope { error, meta }
+  /integrations/waapi/devices:
+    get:
+      summary: "integrations.waapi.devices.index"
+      description: "Auth: tenant.settings. Lists WhatsApp devices from WAAPI. Result is the provider payload under data.result."
+      responses:
+        '200':
+          description: "Standard success envelope { data: { result }, meta }"
+        default:
+          description: Standard error envelope { error, meta }
+    post:
+      summary: "integrations.waapi.devices.create"
+      description: "Auth: tenant.settings. Body: name (2..100). Returns 201 with the created device under data.result."
+      responses:
+        '201':
+          description: Created device
+        '422':
+          description: Validation failed
+        default:
+          description: Standard error envelope { error, meta }
+  /integrations/waapi/devices/{uuid}:
+    delete:
+      summary: "integrations.waapi.devices.destroy"
+      description: "Auth: tenant.settings. Deletes a device on WAAPI."
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Provider result under data.result
+        default:
+          description: Standard error envelope { error, meta }
+  /integrations/waapi/devices/{uuid}/qr:
+    get:
+      summary: "integrations.waapi.devices.qr"
+      description: "Auth: tenant.settings. QR code payload used to link a device."
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: QR payload under data.result
+        default:
+          description: Standard error envelope { error, meta }
+  /integrations/waapi/devices/{uuid}/status:
+    get:
+      summary: "integrations.waapi.devices.status"
+      description: "Auth: tenant.settings. Connection state of one device."
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Status under data.result
+        default:
+          description: Standard error envelope { error, meta }
+  /integrations/waapi/apps:
+    get:
+      summary: "integrations.waapi.apps.index"
+      description: "Auth: tenant.settings. Lists WAAPI apps."
+      responses:
+        '200':
+          description: "Standard success envelope { data: { result }, meta }"
+        default:
+          description: Standard error envelope { error, meta }
+    post:
+      summary: "integrations.waapi.apps.create"
+      description: "Auth: tenant.settings. Body: device_id (required), name (2..100). Returns 201."
+      responses:
+        '201':
+          description: Created app
+        '422':
+          description: Validation failed
+        default:
+          description: Standard error envelope { error, meta }
+  /integrations/waapi/apps/{uuid}:
+    delete:
+      summary: "integrations.waapi.apps.destroy"
+      description: "Auth: tenant.settings. Deletes an app on WAAPI."
+      parameters:
+        - { name: uuid, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Provider result under data.result
+        default:
+          description: Standard error envelope { error, meta }
+  /integrations/waapi/groups:
+    get:
+      summary: "integrations.waapi.groups.index"
+      description: "Auth: tenant.settings. Query: device_id (required). Lists the groups of a device."
+      responses:
+        '200':
+          description: "Standard success envelope { data: { result }, meta }"
+        '422':
+          description: device_id missing
+        default:
+          description: Standard error envelope { error, meta }
+  /integrations/waapi/messages/send:
+    post:
+      summary: "integrations.waapi.messages.send"
+      description: "Auth: tenant.settings. Rate limit 30 per minute. Body: mode (auto|app|conversation|group), to (required unless group), group_id (required for group), device_id, type (text|media|template), message (max 4096), file (url), template_id, variables, custom_data. Every attempt writes a WhatsApp message log row (sent or failed)."
+      responses:
+        '200':
+          description: Provider result under data.result
+        '422':
+          description: Validation failed
+        '429':
+          description: Rate limit exceeded
+        default:
+          description: Standard error envelope { error, meta }
+  /integrations/waapi/messages/status:
+    post:
+      summary: "integrations.waapi.messages.status"
+      description: "Auth: tenant.settings. Body: message_id (string) or message_ids (array, 1..100). Without either returns 422 VALIDATION_FAILED."
+      responses:
+        '200':
+          description: Provider result under data.result
+        '422':
+          description: Neither message_id nor message_ids given
+        default:
+          description: Standard error envelope { error, meta }
+  /integrations/waapi/logs:
+    get:
+      summary: "integrations.waapi.logs"
+      description: "Auth: tenant.settings. The most recent WAAPI message log rows for this academy, returned under data.logs."
+      responses:
+        '200':
+          description: "Standard success envelope { data: { logs }, meta }"
+        default:
+          description: Standard error envelope { error, meta }
+  /integrations/waapi/webhook-settings:
+    get:
+      summary: "integrations.waapi.webhook.show"
+      description: "Auth: tenant.settings. Current webhook configuration on WAAPI."
+      responses:
+        '200':
+          description: Provider result under data.result
+        default:
+          description: Standard error envelope { error, meta }
+    post:
+      summary: "integrations.waapi.webhook.update"
+      description: "Auth: tenant.settings. Body: webhook_url (required, url, max 500)."
+      responses:
+        '200':
+          description: Provider result under data.result
+        '422':
+          description: Validation failed
+        default:
+          description: Standard error envelope { error, meta }
+  /integrations/waapi/contact-presence:
+    get:
+      summary: "integrations.waapi.contact_presence"
+      description: "Auth: tenant.settings. Query: phone (required), device_id (required), timeout_ms (1000..15000, optional). Checks whether a WhatsApp contact is reachable."
+      responses:
+        '200':
+          description: Provider result under data.result
+        '422':
+          description: Validation failed
+        default:
+          description: Standard error envelope { error, meta }
   /integrations/google:
     get:
       summary: Tenant Google connection status (tenant.settings) — ADR-008

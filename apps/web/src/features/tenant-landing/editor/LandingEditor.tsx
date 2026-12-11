@@ -159,6 +159,15 @@ export function LandingEditor() {
   const handlePublish = async () => {
     setPublishing(true);
     try {
+      // Publish what is on screen: cancel the pending 2s auto-save and save the current draft first,
+      // otherwise the server would publish the draft as it was before the last edits.
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      await landingApi.saveDraft({
+        template: draft.template,
+        palette: draft.palette,
+        sections: draft.sections,
+        content: draft.content,
+      });
       const { data } = await landingApi.publish();
       setHasDraft(false);
       setDraftUpdatedAt(null);

@@ -6,6 +6,8 @@ use App\Models\Tenant;
 use App\Models\TenantLandingSettings;
 use App\Support\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
@@ -111,7 +113,7 @@ class TenantLandingService
             throw new \DomainException('لا توجد مسودة للنشر. احفظ مسودة أولاً.');
         }
 
-        return DB::transaction(function () use ($tenant, $row, $draft, $actorId) {
+        $published = DB::transaction(function () use ($tenant, $row, $draft, $actorId) {
             $row->update([
                 'published' => $draft,
                 'draft' => null,
@@ -144,6 +146,39 @@ class TenantLandingService
 
             return $row->fresh();
         });
+
+        $this->revalidatePublicPages($tenant->slug);
+
+        return $published;
+    }
+
+    /**
+     * ADR-007 §8: ask the web app to drop the cached public pages of this academy right after publish.
+     * Best effort: a failure is logged and the pages still refresh within PUBLIC_REVALIDATE_SECONDS.
+     */
+    private function revalidatePublicPages(string $slug): void
+    {
+        $url = config('services.web_revalidate.url');
+        $secret = config('services.web_revalidate.secret');
+
+        if (! $url || ! $secret) {
+            Log::warning('Tenant landing: web revalidation not configured; public pages refresh on their own timer.', ['slug' => $slug]);
+
+            return;
+        }
+
+        try {
+            $response = Http::timeout(5)
+                ->acceptJson()
+                ->withHeaders(['X-Revalidate-Secret' => $secret])
+                ->post($url, ['tag' => 'tenant-landing-'.$slug]);
+
+            if (! $response->successful()) {
+                Log::warning('Tenant landing: web revalidation rejected.', ['slug' => $slug, 'status' => $response->status()]);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Tenant landing: web revalidation failed.', ['slug' => $slug, 'error' => $e->getMessage()]);
+        }
     }
 
     /**
