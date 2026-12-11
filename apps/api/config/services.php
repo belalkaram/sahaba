@@ -52,6 +52,11 @@ return [
         'webhook_secret' => env('INTEGRATIONS_WEBHOOK_SECRET', ''),
     ],
 
+    'waapi' => [
+        'base_url' => env('WAAPI_BASE_URL', 'https://waapi.octopusteam.net/api'),
+        'timeout' => (int) env('WAAPI_TIMEOUT', 15),
+    ],
+
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
