@@ -3,11 +3,9 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { AlertCircle, Building2, ChevronDown, Eye, EyeOff, KeyRound, Ticket, UserRound } from 'lucide-react';
+import { AlertCircle, Building2, Eye, EyeOff, KeyRound, Ticket, UserRound } from 'lucide-react';
 import { useAuth } from '../../context/auth-context';
 import { tokenStore } from '../../lib/token-store';
-import { DEMO_LOGIN_MODE } from '../../config/features';
-import { publicApi } from '../../lib/public-api';
 import { normalizeDigits } from '../../lib/format';
 import { Tabs } from '../../components/ui/tabs';
 import { BRAND } from '../../config/brand';
@@ -15,26 +13,9 @@ import { BrandLockup } from '../../components/brand/brand-mark';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { ThemeSwitcher } from '../../components/layout/theme-switcher';
-import { IconBack, IconNext } from '../../components/icons/directional';
-import { cn } from '../../lib/cn';
+import { IconBack } from '../../components/icons/directional';
 import { gsap, useGSAP, prefersReducedMotion } from '../../lib/motion';
 import { AuthBrandPanel } from '../../features/auth/auth-brand-panel';
-
-interface DemoAccount {
-  role: string;
-  name: string;
-  email: string;
-  tenantSlug: string;
-}
-
-/** OD-20: rendered only in development or when a platform admin enables it (fail-closed). */
-const DEMO_ACCOUNTS: DemoAccount[] = [
-  { role: 'طالب', name: 'عمر أحمد', email: 'student@almustaqbal.edu', tenantSlug: 'almustaqbal' },
-  { role: 'معلّم', name: 'د. سارة عبد الله', email: 'teacher@almustaqbal.edu', tenantSlug: 'almustaqbal' },
-  { role: 'ولي أمر', name: 'أحمد فاروق', email: 'parent@almustaqbal.edu', tenantSlug: 'almustaqbal' },
-  { role: 'مدير المؤسسة', name: 'إدارة الأكاديمية', email: 'admin@almustaqbal.edu', tenantSlug: 'almustaqbal' },
-];
-const DEMO_PASSWORD = 'password123';
 
 function LoginForm() {
   const { login, couponLogin, supportLogin, isLoading, error } = useAuth();
@@ -45,21 +26,10 @@ function LoginForm() {
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [editTenant, setEditTenant] = useState(false);
-  const [demoOpen, setDemoOpen] = useState(false);
   const exchangedCode = useRef<string | null>(null);
-  const [demoVisible, setDemoVisible] = useState(DEMO_LOGIN_MODE === 'on');
   const [mode, setMode] = useState<'password' | 'code'>('password');
   const [couponCode, setCouponCode] = useState('');
   const [couponSecret, setCouponSecret] = useState('');
-
-  // OD-20: in production the platform-admin switch decides; any failure keeps it hidden.
-  useEffect(() => {
-    if (DEMO_LOGIN_MODE !== 'runtime') return;
-    publicApi
-      .getConfig()
-      .then((config) => setDemoVisible(config.demo_login_enabled === true))
-      .catch(() => setDemoVisible(false));
-  }, []);
 
   // The academy code comes from the link (?tenant=) or the last academy used on this device.
   useEffect(() => {
@@ -89,13 +59,6 @@ function LoginForm() {
     // Students who registered themselves sign in with their mobile; Arabic-Indic digits become 0-9 (the API normalises the rest).
     const identifier = email.trim();
     await login(identifier.includes('@') ? identifier : normalizeDigits(identifier), password, slug);
-  };
-
-  const loginAsDemo = async (demo: DemoAccount) => {
-    setTenantSlug(demo.tenantSlug);
-    setEmail(demo.email);
-    setPassword(DEMO_PASSWORD);
-    await login(demo.email, DEMO_PASSWORD, demo.tenantSlug);
   };
 
   const formRef = useRef<HTMLDivElement>(null);
@@ -265,42 +228,6 @@ function LoginForm() {
               </Button>
             </div>
           </form>
-
-          {demoVisible && (
-            <div className="mt-8 rounded-lg border border-dashed border-accent/40 bg-accent-subtle" data-enter>
-              <button
-                type="button"
-                onClick={() => setDemoOpen((v) => !v)}
-                aria-expanded={demoOpen}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start"
-              >
-                <span>
-                  <span className="block text-sm font-semibold text-accent-subtle-fg">حسابات تجريبية</span>
-                  <span className="block text-xs text-fg-muted">للتجربة والعرض فقط</span>
-                </span>
-                <ChevronDown size={18} className={cn('text-fg-muted transition-transform duration-200', demoOpen && 'rotate-180')} aria-hidden />
-              </button>
-              {demoOpen && (
-                <div className="grid grid-cols-1 gap-2 px-4 pb-4 sm:grid-cols-2">
-                  {DEMO_ACCOUNTS.map((demo) => (
-                    <button
-                      key={demo.email}
-                      type="button"
-                      onClick={() => loginAsDemo(demo)}
-                      disabled={isLoading}
-                      className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-2.5 text-start transition-colors hover:border-primary/40 hover:bg-primary-subtle disabled:opacity-50"
-                    >
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-fg">{demo.role}</span>
-                        <span className="block truncate text-xs text-fg-muted">{demo.name}</span>
-                      </span>
-                      <IconNext size={16} className="shrink-0 text-fg-subtle" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
 
           <div className="mt-8 rounded-lg border border-primary/25 bg-primary-subtle p-4 text-center" data-enter>
             <p className="text-sm text-primary-subtle-fg">طالب جديد؟ أنشئ حسابك واختر مؤسستك أو مدرسك.</p>

@@ -1,0 +1,33 @@
+name: Seed demo content creator (production)
+
+# Manual, one-off: creates the `creator-demo` tenant used by /login/demo on the live database.
+# The seeder does nothing when the tenant already exists. It is deliberately NOT part of deploy.yml,
+# so a deleted demo account is never recreated by a later deploy.
+on:
+  workflow_dispatch:
+
+jobs:
+  seed:
+    name: Run DemoCreatorSeeder on api.sahabaplatform.com
+    runs-on: ubuntu-latest
+    steps:
+      - name: Seed over SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_USER: ${{ secrets.SSH_USER || 'root' }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 \
+            "$SSH_USER@109.123.241.192" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          cd /www/wwwroot/api.sahabaplatform.com
+          PHP_BIN=""
+          for c in /www/server/php/85/bin/php /www/server/php/84/bin/php /usr/bin/php8.5 /usr/bin/php8.4 php; do
+            if command -v "$c" >/dev/null 2>&1 && "$c" -r 'exit(PHP_VERSION_ID >= 80401 ? 0 : 1);'; then PHP_BIN="$c"; break; fi
+          done
+          [ -n "$PHP_BIN" ] || { echo "No PHP >= 8.4.1 found on the server"; exit 1; }
+          $PHP_BIN artisan db:seed --class='Database\Seeders\DemoCreatorSeeder' --force
+          # artisan ran as the SSH user; give written files back to the web user.
+          chown -R www:www storage bootstrap/cache 2>/dev/null || true
+          REMOTE

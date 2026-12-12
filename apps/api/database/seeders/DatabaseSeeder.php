@@ -480,5 +480,8 @@ class DatabaseSeeder extends Seeder
                 'last_calculated_at' => now(),
             ]
         );
+
+        // 14. Demo content creator (the /login/demo page signs in as this account)
+        $this->call(DemoCreatorSeeder::class);
     }
 }
