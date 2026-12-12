@@ -1,6 +1,7 @@
 'use client';
 
-import React, { forwardRef, useId } from 'react';
+import React, { forwardRef, useId, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { normalizeDigits } from '../../lib/format';
 import { controlBase, controlError, controlNormal, FieldLabel, FieldMessage } from './field';
@@ -25,6 +26,22 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     ref,
   ) => {
     const autoId = useId();
+    const [revealed, setRevealed] = useState(false);
+    const isPassword = type === 'password';
+    // Every password field gets the show/hide button, unless the caller supplies its own suffix.
+    const suffix =
+      iconSuffix ??
+      (isPassword ? (
+        <button
+          type="button"
+          onClick={() => setRevealed((v) => !v)}
+          className="grid h-8 w-8 place-items-center rounded-sm text-fg-subtle transition-colors hover:text-fg"
+          aria-label={revealed ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+          aria-pressed={revealed}
+        >
+          {revealed ? <EyeOff size={18} strokeWidth={1.75} aria-hidden /> : <Eye size={18} strokeWidth={1.75} aria-hidden />}
+        </button>
+      ) : null);
     const inputId = id || autoId;
     const msgId = `${inputId}-msg`;
     const numeric = NUMERIC_TYPES.has(type ?? '') || NUMERIC_MODES.has(inputMode ?? '');
@@ -45,14 +62,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {label}
           </FieldLabel>
         )}
-        <div className="relative flex items-center" suppressHydrationWarning>
+        {/* Same direction as the input, so icons and their padding stay on the same side. */}
+        <div className="relative flex items-center" dir={props.dir} suppressHydrationWarning>
           {iconPrefix && (
             <span className="pointer-events-none absolute start-[14px] flex items-center text-fg-subtle">{iconPrefix}</span>
           )}
           <input
             id={inputId}
             ref={ref}
-            type={type}
+            type={isPassword && revealed ? 'text' : type}
             inputMode={inputMode}
             aria-invalid={error ? true : undefined}
             aria-describedby={error || helperText ? msgId : undefined}
@@ -63,12 +81,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               error ? controlError : controlNormal,
               inputSize === 'lg' ? 'h-[var(--control-h-lg)] px-4' : 'h-[var(--input-h)] px-4',
               iconPrefix && 'ps-11',
-              iconSuffix && 'pe-10',
+              suffix && 'pe-11',
               className,
             )}
             {...props}
           />
-          {iconSuffix && <span className="absolute end-3 flex items-center text-fg-subtle">{iconSuffix}</span>}
+          {suffix && <span className="absolute end-1.5 flex items-center text-fg-subtle">{suffix}</span>}
         </div>
         <FieldMessage id={msgId} error={error} helperText={helperText} />
       </div>

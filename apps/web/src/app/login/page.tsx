@@ -3,10 +3,11 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { AlertCircle, Building2, Eye, EyeOff, KeyRound, Ticket, UserRound } from 'lucide-react';
+import { AlertCircle, Building2, KeyRound, Ticket, UserRound } from 'lucide-react';
 import { useAuth } from '../../context/auth-context';
 import { tokenStore } from '../../lib/token-store';
 import { normalizeDigits } from '../../lib/format';
+import { accountCodeProblem, identifierProblem } from '../../lib/validation';
 import { Tabs } from '../../components/ui/tabs';
 import { BRAND } from '../../config/brand';
 import { BrandLockup } from '../../components/brand/brand-mark';
@@ -24,7 +25,7 @@ function LoginForm() {
   const [tenantSlug, setTenantSlug] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPass, setShowPass] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<'tenant' | 'email' | 'password' | 'code' | 'secret', string>>>({});
   const [editTenant, setEditTenant] = useState(false);
   const exchangedCode = useRef<string | null>(null);
   const [mode, setMode] = useState<'password' | 'code'>('password');
@@ -52,6 +53,22 @@ function LoginForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const slug = tenantSlug.trim().toLowerCase();
+    const problems: typeof fieldErrors = {};
+    const tenantProblem = accountCodeProblem(slug);
+    if (tenantProblem) problems.tenant = tenantProblem;
+    if (mode === 'code') {
+      if (!couponCode.trim()) problems.code = 'اكتب كود الدخول.';
+      if (!couponSecret.trim()) problems.secret = 'اكتب الرقم السري للكود.';
+    } else {
+      const idProblem = identifierProblem(email);
+      if (idProblem) problems.email = idProblem;
+      if (!password) problems.password = 'اكتب كلمة المرور.';
+    }
+    setFieldErrors(problems);
+    if (Object.keys(problems).length > 0) {
+      if (problems.tenant) setEditTenant(true);
+      return;
+    }
     if (mode === 'code') {
       await couponLogin(normalizeDigits(couponCode.trim()), normalizeDigits(couponSecret.trim()), slug);
       return;
@@ -116,6 +133,7 @@ function LoginForm() {
                 <Input
                   label="رمز الحساب"
                   value={tenantSlug}
+                  error={fieldErrors.tenant}
                   onChange={(e) => setTenantSlug(e.target.value)}
                   placeholder="مثال: almustaqbal"
                   helperText="تجده في رسالة الترحيب أو لدى إدارة أكاديميتك."
@@ -148,6 +166,7 @@ function LoginForm() {
                 <Input
                   label="كود الدخول"
                   value={couponCode}
+                  error={fieldErrors.code}
                   onChange={(e) => setCouponCode(e.target.value)}
                   placeholder="الكود المطبوع على بطاقتك"
                   autoComplete="off"
@@ -160,6 +179,7 @@ function LoginForm() {
                   label="الرقم السري للكود"
                   type="password"
                   value={couponSecret}
+                  error={fieldErrors.secret}
                   onChange={(e) => setCouponSecret(e.target.value)}
                   helperText="يرتبط الكود بجهازك عند أول استخدام."
                   autoComplete="off"
@@ -176,6 +196,7 @@ function LoginForm() {
                 label="البريد الإلكتروني أو رقم الجوال"
                 type="text"
                 value={email}
+                error={fieldErrors.email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="05XXXXXXXX أو name@example.com"
                 autoComplete="username"
@@ -191,24 +212,15 @@ function LoginForm() {
             <div data-enter>
               <Input
                 label="كلمة المرور"
-                type={showPass ? 'text' : 'password'}
+                type="password"
                 value={password}
+                error={fieldErrors.password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
                 dir="ltr"
                 required
                 inputSize="lg"
                 iconPrefix={<KeyRound size={18} strokeWidth={1.75} aria-hidden />}
-                iconSuffix={
-                  <button
-                    type="button"
-                    onClick={() => setShowPass((v) => !v)}
-                    className="grid h-8 w-8 place-items-center rounded-sm text-fg-subtle transition-colors hover:text-fg"
-                    aria-label={showPass ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-                  >
-                    {showPass ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
-                  </button>
-                }
               />
             </div>
 

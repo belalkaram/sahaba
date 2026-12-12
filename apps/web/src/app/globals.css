@@ -399,6 +399,28 @@ html.motion-ready [data-hero-visual] {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Theme wave: no cross-fade; the new theme shows through a soft mask with fading ripples that
+   grows from the button (theme-wave.ts). */
+.theme-wave::view-transition-old(root),
+.theme-wave::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-wave::view-transition-new(root) {
+  --wave: radial-gradient(circle closest-side, #000 50%, rgb(0 0 0 / 0.55) 57%, rgb(0 0 0 / 0.8) 63%,
+    rgb(0 0 0 / 0.3) 72%, rgb(0 0 0 / 0.48) 79%, rgb(0 0 0 / 0.12) 89%, transparent 100%);
+  -webkit-mask-image: var(--wave);
+  mask-image: var(--wave);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  mask-size: 0 0;
+}
+
+/* While the wave runs, elements must not fade on their own: the wave alone changes their colours. */
+.theme-wave * {
+  transition: none !important;
+}
+
 /* Page entry (route change): content eases in; see components/layout/route-progress.tsx for the top bar. */
 @keyframes page-enter {
   from { opacity: 0; transform: translateY(10px); }

@@ -18,7 +18,11 @@ export function ThemeSwitcher({ className = '' }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      onClick={(e) => {
+        // The wave starts at the button itself, so keyboard activation works too.
+        const box = e.currentTarget.getBoundingClientRect();
+        setTheme(isDark ? 'light' : 'dark', { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+      }}
       aria-label={label}
       aria-pressed={isDark}
       title={label}

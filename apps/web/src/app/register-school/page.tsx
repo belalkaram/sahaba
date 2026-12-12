@@ -10,6 +10,8 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Card } from '../../components/ui/card';
 import { CheckCircleIcon, ShieldIcon } from '../../components/icons';
+import { emailProblem, phoneProblem } from '../../lib/validation';
+import { Input } from '../../components/ui/input';
 import { apiClient, ApiError } from '../../lib/api-client';
 import { publicApi } from '../../lib/public-api';
 
@@ -66,8 +68,18 @@ export default function RegisterSchoolPage() {
       return;
     }
 
-    if (formData.password.length < 8) {
-      setError('كلمة المرور لازم تكون ٨ أحرف أو أكثر.');
+    // Same limits as the API (SchoolRegistrationController).
+    const problem =
+      (formData.institutionName.trim().length < 3 ? 'اسم المؤسسة لازم ٣ أحرف على الأقل.' : null) ??
+      (/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(formData.slug.trim().toLowerCase())
+        ? null
+        : 'المعرّف من ٣ إلى ٤٠ حرف إنجليزي أو رقم أو شرطة، وما يبدأ أو ينتهي بشرطة.') ??
+      (formData.adminName.trim().length < 2 ? 'اكتب اسمك الكامل.' : null) ??
+      emailProblem(formData.adminEmail) ??
+      phoneProblem(formData.adminPhone) ??
+      (formData.password.length < 8 ? 'كلمة المرور لازم تكون ٨ أحرف أو أكثر.' : null);
+    if (problem) {
+      setError(problem);
       return;
     }
 
@@ -134,7 +146,7 @@ export default function RegisterSchoolPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form noValidate onSubmit={handleSubmit} className="space-y-6">
               {/* Honeypot field (hidden from humans) */}
               <input
                 type="text"
@@ -342,12 +354,13 @@ export default function RegisterSchoolPage() {
                     <label className="block text-xs font-semibold text-secondary mb-1.5">
                       كلمة المرور (٨ أحرف أو أكثر) *
                     </label>
-                    <input aria-label="كلمة المرور (٨ أحرف أو أكثر)"
+                    <Input aria-label="كلمة المرور (٨ أحرف أو أكثر)"
                       type="password"
+                      autoComplete="new-password"
+                      dir="ltr"
                       placeholder="••••••••••••"
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary font-mono"
                       required
                     />
                   </div>
