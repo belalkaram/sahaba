@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { Input } from '../../../../components/ui/input';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Card } from '../../../../components/ui/card';
@@ -333,13 +334,12 @@ export default function NewUserPage() {
               <label className="block text-xs font-semibold text-secondary mb-1.5">
                 كلمة المرور (اختياري، إذا تركتها فاضية نطلّع وحدة مؤقتة)
               </label>
-              <input
+              <Input
                 aria-label="كلمة المرور الأولية"
                 type="password"
                 placeholder="خلّها فاضية ونطلّعها لك"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary font-mono"
               />
             </div>
           </div>

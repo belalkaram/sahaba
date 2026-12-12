@@ -23,6 +23,7 @@ import { BRAND } from '../../config/brand';
 import { SupportSessionBanner } from './support-session-banner';
 import { AnnouncementHost } from '../announcements/announcement-host';
 import { MobileSheet } from './mobile-sheet';
+import { WelcomeBanner } from './welcome-banner';
 import { ThemeSwitcher } from './theme-switcher';
 import { CommandPalette } from './command-palette';
 import { NotificationBell } from './notification-bell';
@@ -137,6 +138,8 @@ function SaudiLiveClock({ compact }: { compact?: boolean }) {
   );
 }
 
+const WELCOME_PATHS = ['/student/dashboard', '/teacher/dashboard', '/parent/dashboard', '/admin'];
+
 export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride, area = 'tenant', identity }) => {
   const { session, experience: authExp, permissions, tenant, logout } = useAuth();
   const studyMode = session?.profiles?.student?.study_mode;
@@ -165,6 +168,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
   const user = session?.user;
   const displayName = identity?.name ?? (user?.name || user?.email || '');
   const handleLogout = identity?.onLogout ?? logout;
+  // Greeting on the signed-in home pages only; never inside a support session.
+  const showWelcome = area === 'tenant' && WELCOME_PATHS.includes(pathname ?? '') && !session?.support_session;
   const roleLabel = area === 'platform' ? 'مشرف المنصة' : experienceLabels[activeExperience];
   const contextName = area === 'platform' ? `منصة ${BRAND.nameAr}` : tenant?.name;
 
@@ -443,6 +448,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
                     جرّب مرة ثانية
                   </button>
                 </div>
+              )}
+              {showWelcome && user && (
+                <WelcomeBanner
+                  userId={String(user.id)}
+                  name={user.name || ''}
+                  audience={activeExperience === 'staff' ? 'teacher' : activeExperience}
+                />
               )}
               {receivesAnnouncements && <AnnouncementHost placement="banners" />}
               {children}

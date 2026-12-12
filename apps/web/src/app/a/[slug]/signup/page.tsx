@@ -11,6 +11,8 @@ import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
 import { Select } from '../../../../components/ui/select';
 import { useToast } from '../../../../components/ui/toast';
+import { emailProblem, phoneProblem } from '../../../../lib/validation';
+import { passwordProblem } from '../../../../lib/saudi';
 import { normalizeDigits } from '../../../../lib/format';
 import { IconBack } from '../../../../components/icons/directional';
 
@@ -56,29 +58,28 @@ function CreatorAdultSignupForm() {
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<'name' | 'email' | 'phone' | 'password' | 'confirm', string>>>({});
 
   const isCreator = academy.type === 'content_creator';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || (!email.trim() && !phone.trim())) {
-      toast.warning('أكمل البيانات المطلوبة', 'اكتب اسمك وبريدك الإلكتروني أو رقم جوالك الدولي.');
-      return;
-    }
-    if (password.length < 8) {
-      toast.warning('كلمة المرور قصيرة', 'كلمة المرور لازم تكون ٨ أحرف أو أكثر.');
-      return;
-    }
-    if (password !== passwordConfirmation) {
-      toast.warning('تأكيد كلمة المرور غير مطابق');
-      return;
-    }
+    // Same rules as the API (LearnerSignupController): email required, password with letters and digits.
+    const problems: typeof errors = {
+      name: name.trim().length < 2 ? 'اكتب اسمك (حرفين على الأقل).' : undefined,
+      email: emailProblem(email) ?? undefined,
+      phone: phoneProblem(phone) ?? undefined,
+      password: passwordProblem(password) ?? undefined,
+      confirm: password !== passwordConfirmation ? 'كلمتي المرور مو متطابقة.' : undefined,
+    };
+    setErrors(problems);
+    if (Object.values(problems).some(Boolean)) return;
 
     setSubmitting(true);
     try {
       await creatorApi.adultSignup(academy.slug, {
         name: name.trim(),
-        email: email.trim() || undefined,
+        email: email.trim(),
         phone: phone.trim() ? normalizeDigits(phone.trim()) : undefined,
         country: country || undefined,
         password,
@@ -125,17 +126,20 @@ function CreatorAdultSignupForm() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form noValidate onSubmit={handleSubmit} className="space-y-4">
           <Input
             label="الاسم الكامل *"
             required
             placeholder="مثال: أحمد العتيبي"
             value={name}
+            error={errors.name}
             onChange={(e) => setName(e.target.value)}
           />
           <Input
-            label="البريد الإلكتروني"
+            label="البريد الإلكتروني *"
             type="email"
+            required
+            error={errors.email}
             placeholder="name@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -144,6 +148,7 @@ function CreatorAdultSignupForm() {
             label="رقم الجوال الدولي (بصيغة +966 أو +20)"
             placeholder="+966501234567"
             value={phone}
+            error={errors.phone}
             onChange={(e) => setPhone(e.target.value)}
           />
           <Select
@@ -158,6 +163,8 @@ function CreatorAdultSignupForm() {
             required
             minLength={8}
             value={password}
+            error={errors.password}
+            helperText="٨ أحرف على الأقل، وفيها حروف وأرقام."
             onChange={(e) => setPassword(e.target.value)}
           />
           <Input
@@ -166,6 +173,7 @@ function CreatorAdultSignupForm() {
             required
             minLength={8}
             value={passwordConfirmation}
+            error={errors.confirm}
             onChange={(e) => setPasswordConfirmation(e.target.value)}
           />
 

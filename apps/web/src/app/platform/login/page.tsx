@@ -9,6 +9,7 @@ import { Card } from '../../../components/ui/card';
 import { Input } from '../../../components/ui/input';
 import { ThemeSwitcher } from '../../../components/layout/theme-switcher';
 import { platformApi } from '../../../lib/platform-api';
+import { emailProblem } from '../../../lib/validation';
 
 /** R7F — sign-in for platform staff (separate from academy accounts). */
 export default function PlatformLoginPage() {
@@ -17,9 +18,13 @@ export default function PlatformLoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const problems = { email: emailProblem(email) ?? undefined, password: password ? undefined : 'اكتب كلمة المرور.' };
+    setFieldErrors(problems);
+    if (problems.email || problems.password) return;
     setBusy(true);
     setError(null);
     try {
@@ -43,11 +48,12 @@ export default function PlatformLoginPage() {
           <h1 className="font-display text-2xl text-fg">لوحة إدارة المنصة</h1>
           <p className="text-sm text-fg-muted">مخصّصة لفريق تشغيل المنصة فقط، وليست لحسابات الأكاديميات.</p>
         </div>
-        <form onSubmit={submit} className="space-y-4" suppressHydrationWarning>
+        <form noValidate onSubmit={submit} className="space-y-4" suppressHydrationWarning>
           <Input
             label="البريد الإلكتروني"
             type="email"
             value={email}
+            error={fieldErrors.email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="username"
             dir="ltr"
@@ -59,6 +65,7 @@ export default function PlatformLoginPage() {
             label="كلمة المرور"
             type="password"
             value={password}
+            error={fieldErrors.password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             dir="ltr"

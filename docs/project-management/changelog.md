@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [UX polish] - 2026-12-12 — Theme burst, password eye, form checks, welcome greeting
+
+- **Theme switch is a soft wave:** the new theme spreads gradually from the button behind a rippled, feathered edge (View Transitions + CSS mask). Instant under `prefers-reduced-motion` or without View Transitions.
+- **Show/hide on every password field** (built into `components/ui/input.tsx`).
+- **Field validation** on `/login`, `/platform/login`, `/a/[slug]/signup`, `/register-school` (`lib/validation.ts`). Fixes the learner sign-up form accepting a phone without the email the API requires.
+- **Welcome greeting** in Saudi dialect on the four home pages, varied by role, time of day and time since the last visit. The last visit is stored per device (`localStorage`), not on the server.
+
 ## [Demo login page] - 2026-12-12 — Demo accounts moved to `/login/demo` (OD-20)
 
 - **`/login` has no demo data.** The demo block, its state and the `NEXT_PUBLIC_DEMO_LOGIN` build flag (`apps/web/src/config/features.ts`, deleted) are removed from the login page.

@@ -1,6 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { spreadFrom, type WaveOrigin } from '../lib/theme/theme-wave';
 
 export type Theme = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
@@ -8,7 +10,8 @@ export type ResolvedTheme = 'light' | 'dark';
 interface ThemeContextType {
   theme: Theme;
   resolvedTheme: ResolvedTheme;
-  setTheme: (theme: Theme) => void;
+  /** `origin` (viewport pixels) makes the new theme spread from that point as a wave. */
+  setTheme: (theme: Theme, origin?: WaveOrigin) => void;
   toggleTheme: () => void;
 }
 
@@ -80,7 +83,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => mediaQuery.removeEventListener('change', handler);
   }, [theme, mounted]);
 
-  const setTheme = (newTheme: Theme) => {
+  const setTheme = (newTheme: Theme, origin?: WaveOrigin) => {
     // One GPU cross-fade of the whole page (View Transitions) instead of transitioning colours on
     // every element: the old `* { transition }` approach repainted hundreds of glass layers and lagged.
     // The attribute is applied synchronously inside the transition so the snapshot is the new theme.
@@ -90,19 +93,34 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const apply = () => {
       root.setAttribute('data-theme', resolved);
       root.classList.toggle('dark', resolved === 'dark');
+      // React state must change here too: updating it earlier lets the effect above repaint the page
+      // before the browser has captured the old theme, and the transition has nothing to reveal.
+      flushSync(() => setThemeState(newTheme));
     };
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> };
+    };
     if (!reduced && typeof doc.startViewTransition === 'function') {
+      if (origin) root.classList.add('theme-wave');
       try {
-        doc.startViewTransition(apply);
+        const transition = doc.startViewTransition(apply);
+        if (origin) {
+          // A skipped transition (hidden tab, rapid clicks) rejects `ready`; the theme is applied anyway.
+          transition.ready.then(
+            () => spreadFrom(root, origin),
+            () => {},
+          );
+          const done = () => root.classList.remove('theme-wave');
+          transition.finished.then(done, done);
+        }
       } catch {
+        root.classList.remove('theme-wave');
         apply();
       }
     } else {
       apply();
     }
-    setThemeState(newTheme);
     try {
       localStorage.setItem(STORAGE_KEY, newTheme);
     } catch {
