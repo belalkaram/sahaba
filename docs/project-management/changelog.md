@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Demo login page] - 2026-12-12 — Demo accounts moved to `/login/demo` (OD-20)
+
+- **`/login` has no demo data.** The demo block, its state and the `NEXT_PUBLIC_DEMO_LOGIN` build flag (`apps/web/src/config/features.ts`, deleted) are removed from the login page.
+- **`/login/demo` is a separate page** that is not linked from anywhere. It shows the demo accounts (`apps/web/src/features/auth/demo-accounts.ts`) only while the switch in `/platform/settings` (`demo_login_enabled`) is on; otherwise it says they are unavailable. A failed config read shows an error with retry, not an empty list.
+- **New demo content-creator account** `creator@creator-demo.edu` (tenant `creator-demo`, type `content_creator`), seeded by `DemoCreatorSeeder` (called from `DatabaseSeeder`) through `TenantProvisioningService`. Test: `DemoCreatorSeederTest` (1/1 PASS).
+- Known limit: the demo page and its password `password123` exist in any environment where the seeder ran; the switch is the only gate. Production must keep the switch off and must not run the seeder with real data.
+
 ## [Landing publish] - 2026-12-11 — Published landing shows up at once (ADR-007 §8)
 
 - **Publish saves the draft on screen first.** The editor cancels the pending 2s auto-save and saves the current draft before `POST /tenant/landing/publish`, so a publish right after an edit no longer publishes the older draft.
