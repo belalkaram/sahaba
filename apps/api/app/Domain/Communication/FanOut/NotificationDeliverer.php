@@ -57,6 +57,7 @@ class NotificationDeliverer
         $this->channels->dispatch($event, $template, $mail, $whatsApp);
 
         // filter() keeps the keys of $pending, so the keys identify deliveries.
-        return $inApp->keys()->merge($mail->keys())->unique()->count();
+        // A person reached only on WhatsApp is still a delivery (audit 2026-12-12).
+        return $inApp->keys()->merge($mail->keys())->merge($whatsApp->keys())->unique()->count();
     }
 }

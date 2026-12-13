@@ -18,6 +18,8 @@ import { Select } from '../../../components/ui/select';
 import { useToast } from '../../../components/ui/toast';
 import { useConfirm } from '../../../components/ui/confirm-dialog';
 import { useTenantKind } from '../../../hooks/useTenantKind';
+import { ProtectedFileLink } from '../../../components/ui/protected-file-link';
+import { apiMessage } from '../../../lib/api-message';
 export default function TeacherGradingInboxPage() {
   return (
     <Suspense fallback={null}>
@@ -68,7 +70,7 @@ function GradingInbox() {
       setData(pending);
       setCourses(cList);
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err.response?.data?.message || 'ما قدرنا نحمّل صندوق التصحيح.' });
+      setFeedback({ type: 'error', text: apiMessage(err, 'ما قدرنا نحمّل صندوق التصحيح.') });
     } finally {
       setLoading(false);
     }
@@ -451,18 +453,17 @@ function GradingInbox() {
                     <span className="text-secondary">({formatNumber(activeSubmission.file_size / 1024 / 1024, 2)} MB)</span>
                   )}
                 </div>
-                <a
-                  href={assessmentApi.getSubmissionFileDownloadUrl(
+                <ProtectedFileLink
+                  url={assessmentApi.getSubmissionFileDownloadUrl(
                     activeSubmission.assignment?.course_id || '',
                     activeSubmission.assignment_id,
                     activeSubmission.id
                   )}
-                  target="_blank"
-                  rel="noreferrer"
+                  filename={activeSubmission.file_name ?? undefined}
                   className="px-3 py-1 rounded-sm bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover"
                 >
                   نزّل الملف
-                </a>
+                </ProtectedFileLink>
               </div>
             )}
 

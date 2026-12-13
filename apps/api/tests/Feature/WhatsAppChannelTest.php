@@ -9,6 +9,7 @@ use App\Domain\Communication\Channels\WhatsAppCloudApiChannel;
 use App\Domain\Communication\NotificationCatalog;
 use App\Domain\Communication\NotificationService;
 use App\Jobs\SendWhatsAppMessage;
+use App\Models\NotificationPreference;
 use App\Models\ParentProfile;
 use App\Models\Role;
 use App\Models\Student;
@@ -277,6 +278,23 @@ class WhatsAppChannelTest extends TestCase
                 && $job->templateName === 'sahaba_attendance_absent'
                 && $job->tenantId === $this->tenantA->id;
         });
+    }
+
+    public function test_a_whatsapp_only_recipient_is_counted_as_notified(): void
+    {
+        Queue::fake();
+
+        NotificationPreference::create([
+            'user_id' => $this->parentUser->id,
+            'event_key' => NotificationCatalog::ATTENDANCE_ABSENT,
+            'in_app' => false,
+            'mail' => false,
+            'whatsapp' => true,
+        ]);
+
+        $count = app(NotificationService::class)->send(NotificationCatalog::ATTENDANCE_ABSENT, [$this->parentUser], ['title' => 'الرياضيات']);
+
+        $this->assertSame(1, $count);
     }
 
     public function test_tenant_database_isolation_prevents_cross_tenant_message_leak(): void

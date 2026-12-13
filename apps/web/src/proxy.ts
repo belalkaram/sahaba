@@ -38,6 +38,8 @@ const PROTECTED_PREFIXES = [
   '/parent',
   '/admin',
   '/notifications',
+  // Secure exam runner: signed-out visitors are sent to /login at the edge, not only by the client guard.
+  '/exam',
 ];
 
 export function proxy(request: NextRequest) {
@@ -80,5 +82,6 @@ export const config = {
     '/parent/:path*',
     '/admin/:path*',
     '/notifications/:path*',
+    '/exam/:path*',
   ],
 };

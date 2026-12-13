@@ -10,6 +10,7 @@ import { DataState } from '../../../components/ui/data-state';
 import { buttonClasses } from '../../../components/ui/button-styles';
 import { formatDateTime, formatNumber } from '../../../lib/format';
 import { describeCreateError } from '../create-exam-form';
+import { ProtectedFileLink } from '../../../components/ui/protected-file-link';
 
 const FIELD = 'w-full bg-surface border border-border rounded-md px-3 py-2 text-xs text-fg focus:outline-none focus:ring-1 focus:ring-primary';
 
@@ -79,9 +80,9 @@ export function AssignmentSubmissionsModal({ assignment, onClose, onGraded }: As
             {active.content || 'ما فيه نص مرفق.'}
           </div>
           {active.file_name && (
-            <a href={assessmentApi.getSubmissionFileDownloadUrl(assignment.course_id, assignment.id, active.id)} target="_blank" rel="noreferrer" className={buttonClasses('secondary', 'sm')}>
+            <ProtectedFileLink url={assessmentApi.getSubmissionFileDownloadUrl(assignment.course_id, assignment.id, active.id)} filename={active.file_name} className={buttonClasses('secondary', 'sm')}>
               حمّل الملف: {active.file_name}
-            </a>
+            </ProtectedFileLink>
           )}
           <div>
             <label className="block font-semibold text-fg-muted mb-1">الدرجة (من {formatNumber(assignment.points_possible ?? 0, 1)})</label>

@@ -17,6 +17,7 @@ import { DatePicker } from '../../../../components/ui/date-picker';
 import { AssistantsPanel } from '../../../../features/assistants/assistants-panel';
 import { useToast } from '../../../../components/ui/toast';
 import { useConfirm } from '../../../../components/ui/confirm-dialog';
+import { apiMessage } from '../../../../lib/api-message';
 export default function TeacherClassDetailPage() {
   const toast = useToast();
   const confirm = useConfirm();
@@ -64,7 +65,7 @@ export default function TeacherClassDetailPage() {
       }
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'ما قدرنا نحمّل بيانات المجموعة.');
+      setError(apiMessage(e, 'ما قدرنا نحمّل بيانات المجموعة.'));
     } finally {
       setLoading(false);
     }

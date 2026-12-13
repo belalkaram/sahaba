@@ -16,11 +16,13 @@ class Entitlement extends TenantModel
         'expires_at',
         'reason',
         'granted_by_user_id',
+        'suspended_at',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
         'expires_at' => 'datetime',
+        'suspended_at' => 'datetime',
     ];
 
     public function student(): BelongsTo

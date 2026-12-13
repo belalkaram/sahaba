@@ -163,6 +163,32 @@ class InstalmentTest extends TestCase
         $this->assertFalse($this->courseAllowed($token));
     }
 
+    public function test_hand_revoked_entitlement_stays_revoked_after_a_suspension_is_lifted(): void
+    {
+        $this->as($this->ownerToken)->putJson("/api/v1/packages/{$this->package->id}/instalment-plan", ['instalment_count' => 2, 'grace_days' => 0])->assertOk();
+        $token = $this->learner('c@seg7.test');
+        $id = $this->as($token)->postJson('/api/v1/payment-requests', [
+            'package_id' => $this->package->id, 'pay_in_instalments' => true, 'payment_method' => 'bank_transfer', 'reference_code' => 'TX',
+        ])->json('data.payment_request.id');
+        $this->approve($id);
+        $entitlement = Entitlement::firstOrFail();
+
+        // Staff revokes by hand, then the next part goes overdue and is paid.
+        $this->as($this->ownerToken)->postJson("/api/v1/entitlements/{$entitlement->id}/revoke", ['reason' => 'refund'])->assertOk();
+        app(InstalmentService::class)->enforce(CarbonImmutable::today()->addMonthNoOverflow()->addDays(1));
+        $this->assertSame('suspended', Subscription::first()->status);
+
+        $part = Instalment::where('sequence', 2)->firstOrFail();
+        $id2 = $this->as($token)->postJson('/api/v1/payment-requests', [
+            'instalment_id' => $part->id, 'payment_method' => 'bank_transfer', 'reference_code' => 'TX2',
+        ])->json('data.payment_request.id');
+        $this->approve($id2);
+
+        $this->assertSame('active', Subscription::first()->status);
+        $this->assertFalse($entitlement->fresh()->is_active, 'a hand revocation must survive the instalment restore');
+        $this->assertFalse($this->courseAllowed($token));
+    }
+
     public function test_instalments_only_when_offered_and_only_own_parts(): void
     {
         $token = $this->learner('c@seg7.test');

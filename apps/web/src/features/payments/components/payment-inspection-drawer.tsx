@@ -9,6 +9,8 @@ import { billingApi, PaymentRequestItem } from '../../../lib/billing-api';
 import { FileTextIcon } from '../../../components/icons';
 
 import { formatDateTime } from '../../../lib/format';
+import { ProtectedImage } from '../../../components/ui/protected-image';
+import { ProtectedFileLink } from '../../../components/ui/protected-file-link';
 export interface PaymentInspectionDrawerProps {
   payment: PaymentRequestItem | null;
   isOpen: boolean;
@@ -139,20 +141,16 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
             <div className="text-xs text-fg-muted mb-2">الإيصال المرفق:</div>
             {payment.proof_path ? (
               <div className="rounded-sm overflow-hidden border border-border bg-surface-sunken p-2">
-                <img
-                  src={billingApi.getPaymentProofUrl(payment.id)}
-                  alt="إيصال التحويل"
-                  className="max-h-64 mx-auto object-contain rounded-xs"
-                />
+                <ProtectedImage
+                    url={billingApi.getPaymentProofUrl(payment.id)}
+                    alt="إيصال التحويل"
+                    className="max-h-64 mx-auto object-contain rounded-xs"
+                    fallback={<p className="text-center text-sm text-fg-muted">الإيصال ملف وليس صورة، افتحه من الرابط تحت.</p>}
+                  />
                 <div className="mt-2 text-center">
-                  <a
-                    href={billingApi.getPaymentProofUrl(payment.id)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs text-primary hover:underline"
-                  >
+                  <ProtectedFileLink url={billingApi.getPaymentProofUrl(payment.id)} className="text-xs text-primary hover:underline">
                     افتح الإيصال في نافذة جديدة
-                  </a>
+                  </ProtectedFileLink>
                 </div>
               </div>
             ) : payment.proof_url ? (

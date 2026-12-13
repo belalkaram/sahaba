@@ -21,6 +21,7 @@ import { useCan } from '../../../../hooks/useCan';
 import { useTenantKind } from '../../../../hooks/useTenantKind';
 import { StudentAccessPanel } from '../../../../features/packages/components/student-access-panel';
 import { StudentDevicesPanel } from '../../../../features/creator/components/student-devices-panel';
+import { apiMessage } from '../../../../lib/api-message';
 interface PageProps {
   params: Promise<{ id: string }>;
 }
@@ -61,7 +62,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
         setCredentials(credsData);
       } catch (err: unknown) {
         const e = err as { response?: { data?: { message?: string } } };
-        setError(e.response?.data?.message || `ما قدرنا نحمّل بيانات ${kind.learner}.`);
+        setError(apiMessage(e, `ما قدرنا نحمّل بيانات ${kind.learner}.`));
       } finally {
         setLoading(false);
       }

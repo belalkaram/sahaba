@@ -7,6 +7,7 @@ import type { ClassSession } from '../../../types';
 import { CalendarIcon, ClockIcon, QrCodeIcon, PlusIcon, SearchIcon } from '../../../components/icons';
 
 import { formatDateTime } from '../../../lib/format';
+import { apiMessage } from '../../../lib/api-message';
 export default function TeacherSessionsPage() {
   const [sessions, setSessions] = useState<ClassSession[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,7 +25,7 @@ export default function TeacherSessionsPage() {
       setSessions(data);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'ما قدرنا نحمّل الحصص.');
+      setError(apiMessage(e, 'ما قدرنا نحمّل الحصص.'));
     } finally {
       setLoading(false);
     }

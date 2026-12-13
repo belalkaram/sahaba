@@ -92,7 +92,9 @@ class InstalmentService
 
         if ($overdue && $subscription->status === 'active') {
             $subscription->update(['status' => 'suspended']);
-            Entitlement::where('subscription_id', $subscription->id)->update(['is_active' => false]);
+            // Only entitlements that are on now are switched off and marked, so a hand revocation stays revoked.
+            Entitlement::where('subscription_id', $subscription->id)->where('is_active', true)
+                ->update(['is_active' => false, 'suspended_at' => now()]);
             AuditLogger::log(action: 'instalment.access_suspended', entityType: 'Subscription', entityId: $subscription->id, actorType: 'system');
 
             return 'suspended';
@@ -100,7 +102,8 @@ class InstalmentService
 
         if (! $overdue && $subscription->status === 'suspended') {
             $subscription->update(['status' => 'active']);
-            Entitlement::where('subscription_id', $subscription->id)->update(['is_active' => true]);
+            Entitlement::where('subscription_id', $subscription->id)->whereNotNull('suspended_at')
+                ->update(['is_active' => true, 'suspended_at' => null]);
             AuditLogger::log(action: 'instalment.access_restored', entityType: 'Subscription', entityId: $subscription->id, actorType: 'system');
 
             return 'restored';

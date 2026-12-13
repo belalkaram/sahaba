@@ -140,8 +140,14 @@ class ContentAccessPolicy
      */
     public function canAccessLesson(?TenantUser $user, Lesson $lesson): ContentAccessDecision
     {
-        // 1. Free preview lessons are accessible even without subscription
-        if ($lesson->is_free_preview) {
+        $course = $lesson->course ?? Course::find($lesson->course_id);
+        if (! $course) {
+            return ContentAccessDecision::deny('not_found');
+        }
+
+        // 1. A free preview lesson is open without a subscription, but only once its course is published:
+        //    a draft course stays hidden from learners (staff still reach it through the course decision).
+        if ($lesson->is_free_preview && $course->status === 'published') {
             return ContentAccessDecision::allow();
         }
 
@@ -150,10 +156,6 @@ class ContentAccessPolicy
         }
 
         // 2. Staff and learners alike follow the course decision (staff: course in scope — R-AUD-1).
-        $course = $lesson->course ?? Course::find($lesson->course_id);
-        if (! $course) {
-            return ContentAccessDecision::deny('not_found');
-        }
 
         return $this->canAccessCourse($user, $course);
     }

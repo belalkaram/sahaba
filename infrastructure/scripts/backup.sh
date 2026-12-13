@@ -33,14 +33,19 @@ log "Database backup complete"
 TENANT_COUNT=$(psql "$DB_URL" -At -c "SELECT count(*) FROM information_schema.schemata WHERE schema_name LIKE 'tenant\_%'")
 
 # ── 3. Redis snapshot ────────────────────────────────────────────────────────
-log "Triggering Redis BGSAVE..."
-redis-cli -h "${REDIS_HOST:-redis}" -a "${REDIS_PASSWORD}" BGSAVE > /dev/null 2>&1 || true
-sleep 5
-if [ -f "/data/dump.rdb" ]; then
-    cp /data/dump.rdb "$BACKUP_PATH/redis.rdb"
-    log "Redis snapshot copied"
+# Redis runs in the `lms_redis` container and keeps dump.rdb in its own volume, not on the host: take the
+# snapshot inside the container (SAVE blocks until written) and copy it out with `docker cp`.
+REDIS_CONTAINER="${REDIS_CONTAINER:-lms_redis}"
+log "Saving Redis snapshot in $REDIS_CONTAINER..."
+if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -qx "$REDIS_CONTAINER"; then
+    if docker exec "$REDIS_CONTAINER" redis-cli -a "${REDIS_PASSWORD}" --no-auth-warning SAVE > /dev/null \
+        && docker cp "$REDIS_CONTAINER:/data/dump.rdb" "$BACKUP_PATH/redis.rdb"; then
+        log "Redis snapshot copied"
+    else
+        log "WARN: Redis snapshot failed — skipping"
+    fi
 else
-    log "WARN: Redis dump.rdb not found — skipping"
+    log "WARN: Redis container $REDIS_CONTAINER not running — skipping"
 fi
 
 # ── 4. Manifest ──────────────────────────────────────────────────────────────

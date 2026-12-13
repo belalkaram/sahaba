@@ -17,6 +17,8 @@ import {
 import { formatDateTime, formatNumber, formatPercent } from '../../../../../../lib/format';
 import { useToast } from '@/components/ui/toast';
 import { getErrorMessage } from '@/lib/error-message';
+import { ProtectedFileLink } from '../../../../../../components/ui/protected-file-link';
+import { apiMessage } from '../../../../../../lib/api-message';
 interface PageProps {
   params: Promise<{
     id: string;
@@ -51,7 +53,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
         setContent(res.student_submission.content || '');
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || 'ما قدرنا نحمّل الواجب.');
+      setError(apiMessage(err, 'ما قدرنا نحمّل الواجب.'));
     } finally {
       setLoading(false);
     }
@@ -248,14 +250,13 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
                   <span className="text-secondary">({formatNumber(submission.file_size / 1024 / 1024, 2)} MB)</span>
                 )}
               </div>
-              <a
-                href={assessmentApi.getSubmissionFileDownloadUrl(courseId, assignmentId, submission.id)}
-                target="_blank"
-                rel="noreferrer"
+              <ProtectedFileLink
+                url={assessmentApi.getSubmissionFileDownloadUrl(courseId, assignmentId, submission.id)}
+                filename={submission.file_name ?? undefined}
                 className="px-3 py-1 rounded-sm bg-primary text-primary-fg font-bold"
               >
                 نزّل نسختي
-              </a>
+              </ProtectedFileLink>
             </div>
           )}
         </Card>

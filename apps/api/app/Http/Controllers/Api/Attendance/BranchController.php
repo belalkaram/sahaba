@@ -8,6 +8,7 @@ use App\Models\Classroom;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
+use App\Support\Authorization\ScopeResolver;
 use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class BranchController extends Controller
 {
+    /** Either permission lets a user see branches; each is limited to its own scope. */
+    private const VIEW_PERMISSIONS = ['branches.manage', 'classrooms.manage'];
+
     /**
      * List all branches.
      */
@@ -30,11 +34,10 @@ class BranchController extends Controller
 
         $query = Branch::with(['classrooms']);
 
-        // Branch scope
-        $scope = $user->permissionScope('branches.manage');
-        if ($scope === 'branch') {
-            $assignedBranchIds = $user->staff?->branches()->pluck('branches.id')->toArray() ?? [];
-            $query->whereIn('id', $assignedBranchIds);
+        // A branch manager (classrooms.manage at `branch` scope) sees only their own branches.
+        $branchIds = ScopeResolver::branchIdsFor($user, self::VIEW_PERMISSIONS);
+        if ($branchIds !== null) {
+            $query->whereIn('id', $branchIds);
         }
 
         $branches = $query->get();
@@ -55,6 +58,7 @@ class BranchController extends Controller
         }
 
         $branch = Branch::with('classrooms')->findOrFail($id);
+        ScopeResolver::authorizeBranch($user, self::VIEW_PERMISSIONS, $branch->id);
 
         return ApiResponse::success(['branch' => $branch]);
     }
@@ -189,6 +193,7 @@ class BranchController extends Controller
         }
 
         $branch = Branch::with('classrooms')->findOrFail($id);
+        ScopeResolver::authorizeBranch($user, self::VIEW_PERMISSIONS, $branch->id);
 
         return ApiResponse::success(['classrooms' => $branch->classrooms]);
     }
@@ -206,6 +211,7 @@ class BranchController extends Controller
         }
 
         $branch = Branch::findOrFail($id);
+        ScopeResolver::authorizeBranch($user, ['classrooms.manage'], $branch->id);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',

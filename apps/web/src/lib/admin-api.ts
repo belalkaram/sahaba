@@ -136,6 +136,27 @@ export interface RoleItem {
   is_system?: boolean;
 }
 
+/** A role as GET /roles and GET /users/{id}/roles return it. */
+interface ApiRole {
+  id: string;
+  name: string;
+  label?: string | null;
+  description?: string | null;
+  is_system?: boolean;
+  permissions?: Record<string, string>;
+}
+
+function toRoleItem(role: ApiRole): RoleItem {
+  return {
+    id: role.id,
+    name: role.name,
+    display_name: role.label || role.name,
+    description: role.description ?? null,
+    permissions_count: role.permissions ? Object.keys(role.permissions).length : undefined,
+    is_system: role.is_system,
+  };
+}
+
 export interface PermissionCatalogCategory {
   category: string;
   permissions: {
@@ -210,12 +231,14 @@ export const adminApi = {
   },
 
   async getUserRoles(userId: string): Promise<{ roles: RoleItem[]; user_id: string }> {
-    const res = await apiClient.get<{ roles: RoleItem[]; user_id: string }>(`/users/${userId}/roles`);
-    return res.data;
+    // The API returns the role list itself as `data` (no wrapper object).
+    const res = await apiClient.get<ApiRole[]>(`/users/${userId}/roles`);
+    return { roles: (res.data ?? []).map(toRoleItem), user_id: userId };
   },
 
+  /** Replaces the user's roles. The API takes role ids (`role_ids`), not names. */
   async updateUserRoles(userId: string, roleIds: string[]): Promise<void> {
-    await apiClient.put(`/users/${userId}/roles`, { roles: roleIds });
+    await apiClient.put(`/users/${userId}/roles`, { role_ids: roleIds });
   },
 
   async getUserEffectivePermissions(userId: string): Promise<{ effective_permissions: string[] }> {
@@ -477,8 +500,9 @@ export const adminApi = {
 
   // ── Roles & Permissions Catalog (R1A/R2) ────────────────────────────────
   async getRoles(): Promise<RoleItem[]> {
-    const res = await apiClient.get<{ roles: RoleItem[] }>('/roles');
-    return res.data.roles ?? [];
+    // The API returns the role list itself as `data` (no wrapper object).
+    const res = await apiClient.get<ApiRole[]>('/roles');
+    return (res.data ?? []).map(toRoleItem);
   },
 
   async getPermissions(): Promise<PermissionCatalogCategory[]> {

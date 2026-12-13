@@ -197,6 +197,25 @@ class ContentAccessPolicyTest extends TestCase
         $res->assertJsonPath('data.lesson.access.allowed', true);
     }
 
+    public function test_free_preview_lesson_of_a_draft_course_stays_closed()
+    {
+        [$user, $student, $token] = $this->createStudentUser();
+
+        $course = Course::create(['title' => 'Unreleased Physics', 'status' => 'draft', 'is_free' => false]);
+        $previewLesson = Lesson::create([
+            'course_id' => $course->id,
+            'title' => 'Draft preview',
+            'content' => 'not yet',
+            'status' => 'published',
+            'is_free_preview' => true,
+        ]);
+
+        $this->withHeaders([
+            'Authorization' => "Bearer {$token}",
+            'X-Tenant-Slug' => $this->tenant->slug,
+        ])->getJson("/api/v1/courses/{$course->id}/lessons/{$previewLesson->id}")->assertStatus(403);
+    }
+
     public function test_student_cannot_self_enroll_in_paid_course_without_entitlement()
     {
         [$user, $student, $token] = $this->createStudentUser();

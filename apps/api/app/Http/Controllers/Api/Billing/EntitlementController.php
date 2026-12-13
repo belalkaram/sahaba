@@ -104,6 +104,8 @@ class EntitlementController extends Controller
         $entitlement->update([
             'is_active' => false,
             'reason' => $validated['reason'],
+            // A hand revocation is final: paying an overdue instalment must not bring it back.
+            'suspended_at' => null,
         ]);
 
         AuditLogger::log(

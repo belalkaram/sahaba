@@ -191,4 +191,23 @@ class GradingScopeTest extends TestCase
 
         $this->assertSame([$own->id], collect($inbox->json('data.attempts'))->pluck('exam_id')->all());
     }
+
+    public function test_grader_sees_full_results_before_publishing_but_only_for_own_course(): void
+    {
+        $own = $this->exam($this->course($this->teacherStaff));
+        $ownAttempt = ExamAttempt::where('exam_id', $own->id)->firstOrFail();
+        $foreign = $this->exam($this->course($this->otherStaff));
+        $foreignAttempt = ExamAttempt::where('exam_id', $foreign->id)->firstOrFail();
+        $headers = ['X-Tenant-Slug' => $this->slug, 'Authorization' => 'Bearer '.$this->token($this->teacherStaff)];
+
+        // show_results = after_publish and grades not published: the grader still gets the breakdown.
+        $this->withHeaders($headers)
+            ->getJson("/api/v1/courses/{$own->course_id}/exams/{$own->id}/attempts/{$ownAttempt->id}/results")
+            ->assertOk()
+            ->assertJsonMissingPath('data.details_hidden');
+
+        $this->withHeaders($headers)
+            ->getJson("/api/v1/courses/{$foreign->course_id}/exams/{$foreign->id}/attempts/{$foreignAttempt->id}/results")
+            ->assertForbidden();
+    }
 }

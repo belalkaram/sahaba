@@ -7,6 +7,7 @@ use App\Models\Classroom;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
+use App\Support\Authorization\ScopeResolver;
 use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +27,12 @@ class ClassroomController extends Controller
             throw new AuthorizationException('Forbidden. You do not have permission to view classrooms.');
         }
 
-        $classrooms = Classroom::with('branch')->get();
+        $query = Classroom::with('branch');
+        $branchIds = ScopeResolver::branchIdsFor($user, ['classrooms.manage']);
+        if ($branchIds !== null) {
+            $query->whereIn('branch_id', $branchIds);
+        }
+        $classrooms = $query->get();
 
         return ApiResponse::success(['classrooms' => $classrooms]);
     }
@@ -44,6 +50,7 @@ class ClassroomController extends Controller
         }
 
         $classroom = Classroom::with('branch')->findOrFail($id);
+        ScopeResolver::authorizeBranch($user, ['classrooms.manage', 'branches.manage'], $classroom->branch_id);
 
         return ApiResponse::success(['classroom' => $classroom]);
     }
@@ -69,6 +76,12 @@ class ClassroomController extends Controller
             'status' => 'sometimes|string|in:active,inactive',
             'branch_id' => 'nullable|string',
         ]);
+
+        // Both the classroom's branch and, when it moves, the target branch must be in scope.
+        ScopeResolver::authorizeBranch($user, ['classrooms.manage'], $classroom->branch_id);
+        if (array_key_exists('branch_id', $validated) && $validated['branch_id'] !== $classroom->branch_id) {
+            ScopeResolver::authorizeBranch($user, ['classrooms.manage'], $validated['branch_id']);
+        }
 
         $classroom->update($validated);
 
@@ -98,6 +111,7 @@ class ClassroomController extends Controller
         }
 
         $classroom = Classroom::findOrFail($id);
+        ScopeResolver::authorizeBranch($user, ['classrooms.manage'], $classroom->branch_id);
         $classroom->delete();
 
         AuditLogger::log(

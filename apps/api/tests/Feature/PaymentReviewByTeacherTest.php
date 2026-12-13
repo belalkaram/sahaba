@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Course;
 use App\Models\Package;
 use App\Models\PackageEntitlement;
+use App\Models\ParentProfile;
 use App\Models\PaymentRequest;
 use App\Models\Role;
 use App\Models\Staff;
@@ -45,6 +46,10 @@ class PaymentReviewByTeacherTest extends TestCase
 
     protected PaymentRequest $paymentB;
 
+    protected array $studentActor;
+
+    protected Student $student;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -66,8 +71,8 @@ class PaymentReviewByTeacherTest extends TestCase
         $courseA = Course::create(['code' => 'A-1', 'title' => 'Course A', 'teacher_staff_id' => $this->teacherA['staff']->id, 'status' => 'published', 'is_free' => false]);
         $courseB = Course::create(['code' => 'B-1', 'title' => 'Course B', 'teacher_staff_id' => $this->teacherB['staff']->id, 'status' => 'published', 'is_free' => false]);
 
-        $studentUser = $this->user('student@payrev.test', 'student', 'student');
-        $student = Student::create(['user_id' => $studentUser['user']->id, 'student_code' => 'STU-'.Str::upper(Str::random(6)), 'status' => 'active']);
+        $this->studentActor = $this->user('student@payrev.test', 'student', 'student');
+        $student = $this->student = Student::create(['user_id' => $this->studentActor['user']->id, 'student_code' => 'STU-'.Str::upper(Str::random(6)), 'status' => 'active']);
 
         $this->paymentA = $this->payment($student, $courseA, 'PKG-A');
         $this->paymentB = $this->payment($student, $courseB, 'PKG-B');
@@ -140,6 +145,29 @@ class PaymentReviewByTeacherTest extends TestCase
         $this->assertCount(2, $ids);
 
         $this->as($this->finance)->postJson("/api/v1/payment-requests/{$this->paymentA->id}/approve")->assertForbidden();
+    }
+
+    public function test_student_and_parent_list_only_their_own_payments(): void
+    {
+        // Another student's payment must never appear for this student or this parent.
+        $otherUser = $this->user('other@payrev.test', 'student', 'student');
+        $other = Student::create(['user_id' => $otherUser['user']->id, 'student_code' => 'STU-'.Str::upper(Str::random(6)), 'status' => 'active']);
+        $course = Course::first();
+        $otherPayment = $this->payment($other, $course, 'PKG-OTHER');
+
+        $ids = collect($this->as($this->studentActor)->getJson('/api/v1/payment-requests')->assertOk()->json('data.payment_requests'))->pluck('id');
+        $this->assertEqualsCanonicalizing([$this->paymentA->id, $this->paymentB->id], $ids->all());
+        $this->as($this->studentActor)->getJson("/api/v1/payment-requests/{$otherPayment->id}")->assertForbidden();
+
+        $parent = $this->user('parent@payrev.test', 'parent', 'parent');
+        $profile = ParentProfile::create(['user_id' => $parent['user']->id, 'status' => 'active']);
+        $this->student->parents()->attach($profile->id, ['relation_type' => 'father']);
+
+        $ids = collect($this->as($parent)->getJson('/api/v1/payment-requests')->assertOk()->json('data.payment_requests'))->pluck('id');
+        $this->assertEqualsCanonicalizing([$this->paymentA->id, $this->paymentB->id], $ids->all());
+        $this->as($parent)->getJson("/api/v1/payment-requests/{$this->paymentA->id}")->assertOk();
+        $this->as($parent)->getJson("/api/v1/payment-requests/{$otherPayment->id}")->assertForbidden();
+        $this->as($parent)->postJson("/api/v1/payment-requests/{$this->paymentA->id}/approve")->assertForbidden();
     }
 
     private function payment(Student $student, Course $course, string $code): PaymentRequest

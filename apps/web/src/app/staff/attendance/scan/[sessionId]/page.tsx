@@ -30,6 +30,7 @@ import {
   Camera,
   CameraOff,
 } from 'lucide-react';
+import { apiMessage, apiErrorCode } from '../../../../../lib/api-message';
 
 interface RecentScanItem {
   id: string;
@@ -230,11 +231,8 @@ export default function StaffAttendanceSessionScannerPage() {
         playAudioFeedback('error');
         triggerHaptic('error');
 
-        const e = err as {
-          response?: { data?: { error?: { code?: string; message?: string }; message?: string } };
-        };
-        const errCode = e.response?.data?.error?.code || '';
-        let msg = e.response?.data?.error?.message || e.response?.data?.message || '';
+        const errCode = apiErrorCode(err);
+        let msg = apiMessage(err, '');
 
         // Standardized Arabic error messages
         if (errCode === 'QR_TOKEN_EXPIRED' || errCode === 'QR_EXPIRED') {

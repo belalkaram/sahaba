@@ -22,6 +22,7 @@ import {
 import { BookOpen, PartyPopper } from 'lucide-react';
 import { formatNumber, formatPercent } from '../../../../lib/format';
 import { useTenantKind } from '../../../../hooks/useTenantKind';
+import { apiMessage } from '../../../../lib/api-message';
 export default function StudentCourseDetailPage() {
   const kind = useTenantKind();
   const params = useParams();
@@ -41,7 +42,7 @@ export default function StudentCourseDetailPage() {
       setCourse(data);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string; error_code?: string } } };
-      setError(e.response?.data?.message || kind.t('ما قدرنا نحمّل بيانات المقرر.'));
+      setError(apiMessage(e, kind.t('ما قدرنا نحمّل بيانات المقرر.')));
     } finally {
       setLoading(false);
     }

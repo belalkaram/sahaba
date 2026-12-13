@@ -40,6 +40,12 @@ services:
       dockerfile: infrastructure/docker/api/Dockerfile
     container_name: lms_api
     restart: unless-stopped
+    # Everything else the app needs (mail, Google, WhatsApp, S3 ...) comes from the same .env as deploy.sh.
+    env_file:
+      - .env
+    volumes:
+      # Uploaded files (payment proofs, lesson materials, media) must survive rebuilds and be shared with the worker.
+      - api_storage:/var/www/html/storage/app
     environment:
       APP_ENV:              ${APP_ENV:-production}
       APP_KEY:              ${APP_KEY}
@@ -49,7 +55,9 @@ services:
       DB_SSLMODE:           ${DB_SSLMODE:-require}
       REDIS_HOST:           redis
       REDIS_PORT:           6379
-      CACHE_DRIVER:         redis
+      REDIS_PASSWORD:       ${REDIS_PASSWORD}
+      REDIS_CLIENT:         phpredis
+      CACHE_STORE:          redis
       QUEUE_CONNECTION:     redis
       SESSION_DRIVER:       redis
       LOG_CHANNEL:          stderr
@@ -78,6 +86,12 @@ services:
       dockerfile: infrastructure/docker/api/Dockerfile
     container_name: lms_worker
     restart: unless-stopped
+    # Everything else the app needs (mail, Google, WhatsApp, S3 ...) comes from the same .env as deploy.sh.
+    env_file:
+      - .env
+    volumes:
+      # Uploaded files (payment proofs, lesson materials, media) must survive rebuilds and be shared with the worker.
+      - api_storage:/var/www/html/storage/app
     command: ["php", "artisan", "queue:work", "redis", "--queue=media,default", "--sleep=3", "--tries=3", "--max-time=3600"]
     environment:
       APP_ENV:          ${APP_ENV:-production}
@@ -86,6 +100,10 @@ services:
       DB_URL:               ${DB_URL}
       DB_SSLMODE:           ${DB_SSLMODE:-require}
       REDIS_HOST:       redis
+      REDIS_PORT:       6379
+      REDIS_PASSWORD:   ${REDIS_PASSWORD}
+      REDIS_CLIENT:     phpredis
+      CACHE_STORE:      redis
       QUEUE_CONNECTION: redis
       LOG_CHANNEL:      stderr
       LOG_LEVEL:        ${LOG_LEVEL:-warning}
@@ -107,6 +125,12 @@ services:
       dockerfile: infrastructure/docker/api/Dockerfile
     container_name: lms_scheduler
     restart: unless-stopped
+    # Everything else the app needs (mail, Google, WhatsApp, S3 ...) comes from the same .env as deploy.sh.
+    env_file:
+      - .env
+    volumes:
+      # Uploaded files (payment proofs, lesson materials, media) must survive rebuilds and be shared with the worker.
+      - api_storage:/var/www/html/storage/app
     command: ["php", "artisan", "schedule:work"]
     environment:
       APP_ENV:          ${APP_ENV:-production}
@@ -115,6 +139,10 @@ services:
       DB_URL:               ${DB_URL}
       DB_SSLMODE:           ${DB_SSLMODE:-require}
       REDIS_HOST:       redis
+      REDIS_PORT:       6379
+      REDIS_PASSWORD:   ${REDIS_PASSWORD}
+      REDIS_CLIENT:     phpredis
+      CACHE_STORE:      redis
       QUEUE_CONNECTION: redis
       LOG_CHANNEL:      stderr
       LOG_LEVEL:        ${LOG_LEVEL:-warning}
@@ -205,4 +233,6 @@ volumes:
   redis_data:
     driver: local
   nginx_logs:
+    driver: local
+  api_storage:
     driver: local

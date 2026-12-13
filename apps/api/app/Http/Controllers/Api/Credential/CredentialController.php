@@ -49,10 +49,13 @@ class CredentialController extends Controller
         ]);
 
         $student = Student::findOrFail($validated['student_id']);
-        $expiresAt = isset($validated['expires_at']) ? new \DateTime($validated['expires_at']) : null;
 
         /** @var TenantUser $user */
         $user = $request->user();
+        // The permission alone is not enough: the student must be within the issuer's scope (branch / assigned).
+        ScopeResolver::authorize($user, 'credentials.create', $student, 'هذا الطالب خارج نطاق صلاحياتك.');
+
+        $expiresAt = isset($validated['expires_at']) ? new \DateTime($validated['expires_at']) : null;
 
         $generated = $lifecycleService->issueCredential($student, $user, $expiresAt);
 
@@ -188,6 +191,7 @@ class CredentialController extends Controller
 
         /** @var TenantUser $user */
         $user = $request->user();
+        $this->authorizeStudent($user, 'credentials.manage_devices', $credential);
 
         $unbindMode = empty($validated['new_device_id']);
 
@@ -230,7 +234,11 @@ class CredentialController extends Controller
             'reason' => 'required|string|max:500',
         ]);
 
-        $revoked = $lifecycleService->revoke($credential, $request->user(), $validated['reason']);
+        /** @var TenantUser $user */
+        $user = $request->user();
+        $this->authorizeStudent($user, 'credentials.revoke', $credential);
+
+        $revoked = $lifecycleService->revoke($credential, $user, $validated['reason']);
 
         return ApiResponse::success([
             'credential' => $revoked,
@@ -265,7 +273,6 @@ class CredentialController extends Controller
                 'new_device_name' => $validated['new_device_name'] ?? null,
                 'student_code' => $credential->student?->student_code,
             ],
-            tenantId: $user->tenant_id,
             actorId: $user->id,
             actorType: 'TenantUser',
             actorEmail: $user->email,
@@ -280,5 +287,15 @@ class CredentialController extends Controller
                 'submitted_at' => now()->toIso8601String(),
             ],
         ]);
+    }
+
+    /** 403 unless the credential's student is within the user's scope for $permission. */
+    private function authorizeStudent(TenantUser $user, string $permission, AccessCredential $credential): void
+    {
+        $student = $credential->student;
+        if (! $student) {
+            throw new AuthorizationException('هذا الطالب خارج نطاق صلاحياتك.');
+        }
+        ScopeResolver::authorize($user, $permission, $student, 'هذا الطالب خارج نطاق صلاحياتك.');
     }
 }

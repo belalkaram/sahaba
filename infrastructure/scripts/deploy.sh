@@ -11,6 +11,9 @@ IMAGE_TAG="${IMAGE_TAG:-latest}"
 ENV_FILE="${ENV_FILE:-.env}"
 COMPOSE_FILE="infrastructure/docker-compose.yml"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# The compose file lives in infrastructure/ but its paths (build context, nginx.conf, .env) are written from the
+# repository root, so the project directory must be the root.
+compose() { docker compose --project-directory "$REPO_ROOT" -f "$COMPOSE_FILE" --env-file "$ENV_FILE" "$@"; }
 
 log()  { echo "[$(date '+%Y-%m-%d %H:%M:%S')] [INFO]  $*"; }
 error(){ echo "[$(date '+%Y-%m-%d %H:%M:%S')] [ERROR] $*" >&2; }
@@ -43,51 +46,52 @@ log "Compose version: $(docker compose version)"
 
 # ── 1. Pull / build images ───────────────────────────────────────────────────
 step "Building production images"
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" build --no-cache api web
+compose build --no-cache api web
 log "Images built"
 
 # ── 2. Run database migrations ────────────────────────────────────────────────
 step "Running database migrations"
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" \
-    run --rm api php artisan migrate --force --no-interaction
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" \
-    run --rm api php artisan lms:migrate-tenants
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" \
-    run --rm api php artisan lms:db:check
+compose run --rm api php artisan migrate --force --no-interaction
+compose run --rm api php artisan lms:migrate-tenants
+compose run --rm api php artisan lms:db:check
 log "Migrations complete"
 
-# ── 3. Warm application cache ─────────────────────────────────────────────────
-step "Warming application cache"
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" \
-    run --rm api php artisan config:cache
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" \
-    run --rm api php artisan route:cache
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" \
-    run --rm api php artisan view:cache
-log "Application cache warmed"
-
-# ── 4. Deploy with zero-downtime rolling update ───────────────────────────────
+# ── 3. Deploy with zero-downtime rolling update ───────────────────────────────
 step "Deploying services (rolling)"
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d --remove-orphans
+compose up -d --remove-orphans
 log "All services started"
+
+# ── 4. Warm application cache ─────────────────────────────────────────────────
+# Inside the running containers: a `run --rm` container is thrown away together with the cache it built.
+step "Warming application cache"
+for svc in api worker scheduler; do
+    compose exec -T "$svc" php artisan config:cache
+done
+compose exec -T api php artisan route:cache
+compose exec -T api php artisan view:cache
+compose exec -T worker php artisan queue:restart || true
+log "Application cache warmed"
 
 # ── 5. Health verification ────────────────────────────────────────────────────
 step "Health verification"
 MAX_RETRIES=12
 RETRY_INTERVAL=10
-HEALTH_URL="http://localhost/api/v1/health"
+# Port 80 only redirects to HTTPS (301), so probe 443 directly; -k because the cert is issued for the real domain.
+HEALTH_URL="https://localhost/api/v1/health"
 
 log "Waiting for API health check (up to $((MAX_RETRIES * RETRY_INTERVAL))s)..."
 for i in $(seq 1 $MAX_RETRIES); do
-    HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL" || echo "000")
+    HTTP_STATUS=$(curl -sk -o /dev/null -w "%{http_code}" "$HEALTH_URL" || echo "000")
     if [ "$HTTP_STATUS" = "200" ]; then
         log "Health check passed (attempt $i)"
         break
     fi
     if [ "$i" -eq "$MAX_RETRIES" ]; then
         error "Health check failed after $MAX_RETRIES attempts (last status: $HTTP_STATUS)"
-        error "Rolling back..."
-        docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" down
+        # No `down` here: stopping every container turns a failed check into a full outage. Leave the stack up
+        # for diagnosis and fail the deploy.
+        compose ps
+        compose logs --tail=100 api nginx || true
         exit 1
     fi
     log "Attempt $i — status $HTTP_STATUS — retrying in ${RETRY_INTERVAL}s..."
@@ -96,5 +100,5 @@ done
 
 # ── 6. Summary ────────────────────────────────────────────────────────────────
 step "Deployment complete"
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" ps
+compose ps
 log "Deployment successful — image: $IMAGE_TAG"
