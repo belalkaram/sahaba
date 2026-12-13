@@ -178,6 +178,16 @@ class PublicAcademyAndImagesTest extends TestCase
         $this->as($env, 'studentToken')->post($url, ['image' => UploadedFile::fake()->image('a.png')], $h)->assertStatus(403);
     }
 
+    public function test_draft_course_cover_is_hidden_from_students(): void
+    {
+        $env = $this->env();
+        $this->as($env)->post("/api/v1/courses/{$env['course']->id}/cover", ['image' => UploadedFile::fake()->image('c.png')], ['Accept' => 'application/json'])->assertOk();
+        Course::whereKey($env['course']->id)->update(['status' => 'draft']);
+
+        $this->as($env, 'studentToken')->get("/api/v1/courses/{$env['course']->id}/cover")->assertNotFound();
+        $this->as($env)->get("/api/v1/courses/{$env['course']->id}/cover")->assertOk();
+    }
+
     public function test_client_cannot_point_cover_path_at_arbitrary_files(): void
     {
         $env = $this->env();

@@ -15,6 +15,7 @@ import {
 } from '../../../components/icons';
 
 import { IconNext } from '../../../components/icons/directional';
+import { apiMessage } from '../../../lib/api-message';
 export default function StudentCardPage() {
   const [data, setData] = useState<StudentQrTokenData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -58,7 +59,7 @@ export default function StudentCardPage() {
     } catch (err: unknown) {
       if (!isMountedRef.current) return;
       const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'ما قدرنا نحمّل كود الحضور.');
+      setError(apiMessage(e, 'ما قدرنا نحمّل كود الحضور.'));
     } finally {
       if (isMountedRef.current) {
         setLoading(false);

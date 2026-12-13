@@ -23,6 +23,8 @@ import { formatNumber, formatPercent } from '../../../../../../lib/format';
 import { BookmarkIcon, BookmarkCheckIcon } from '../../../../../../components/icons';
 import { useSavedVideos } from '../../../../../../features/student-dashboard';
 import { useToast } from '../../../../../../components/ui/toast';
+import { ProtectedFileLink } from '../../../../../../components/ui/protected-file-link';
+import { apiMessage } from '../../../../../../lib/api-message';
 
 export default function StudentLessonPlayerPage() {
   const toast = useToast();
@@ -157,12 +159,13 @@ export default function StudentLessonPlayerPage() {
         }
 
         // Check for media asset
-        let media = foundLesson.mediaAssets?.[0] || null;
+        // The API sends the relation as `media_assets`. The outline may leave it out, so read the lesson
+        // itself (GET /media is staff-only and answers 403 to a student).
+        const firstMedia = (l: Lesson) => l.media_assets?.[0] ?? l.mediaAssets?.[0] ?? null;
+        let media = firstMedia(foundLesson);
         if (!media) {
-          const assets = await integrationApi.getMedia({ lesson_id: lessonId });
-          if (assets && assets.length > 0) {
-            media = assets[0];
-          }
+          const full = await educationApi.getLesson(courseId, lessonId);
+          media = firstMedia(full);
         }
         setMediaAsset(media);
 
@@ -178,7 +181,7 @@ export default function StudentLessonPlayerPage() {
       } catch (err: unknown) {
         if (!mounted) return;
         const e = err as { response?: { data?: { message?: string; error_code?: string } } };
-        setError(e.response?.data?.message || 'ما قدرنا نحمّل الدرس.');
+        setError(apiMessage(e, 'ما قدرنا نحمّل الدرس.'));
       } finally {
         if (mounted) setLoading(false);
       }
@@ -535,16 +538,26 @@ export default function StudentLessonPlayerPage() {
                           </div>
                         </div>
 
-                        <a
-                          href={mat.url || educationApi.getMaterialDownloadUrl(mat.id)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          download
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-primary-subtle text-primary hover:bg-primary hover:text-primary-fg font-semibold text-xs transition-colors shrink-0"
-                        >
-                          <DownloadIcon size={13} />
-                          تحميل
-                        </a>
+                        {mat.url ? (
+                          <a
+                            href={mat.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-primary-subtle text-primary hover:bg-primary hover:text-primary-fg font-semibold text-xs transition-colors shrink-0"
+                          >
+                            <DownloadIcon size={13} />
+                            تحميل
+                          </a>
+                        ) : (
+                          <ProtectedFileLink
+                            url={educationApi.getMaterialDownloadUrl(mat.id)}
+                            filename={mat.title}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-primary-subtle text-primary hover:bg-primary hover:text-primary-fg font-semibold text-xs transition-colors shrink-0"
+                          >
+                            <DownloadIcon size={13} />
+                            تحميل
+                          </ProtectedFileLink>
+                        )}
                       </div>
                     ))
                   )}

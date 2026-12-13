@@ -23,6 +23,7 @@ import { QrCodeIcon } from '../../../components/icons';
 
 import { CalendarDays } from 'lucide-react';
 import { formatDateTime, formatPercent, formatTime } from '../../../lib/format';
+import { apiMessage } from '../../../lib/api-message';
 export default function StudentAttendancePage() {
   const [data, setData] = useState<StudentAttendanceSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -38,7 +39,7 @@ export default function StudentAttendancePage() {
         setData(res);
       } catch (err: unknown) {
         const e = err as { response?: { data?: { message?: string } } };
-        setError(e.response?.data?.message || 'ما قدرنا نحمّل سجل حضورك.');
+        setError(apiMessage(e, 'ما قدرنا نحمّل سجل حضورك.'));
       } finally {
         setLoading(false);
       }

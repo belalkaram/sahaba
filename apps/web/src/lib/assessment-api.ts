@@ -117,17 +117,17 @@ export const assessmentApi = {
       if (payload.answers?.length) formData.append('answers', JSON.stringify(payload.answers));
       formData.append('file', payload.file);
 
+      // No Content-Type here: the browser sets multipart/form-data with its boundary.
       const res = await apiClient.post<{ submission: AssignmentSubmission }>(
         `/courses/${courseId}/assignments/${assignmentId}/submit`,
-        formData,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
+        formData
       );
       return res.data.submission;
     }
 
     const res = await apiClient.post<{ submission: AssignmentSubmission }>(
       `/courses/${courseId}/assignments/${assignmentId}/submit`,
-      { content: payload.content ?? '' }
+      { content: payload.content ?? '', ...(payload.answers?.length ? { answers: payload.answers } : {}) }
     );
     return res.data.submission;
   },

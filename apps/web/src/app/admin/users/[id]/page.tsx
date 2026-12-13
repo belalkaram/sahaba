@@ -90,7 +90,13 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
     setSavingRoles(true);
     setRoleSaveSuccess(false);
     try {
-      await adminApi.updateUserRoles(id, userRoles);
+      // The page tracks role names; the API takes ids. Refuse to save if any name is unknown, so a failed
+      // roles load can never wipe the user's roles.
+      const roleIds = userRoles.map((name) => allRoles.find((r) => r.name === name)?.id);
+      if (roleIds.some((roleId) => !roleId)) {
+        throw new Error('قائمة الأدوار ما تحمّلت كاملة، حدّث الصفحة وجرّب مرة ثانية');
+      }
+      await adminApi.updateUserRoles(id, roleIds as string[]);
       setRoleSaveSuccess(true);
       const permRes = await adminApi.getUserEffectivePermissions(id);
       setEffectivePermissions(permRes.effective_permissions);

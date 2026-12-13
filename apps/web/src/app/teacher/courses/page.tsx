@@ -11,6 +11,7 @@ import { Select } from '../../../components/ui/select';
 import { useToast } from '../../../components/ui/toast';
 import { useConfirm } from '../../../components/ui/confirm-dialog';
 import { useTenantKind } from '../../../hooks/useTenantKind';
+import { apiMessage } from '../../../lib/api-message';
 
 export default function TeacherCoursesPage() {
   const kind = useTenantKind();
@@ -41,7 +42,7 @@ export default function TeacherCoursesPage() {
       setCourses(data);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'ما قدرنا نحمّل المقررات.');
+      setError(apiMessage(e, 'ما قدرنا نحمّل المقررات.'));
     } finally {
       setLoading(false);
     }

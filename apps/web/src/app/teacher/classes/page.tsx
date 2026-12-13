@@ -12,6 +12,7 @@ import { partial } from '../../../lib/partial-failure';
 import { useAuth } from '../../../context/auth-context';
 import { Select } from '../../../components/ui/select';
 import { useToast } from '../../../components/ui/toast';
+import { apiMessage } from '../../../lib/api-message';
 export default function TeacherClassesPage() {
   const toast = useToast();
   const { permissions } = useAuth();
@@ -43,7 +44,7 @@ export default function TeacherClassesPage() {
       setBranches(branchList);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'ما قدرنا نحمّل المجموعات.');
+      setError(apiMessage(e, 'ما قدرنا نحمّل المجموعات.'));
     } finally {
       setLoading(false);
     }

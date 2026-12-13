@@ -9,6 +9,7 @@ use App\Models\Staff;
 use App\Models\StaffAssignment;
 use App\Models\TenantUser;
 use App\Support\Audit\AuditLogger;
+use App\Support\Authorization\ScopeResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
@@ -37,6 +38,10 @@ class PaymentReviewScope
         if (in_array($scope, ['tenant', 'branch'], true)) {
             return true;
         }
+        // A student sees their own payments, a parent their children's; learners never approve.
+        if (ScopeResolver::isLearnerScope($scope)) {
+            return $permission === 'payments.view' && ScopeResolver::canAccess($user, $permission, $payment);
+        }
 
         $teacherIds = $this->teacherIdsFor($user, $scope);
         if ($teacherIds === []) {
@@ -54,6 +59,9 @@ class PaymentReviewScope
         $scope = $user->permissionScope($permission);
         if (in_array($scope, ['tenant', 'branch'], true)) {
             return $query;
+        }
+        if (ScopeResolver::isLearnerScope($scope)) {
+            return ScopeResolver::scopePaymentRequests($query, $user, $permission);
         }
 
         $teacherIds = $scope ? $this->teacherIdsFor($user, $scope) : [];

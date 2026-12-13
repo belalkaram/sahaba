@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircleIcon, ClockIcon, AlertCircleIcon } from '@/components/icons';
 
 import { formatPercent } from '../../../../../../../lib/format';
+import { apiMessage } from '../../../../../../../lib/api-message';
 interface PageProps {
   params: Promise<{
     id: string;
@@ -46,7 +47,7 @@ export default function StudentExamResultsPage({ params }: PageProps) {
           setResultData(res);
         }
       } catch (err: any) {
-        setError(err.response?.data?.message || 'ما قدرنا نحمّل نتيجتك.');
+        setError(apiMessage(err, 'ما قدرنا نحمّل نتيجتك.'));
       } finally {
         setLoading(false);
       }

@@ -36,6 +36,7 @@ import { partial } from '../../../../lib/partial-failure';
 
 import { Select } from '../../../../components/ui/select';
 import { useToast } from '../../../../components/ui/toast';
+import { apiMessage } from '../../../../lib/api-message';
 type TabKey = 'attendance' | 'homework' | 'scores';
 
 export default function StaffSessionWorkspacePage() {
@@ -123,7 +124,7 @@ export default function StaffSessionWorkspacePage() {
       }
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'ما قدرنا نحمّل بيانات الحصة.');
+      setError(apiMessage(e, 'ما قدرنا نحمّل بيانات الحصة.'));
     } finally {
       setLoading(false);
     }

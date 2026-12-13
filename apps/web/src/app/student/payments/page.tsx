@@ -17,6 +17,8 @@ import { FileTextIcon, CheckCircleIcon, XCircleIcon, ClockIcon } from '../../../
 import { formatDateTime } from '../../../lib/format';
 import { useAuth } from '../../../context/auth-context';
 import { tenantWording } from '../../../lib/tenant-wording';
+import { ProtectedImage } from '../../../components/ui/protected-image';
+import { ProtectedFileLink } from '../../../components/ui/protected-file-link';
 
 export default function StudentPaymentsPage() {
   const { tenant } = useAuth();
@@ -329,20 +331,16 @@ export default function StudentPaymentsPage() {
               <div className="font-semibold text-fg">الإيصال المرفق:</div>
               {selectedPayment.proof_path ? (
                 <div className="rounded-sm border border-border overflow-hidden bg-surface-raised p-2">
-                  <img
-                    src={billingApi.getPaymentProofUrl(selectedPayment.id)}
+                  <ProtectedImage
+                    url={billingApi.getPaymentProofUrl(selectedPayment.id)}
                     alt="إيصال الدفع"
                     className="max-h-56 mx-auto object-contain rounded-xs"
+                    fallback={<p className="text-center text-sm text-fg-muted">الإيصال ملف وليس صورة، افتحه من الرابط تحت.</p>}
                   />
                   <div className="mt-2 text-center">
-                    <a
-                      href={billingApi.getPaymentProofUrl(selectedPayment.id)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary hover:underline"
-                    >
+                    <ProtectedFileLink url={billingApi.getPaymentProofUrl(selectedPayment.id)} className="text-primary hover:underline">
                       افتح الإيصال في نافذة جديدة
-                    </a>
+                    </ProtectedFileLink>
                   </div>
                 </div>
               ) : selectedPayment.proof_url ? (

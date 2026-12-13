@@ -206,7 +206,12 @@ class PaymentRequestController extends Controller
             && ($reviewScope->canReview($user, $paymentRequest, 'payments.view')
                 || $reviewScope->canReview($user, $paymentRequest, 'payments.approve'));
 
-        if (! $isOwner && ! $isStaffReviewer) {
+        // A parent (`linked`) sees their own children's payments.
+        $isLinkedParent = $user->parentProfile !== null
+            && $user->permissionScope('payments.view') === 'linked'
+            && $reviewScope->canReview($user, $paymentRequest, 'payments.view');
+
+        if (! $isOwner && ! $isStaffReviewer && ! $isLinkedParent) {
             return ApiResponse::error(
                 'FORBIDDEN',
                 'You do not have permission to view this payment request.',
@@ -234,7 +239,12 @@ class PaymentRequestController extends Controller
             && ($reviewScope->canReview($user, $paymentRequest, 'payments.view')
                 || $reviewScope->canReview($user, $paymentRequest, 'payments.approve'));
 
-        if (! $isOwner && ! $isStaffReviewer) {
+        // A parent (`linked`) sees their own children's payments.
+        $isLinkedParent = $user->parentProfile !== null
+            && $user->permissionScope('payments.view') === 'linked'
+            && $reviewScope->canReview($user, $paymentRequest, 'payments.view');
+
+        if (! $isOwner && ! $isStaffReviewer && ! $isLinkedParent) {
             return ApiResponse::error(
                 'FORBIDDEN',
                 'You do not have permission to view this payment proof.',

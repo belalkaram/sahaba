@@ -92,6 +92,28 @@ export function homePathFor(experience: Experience | null | undefined): string {
   }
 }
 
+/** Paths each experience may be sent back to after signing in (the proxy adds `?redirect=` on a protected page). */
+const REDIRECT_PREFIXES: Record<string, string[]> = {
+  admin: ['/admin'],
+  staff: ['/teacher', '/staff'],
+  parent: ['/parent'],
+  student: ['/student', '/exam'],
+};
+
+/**
+ * Where to go after signing in: the page the proxy sent the user away from, when it is a same-site path the
+ * signed-in experience may open; otherwise the experience's home. Never an absolute or protocol-relative URL.
+ */
+export function postLoginPath(experience: Experience | null | undefined): string {
+  const home = homePathFor(experience);
+  if (typeof window === 'undefined') return home;
+  const target = new URLSearchParams(window.location.search).get('redirect');
+  if (!target || !target.startsWith('/') || target.startsWith('//') || target.includes('\\')) return home;
+  const allowed = [...(REDIRECT_PREFIXES[experience ?? 'student'] ?? REDIRECT_PREFIXES.student), '/notifications'];
+  const ok = allowed.some((prefix) => target === prefix || target.startsWith(prefix + '/') || target.startsWith(prefix + '?'));
+  return ok ? target : home;
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const router = useRouter();
   const [session, setSession] = useState<AuthSession | null>(null);
@@ -168,7 +190,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSession(authSession);
 
       // Navigate by backend-computed experience
-      router.push(homePathFor(authSession.experience));
+      router.push(postLoginPath(authSession.experience));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'فشل تسجيل الدخول';
       setError(msg);
@@ -195,7 +217,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       const authSession = await fetchAuthSession(token, tenantSlug);
       setSession(authSession);
-      router.push(homePathFor(authSession.experience));
+      router.push(postLoginPath(authSession.experience));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'فشل تسجيل الدخول بالكود');
     } finally {
@@ -214,7 +236,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { token } = await exchangeSupportCode(supportCode, tenantSlug);
       const authSession = await fetchAuthSession(token, tenantSlug);
       setSession(authSession);
-      router.push(homePathFor(authSession.experience));
+      router.push(postLoginPath(authSession.experience));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'فشل تسجيل الدخول كدعم فني';
       setError(msg);

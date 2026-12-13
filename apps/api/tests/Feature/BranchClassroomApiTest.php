@@ -6,6 +6,7 @@ use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Models\Branch;
 use App\Models\Classroom;
 use App\Models\Role;
+use App\Models\Staff;
 use App\Models\Tenant;
 use App\Models\TenantDatabase;
 use App\Models\TenantDomain;
@@ -16,6 +17,7 @@ use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class BranchClassroomApiTest extends TestCase
@@ -190,5 +192,37 @@ class BranchClassroomApiTest extends TestCase
         $response->assertStatus(422);
         $this->assertEquals('BRANCH_NOT_EMPTY', $response->json('error.code'));
         $this->assertEquals(1, Branch::count());
+    }
+
+    public function test_branch_manager_reaches_only_their_own_branch(): void
+    {
+        $own = Branch::create(['name' => 'Own Branch', 'code' => 'OWN']);
+        $other = Branch::create(['name' => 'Other Branch', 'code' => 'OTH']);
+        $ownRoom = Classroom::create(['branch_id' => $own->id, 'name' => 'Own Room', 'capacity' => 20]);
+        $otherRoom = Classroom::create(['branch_id' => $other->id, 'name' => 'Other Room', 'capacity' => 20]);
+
+        $manager = TenantUser::create(['name' => 'Branch Manager', 'email' => 'bm@branch-academy.test', 'password' => Hash::make('password123'), 'type' => 'staff', 'status' => 'active']);
+        $manager->roles()->attach(Role::where('name', 'branch_manager')->firstOrFail()->id);
+        $staff = Staff::create(['user_id' => $manager->id, 'staff_type' => 'branch_manager', 'status' => 'active']);
+        $staff->branches()->attach($own->id, ['id' => (string) Str::uuid()]);
+        $headers = ['X-Tenant' => 'branch-academy', 'Authorization' => 'Bearer '.TenantToken::createTokenFor($manager)['plainTextToken']];
+
+        $ids = collect($this->withHeaders($headers)->getJson('/api/v1/branches')->assertOk()->json('data.branches'))->pluck('id');
+        $this->assertSame([$own->id], $ids->all());
+        $this->withHeaders($headers)->getJson("/api/v1/branches/{$own->id}")->assertOk();
+        $this->withHeaders($headers)->getJson("/api/v1/branches/{$other->id}")->assertForbidden();
+        $this->withHeaders($headers)->getJson("/api/v1/branches/{$other->id}/classrooms")->assertForbidden();
+        $this->withHeaders($headers)->postJson("/api/v1/branches/{$other->id}/classrooms", ['name' => 'X'])->assertForbidden();
+        $this->withHeaders($headers)->postJson("/api/v1/branches/{$own->id}/classrooms", ['name' => 'New Room'])->assertCreated();
+
+        $roomIds = collect($this->withHeaders($headers)->getJson('/api/v1/classrooms')->assertOk()->json('data.classrooms'))->pluck('id');
+        $this->assertTrue($roomIds->contains($ownRoom->id));
+        $this->assertFalse($roomIds->contains($otherRoom->id));
+        $this->withHeaders($headers)->getJson("/api/v1/classrooms/{$otherRoom->id}")->assertForbidden();
+        $this->withHeaders($headers)->putJson("/api/v1/classrooms/{$otherRoom->id}", ['capacity' => 5])->assertForbidden();
+        $this->withHeaders($headers)->putJson("/api/v1/classrooms/{$ownRoom->id}", ['branch_id' => $other->id])->assertForbidden();
+        $this->withHeaders($headers)->deleteJson("/api/v1/classrooms/{$otherRoom->id}")->assertForbidden();
+        $this->assertSame(20, $otherRoom->fresh()->capacity);
+        $this->assertSame($own->id, $ownRoom->fresh()->branch_id);
     }
 }

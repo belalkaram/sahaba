@@ -77,6 +77,8 @@ export function ExamSession({ courseId, examId, initial, onFinished, onPause }: 
       }
     }
     setUnsaved(pending.current.size);
+    // true only when every queued answer reached the server.
+    return pending.current.size === 0;
   }, [courseId, examId, attemptId]);
 
   const commit = useCallback(
@@ -105,7 +107,8 @@ export function ExamSession({ courseId, examId, initial, onFinished, onPause }: 
       finished.current = true;
       setSubmitting(true);
       try {
-        await flush();
+        // Never submit while answers are still queued: they would be lost without the student knowing.
+        if (!(await flush())) throw new Error('UNSAVED_ANSWERS');
         await assessmentApi.submitExam(courseId, examId, attemptId);
         onFinished(attemptId, reason);
       } catch {

@@ -26,6 +26,7 @@ import { BookOpen } from 'lucide-react';
 import { formatPercent } from '../../../lib/format';
 import { partial } from '../../../lib/partial-failure';
 import { useTenantKind } from '../../../hooks/useTenantKind';
+import { apiMessage } from '../../../lib/api-message';
 const levelLabels: Record<string, string> = {
   beginner: 'مبتدئ',
   intermediate: 'متوسط',
@@ -59,7 +60,7 @@ export default function StudentCoursesPage() {
         setProgressList(myProgress);
       } catch (err: unknown) {
         const e = err as { response?: { data?: { message?: string } } };
-        setError(e.response?.data?.message || kind.t('ما قدرنا نحمّل المقررات.'));
+        setError(apiMessage(e, kind.t('ما قدرنا نحمّل المقررات.')));
       } finally {
         setLoading(false);
       }

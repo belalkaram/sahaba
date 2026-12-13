@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Audit fixes] - 2026-12-13 — P0 bugs, scope gaps and the deploy pipeline from the 2026-12-12 audit
+
+Report: `docs/recovery-reports/AUDIT-2026-12-12.md`.
+
+- **Payments:** students (`payments.view` = `self`) and parents (`linked`) see their own / their children's payment requests again; the list was always empty (`PaymentReviewScope` sent learner scopes to the teacher filter). A parent can open a child's payment and proof; learners still never approve.
+- **Branch scope:** a branch manager (`classrooms.manage` = `branch`) sees and changes only their own branches and classrooms (`BranchController` index/show/classrooms/storeClassroom, `ClassroomController` all actions, moving a classroom to another branch). New `ScopeResolver::branchIdsFor / canAccessBranch / authorizeBranch`.
+- **Student cards:** issuing, replacing the device of, and revoking a card check the student is in the staff member's scope (`ScopeResolver::authorize`), not only the permission.
+- **Free preview:** a free-preview lesson of a draft course is no longer open to learners.
+- **Instalments:** paying an overdue instalment brings back only the entitlements the instalment rule switched off. New tenant column `entitlements.suspended_at` (migration `2026_12_13_000001`, additive, backfilled for subscriptions suspended now). A hand revocation clears it and stays revoked.
+- **Exam results:** a grader whose scope covers the course sees the full breakdown before grades are published; graders outside the course get 403 (before: any `exams.grade` holder saw any attempt, but never the details).
+- **Notifications:** a person reached only on WhatsApp counts as notified.
+- **Course covers:** a draft course's cover is served only to users who can reach the course.
+- **Web:** assignment answers are sent (they were dropped in the JSON path) and file uploads keep their multipart boundary; `/admin/users/[id]` reads the roles list correctly and saves `role_ids`; payment proofs, lesson materials and submission files are fetched with the token (`ProtectedImage`, `ProtectedFileLink`); API error messages come from `ApiError` (`lib/api-message.ts`) on 15 pages and the QR scanner; `/login` honours a safe `?redirect=`; the secure exam does not submit while answers are still unsaved; `/exam` is guarded in `proxy.ts`; ending a support session sends the platform token; the lesson page reads `media_assets` from the lesson.
+- **Docker:** phpredis installed; `CACHE_STORE` (not `CACHE_DRIVER`); `REDIS_PASSWORD`/`REDIS_CLIENT` and `env_file` for api, worker and scheduler; shared `api_storage` volume; 100MB PHP upload limits and a 110M nginx route for lesson materials; `deploy.sh` uses the repo root as compose project dir, warms caches inside the running containers, probes HTTPS and no longer runs `down` on a failed check; `backup.sh` copies the Redis snapshot out of the container.
+- **CI/CD:** `deploy.yml` runs only after "CI / CD" succeeds on main (or by hand) and deploys the tested commit; adds `lms:migrate-tenants` and `storage:link`; Node 22; server address via `DEPLOY_HOST` secret (falls back to the current IP). Image build waits for E2E. Removed the root duplicate `deploy.yaml` and the unused `deploy-production` job in `ci.yml`.
+
 ## [UX polish] - 2026-12-12 — Theme burst, password eye, form checks, welcome greeting
 
 - **Theme switch is a soft wave:** the new theme spreads gradually from the button behind a rippled, feathered edge (View Transitions + CSS mask). Instant under `prefers-reduced-motion` or without View Transitions.

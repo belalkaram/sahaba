@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../context/auth-context';
 import { apiClient } from '../../lib/api-client';
+import { getPlatformToken } from '../../lib/platform-api';
 import { formatNumber } from '../../lib/format';
 
 function minutesUntil(isoDate: string): number {
@@ -29,7 +30,16 @@ export const SupportSessionBanner: React.FC = () => {
   const handleEnd = async () => {
     setIsEnding(true);
     try {
-      await apiClient.post(`/platform/support-sessions/${supportSession.id}/end`, {});
+      // The end endpoint sits behind platform.auth: it takes the platform operator's token, not the tenant
+      // session token. Without one, logging out below still revokes the support token itself.
+      const platformToken = getPlatformToken();
+      if (platformToken) {
+        await apiClient.post(`/platform/support-sessions/${supportSession.id}/end`, {}, {
+          token: platformToken,
+          tenant: '',
+          skipUnauthorizedHandler: true,
+        });
+      }
     } catch {
       // Session end is best-effort — always logout locally
     } finally {

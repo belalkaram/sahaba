@@ -46,10 +46,16 @@ RUN apk add --no-cache \
         zip \
         opcache \
         pcntl \
+    # phpredis: cache, queue and sessions run on Redis (REDIS_CLIENT=phpredis, config/database.php).
+    && pecl install redis \
+    && docker-php-ext-enable redis \
     && apk del --no-cache $PHPIZE_DEPS linux-headers
 
 # OPcache — production tuning
 COPY infrastructure/docker/api/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
+
+# Upload limits (lesson materials up to 100MB)
+COPY infrastructure/docker/api/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 
 # PHP-FPM pool
 COPY infrastructure/docker/api/fpm-pool.conf /usr/local/etc/php-fpm.d/www.conf

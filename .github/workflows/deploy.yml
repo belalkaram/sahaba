@@ -1,19 +1,29 @@
 name: Deploy Sahaba Platform (API + Web) 🚀
 
+# Deploys only after the "CI / CD" workflow passed on main (tests, build, E2E), or by hand.
+# Before this, deploy ran in parallel with CI on every push, so failing tests never stopped a deploy.
 on:
-  push:
-    branches:
-      - main
-      - feat/deploy-sahaba
+  workflow_run:
+    workflows: ["CI / CD"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
+
+env:
+  # Server address in one place; set the DEPLOY_HOST secret to move it out of the repository.
+  DEPLOY_HOST: ${{ secrets.DEPLOY_HOST || '109.123.241.192' }}
 
 jobs:
   deploy-api:
     name: Deploy API (api.sahabaplatform.com)
     runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          # The commit CI tested, not whatever main points at now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Setup PHP 8.4
         uses: shivammathur/setup-php@v2
@@ -31,7 +41,7 @@ jobs:
         uses: easingthemes/ssh-deploy@main
         with:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          REMOTE_HOST: 109.123.241.192
+          REMOTE_HOST: ${{ env.DEPLOY_HOST }}
           REMOTE_USER: ${{ secrets.SSH_USER || 'root' }}
           REMOTE_PORT: 22
           SOURCE: "apps/api/"
@@ -61,6 +71,9 @@ jobs:
             echo "Using $($PHP_BIN -r 'echo PHP_BINARY, " ", PHP_VERSION;')"
             set -e
             $PHP_BIN artisan migrate --force
+            # `migrate` covers the control DB only; every academy schema needs its own pending migrations.
+            $PHP_BIN artisan lms:migrate-tenants
+            $PHP_BIN artisan storage:link 2>/dev/null || true
             $PHP_BIN artisan config:cache
             # Built-in roles get catalog permission changes (e.g. PAY-REV-2) in every active academy; custom roles are untouched.
             $PHP_BIN artisan lms:sync-roles
@@ -74,14 +87,17 @@ jobs:
   deploy-web:
     name: Deploy Web (sahabaplatform.com)
     runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           cache-dependency-path: apps/web/package-lock.json
 
@@ -101,7 +117,7 @@ jobs:
         uses: easingthemes/ssh-deploy@main
         with:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          REMOTE_HOST: 109.123.241.192
+          REMOTE_HOST: ${{ env.DEPLOY_HOST }}
           REMOTE_USER: ${{ secrets.SSH_USER || 'root' }}
           REMOTE_PORT: 22
           SOURCE: "apps/web/"
@@ -122,7 +138,7 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 \
-            "$SSH_USER@109.123.241.192" 'bash -s' <<'REMOTE'
+            "$SSH_USER@$DEPLOY_HOST" 'bash -s' <<'REMOTE'
           set -euo pipefail
           export PATH="$PATH:/usr/local/bin:/usr/bin:$HOME/.npm-global/bin"
           for d in /www/server/nodejs/*/bin /root/.nvm/versions/node/*/bin; do if [ -d "$d" ]; then export PATH="$PATH:$d"; fi; done

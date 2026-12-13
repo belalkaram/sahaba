@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Education;
 
+use App\Domain\Billing\Services\ContentAccessPolicy;
 use App\Domain\Media\Services\ProfileImageService;
 use App\Domain\PublicDirectory\Services\PublicDirectorySyncService;
 use App\Http\Controllers\Controller;
@@ -57,9 +58,13 @@ class ProfileImageController extends Controller
     }
 
     /** Authenticated preview (an <img> cannot send the bearer token, so the client fetches it as a blob). */
-    public function showCourseCover(string $id)
+    public function showCourseCover(Request $request, string $id, ContentAccessPolicy $policy)
     {
         $course = Course::findOrFail($id);
+        // A draft course's cover is shown only to staff who can reach the course (audit 2026-12-12).
+        if ($course->status !== 'published' && ! $policy->canAccessCourse($request->user(), $course)->isAllowed()) {
+            return ApiResponse::error('IMAGE_NOT_FOUND', 'No image.', 404);
+        }
 
         return $this->images->response($course->cover_path, $this->context->getTenantOrFail()->slug)
             ?? ApiResponse::error('IMAGE_NOT_FOUND', 'No image.', 404);

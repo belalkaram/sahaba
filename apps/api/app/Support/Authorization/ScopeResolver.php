@@ -341,6 +341,51 @@ class ScopeResolver
     }
 
     /**
+     * Branches the user reaches through any of $permissions: null means every branch (a `tenant` scope),
+     * otherwise the ids of the branches the staff member is assigned to (`branch` scope). Other scopes reach none.
+     *
+     * @param  list<string>  $permissions
+     * @return Collection<int, string>|null
+     */
+    public static function branchIdsFor(TenantUser $user, array $permissions): ?Collection
+    {
+        $ids = collect();
+        foreach ($permissions as $permission) {
+            $scope = $user->permissionScope($permission);
+            if ($scope === 'tenant') {
+                return null;
+            }
+            if ($scope === 'branch') {
+                $ids = $ids->merge(self::staffBranchIds($user));
+            }
+        }
+
+        return $ids->unique()->values();
+    }
+
+    /** @param  list<string>  $permissions */
+    public static function canAccessBranch(TenantUser $user, array $permissions, ?string $branchId): bool
+    {
+        $ids = self::branchIdsFor($user, $permissions);
+
+        return $ids === null || ($branchId !== null && $ids->contains($branchId));
+    }
+
+    /**
+     * Throw 403 unless the branch is within the user's scope for one of $permissions.
+     *
+     * @param  list<string>  $permissions
+     *
+     * @throws AuthorizationException
+     */
+    public static function authorizeBranch(TenantUser $user, array $permissions, ?string $branchId): void
+    {
+        if (! self::canAccessBranch($user, $permissions, $branchId)) {
+            throw new AuthorizationException('هذا الفرع خارج نطاق صلاحياتك.');
+        }
+    }
+
+    /**
      * @return Collection<int, string>
      */
     private static function staffBranchIds(TenantUser $user): Collection

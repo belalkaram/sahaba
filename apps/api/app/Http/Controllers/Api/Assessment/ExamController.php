@@ -17,6 +17,7 @@ use App\Models\Grade;
 use App\Models\Question;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Support\Authorization\ScopeResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -895,11 +896,16 @@ class ExamController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if ($attempt->student_id !== $user->student?->id && ! $user->hasPermissionTo('exams.grade')) {
+        $isOwner = $user->student !== null && $attempt->student_id === $user->student->id;
+        // A grader needs the course in their grading scope; the show_results policy only limits the student.
+        $course = $exam->course ?? Course::find($exam->course_id);
+        $isGrader = ! $isOwner && $course !== null && ScopeResolver::canAccess($user, 'exams.grade', $course);
+
+        if (! $isOwner && ! $isGrader) {
             return ApiResponse::error('UNAUTHORIZED', 'Access denied to these exam results.', Response::HTTP_FORBIDDEN);
         }
 
-        $showResults = $exam->show_results;
+        $showResults = $isGrader ? 'immediately' : $exam->show_results;
 
         // Policy check
         if ($showResults === 'never') {
