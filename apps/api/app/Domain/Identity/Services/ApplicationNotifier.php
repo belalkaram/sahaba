@@ -14,7 +14,7 @@ class ApplicationNotifier
     public function submitted(OrganizationApplication $application, string $trackingCode): void
     {
         $url = config('platform.web_url').'/register-school/status?slug='.urlencode($application->slug).'&code='.urlencode($trackingCode);
-        $this->send($application, 'وصلنا طلب تسجيل مؤسستك', "طلب «{$application->name}» قيد المراجعة من فريق المنصة. أول ما يتخذ قرار هنبعت لك إيميل، وتقدر تتابع الحالة في أي وقت.", 'تابع حالة طلبك', $url);
+        $this->send($application, 'وصلنا طلب تسجيل مؤسستك', "طلب «{$application->name}» قيد المراجعة من فريق المنصة. أول ما يتخذ قرار هنبعت لك إيميل، وتقدر تتابع الحالة في أي وقت برمز المتابعة: {$trackingCode}", 'تابع حالة طلبك', $url);
     }
 
     public function approved(OrganizationApplication $application, string $tenantSlug): void
