@@ -233,8 +233,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-07 — Dashboard summary endpoints (admin, teacher)
 
-- Status: TODO
-- Evidence: —
+- Status: VERIFIED (PR open, not merged)
+- Evidence: `docs/recovery-reports/PERF-07.md`; `apps/api/tests/Feature/DashboardSummaryTest.php`; `apps/web/tests/dashboard-summary.test.ts`
 
 #### PERF-08 — Queued notification fan-out (ADR-012)
 
