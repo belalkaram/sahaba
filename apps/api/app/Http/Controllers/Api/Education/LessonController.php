@@ -59,9 +59,9 @@ class LessonController extends Controller
             }
         }
 
-        $lessonsWithAccess = $course->lessons()->with(['materials', 'mediaAssets'])->get()->map(function ($lesson) use ($policy, $request) {
+        $lessonsWithAccess = $course->lessons()->with(['materials', 'mediaAssets'])->get()->map(function ($lesson) use ($policy, $user, $course) {
             $lessonArray = $lesson->toArray();
-            $lessonArray['access'] = $policy->canAccessLesson($request->user(), $lesson)->toArray();
+            $lessonArray['access'] = $policy->canAccessLesson($user, $lesson, $course)->toArray();
 
             return $lessonArray;
         });
