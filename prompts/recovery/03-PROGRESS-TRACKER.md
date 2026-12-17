@@ -216,8 +216,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-04 — Platform payments: SQL aggregates and SQL paging
 
-- Status: TODO
-- Evidence: —
+- Status: DONE
+- Evidence: `docs/recovery-reports/PERF-04.md`; `apps/api/tests/Feature/PlatformPaymentListingTest.php`
 
 #### PERF-05 — Web bundle: lazy GSAP, static public pages on the server
 
