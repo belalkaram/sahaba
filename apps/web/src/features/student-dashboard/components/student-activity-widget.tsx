@@ -13,13 +13,12 @@ import {
 } from '../../../components/icons';
 import { formatRelative } from '../../../lib/format';
 import type {
-  Course,
   Meeting,
-  Assignment,
   ClassSession,
   LessonProgressData,
   Lesson,
 } from '../../../types';
+import type { MyAssignment } from '../../student-assessments/types';
 
 export interface ActivityItem {
   id: string;
@@ -34,7 +33,7 @@ export interface ActivityItem {
 
 export interface StudentActivityWidgetProps {
   sessions?: ClassSession[];
-  assignments?: { course: Course; item: Assignment }[];
+  assignments?: MyAssignment[];
   meetings?: Meeting[];
   progressList?: Array<LessonProgressData & { lesson?: Lesson }>;
 }
@@ -64,7 +63,8 @@ export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
     });
 
     // 2. Assignments
-    assignments.forEach(({ course, item }) => {
+    assignments.forEach((item) => {
+      const { course } = item;
       if (item.my_submission) {
         const sub = item.my_submission;
         list.push({
@@ -73,7 +73,8 @@ export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
           title: item.title,
           subtitle: `مقرر ${course.title}`,
           timestamp: sub.submitted_at || item.due_at || new Date().toISOString(),
-          statusText: sub.score !== undefined ? `تم التقييم (${sub.score}%)` : 'سلّمت الواجب',
+          // score stays null until the teacher publishes the grade
+          statusText: sub.score != null ? `تم التقييم (${sub.score}%)` : 'سلّمت الواجب',
           statusVariant: 'success',
           link: `/student/assignments`,
         });

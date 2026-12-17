@@ -246,8 +246,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-10 — Student /me/assignments and /me/exams (enrolled courses only)
 
-- Status: TODO
-- Evidence: —
+- Status: VERIFIED (PR open, not merged)
+- Evidence: `docs/recovery-reports/PERF-10.md`; `apps/api/tests/Feature/MyAssessmentsTest.php` (9 tests)
 
 #### PERF-11 — Public academy pages rendered on the server
 

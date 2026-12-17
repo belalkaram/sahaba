@@ -44,7 +44,10 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-10 — Student /me/assignments and /me/exams (enrolled courses only)
 
-- Pending.
+- Added `GET /me/assignments` and `GET /me/exams` (students only, paginated, max 100 per page; filters `course_id`, `upcoming`): items of the student's active enrollments only, the student's own submission/attempt only, score and feedback hidden until released.
+- Learner visibility now lives in model scopes shared by the per-course lists and `/me`: `Assignment::visibleToStudents` (published) and `Exam::visibleToStudents`; score release in `AssignmentSubmission::isGradeReleased` and `Exam::isScoreReleasedToStudents`.
+- Behavior change: `GET /courses/{id}/assignments` no longer shows draft/archived assignments to students and parents (staff unchanged).
+- Student dashboard, assignments, exams and assessments pages use the new endpoints: no per-course fan-out, dashboard loads in one parallel batch (sessions via `/me/sessions`).
 
 ### PERF-11 — Public academy pages rendered on the server
 

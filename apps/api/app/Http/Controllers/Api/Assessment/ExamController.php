@@ -51,11 +51,9 @@ class ExamController extends Controller
         if ($isStaff) {
             $exams = $course->exams()->withCount('questions')->latest()->get();
         } else {
-            // Students only see published exams
+            // Students only see published exams (shared rule with GET /me/exams)
             $exams = $course->exams()
-                ->where(function ($q) {
-                    $q->where('status', 'published')->orWhere('is_published', true);
-                })
+                ->visibleToStudents()
                 ->withCount('questions')
                 ->latest()
                 ->get();
@@ -906,7 +904,7 @@ class ExamController extends Controller
             return ApiResponse::success([
                 'exam_title' => $exam->title,
                 'status' => $attempt->status,
-                'score' => $exam->is_grades_published ? $attempt->score : null,
+                'score' => $exam->isScoreReleasedToStudents() ? $attempt->score : null,
                 'total_points' => $exam->total_points,
                 'details_hidden' => true,
             ]);

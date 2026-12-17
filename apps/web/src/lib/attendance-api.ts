@@ -135,6 +135,12 @@ export const attendanceApi = {
     return res.data.sessions ?? [];
   },
 
+  /** Sessions of every class the caller is in, one request (scoped by the backend; PERF-10 dashboard). */
+  async getMySessions(): Promise<ClassSession[]> {
+    const res = await apiClient.get<ClassSession[]>('/me/sessions');
+    return res.data ?? [];
+  },
+
   async getMyTodaySessions(): Promise<ClassSession[]> {
     const res = await apiClient.get<ClassSession[]>('/me/sessions', {
       params: { date: 'today' },

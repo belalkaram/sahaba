@@ -21,7 +21,7 @@ export function AssignmentSolver({
   onCancel,
 }: {
   courseId: string;
-  assignment: Assignment;
+  assignment: Pick<Assignment, 'id' | 'allow_resubmission'>;
   questions: AssignmentQuestion[];
   onSubmitted: () => void;
   onCancel: () => void;

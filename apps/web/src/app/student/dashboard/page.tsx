@@ -11,13 +11,11 @@ import { useTenant } from '../../../context/tenant-context';
 import { educationApi } from '../../../lib/education-api';
 import { integrationApi } from '../../../lib/integration-api';
 import { analyticsApi } from '../../../lib/analytics-api';
-import { assessmentApi } from '../../../lib/assessment-api';
 import { attendanceApi } from '../../../lib/attendance-api';
 import type {
   Course,
   Meeting,
   StudentAnalyticsSnapshot,
-  Assignment,
   ClassSession,
   LessonProgressData,
   Lesson,
@@ -35,10 +33,10 @@ import {
   StudentProgressWidget,
   StudentActivityWidget,
 } from '../../../features/student-dashboard';
+import { MY_ASSESSMENTS_PAGE_SIZE, myAssessmentsApi, type MyAssignment } from '../../../features/student-assessments';
 
 import { formatRelative } from '../../../lib/format';
 import { partial } from '../../../lib/partial-failure';
-import { mapWithConcurrency } from '../../../lib/concurrency';
 
 export default function StudentDashboardPage() {
   const { user } = useAuth();
@@ -46,64 +44,61 @@ export default function StudentDashboardPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [progressList, setProgressList] = useState<Array<LessonProgressData & { lesson?: Lesson }>>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
-  const [assignments, setAssignments] = useState<{ course: Course; item: Assignment }[]>([]);
+  const [assignments, setAssignments] = useState<MyAssignment[]>([]);
   const [sessions, setSessions] = useState<ClassSession[]>([]);
   const [snapshot, setSnapshot] = useState<StudentAnalyticsSnapshot | null>(null);
   const [linkedAcademies, setLinkedAcademies] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const studentId = user?.student?.id;
+  const signedIn = Boolean(user);
+
   useEffect(() => {
+    // Not signed in yet: wait for the session.
+    if (!signedIn) return;
+    let cancelled = false;
+
+    // One parallel batch, no sequential phases (PERF-10): assignments and sessions come from the student's
+    // own /me endpoints instead of one request per course / per class.
     const loadData = async () => {
       try {
         setLoading(true);
-        const [cList, progList, mList, classList, academiesData] = await Promise.all([
+        const [cList, progList, mList, myAssignments, mySessions, academiesData, snap] = await Promise.all([
           educationApi.getCourses().catch(partial([])),
           educationApi.getMyProgress().catch(partial([])),
           integrationApi.getMeetings().catch(partial([])),
-          attendanceApi.getClasses().catch(partial([])),
+          studentId
+            ? myAssessmentsApi
+                .getMyAssignments({ perPage: MY_ASSESSMENTS_PAGE_SIZE })
+                .then((page) => page.items)
+                .catch(partial([] as MyAssignment[]))
+            : Promise.resolve([] as MyAssignment[]),
+          attendanceApi.getMySessions().catch(partial([] as ClassSession[])),
           educationApi.getStudentAcademies().catch(partial({ academies: [], total_academies: 0 })),
+          studentId ? analyticsApi.getStudentDashboard(studentId).catch(partial(null)) : Promise.resolve(null),
         ]);
+        if (cancelled) return;
 
         setCourses(cList);
         setProgressList(progList);
         setMeetings(mList);
+        setAssignments(myAssignments);
+        setSessions(mySessions);
         if (academiesData && academiesData.academies) {
           setLinkedAcademies(academiesData.academies);
         }
-
-        if (cList.length > 0) {
-          const allAssignments: { course: Course; item: Assignment }[] = [];
-          const lists = await mapWithConcurrency(cList, 4, async (course) => ({
-            course,
-            aList: await assessmentApi.getAssignments(course.id).catch(partial([])),
-          }));
-          lists.forEach(({ course, aList }) => aList.forEach((a) => allAssignments.push({ course, item: a })));
-          setAssignments(allAssignments);
-        }
-
-        if (classList.length > 0) {
-          // J-11: a student can be in several classes; load the sessions of every one of them.
-          const perClass = await mapWithConcurrency(classList, 4, (cls) =>
-            attendanceApi.getSessions(cls.id).catch(partial([] as ClassSession[])),
-          );
-          const unique = new Map<string, ClassSession>();
-          perClass.flat().forEach((s) => unique.set(s.id, s));
-          setSessions([...unique.values()]);
-        }
-
-        if (user?.student?.id) {
-          const snap = await analyticsApi.getStudentDashboard(user.student.id).catch(partial(null));
-          if (snap) setSnapshot(snap);
-        }
+        if (snap) setSnapshot(snap);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
-    if (user) {
-      loadData();
-    }
-  }, [user]);
+    loadData();
+    return () => {
+      cancelled = true;
+    };
+    // Keyed on the student id: a rebuilt user object must not refetch the whole dashboard.
+  }, [studentId, signedIn]);
 
   const studentName = user?.name || user?.email || '';
   const studentCode = user?.student?.student_code || 'بدون كود';
@@ -124,14 +119,14 @@ export default function StudentDashboardPage() {
 
   const upcomingDeadlines: DeadlineItem[] = useMemo(() => {
     return assignments
-      .filter((a) => a.item.due_at && new Date(a.item.due_at) > new Date())
+      .filter((a) => a.due_at && new Date(a.due_at) > new Date())
       .map((a) => {
         const hours = Math.round(
-          (new Date(a.item.due_at!).getTime() - new Date().getTime()) / (1000 * 60 * 60)
+          (new Date(a.due_at!).getTime() - new Date().getTime()) / (1000 * 60 * 60)
         );
         return {
-          id: a.item.id,
-          title: a.item.title,
+          id: a.id,
+          title: a.title,
           courseTitle: a.course.title,
           type: 'assignment' as const,
           dueText: `باقي ${hours} ساعة`,

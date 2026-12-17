@@ -1,10 +1,19 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { assessmentApi } from '../../../lib/assessment-api';
-import { educationApi } from '../../../lib/education-api';
-import type { Course } from '../../../types';
+import { useAuth } from '../../../context/auth-context';
+import {
+  MyAssessmentsFailure,
+  TruncatedNotice,
+  combineLoadStates,
+  studentKeyOf,
+  useMyAssignments,
+  useMyExams,
+  type MyAssignment,
+  type MyCourseRef,
+  type MyExam,
+} from '../../../features/student-assessments';
 import { Card } from '../../../components/ui/card';
 import { Badge } from '../../../components/ui/badge';
 import { EmptyState } from '../../../components/ui/empty-state';
@@ -13,8 +22,6 @@ import { ClockIcon, AlertCircleIcon, IconBack } from '../../../components/icons'
 
 import { GraduationCap } from 'lucide-react';
 import { formatDateShort, formatNumber } from '../../../lib/format';
-import { partial } from '../../../lib/partial-failure';
-import { mapWithConcurrency } from '../../../lib/concurrency';
 import { Select } from '../../../components/ui/select';
 interface AssessmentItem {
   id: string;
@@ -32,74 +39,63 @@ interface AssessmentItem {
   maxScore?: number;
 }
 
+function fromAssignment(a: MyAssignment): AssessmentItem {
+  const released = a.my_submission?.score != null;
+  return {
+    id: a.id,
+    type: 'assignment',
+    courseId: a.course.id,
+    courseTitle: a.course.title,
+    title: a.title,
+    description: a.description,
+    points: a.points_possible,
+    dueAt: a.due_at,
+    status: a.my_status === 'pending' ? 'open' : a.my_status,
+    isCompleted: a.my_status !== 'pending',
+    score: released ? Number(a.my_submission?.score) : undefined,
+    maxScore: a.points_possible,
+  };
+}
+
+function fromExam(e: MyExam): AssessmentItem {
+  const released = e.my_attempt?.score != null;
+  return {
+    id: e.id,
+    type: 'exam',
+    courseId: e.course.id,
+    courseTitle: e.course.title,
+    title: e.title,
+    description: e.description,
+    points: e.total_points,
+    dueAt: e.closes_at,
+    durationMinutes: e.duration_minutes,
+    status: e.my_status === 'graded' ? 'graded' : e.status,
+    isCompleted: e.my_status === 'submitted' || e.my_status === 'graded',
+    score: released ? Number(e.my_attempt?.score) : undefined,
+    maxScore: e.total_points,
+  };
+}
+
 export default function StudentAssessmentsPage() {
-  const [items, setItems] = useState<AssessmentItem[]>([]);
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  // Two requests in total (PERF-10), scoped by the backend to the student's active enrollments.
+  const studentKey = studentKeyOf(user);
+  const assignments = useMyAssignments(studentKey);
+  const exams = useMyExams(studentKey);
+  const state = combineLoadStates(assignments.state, exams.state);
   const [activeTab, setActiveTab] = useState<'all' | 'open' | 'submitted' | 'graded'>('all');
   const [selectedCourseId, setSelectedCourseId] = useState<string>('all');
 
-  useEffect(() => {
-    const loadAssessments = async () => {
-      try {
-        setLoading(true);
-        const cList = await educationApi.getCourses().catch(partial([]));
-        setCourses(cList);
-
-        const allItems: AssessmentItem[] = [];
-
-        // Up to 4 courses at a time (and each course's two lists together), results kept in course order.
-        const perCourse = await mapWithConcurrency(cList, 4, async (course) => {
-          const [aList, eList] = await Promise.all([
-            assessmentApi.getAssignments(course.id).catch(partial([])),
-            assessmentApi.getExams(course.id).catch(partial([])),
-          ]);
-          return { course, aList, eList };
-        });
-
-        for (const { course, aList, eList } of perCourse) {
-          for (const a of aList) {
-            allItems.push({
-              id: a.id,
-              type: 'assignment',
-              courseId: course.id,
-              courseTitle: course.title,
-              title: a.title,
-              description: a.description,
-              points: a.points_possible,
-              dueAt: a.due_at,
-              status: a.my_submission ? a.my_submission.status : 'open',
-              isCompleted: Boolean(a.my_submission),
-              score: a.my_submission?.score,
-              maxScore: a.points_possible,
-            });
-          }
-
-          for (const e of eList) {
-            allItems.push({
-              id: e.id,
-              type: 'exam',
-              courseId: course.id,
-              courseTitle: course.title,
-              title: e.title,
-              description: e.description,
-              points: e.total_points,
-              dueAt: e.closes_at,
-              durationMinutes: e.duration_minutes,
-              status: e.status,
-              isCompleted: false,
-            });
-          }
-        }
-
-        setItems(allItems);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadAssessments();
-  }, []);
+  const items = useMemo(
+    () => [...assignments.items.map(fromAssignment), ...exams.items.map(fromExam)],
+    [assignments.items, exams.items],
+  );
+  // The course filter lists only courses that actually carry items (enrolled ones), not the catalog.
+  const courses = useMemo(() => {
+    const byId = new Map<string, MyCourseRef>();
+    for (const item of [...assignments.items, ...exams.items]) byId.set(item.course.id, item.course);
+    return [...byId.values()].sort((a, b) => a.title.localeCompare(b.title));
+  }, [assignments.items, exams.items]);
 
   const filteredItems = items.filter((item) => {
     if (selectedCourseId !== 'all' && item.courseId !== selectedCourseId) return false;
@@ -110,7 +106,7 @@ export default function StudentAssessmentsPage() {
     return true;
   });
 
-  if (loading) {
+  if (state === 'loading') {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
         <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
@@ -182,7 +178,15 @@ export default function StudentAssessmentsPage() {
       </div>
 
       {/* Assessment Items Grid */}
-      {filteredItems.length === 0 ? (
+      {state !== 'ready' ? (
+        <MyAssessmentsFailure
+          state={state}
+          onRetry={() => {
+            assignments.reload();
+            exams.reload();
+          }}
+        />
+      ) : filteredItems.length === 0 ? (
         <EmptyState
           icon={<GraduationCap size={20} strokeWidth={1.75} aria-hidden />}
           title="ما فيه شي هنا"
@@ -262,6 +266,8 @@ export default function StudentAssessmentsPage() {
           ))}
         </div>
       )}
+      <TruncatedNotice shown={assignments.items.length} total={assignments.total} />
+      <TruncatedNotice shown={exams.items.length} total={exams.total} />
     </div>
   );
 }
