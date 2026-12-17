@@ -18,6 +18,10 @@ Report: `docs/recovery-reports/AUDIT-2026-12-12.md`.
 - **Docker:** phpredis installed; `CACHE_STORE` (not `CACHE_DRIVER`); `REDIS_PASSWORD`/`REDIS_CLIENT` and `env_file` for api, worker and scheduler; shared `api_storage` volume; 100MB PHP upload limits and a 110M nginx route for lesson materials; `deploy.sh` uses the repo root as compose project dir, warms caches inside the running containers, probes HTTPS and no longer runs `down` on a failed check; `backup.sh` copies the Redis snapshot out of the container.
 - **CI/CD:** `deploy.yml` runs only after "CI / CD" succeeds on main (or by hand) and deploys the tested commit; adds `lms:migrate-tenants` and `storage:link`; Node 22; server address via `DEPLOY_HOST` secret (falls back to the current IP). Image build waits for E2E. Removed the root duplicate `deploy.yaml` and the unused `deploy-production` job in `ci.yml`.
 
+## [Test run fix] - 2026-12-12 — Full PHPUnit run no longer stops at 300s
+
+- `set_time_limit(300)` in school registration and application approval now applies only when PHP already has a finite limit below 300s. Under CLI (unlimited) it capped the whole PHPUnit process, which died with "Maximum execution time of 300 seconds exceeded".
+
 ## [UX polish] - 2026-12-12 — Theme burst, password eye, form checks, welcome greeting
 
 - **Theme switch is a soft wave:** the new theme spreads gradually from the button behind a rippled, feathered edge (View Transitions + CSS mask). Instant under `prefers-reduced-motion` or without View Transitions.

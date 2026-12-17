@@ -68,7 +68,11 @@ class OrganizationApplicationController extends Controller
 
         $isCreator = $application->organization_kind === 'content_creator';
 
-        @set_time_limit(300);
+        // Only raise a finite limit: under CLI (0 = unlimited) this would cap the whole process.
+        $timeLimit = (int) ini_get('max_execution_time');
+        if ($timeLimit > 0 && $timeLimit < 300) {
+            @set_time_limit(300);
+        }
         ignore_user_abort(true);
         try {
             $tenant = $this->provisioning->provision([
