@@ -11,6 +11,7 @@ use App\Models\Course;
 use App\Models\Grade;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Support\Authorization\ScopeResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -22,11 +23,24 @@ class AssignmentController extends Controller
 {
     /**
      * List assignments of a course.
+     *
+     * Learners (and anyone without a staff scope on assignments.view: fail closed) only see published
+     * assignments, the rule GET /me/assignments shares; staff keep seeing every status.
      */
-    public function index(string $courseId): JsonResponse
+    public function index(Request $request, string $courseId): JsonResponse
     {
+        /** @var TenantUser $user */
+        $user = $request->user();
         $course = Course::findOrFail($courseId);
-        $assignments = $course->assignments()->with('lesson')->latest()->get();
+
+        $scope = $user?->permissionScope('assignments.view');
+        $isStaff = $scope !== null && ! ScopeResolver::isLearnerScope($scope);
+
+        $assignments = $course->assignments()
+            ->when(! $isStaff, fn ($query) => $query->visibleToStudents())
+            ->with('lesson')
+            ->latest()
+            ->get();
 
         return ApiResponse::success(['assignments' => $assignments]);
     }

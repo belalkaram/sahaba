@@ -58,6 +58,12 @@ class AssignmentSubmission extends TenantModel
         return ! empty($this->file_path);
     }
 
+    /** The student sees the score and feedback only after the teacher published the grade. */
+    public function isGradeReleased(): bool
+    {
+        return (bool) $this->is_grade_published && $this->score !== null;
+    }
+
     /** Submitted and not graded. The grading inbox and the assignments overview share this rule. */
     public function scopePendingGrading(Builder $query): Builder
     {

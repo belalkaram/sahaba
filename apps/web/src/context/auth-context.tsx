@@ -16,6 +16,7 @@ import React, {
   useState,
   useEffect,
   useCallback,
+  useMemo,
 } from 'react';
 import { useRouter } from 'next/navigation';
 import type {
@@ -73,6 +74,9 @@ export interface AuthContextType {
 // ---------------------------------------------------------------------------
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+/** Shared empty map: a fresh `{}` per render would change the value's identity. */
+const NO_PERMISSIONS: PermissionsMap = {};
 
 // ---------------------------------------------------------------------------
 // Provider
@@ -277,44 +281,52 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Derived values
   // ---------------------------------------------------------------------------
 
-  const user: AuthUserWithProfiles | null = session
-    ? {
-        ...session.user,
-        student: session.profiles?.student ?? null,
-        staff: session.profiles?.staff ?? null,
-        parent: session.profiles?.parent ?? null,
-        type: session.type,
-      }
-    : null;
+  // Memoised so consumers that depend on `user` (or the whole value) only re-run when the session
+  // or a state flag actually changes, not on every provider render (PERF-06).
+  const user = useMemo<AuthUserWithProfiles | null>(
+    () =>
+      session
+        ? {
+            ...session.user,
+            student: session.profiles?.student ?? null,
+            staff: session.profiles?.staff ?? null,
+            parent: session.profiles?.parent ?? null,
+            type: session.type,
+          }
+        : null,
+    [session],
+  );
 
-  const experience = session?.experience ?? null;
-  const permissions = session?.permissions ?? {};
-  const tenant = session?.tenant ?? null;
-  const supportSession = session?.support_session ?? null;
+  const retrySession = useCallback(() => {
+    setIsLoading(true);
+    void restoreRef.current?.();
+  }, []);
+
+  const value = useMemo<AuthContextType>(
+    () => ({
+      session,
+      user,
+      experience: session?.experience ?? null,
+      permissions: session?.permissions ?? NO_PERMISSIONS,
+      tenant: session?.tenant ?? null,
+      supportSession: session?.support_session ?? null,
+      isAuthenticated: !!session,
+      isLoading,
+      error,
+      sessionUnavailable,
+      retrySession,
+      login,
+      supportLogin,
+      couponLogin,
+      logout,
+      refreshSession,
+    }),
+    [session, user, isLoading, error, sessionUnavailable, retrySession, login, supportLogin, couponLogin, logout, refreshSession],
+  );
 
   return (
     <AuthContext.Provider
-      value={{
-        session,
-        user,
-        experience,
-        permissions,
-        tenant,
-        supportSession,
-        isAuthenticated: !!session,
-        isLoading,
-        error,
-        sessionUnavailable,
-        retrySession: () => {
-          setIsLoading(true);
-          void restoreRef.current?.();
-        },
-        login,
-        supportLogin,
-        couponLogin,
-        logout,
-        refreshSession,
-      }}
+      value={value}
     >
       {children}
     </AuthContext.Provider>

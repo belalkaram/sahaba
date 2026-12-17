@@ -1,12 +1,10 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
-import {
-  platformApi,
-  PlatformPaymentItem,
-  PlatformPaymentMetrics,
-} from '../../../lib/platform-api';
-import type { Tenant } from '../../../types';
+import React, { useState, useCallback } from 'react';
+import type { PlatformPaymentItem } from '../../../lib/platform-api';
+import { usePlatformPayments } from '../../../features/platform/hooks/use-platform-payments';
+import { usePlatformTenants } from '../../../features/platform/hooks/use-platform-tenants';
+import { SearchInput } from '../../../components/ui/search-input';
 import { Card } from '../../../components/ui/card';
 import { Badge } from '../../../components/ui/badge';
 import { Button } from '../../../components/ui/button';
@@ -17,13 +15,11 @@ import { EmptyState } from '../../../components/ui/empty-state';
 import { SkeletonTable } from '../../../components/ui/skeleton';
 import { Drawer } from '../../../components/ui/drawer';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format';
-import { partial } from '../../../lib/partial-failure';
 import {
   CreditCard,
   CheckCircle,
   XCircle,
   Clock,
-  Search,
   RefreshCw,
   FileText,
   Building,
@@ -33,18 +29,12 @@ import {
 } from 'lucide-react';
 
 export default function PlatformPaymentsPage() {
-  const [payments, setPayments] = useState<PlatformPaymentItem[]>([]);
-  const [metrics, setMetrics] = useState<PlatformPaymentMetrics | null>(null);
-  const [tenants, setTenants] = useState<Tenant[]>([]);
-  const [loading, setLoading] = useState(true);
-
   // Filters
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [tenantFilter, setTenantFilter] = useState('all');
   const [periodFilter, setPeriodFilter] = useState('');
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
 
   // Modals & Drawers
   const [inspectingPayment, setInspectingPayment] = useState<PlatformPaymentItem | null>(null);
@@ -53,37 +43,27 @@ export default function PlatformPaymentsPage() {
 
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const loadData = useCallback(async () => {
-    try {
-      setLoading(true);
-      const [paymentsRes, tenantsRes] = await Promise.all([
-        platformApi.getPayments({
-          tenant_id: tenantFilter !== 'all' ? tenantFilter : undefined,
-          status: statusFilter !== 'all' ? statusFilter : undefined,
-          period_month: periodFilter || undefined,
-          search: search.trim() || undefined,
-          page,
-          per_page: 25,
-        }),
-        platformApi.getTenants().catch(partial([] as Tenant[])),
-      ]);
+  // Data (PERF-06): payments follow the filters and the debounced search; tenants are loaded once.
+  const tenants = usePlatformTenants();
+  const showLoadError = useCallback(
+    () => setFeedback({ type: 'error', text: 'فشل في تحميل سجل المدفوعات من الخادم.' }),
+    [],
+  );
+  const { payments, metrics, totalPages, loading, reload: loadData } = usePlatformPayments(
+    {
+      tenantId: tenantFilter !== 'all' ? tenantFilter : undefined,
+      status: statusFilter !== 'all' ? statusFilter : undefined,
+      periodMonth: periodFilter || undefined,
+      search,
+      page,
+    },
+    showLoadError,
+  );
 
-      setPayments(paymentsRes.payment_requests);
-      setMetrics(paymentsRes.metrics);
-      setTotalPages(paymentsRes.pagination.last_page);
-      if (tenantsRes.length > 0) {
-        setTenants(tenantsRes);
-      }
-    } catch {
-      setFeedback({ type: 'error', text: 'فشل في تحميل سجل المدفوعات من الخادم.' });
-    } finally {
-      setLoading(false);
-    }
-  }, [tenantFilter, statusFilter, periodFilter, search, page]);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
+  const handleSearchChange = useCallback((value: string) => {
+    setSearch(value);
+    setPage(1);
+  }, []);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -197,19 +177,11 @@ export default function PlatformPaymentsPage() {
       <Card className="p-4 bg-surface border-border space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Search Input */}
-          <div className="relative">
-            <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-fg-muted pointer-events-none" />
-            <Input
-              type="text"
-              placeholder="بحث باسم الطالب، الهاتف، أو المرجع..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              className="ps-9 text-xs"
-            />
-          </div>
+          <SearchInput
+            value={search}
+            onChange={handleSearchChange}
+            placeholder="بحث باسم الطالب، الهاتف، أو المرجع..."
+          />
 
           {/* Tenant Selector */}
           <div>

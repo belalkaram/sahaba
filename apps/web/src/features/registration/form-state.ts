@@ -7,6 +7,8 @@ export interface RegistrationForm {
   grade: string;
   student_phone: string;
   email: string;
+  /** Proof of the email address (empty until the mailed code is confirmed). */
+  email_token: string;
   region: string;
   governorate: string;
   address: string;
@@ -27,6 +29,7 @@ export const INITIAL_FORM: RegistrationForm = {
   grade: '',
   student_phone: '',
   email: '',
+  email_token: '',
   region: '',
   governorate: '',
   address: '',
@@ -40,7 +43,7 @@ export const INITIAL_FORM: RegistrationForm = {
 };
 
 export const STEPS = [
-  { id: 'student', title: 'بيانات الطالب', fields: ['full_name', 'national_id', 'education_stage', 'grade', 'student_phone', 'email'] },
+  { id: 'student', title: 'بيانات الطالب', fields: ['full_name', 'national_id', 'education_stage', 'grade', 'student_phone', 'email', 'email_token'] },
   { id: 'address', title: 'العنوان', fields: ['region', 'governorate', 'address'] },
   { id: 'guardian', title: 'ولي الأمر', fields: ['guardian_name', 'guardian_phone', 'guardian_occupation'] },
   { id: 'security', title: 'كلمة المرور', fields: ['password', 'password_confirmation'] },
@@ -53,7 +56,7 @@ export type FieldErrors = Partial<Record<keyof RegistrationForm, string>>;
 const required = (v: string, message: string) => (v.trim() === '' ? message : undefined);
 
 /** Client-side mirror of the server rules, per step. The server stays the authority. */
-export function validateStep(step: number, f: RegistrationForm): FieldErrors {
+export function validateStep(step: number, f: RegistrationForm, proveEmail = false): FieldErrors {
   const e: FieldErrors = {};
   switch (STEPS[step].id) {
     case 'student':
@@ -62,7 +65,9 @@ export function validateStep(step: number, f: RegistrationForm): FieldErrors {
       e.education_stage = required(f.education_stage, 'اختار المرحلة الدراسية.');
       e.grade = required(f.grade, 'اختار الصف.');
       if (!normalizeMobile(f.student_phone)) e.student_phone = 'اكتب جوال سعودي صحيح يبدأ بـ 05.';
-      if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'البريد الإلكتروني مو صحيح.';
+      if (proveEmail && !f.email.trim()) e.email = 'اكتب بريدك الإلكتروني.';
+      else if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'البريد الإلكتروني مو صحيح.';
+      else if (proveEmail && !f.email_token) e.email = 'أكّد الإيميل بالرمز قبل ما تكمل.';
       break;
     case 'address':
       e.region = required(f.region, 'اختار المنطقة.');

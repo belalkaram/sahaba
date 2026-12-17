@@ -44,6 +44,8 @@ class ProductionConfigCheck extends Command
             $corsSafe = ! in_array('*', $corsOrigins, true);
             $failed += $corsSafe ? 0 : 1;
             $this->line(sprintf('  [%s] CORS allowed_origins: %s', $corsSafe ? ' OK ' : 'FAIL', implode(', ', $corsOrigins) ?: '(patterns only)'));
+
+            $this->warnAboutSlowStores();
         }
 
         // ADR-003: an open identity feature with no way to deliver the WhatsApp code locks everyone out of it.
@@ -52,6 +54,8 @@ class ProductionConfigCheck extends Command
             $failed += $gatewayReady ? 0 : 1;
             $this->line(sprintf('  [%s] IDENTITY_ENABLED needs OTP_DRIVER=http with OTP_GATEWAY_URL and OTP_GATEWAY_TOKEN', $gatewayReady ? ' OK ' : 'FAIL'));
         }
+
+        $this->warnPersistentConnectionsBehindPooler();
 
         if ($failed > 0) {
             $this->error("{$failed} setting(s) still point at a development host or a non-PostgreSQL database. Fix .env, then run php artisan config:cache.");
@@ -62,6 +66,58 @@ class ProductionConfigCheck extends Command
         $this->info('All URLs point at real hosts and both databases are PostgreSQL.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * PERF-02: a database/file cache or limiter store and a database/sync queue work, but cost every request
+     * extra queries (the limiter runs on all API calls) or run jobs inside the request. That is slow, not
+     * unsafe, so these only WARN and never change the exit code.
+     */
+    private function warnAboutSlowStores(): void
+    {
+        $cacheStore = (string) config('cache.default');
+        $stores = [
+            'CACHE_STORE' => $cacheStore,
+            'CACHE_LIMITER_STORE (rate limiter)' => (string) (config('cache.limiter') ?: $cacheStore),
+        ];
+        foreach ($stores as $label => $store) {
+            $driver = (string) config("cache.stores.{$store}.driver", $store);
+            $slow = in_array($driver, ['database', 'file'], true);
+            $this->line(sprintf('  [%s] %s: %s%s', $slow ? 'WARN' : ' OK ', $label, $store, $slow ? ' (use redis)' : ''));
+        }
+
+        $queue = (string) config('queue.default');
+        $queueDriver = (string) config("queue.connections.{$queue}.driver", $queue);
+        $slowQueue = in_array($queueDriver, ['database', 'sync'], true);
+        $this->line(sprintf('  [%s] QUEUE_CONNECTION: %s%s', $slowQueue ? 'WARN' : ' OK ', $queue, $slowQueue ? ' (use redis)' : ''));
+    }
+
+    /**
+     * PERF-09: DB_PERSISTENT keeps a session per php-fpm worker. Behind a transaction-mode pooler (Neon `-pooler`,
+     * pgbouncer on 6432) that session is not ours between statements, so search_path and the reset cannot be relied
+     * on. Warning only (never fails the check): the host name is a heuristic.
+     */
+    private function warnPersistentConnectionsBehindPooler(): void
+    {
+        foreach ([config('database.default'), 'tenant'] as $name) {
+            $connection = (array) config("database.connections.{$name}");
+            if (empty($connection['options'][\PDO::ATTR_PERSISTENT])) {
+                continue;
+            }
+
+            $url = (string) ($connection['url'] ?? '');
+            $host = strtolower((string) ($url !== '' ? parse_url($url, PHP_URL_HOST) : ($connection['host'] ?? '')));
+            $port = (string) ($url !== '' ? parse_url($url, PHP_URL_PORT) : ($connection['port'] ?? ''));
+            $pooled = str_contains($host, '-pooler') || $port === '6432';
+
+            $this->line(sprintf(
+                '  [%s] DB_PERSISTENT=true on %s connection: %s%s',
+                $pooled ? 'WARN' : ' OK ',
+                $name,
+                $host ?: '(empty)',
+                $pooled ? ' looks like a pooled endpoint - use the direct endpoint or set DB_PERSISTENT=false' : '',
+            ));
+        }
     }
 
     private function isDevHost(string $host): bool

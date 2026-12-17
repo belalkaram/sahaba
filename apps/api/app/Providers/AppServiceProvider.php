@@ -7,6 +7,7 @@ use App\Domain\Communication\Channels\MessagingManager;
 use App\Domain\Identity\Otp\HttpOtpSender;
 use App\Domain\Identity\Otp\LogOtpSender;
 use App\Domain\Identity\Otp\OtpSender;
+use App\Support\Database\SessionResettingPostgresConnector;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -33,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TenantDatabaseManager::class, function () {
             return new TenantDatabaseManager;
         });
+
+        // PERF-09: a reused persistent session is reset before search_path is set (see the class).
+        $this->app->bind('db.connector.pgsql', SessionResettingPostgresConnector::class);
 
         // ADR-003: the WhatsApp OTP gateway is whatever OTP_DRIVER names; `http` stays empty until the owner connects a service.
         $this->app->bind(OtpSender::class, function () {
@@ -85,6 +89,18 @@ class AppServiceProvider extends ServiceProvider
             return [
                 Limit::perMinute(20)->by('identity-verify-phone:'.($phone !== '' ? $phone : $request->ip())),
                 Limit::perMinute(60)->by('identity-verify-ip:'.$request->ip()),
+            ];
+        });
+
+        // Sign-up email codes: a few per address and per IP, so the form cannot be used to flood a mailbox.
+        RateLimiter::for('email-code', function (Request $request) {
+            $email = strtolower(trim((string) $request->input('email')));
+            $key = $email !== '' ? $email : $request->ip();
+
+            return [
+                Limit::perMinute(10)->by('email-code:'.$key),
+                Limit::perHour(30)->by('email-code-hour:'.$key),
+                Limit::perMinute((int) config('platform.auth_rate_limit.per_ip', 30))->by('email-code-ip:'.$request->ip()),
             ];
         });
 

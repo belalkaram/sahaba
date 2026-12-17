@@ -137,10 +137,15 @@ class ContentAccessPolicy
 
     /**
      * Check if user can access a specific lesson.
+     *
+     * Callers listing a course's lessons (outline, lesson list) pass the course they already hold, so N lessons cost
+     * no query per lesson (PERF-03). A course that is not the lesson's own is ignored and the real one is loaded.
      */
-    public function canAccessLesson(?TenantUser $user, Lesson $lesson): ContentAccessDecision
+    public function canAccessLesson(?TenantUser $user, Lesson $lesson, ?Course $course = null): ContentAccessDecision
     {
-        $course = $lesson->course ?? Course::find($lesson->course_id);
+        if ($course === null || $course->getKey() !== $lesson->course_id) {
+            $course = $lesson->course ?? Course::find($lesson->course_id);
+        }
         if (! $course) {
             return ContentAccessDecision::deny('not_found');
         }

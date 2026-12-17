@@ -88,7 +88,7 @@ function LoginForm() {
   );
 
   return (
-    <div className="relative isolate grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <div className="font-form relative isolate grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <div className="ambient" aria-hidden><i /><i /><i /></div>
       {/* Form side (inline start = right in RTL) */}
       <div ref={formRef} className="relative flex flex-col px-6 py-6 sm:px-10 lg:px-16">
@@ -222,6 +222,11 @@ function LoginForm() {
                 inputSize="lg"
                 iconPrefix={<KeyRound size={18} strokeWidth={1.75} aria-hidden />}
               />
+              <div className="mt-2 text-end">
+                <Link href={tenantSlug ? `/forgot-password?tenant=${encodeURIComponent(tenantSlug)}` : '/forgot-password'} className="text-sm font-semibold text-primary hover:underline">
+                  نسيت كلمة المرور؟
+                </Link>
+              </div>
             </div>
 
               </>

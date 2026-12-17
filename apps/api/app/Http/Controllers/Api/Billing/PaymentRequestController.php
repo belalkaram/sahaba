@@ -177,6 +177,12 @@ class PaymentRequestController extends Controller
             ['student' => $user->name, 'package' => $package?->name ?? 'اشتراك شهر '.$periodMonth],
             '/teacher/payments'
         );
+        $notifier->send(
+            NotificationCatalog::PAYMENT_RECEIVED,
+            [$user],
+            ['package' => $package?->name ?? 'اشتراك شهر '.$periodMonth],
+            '/student/payments'
+        );
 
         return ApiResponse::success([
             'payment_request' => $paymentRequest->load(['student.user', 'package']),

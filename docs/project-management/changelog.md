@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Account emails and email verification] - 2026-12-17
+
+- **Email proof on public sign-up:** school/teacher, student and learner sign-up need a 6-digit code mailed to the address (`POST /public/email-verification/send|confirm`, then `email_token` on the sign-up request). Codes live 10 minutes, 5 tries, one resend a minute, hashed in the cache. `EMAIL_VERIFICATION_REQUIRED` (default true) switches it off; while on, the student registration form requires an email (it was optional).
+- **Emails:** one branded template (embedded logo, button, plain-text part) for: welcome (sign-up, and accounts an administrator creates, without the password), organization application (tracking button), student request received / approved / rejected. Nothing is sent on sign-in. CSV student import sends nothing.
+- Account emails are queued: the server needs a running queue worker. The verification code is sent inside the request.
+- **Forgot password** (`/forgot-password`, `POST /auth/password/forgot|reset`): a mailed code, then a new password; all sessions of the account are signed out. Same answer for unknown addresses.
+- **New-device alert:** a password sign-in from a device not seen before is mailed (the first device is only remembered). New tenant table `known_devices` (`lms:migrate-tenants`, run by the deploy).
+- **Reminders:** payment-request receipt to the learner; instalment due within 3 days; class session and live meeting within a day; exam opening or closing within a day. They run in `lms:notify-scheduled`, so the server needs `schedule:run` in cron. Notification emails carry an "open the platform" button.
+- **Web:** icons no longer drop under their label (preflight made every svg a block); sign-up, sign-in, status and contact forms use IBM Plex Sans Arabic, headings included.
+- Checklist fix: `MAIL_SCHEME` must be `smtp` or `smtps` (the documented `tls` is not a valid scheme).
+
+## [CI fix] - 2026-12-17 — main CI red after PR #36
+
+- E2E `/admin/users/:id` (4 cases) crashed into the error boundary: `GET /users/{id}/effective-permissions` returns a map of permission to scope, the page read `effective_permissions` from it. `adminApi.getUserEffectivePermissions` now turns the map into a sorted list (`name (scope)` when the scope is not `tenant`). Checked in the browser on the demo tenant.
+- Security Scan: `laravel/pint` 1.32.1 → 1.33.0 (advisory GHSA-x3fj-vxgr-g763); advisories published 2026-12-16 fixed by patch updates: `guzzlehttp/guzzle` 8.8.1, `guzzlehttp/psr7` 3.7.0, `symfony/error-handler|http-foundation|http-kernel|mailer|mime|routing` 8.2.2. `composer audit` and `npm audit` clean (`npm audit fix` updated `semver`).
+
 ## [Audit fixes] - 2026-12-13 — P0 bugs, scope gaps and the deploy pipeline from the 2026-12-12 audit
 
 Report: `docs/recovery-reports/AUDIT-2026-12-12.md`.
@@ -17,6 +33,10 @@ Report: `docs/recovery-reports/AUDIT-2026-12-12.md`.
 - **Web:** assignment answers are sent (they were dropped in the JSON path) and file uploads keep their multipart boundary; `/admin/users/[id]` reads the roles list correctly and saves `role_ids`; payment proofs, lesson materials and submission files are fetched with the token (`ProtectedImage`, `ProtectedFileLink`); API error messages come from `ApiError` (`lib/api-message.ts`) on 15 pages and the QR scanner; `/login` honours a safe `?redirect=`; the secure exam does not submit while answers are still unsaved; `/exam` is guarded in `proxy.ts`; ending a support session sends the platform token; the lesson page reads `media_assets` from the lesson.
 - **Docker:** phpredis installed; `CACHE_STORE` (not `CACHE_DRIVER`); `REDIS_PASSWORD`/`REDIS_CLIENT` and `env_file` for api, worker and scheduler; shared `api_storage` volume; 100MB PHP upload limits and a 110M nginx route for lesson materials; `deploy.sh` uses the repo root as compose project dir, warms caches inside the running containers, probes HTTPS and no longer runs `down` on a failed check; `backup.sh` copies the Redis snapshot out of the container.
 - **CI/CD:** `deploy.yml` runs only after "CI / CD" succeeds on main (or by hand) and deploys the tested commit; adds `lms:migrate-tenants` and `storage:link`; Node 22; server address via `DEPLOY_HOST` secret (falls back to the current IP). Image build waits for E2E. Removed the root duplicate `deploy.yaml` and the unused `deploy-production` job in `ci.yml`.
+
+## [Test run fix] - 2026-12-12 — Full PHPUnit run no longer stops at 300s
+
+- `set_time_limit(300)` in school registration and application approval now applies only when PHP already has a finite limit below 300s. Under CLI (unlimited) it capped the whole PHPUnit process, which died with "Maximum execution time of 300 seconds exceeded".
 
 ## [UX polish] - 2026-12-12 — Theme burst, password eye, form checks, welcome greeting
 
@@ -72,19 +92,29 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-01 — Indexes on hot tenant columns [migration]
 
-- Pending.
+- New tenant migration `2026_12_10_000001_add_hot_tenant_column_indexes`: 24 indexes on 20 tenant tables (profile `user_id` lookups, `student_id` on attendance/class/payment/subscription/grade/attempt/submission/credential tables, `entitlements (student_id, entitlement_key)`, `sessions (class_id, starts_at)`, course content FKs, `questions.exam_id`, `meetings.course_id/session_id`, `grades (gradable_type, gradable_id)`, `student_parent.parent_id`). Columns already covered by a unique/PK/index with the same leading column were left out.
+- Idempotent: skips any index whose leading columns already exist under any name, plus `IF NOT EXISTS`; `down()` drops by name. Plain `CREATE INDEX` (Laravel runs PostgreSQL migrations in a transaction, so no CONCURRENTLY; tables are small).
+- EXPLAIN on seeded test copies: `students where user_id` 0.84 ms seq scan → 0.05 ms index scan; `entitlements where student_id and entitlement_key in` 17.6 ms (1031 buffers) → 0.53 ms (5 buffers); a class's sessions by `starts_at` 1.8 ms → 0.10 ms.
+- Checked: `TenantHotColumnIndexesTest` (fails without the migration, passes with it), full API suite, Pint. Not checked: production-size data or lock time on large tables. Report: `docs/recovery-reports/PERF-01.md`.
 
 ### PERF-02 — Cache and rate limiter off the database
 
-- Pending.
+- New `CACHE_LIMITER_STORE` (`config/cache.php` key `limiter`, which Laravel 13 reads for the `RateLimiter`): the rate limiter store is configurable on its own; empty = same as `CACHE_STORE`. Local dev and tests unchanged (no Redis needed; tests use `array`).
+- Measured in a Feature test (query listener on `GET /api/v1/health`, health probe's own cache key excluded): with `CACHE_STORE=database` the limiter costs **8 control-DB queries per request, 1 of them `SELECT … FOR UPDATE`**; with a separate limiter store (`array` in the test, `redis` in production) **0**. Limiting still works (429 after the limit).
+- `lms:config:check` in production now prints `[WARN]` (exit code unchanged) when the cache or limiter store is `database`/`file`, or the queue is `database`/`sync`.
+- `infrastructure/docker-compose.yml`: `CACHE_DRIVER` (ignored since Laravel 11) → `CACHE_STORE`, plus `CACHE_LIMITER_STORE`; `REDIS_PASSWORD` and `CACHE_STORE` passed to api, worker and scheduler (Redis runs with `requirepass`).
+- `infrastructure/RUNBOOK.md` and `apps/api/.env.example`: recommended production values, aaPanel Redis install/verify steps, rollback.
+- Not verified: Redis itself (no Redis in this environment), Docker compose, the VPS. `infrastructure/.env.production.example` still says `CACHE_DRIVER`: the file is git-ignored (`.env.*`), so it cannot be fixed in a PR.
 
 ### PERF-03 — Lesson access: no query per lesson
 
-- Pending.
+- `ContentAccessPolicy::canAccessLesson()` takes the course the caller already holds (used only when it is the lesson's own course); `GET /courses/{id}/outline` and `GET /courses/{courseId}/lessons` pass it. Tenant queries for a 20-lesson course: outline 37 → 18 and lesson list 31 → 12 (student), lesson list 26 → 7 (teacher); now constant in the lesson count. No response or access-decision change. Test: `LessonAccessQueryCountTest`. Report: `docs/recovery-reports/PERF-03.md`.
 
 ### PERF-04 — Platform payments: SQL aggregates and SQL paging
 
-- Pending.
+- `GET /platform/payments`: per tenant one `GROUP BY status` query for the metrics, one filtered `COUNT` for the totals and only the keys of the first `page × per_page` rows (`submitted_at DESC, id`); keys are merged across tenants and only the rows of the requested page are loaded with `student.user`, `package`, `reviewLogs`. Filters (status, period, search, tenant) run in SQL; `tenant_id` queries only that tenant. Response shape unchanged. Logic moved to `App\Domain\Billing\Services\PlatformPaymentListingService`.
+- `GET /platform/payments/reports`: two aggregate queries per active tenant (monthly approved revenue buckets, summary with `FILTER`), no rows loaded (`PlatformPaymentReportService`). `monthly_revenue` keys are now sorted by month.
+- Tenant `databaseConfig` is eager-loaded (no control query per tenant). Tests: `tests/Feature/PlatformPaymentListingTest.php`. Report: `docs/recovery-reports/PERF-04.md`.
 
 ### PERF-05 — Web bundle: lazy GSAP, static public pages on the server
 
@@ -95,11 +125,16 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-06 — Web: debounced search, visibility-aware polling, stable contexts
 
-- Pending.
+- API: `GET /notifications/unread-count` → `{data: {unread_count}}` (tenant.auth, own unread notifications in the current tenant only; OpenAPI + `NotificationUnreadCountTest`).
+- Web: shared hooks `hooks/use-visible-interval.ts` (interval paused while the tab is hidden, immediate refresh on return) and `hooks/use-latest-request.ts` (ignore out-of-order responses).
+- Header bell polls only the unread count (60 s, visible tab only) and loads the latest list when opened / when the count changes while open (`features/notifications/hooks/use-notification-bell.ts`).
+- Student card: QR token refresh paused while hidden and renewed immediately on return (`features/attendance/hooks/use-student-qr-token.ts`).
+- Admin users and platform payments: debounced search via `SearchInput` (300 ms), stale responses ignored; unlinked students / tenants loaded once (`features/users/hooks/*`, `features/platform/hooks/*`).
+- Contexts: auth, tenant and theme provider values memoised; `useToast()` now returns a stable actions object (the toast list is rendered by an internal viewport only).
 
 ### PERF-07 — Dashboard summary endpoints (admin, teacher)
 
-- Pending.
+- New `GET /dashboard/summary?sections=…` (`app/Domain/Dashboard`): one small class per section (students, courses, payments, packages, sessions, upcoming_sessions, grading). Each is computed in SQL only when its module is on and the caller holds its existing view permission with a staff scope, follows the list endpoint's scope (a teacher counts only their own data), and is omitted otherwise. Admin dashboard: 6 full-table requests → 2 (summary + audit log). Teacher dashboard: up to 8 requests (5 + 3 sequential session lists) → 1. Upcoming sessions are now really the next sessions (from today), not the last sessions of the first 3 classes. Legacy list endpoints unchanged. Report: `docs/recovery-reports/PERF-07.md`.
 
 ### PERF-08 — Queued notification fan-out (ADR-012)
 
@@ -110,11 +145,17 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-09 — Database connections: persistent where safe
 
-- Pending.
+- `App\Support\Database\SessionResettingPostgresConnector` (bound as `db.connector.pgsql`): when `DB_PERSISTENT=true`, a reused Postgres session gets `ROLLBACK` (only if a transaction is open) + `DISCARD ALL` before Laravel sets `search_path`, so no previous request's transaction, `SET`, advisory lock, temp table or prepared statement survives; a session the server closed is reopened once. Non-persistent connections are unchanged (no extra round trip).
+- Measured before the fix (PHP 8.4, persistent PDO): a reused session kept the previous user's `SET` values and session advisory locks; an open transaction kept alive made the next tenant's work run inside it (uncommitted writes would be committed later). Tests: `tests/Feature/PersistentConnectionIsolationTest.php` (tenant A → tenant B on the same backend pid, with aborted/open transaction in between; control session always back on `public`; stale socket; config check).
+- `lms:config:check` prints a WARN line when `DB_PERSISTENT=true` points at a pooled endpoint (`-pooler` host / port 6432). `DB_PERSISTENT` documented in `.env.example` and `infrastructure/RUNBOOK.md` (when to enable, `pm.max_children × 2` vs `max_connections`, roll back). Default stays `false`.
+- `scripts/bench-db-connect.php`: local Postgres on Windows, 300 tenant (re)connects + `select 1`: off avg 123 ms (p50 115) → on avg 1.3 ms (p50 1.3). Windows starts a Postgres process per connection; Linux same-host gains are a few ms, remote TLS (Neon) several round trips per connection. Report: `docs/recovery-reports/PERF-09.md`.
 
 ### PERF-10 — Student /me/assignments and /me/exams (enrolled courses only)
 
-- Pending.
+- Added `GET /me/assignments` and `GET /me/exams` (students only, paginated, max 100 per page; filters `course_id`, `upcoming`): items of the student's active enrollments only, the student's own submission/attempt only, score and feedback hidden until released.
+- Learner visibility now lives in model scopes shared by the per-course lists and `/me`: `Assignment::visibleToStudents` (published) and `Exam::visibleToStudents`; score release in `AssignmentSubmission::isGradeReleased` and `Exam::isScoreReleasedToStudents`.
+- Behavior change: `GET /courses/{id}/assignments` no longer shows draft/archived assignments to students and parents (staff unchanged).
+- Student dashboard, assignments, exams and assessments pages use the new endpoints: no per-course fan-out, dashboard loads in one parallel batch (sessions via `/me/sessions`).
 
 ### PERF-11 — Public academy pages rendered on the server
 

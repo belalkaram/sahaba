@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\Public;
 
+use App\Domain\Identity\Services\AccountMailer;
+use App\Domain\Identity\Services\EmailVerificationService;
 use App\Domain\Identity\Services\StudentRegistrationService;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant;
@@ -79,7 +81,9 @@ class PublicRegistrationController extends Controller
             'guardian_name' => ['required', 'string', 'min:6', 'max:200'],
             'guardian_phone' => ['required', 'regex:/^05\d{8}$/', 'different:student_phone'],
             'guardian_occupation' => ['nullable', 'string', 'max:150'],
-            'email' => ['nullable', 'email:rfc', 'max:190'],
+            // With email proof on, every applicant gives an address: the decision is mailed to it.
+            'email' => [EmailVerificationService::required() ? 'required' : 'nullable', 'email:rfc', 'max:190'],
+            'email_token' => ['nullable', 'string', 'max:100'],
             'password' => ['required', 'string', 'min:8', 'max:100', 'confirmed', 'regex:/[A-Za-z]/', 'regex:/\d/'],
             'tenants' => ['required', 'array', 'min:1', 'max:'.StudentRegistrationService::MAX_TENANTS],
             'tenants.*' => ['required', 'string', 'max:100'],
@@ -87,6 +91,7 @@ class PublicRegistrationController extends Controller
             'student_phone.regex' => 'رقم جوال الطالب يجب أن يكون جوالًا سعوديًا يبدأ بـ 05.',
             'guardian_phone.regex' => 'رقم جوال ولي الأمر يجب أن يكون جوالًا سعوديًا يبدأ بـ 05.',
             'guardian_phone.different' => 'يجب أن يختلف جوال ولي الأمر عن جوال الطالب.',
+            'email.required' => 'البريد الإلكتروني مطلوب.',
             'password.regex' => 'كلمة المرور يجب أن تحتوي على حروف وأرقام.',
         ]);
 
@@ -94,7 +99,17 @@ class PublicRegistrationController extends Controller
             throw ValidationException::withMessages(['grade' => ['الصف غير صالح لهذه المرحلة.']]);
         }
 
+        $emailProof = app(EmailVerificationService::class);
+        if (! empty($data['email'])) {
+            $emailProof->assertVerified($data['email'], $data['email_token'] ?? null);
+        }
+
         $results = $this->service->submit($data, $data['tenants']);
+
+        if (in_array('submitted', array_column($results, 'status'), true)) {
+            $emailProof->consume($data['email_token'] ?? null);
+            app(AccountMailer::class)->studentRequestReceived($data['email'] ?? null, $data['full_name'], $results);
+        }
 
         return ApiResponse::success(['results' => $results], Response::HTTP_CREATED);
     }

@@ -203,23 +203,23 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-01 — Indexes on hot tenant columns [migration]
 
-- Status: TODO
-- Evidence: —
+- Status: DONE
+- Evidence: `apps/api/tests/Feature/TenantHotColumnIndexesTest.php` (3 tests fail without the migration, pass with it); migration `apps/api/database/migrations/tenant/2026_12_10_000001_add_hot_tenant_column_indexes.php` (24 indexes); EXPLAIN before/after in `docs/recovery-reports/PERF-01.md`
 
 #### PERF-02 — Cache and rate limiter off the database
 
-- Status: TODO
-- Evidence: —
+- Status: VERIFIED (code + tests; production `.env` / Redis on the VPS not changed by this PR)
+- Evidence: `docs/recovery-reports/PERF-02.md`; `tests/Feature/Performance/RateLimiterStoreTest.php`, `tests/Feature/Performance/ProductionStoreConfigCheckTest.php`
 
 #### PERF-03 — Lesson access: no query per lesson
 
-- Status: TODO
-- Evidence: —
+- Status: DONE
+- Evidence: `docs/recovery-reports/PERF-03.md`; `apps/api/tests/Feature/LessonAccessQueryCountTest.php` (2 vs 20 lessons, equal tenant query counts)
 
 #### PERF-04 — Platform payments: SQL aggregates and SQL paging
 
-- Status: TODO
-- Evidence: —
+- Status: DONE
+- Evidence: `docs/recovery-reports/PERF-04.md`; `apps/api/tests/Feature/PlatformPaymentListingTest.php`
 
 #### PERF-05 — Web bundle: lazy GSAP, static public pages on the server
 
@@ -228,13 +228,13 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-06 — Web: debounced search, visibility-aware polling, stable contexts
 
-- Status: TODO
-- Evidence: —
+- Status: VERIFIED (backend Feature test + web tsc/lint/build/unit; browser behaviour not exercised)
+- Evidence: `docs/recovery-reports/PERF-06.md`, `tests/Feature/NotificationUnreadCountTest.php`
 
 #### PERF-07 — Dashboard summary endpoints (admin, teacher)
 
-- Status: TODO
-- Evidence: —
+- Status: VERIFIED (PR open, not merged)
+- Evidence: `docs/recovery-reports/PERF-07.md`; `apps/api/tests/Feature/DashboardSummaryTest.php`; `apps/web/tests/dashboard-summary.test.ts`
 
 #### PERF-08 — Queued notification fan-out (ADR-012)
 
@@ -243,13 +243,13 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-09 — Database connections: persistent where safe
 
-- Status: TODO
-- Evidence: —
+- Status: DONE (default stays `DB_PERSISTENT=false`; enabling on the server is an owner action)
+- Evidence: `docs/recovery-reports/PERF-09.md`, `tests/Feature/PersistentConnectionIsolationTest.php`
 
 #### PERF-10 — Student /me/assignments and /me/exams (enrolled courses only)
 
-- Status: TODO
-- Evidence: —
+- Status: VERIFIED (PR open, not merged)
+- Evidence: `docs/recovery-reports/PERF-10.md`; `apps/api/tests/Feature/MyAssessmentsTest.php` (9 tests)
 
 #### PERF-11 — Public academy pages rendered on the server
 

@@ -5,19 +5,14 @@ import Link from 'next/link';
 import { Card } from '../../../components/ui/card';
 import { Badge } from '../../../components/ui/badge';
 import { CalendarIcon, QrCodeIcon } from '../../../components/icons';
+import type { ScheduleItem } from '../../dashboard/lib/summary-view';
 
-export interface SessionScheduleItem {
-  id: string;
-  className: string;
-  courseTitle: string;
-  time: string;
-  room: string;
-  status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
-  enrolledCount: number;
-}
+/** PERF-07: built from the summary's `upcoming_sessions` (see features/dashboard/lib/summary-view). */
+export type SessionScheduleItem = ScheduleItem;
 
 export interface TodaySessionsCardProps {
-  sessions: SessionScheduleItem[];
+  /** null = the account may not see sessions (no sessions.view or the offline module is off). */
+  sessions: SessionScheduleItem[] | null;
 }
 
 export const TodaySessionsCard: React.FC<TodaySessionsCardProps> = ({ sessions }) => {
@@ -33,9 +28,13 @@ export const TodaySessionsCard: React.FC<TodaySessionsCardProps> = ({ sessions }
         </Link>
       </div>
 
-      {sessions.length === 0 ? (
+      {sessions === null ? (
         <div className="text-center py-8 text-xs text-fg-muted">
-          ما فيه حصص اليوم.
+          غير متاح لحسابك.
+        </div>
+      ) : sessions.length === 0 ? (
+        <div className="text-center py-8 text-xs text-fg-muted">
+          ما فيه حصص جاية من اليوم.
         </div>
       ) : (
         <div className="space-y-3">
@@ -52,7 +51,7 @@ export const TodaySessionsCard: React.FC<TodaySessionsCardProps> = ({ sessions }
                   </Badge>
                 </div>
                 <div className="text-xs text-fg-muted">
-                  {sess.courseTitle} • {sess.time}
+                  {[sess.detail, sess.time].filter(Boolean).join(' • ')}
                 </div>
               </div>
 

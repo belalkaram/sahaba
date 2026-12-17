@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Education;
 
+use App\Domain\Identity\Services\AccountMailer;
 use App\Domain\Identity\Services\UserManagementService;
 use App\Http\Controllers\Controller;
 use App\Models\Student;
@@ -9,6 +10,7 @@ use App\Models\StudentAnalyticsSnapshot;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Authorization\ScopeResolver;
+use App\Tenancy\TenantContext;
 use App\Tenancy\TenantProfile;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
@@ -175,6 +177,7 @@ class StudentController extends Controller
         }
 
         $student = $this->userService->createStudent($validated, $user);
+        app(AccountMailer::class)->welcome($student->user->email, $student->user->name, app(TenantContext::class)->getTenantOrFail(), selfSignup: false);
 
         return ApiResponse::success(['student' => $student], Response::HTTP_CREATED);
     }

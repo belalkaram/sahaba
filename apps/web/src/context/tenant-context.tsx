@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { Tenant } from '../types';
 import { apiClient } from '../lib/api-client';
 import { platformApi } from '../lib/platform-api';
@@ -41,7 +41,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setLoading(false);
   }, []);
 
-  const setTenantSlug = (slug: string) => {
+  const setTenantSlug = useCallback((slug: string) => {
     const found = availableTenants.find((t) => t.slug === slug);
     if (found) {
       setCurrentTenant(found);
@@ -50,9 +50,9 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         // fallback if manually typing a slug that isn't loaded
         apiClient.setTenant(slug);
     }
-  };
+  }, [availableTenants]);
 
-  const updateCurrentTenantBranding = async (branding: Partial<Tenant>) => {
+  const updateCurrentTenantBranding = useCallback(async (branding: Partial<Tenant>) => {
     if (!currentTenant) return;
     try {
       const updated = await platformApi.updateTenant(currentTenant.id, branding);
@@ -62,10 +62,16 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // Optimistic fallback
       setCurrentTenant(prev => prev ? { ...prev, ...branding } : null);
     }
-  };
+  }, [currentTenant]);
+
+  // Stable value: consumers re-render only when one of these changes (PERF-06).
+  const value = useMemo(
+    () => ({ currentTenant, setTenantSlug, updateCurrentTenantBranding, availableTenants, loading }),
+    [currentTenant, setTenantSlug, updateCurrentTenantBranding, availableTenants, loading],
+  );
 
   return (
-    <TenantContext.Provider value={{ currentTenant, setTenantSlug, updateCurrentTenantBranding, availableTenants, loading }}>
+    <TenantContext.Provider value={value}>
       {children}
     </TenantContext.Provider>
   );

@@ -47,7 +47,7 @@ export default function ContactPage() {
 
   return (
     <PublicPage>
-      <div className="py-12 px-6 relative overflow-hidden">
+      <div className="font-form py-12 px-6 relative overflow-hidden">
       <div className="max-w-3xl mx-auto relative z-10 space-y-8">
         
 

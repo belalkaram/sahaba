@@ -70,7 +70,7 @@ function StatusBody() {
 export default function ApplicationStatusPage() {
   return (
     <PublicPage>
-      <div className="px-4 py-16">
+      <div className="font-form px-4 py-16">
         <Suspense fallback={null}>
           <StatusBody />
         </Suspense>

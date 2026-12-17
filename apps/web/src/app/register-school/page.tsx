@@ -13,6 +13,7 @@ import { CheckCircleIcon, ShieldIcon } from '../../components/icons';
 import { emailProblem, phoneProblem } from '../../lib/validation';
 import { Input } from '../../components/ui/input';
 import { apiClient, ApiError } from '../../lib/api-client';
+import { useEmailVerificationRequired, VerifiedEmailField } from '../../features/registration/email-verification';
 import { publicApi } from '../../lib/public-api';
 
 import { TriangleAlert } from 'lucide-react';
@@ -53,6 +54,8 @@ export default function RegisterSchoolPage() {
   const [error, setError] = useState<string | null>(null);
   const [successData, setSuccessData] = useState<RegistrationSuccessData | null>(null);
   const [creatorSignupEnabled, setCreatorSignupEnabled] = useState(false);
+  const [emailToken, setEmailToken] = useState('');
+  const proveEmail = useEmailVerificationRequired();
 
   useEffect(() => {
     publicApi
@@ -76,6 +79,7 @@ export default function RegisterSchoolPage() {
         : 'المعرّف من ٣ إلى ٤٠ حرف إنجليزي أو رقم أو شرطة، وما يبدأ أو ينتهي بشرطة.') ??
       (formData.adminName.trim().length < 2 ? 'اكتب اسمك الكامل.' : null) ??
       emailProblem(formData.adminEmail) ??
+      (proveEmail && !emailToken ? 'أكّد الإيميل بالرمز اللي بنبعته عليه.' : null) ??
       phoneProblem(formData.adminPhone) ??
       (formData.password.length < 8 ? 'كلمة المرور لازم تكون ٨ أحرف أو أكثر.' : null);
     if (problem) {
@@ -104,6 +108,7 @@ export default function RegisterSchoolPage() {
         admin_email: formData.adminEmail.trim().toLowerCase(),
         admin_phone: formData.adminPhone.trim() || null,
         password: formData.password,
+        email_token: emailToken || undefined,
         _hp: formData.honeypot || null,
       });
 
@@ -118,7 +123,7 @@ export default function RegisterSchoolPage() {
 
   return (
     <PublicPage>
-      <div className="py-12 px-6 relative overflow-hidden">
+      <div className="font-form py-12 px-6 relative overflow-hidden">
       {/* Background glow */}
       <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-primary/10 rounded-full blur-[140px] pointer-events-none" />
 
@@ -140,9 +145,9 @@ export default function RegisterSchoolPage() {
             </div>
 
             {error && (
-              <div className="mb-6 p-4 rounded-md bg-danger/10 border border-danger/20 text-danger text-xs text-center font-medium">
-                
- <TriangleAlert size={16} strokeWidth={1.75} aria-hidden /> {error}
+              <div role="alert" className="mb-6 flex items-center justify-center gap-2 rounded-md border border-danger/30 bg-danger-subtle p-3 text-center text-sm font-medium text-danger-subtle-fg">
+                <TriangleAlert size={18} strokeWidth={1.75} className="shrink-0" aria-hidden />
+                <span>{error}</span>
               </div>
             )}
 
@@ -164,40 +169,23 @@ export default function RegisterSchoolPage() {
                   ١. عرّفنا على مؤسستك
                 </span>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-secondary mb-1.5">
-                      اسم المؤسسة أو المركز *
-                    </label>
-                    <input aria-label="اسم المؤسسة أو المركز"
-                      type="text"
-                      placeholder="مثال: أكاديمية النخبة للغات"
-                      value={formData.institutionName}
-                      onChange={(e) => setFormData({ ...formData, institutionName: e.target.value })}
-                      className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-secondary mb-1.5">
-                      المعرّف في الرابط (حروف إنجليزي بس) *
-                    </label>
-                    <input aria-label="المعرّف في الرابط (حروف إنجليزي بس)"
-                      type="text"
-                      placeholder="مثال: el-nokhba"
-                      value={formData.slug}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
-                        })
-                      }
-                      className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-primary font-mono placeholder-fg-subtle focus:outline-none focus:border-primary"
-                      required
-                    />
-                    <span className="text-xs text-secondary block mt-1">
-                      معرّف مؤسستك: {formData.slug || 'slug'}
-                    </span>
-                  </div>
+                  <Input
+                    label="اسم المؤسسة أو المركز"
+                    required
+                    placeholder="مثال: أكاديمية النخبة للغات"
+                    value={formData.institutionName}
+                    onChange={(e) => setFormData({ ...formData, institutionName: e.target.value })}
+                  />
+                  <Input
+                    label="المعرّف في الرابط (حروف إنجليزي بس)"
+                    required
+                    dir="ltr"
+                    className="font-mono"
+                    placeholder="el-nokhba"
+                    value={formData.slug}
+                    onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-') })}
+                    helperText={`معرّف مؤسستك: ${formData.slug || 'slug'}`}
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -241,18 +229,12 @@ export default function RegisterSchoolPage() {
                     </div>
                   )}
 
-                  <div>
-                    <label className="block text-xs font-semibold text-secondary mb-1.5">
-                      المدينة
-                    </label>
-                    <input aria-label="المدينة"
-                      type="text"
-                      placeholder="مثال: الرياض، جدة، الدمام"
-                      value={formData.city}
-                      onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                      className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary"
-                    />
-                  </div>
+                  <Input
+                    label="المدينة"
+                    placeholder="مثال: الرياض، جدة، الدمام"
+                    value={formData.city}
+                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                  />
                 </div>
 
                 {formData.institutionType !== 'content_creator' && (
@@ -306,65 +288,51 @@ export default function RegisterSchoolPage() {
                 <span className="text-xs font-bold text-primary uppercase tracking-wider block">
                   ٢. بيانات صاحب الحساب (المدير)
                 </span>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-secondary mb-1.5">
-                      اسمك الكامل *
-                    </label>
-                    <input aria-label="اسمك الكامل"
-                      type="text"
-                      placeholder="د. أحمد المحمدي"
-                      value={formData.adminName}
-                      onChange={(e) => setFormData({ ...formData, adminName: e.target.value })}
-                      className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-secondary mb-1.5">
-                      إيميل الإدارة *
-                    </label>
-                    <input aria-label="إيميل الإدارة"
-                      type="email"
-                      placeholder="admin@institution.edu"
-                      value={formData.adminEmail}
-                      onChange={(e) => setFormData({ ...formData, adminEmail: e.target.value })}
-                      className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary font-mono"
-                      dir="ltr"
-                      required
-                    />
-                  </div>
+                <div>
+                  <Input
+                    label="اسمك الكامل"
+                    required
+                    autoComplete="name"
+                    placeholder="د. أحمد المحمدي"
+                    value={formData.adminName}
+                    onChange={(e) => setFormData({ ...formData, adminName: e.target.value })}
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-secondary mb-1.5">
-                      رقم الجوال
-                    </label>
-                    <input aria-label="رقم الجوال"
-                      type="tel"
-                      placeholder="+966 50 123 4567"
-                      value={formData.adminPhone}
-                      onChange={(e) => setFormData({ ...formData, adminPhone: e.target.value })}
-                      className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary font-mono"
-                      dir="ltr"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-secondary mb-1.5">
-                      كلمة المرور (٨ أحرف أو أكثر) *
-                    </label>
-                    <Input aria-label="كلمة المرور (٨ أحرف أو أكثر)"
-                      type="password"
-                      autoComplete="new-password"
-                      dir="ltr"
-                      placeholder="••••••••••••"
-                      value={formData.password}
-                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      required
-                    />
-                  </div>
+                  <Input
+                    label="رقم الجوال"
+                    type="tel"
+                    dir="ltr"
+                    placeholder="+966 50 123 4567"
+                    value={formData.adminPhone}
+                    onChange={(e) => setFormData({ ...formData, adminPhone: e.target.value })}
+                  />
+                  <Input
+                    label="كلمة المرور (٨ أحرف أو أكثر)"
+                    required
+                    type="password"
+                    autoComplete="new-password"
+                    dir="ltr"
+                    placeholder="••••••••••••"
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  />
                 </div>
+
+                <VerifiedEmailField
+                  label="إيميل الإدارة"
+                  required={proveEmail}
+                  email={formData.adminEmail}
+                  token={emailToken}
+                  placeholder="admin@institution.edu"
+                  helperText="هتدخل بيه، وبنبعت عليه حالة طلبك."
+                  onEmailChange={(v) => setFormData((d) => ({ ...d, adminEmail: v }))}
+                  onToken={(v) => {
+                    setEmailToken(v);
+                    if (v) setError(null);
+                  }}
+                />
               </div>
 
               {/* Submit Button */}
@@ -380,7 +348,7 @@ export default function RegisterSchoolPage() {
                       <span>لحظات... نجهّز مساحتك وقاعدة بياناتك</span>
                     </>
                   ) : (
-                    <span>يلا نبدأ <IconNext size={16} /></span>
+                    <span className="inline-flex items-center gap-2">يلا نبدأ <IconNext size={16} /></span>
                   )}
                 </button>
               </div>
@@ -406,6 +374,9 @@ export default function RegisterSchoolPage() {
                       {pending
                         ? 'تسجيل المؤسسات بيتراجع الأول. أول ما نوافق تقدر تدخل بالإيميل والباسورد اللي اخترتهم، ومحدش يقدر ياخد المعرّف ده وطلبك تحت المراجعة.'
                         : 'جهّزنا قاعدة بياناتك الخاصة وحساب المدير حقك. تقدر تسجّل دخولك الحين.'}
+                    </p>
+                    <p className="text-xs text-secondary mt-2">
+                      بعتنا لك رسالة على <span className="ltr-isolate font-semibold text-fg">{email}</span> فيها التفاصيل.
                     </p>
                   </div>
 

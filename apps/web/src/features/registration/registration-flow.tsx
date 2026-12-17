@@ -10,6 +10,7 @@ import { ErrorState } from '../../components/ui/error-state';
 import { cn } from '../../lib/cn';
 import { FieldErrors, INITIAL_FORM, RegistrationForm, STEPS, stepOfField, validateStep } from './form-state';
 import { RegistrationProgress } from './registration-progress';
+import { useEmailVerificationRequired } from './email-verification';
 import { AddressStep, GuardianStep, SecurityStep, StudentStep } from './step-fields';
 import { AcademiesStep } from './step-academies';
 import { RegistrationDone, ReviewStep } from './step-review';
@@ -31,6 +32,7 @@ export function RegistrationFlow({ initialAcademy }: { initialAcademy?: string }
   const [results, setResults] = useState<RegistrationResult[] | null>(null);
   const [names, setNames] = useState<Record<string, string>>({});
   const heading = useRef<HTMLHeadingElement>(null);
+  const proveEmail = useEmailVerificationRequired();
 
   const loadOptions = useCallback(() => {
     setOptionsError(false);
@@ -47,7 +49,7 @@ export function RegistrationFlow({ initialAcademy }: { initialAcademy?: string }
   }, []);
 
   const next = () => {
-    const found = validateStep(step, form);
+    const found = validateStep(step, form, proveEmail);
     setErrors(found);
     if (Object.keys(found).length === 0) setStep((s) => Math.min(s + 1, STEPS.length - 1));
   };
@@ -104,7 +106,7 @@ export function RegistrationFlow({ initialAcademy }: { initialAcademy?: string }
         {/* Honeypot: invisible to people, tempting to bots. */}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden value={form.website} onChange={(e) => set('website', e.target.value)} className="absolute -start-[9999px] h-0 w-0 opacity-0" />
 
-        {step === 0 && <StudentStep {...props} options={options} />}
+        {step === 0 && <StudentStep {...props} options={options} proveEmail={proveEmail} />}
         {step === 1 && <AddressStep {...props} options={options} />}
         {step === 2 && <GuardianStep {...props} />}
         {step === 3 && <SecurityStep {...props} />}

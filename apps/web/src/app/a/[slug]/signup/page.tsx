@@ -11,6 +11,7 @@ import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
 import { Select } from '../../../../components/ui/select';
 import { useToast } from '../../../../components/ui/toast';
+import { useEmailVerificationRequired, VerifiedEmailField } from '../../../../features/registration/email-verification';
 import { emailProblem, phoneProblem } from '../../../../lib/validation';
 import { passwordProblem } from '../../../../lib/saudi';
 import { normalizeDigits } from '../../../../lib/format';
@@ -53,6 +54,8 @@ function CreatorAdultSignupForm() {
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [emailToken, setEmailToken] = useState('');
+  const proveEmail = useEmailVerificationRequired();
   const [phone, setPhone] = useState('');
   const [country, setCountry] = useState('SA');
   const [password, setPassword] = useState('');
@@ -67,7 +70,7 @@ function CreatorAdultSignupForm() {
     // Same rules as the API (LearnerSignupController): email required, password with letters and digits.
     const problems: typeof errors = {
       name: name.trim().length < 2 ? 'اكتب اسمك (حرفين على الأقل).' : undefined,
-      email: emailProblem(email) ?? undefined,
+      email: emailProblem(email) ?? (proveEmail && !emailToken ? 'أكّد الإيميل بالرمز قبل ما تكمل.' : undefined),
       phone: phoneProblem(phone) ?? undefined,
       password: passwordProblem(password) ?? undefined,
       confirm: password !== passwordConfirmation ? 'كلمتي المرور مو متطابقة.' : undefined,
@@ -80,6 +83,7 @@ function CreatorAdultSignupForm() {
       await creatorApi.adultSignup(academy.slug, {
         name: name.trim(),
         email: email.trim(),
+        email_token: emailToken || undefined,
         phone: phone.trim() ? normalizeDigits(phone.trim()) : undefined,
         country: country || undefined,
         password,
@@ -97,7 +101,7 @@ function CreatorAdultSignupForm() {
 
   if (!isCreator) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-16 text-center space-y-4">
+      <div className="font-form mx-auto max-w-lg px-4 py-16 text-center space-y-4">
         <h1 className="text-xl font-bold text-fg">التسجيل عبر نموذج الطلاب</h1>
         <p className="text-sm text-fg-muted">
           التسجيل المباشر متاح لحسابات صناع المحتوى فقط. يمكنك التقديم عبر صفحة التسجيل الرسمية للأكاديمية.
@@ -110,7 +114,7 @@ function CreatorAdultSignupForm() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-12 text-start">
+    <div className="font-form mx-auto max-w-lg px-4 py-12 text-start">
       <Link href={`/a/${academy.slug}`} className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
         <IconBack size={14} /> العودة لصفحة {academy.name}
       </Link>
@@ -135,14 +139,18 @@ function CreatorAdultSignupForm() {
             error={errors.name}
             onChange={(e) => setName(e.target.value)}
           />
-          <Input
+          <VerifiedEmailField
             label="البريد الإلكتروني *"
-            type="email"
-            required
+            required={proveEmail}
+            email={email}
+            token={emailToken}
             error={errors.email}
             placeholder="name@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onEmailChange={setEmail}
+            onToken={(v) => {
+              setEmailToken(v);
+              if (v) setErrors((e) => ({ ...e, email: undefined }));
+            }}
           />
           <Input
             label="رقم الجوال الدولي (بصيغة +966 أو +20)"

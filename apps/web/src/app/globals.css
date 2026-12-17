@@ -136,6 +136,15 @@
 }
 
 @layer base {
+  /*
+   * Tailwind's preflight makes every <svg> a block, which drops an icon under the word it belongs to
+   * ("التالي" then the arrow on the next line). Icons sit in the text line; one centred with mx-auto
+   * stays a block, and display utilities (hidden, block) still win.
+   */
+  svg.lucide:not(.mx-auto) {
+    display: inline-block;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
@@ -530,4 +539,17 @@ html.motion-ready [data-hero-visual] {
 }
 .date-picker-pop .rdp-selected {
   font-size: inherit;
+}
+
+/*
+ * Customer-facing forms (sign-up, sign-in, status, contact) use IBM Plex Sans Arabic throughout, headings
+ * included. Unlayered on purpose: it must beat the `font-display` utility.
+ */
+.font-form,
+.font-form :is(h1, h2, h3, .font-display) {
+  font-family: var(--font-sans);
+}
+
+.font-form :is(h1, h2, h3, .font-display) {
+  font-weight: 700;
 }

@@ -19,6 +19,13 @@ final class NotificationCatalog
 
     public const SUBSCRIPTION_EXPIRING = 'subscription_expiring';
 
+    /** The learner's own receipt for a payment request (PAYMENT_SUBMITTED is the reviewers' side). */
+    public const PAYMENT_RECEIVED = 'payment_received';
+
+    public const INSTALMENT_DUE_SOON = 'instalment_due_soon';
+
+    public const EXAM_REMINDER = 'exam_reminder';
+
     /** ADR-012 §7: an instalment is past its grace period and access to the package is suspended. */
     public const INSTALMENT_OVERDUE = 'instalment_overdue';
 
@@ -78,6 +85,27 @@ final class NotificationCatalog
                 'message' => 'أرسل :student طلب دفع لباقة «:package» بانتظار المراجعة.',
                 'mail' => false,
                 'recipients' => 'staff',
+            ],
+            self::PAYMENT_RECEIVED => [
+                'label' => 'استلام طلب الدفع',
+                'title' => 'استلمنا طلب الدفع',
+                'message' => 'استلمنا طلب الدفع لـ«:package» وهو قيد المراجعة. هنبلغك أول ما يتقبل أو يترفض.',
+                'mail' => true,
+                'recipients' => 'student',
+            ],
+            self::INSTALMENT_DUE_SOON => [
+                'label' => 'تذكير بموعد القسط',
+                'title' => 'قسط قرب ميعاده',
+                'message' => 'القسط رقم :sequence من باقة «:package» مستحق بتاريخ :date.',
+                'mail' => true,
+                'recipients' => 'both',
+            ],
+            self::EXAM_REMINDER => [
+                'label' => 'تذكير بالاختبارات',
+                'title' => 'تذكير باختبار',
+                'message' => 'اختبار «:title» :when.',
+                'mail' => true,
+                'recipients' => 'student',
             ],
             self::PAYMENT_APPROVED => [
                 'label' => 'قبول المدفوعات',
@@ -180,8 +208,8 @@ final class NotificationCatalog
             self::SESSION_REMINDER => [
                 'label' => 'تذكير بموعد الحصة',
                 'title' => 'تذكير بالحصة القادمة',
-                'message' => 'تذكير: لديك حصة «:title» قريباً.',
-                'mail' => false,
+                'message' => 'تذكير: حصة «:title» يوم :date.',
+                'mail' => true,
                 'recipients' => 'student',
             ],
             self::WEEKLY_REPORT => [
@@ -249,6 +277,15 @@ final class NotificationCatalog
     public static function has(string $event): bool
     {
         return array_key_exists($event, self::all());
+    }
+
+    /** Date and time as the app shows them (Saudi time). */
+    public static function dateTime(mixed $value): string
+    {
+        $local = Carbon::parse($value)->setTimezone('Asia/Riyadh');
+        $time = strtr($local->format('g:i'), array_combine(range(0, 9), ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']));
+
+        return self::date($local).' الساعة '.$time.($local->hour < 12 ? ' صباحاً' : ' مساءً');
     }
 
     /**

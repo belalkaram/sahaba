@@ -10,7 +10,7 @@ export default async function RegisterStudentPage({ searchParams }: { searchPara
   const { academy } = await searchParams;
   return (
     <PublicPage>
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="font-form mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
         <header className="mb-8 space-y-2 text-center">
           <h1 className="font-display text-3xl text-fg sm:text-4xl">تسجيل طالب جديد</h1>
           <p className="text-fg-muted">أنشئ حسابك واختر المؤسسات أو المدرسين الذين ترغب بالانضمام إليهم، وتصل طلباتك إليهم للموافقة.</p>

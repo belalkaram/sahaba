@@ -6,6 +6,8 @@ export interface PublicConfig {
   identity_enabled?: boolean;
   /** ADR-012 §1 (SEG-8): public content-creator sign-up toggle. */
   creator_signup_enabled?: boolean;
+  /** Sign-up forms must prove the email address with a mailed code. */
+  email_verification_required?: boolean;
 }
 
 export interface ContactPayload {
@@ -112,6 +114,17 @@ export const publicApi = {
   async getConfig(): Promise<PublicConfig> {
     const res = await apiClient.get<PublicConfig>('/public/config', { skipUnauthorizedHandler: true });
     return res.data;
+  },
+
+  async sendEmailCode(email: string): Promise<{ resend_in: number }> {
+    const res = await apiClient.post<{ resend_in: number }>('/public/email-verification/send', { email }, { skipUnauthorizedHandler: true });
+    return res.data;
+  },
+
+  /** Returns the token the sign-up request sends as `email_token`. */
+  async confirmEmailCode(email: string, code: string): Promise<string> {
+    const res = await apiClient.post<{ email_token: string }>('/public/email-verification/confirm', { email, code }, { skipUnauthorizedHandler: true });
+    return res.data.email_token;
   },
 
   async sendContactMessage(payload: ContactPayload): Promise<void> {

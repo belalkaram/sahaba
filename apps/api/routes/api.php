@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\LogoutController;
 use App\Http\Controllers\Api\Auth\MeController;
+use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Auth\SupportExchangeController;
 use App\Http\Controllers\Api\Authorization\RoleController;
 use App\Http\Controllers\Api\Billing\EntitlementController;
@@ -37,6 +38,7 @@ use App\Http\Controllers\Api\Billing\SubscriptionController;
 use App\Http\Controllers\Api\CapacityController;
 use App\Http\Controllers\Api\Communication\AnnouncementController;
 use App\Http\Controllers\Api\Credential\CredentialController;
+use App\Http\Controllers\Api\Dashboard\DashboardSummaryController;
 use App\Http\Controllers\Api\Education\CourseController;
 use App\Http\Controllers\Api\Education\CourseModuleController;
 use App\Http\Controllers\Api\Education\EnrollmentController;
@@ -63,6 +65,7 @@ use App\Http\Controllers\Api\Integration\MeetingController;
 use App\Http\Controllers\Api\Integration\WaapiIntegrationController;
 use App\Http\Controllers\Api\Integration\WebhookController;
 use App\Http\Controllers\Api\Me\MyAnnouncementController;
+use App\Http\Controllers\Api\Me\MyAssessmentController;
 use App\Http\Controllers\Api\Me\MyResourceController;
 use App\Http\Controllers\Api\Me\NotificationPreferenceController;
 use App\Http\Controllers\Api\NotificationController;
@@ -78,6 +81,7 @@ use App\Http\Controllers\Api\Platform\PlatformSettingsController;
 use App\Http\Controllers\Api\Platform\SupportAccessController;
 use App\Http\Controllers\Api\Platform\TenantController;
 use App\Http\Controllers\Api\Public\ContactMessageController;
+use App\Http\Controllers\Api\Public\EmailVerificationController;
 use App\Http\Controllers\Api\Public\LearnerSignupController;
 use App\Http\Controllers\Api\Public\OrganizationApplicationStatusController;
 use App\Http\Controllers\Api\Public\PublicAcademyController;
@@ -126,6 +130,13 @@ Route::prefix('identity')->middleware('identity.enabled')->group(function () {
         Route::get('/schedule', [IdentityController::class, 'schedule'])->name('api.identity.schedule');
     });
 });
+// Email proof for the sign-up forms: a mailed code, traded for a token the registration request carries.
+Route::post('/public/email-verification/send', [EmailVerificationController::class, 'send'])
+    ->middleware('throttle:email-code')
+    ->name('api.public.email_verification.send');
+Route::post('/public/email-verification/confirm', [EmailVerificationController::class, 'confirm'])
+    ->middleware('throttle:email-code')
+    ->name('api.public.email_verification.confirm');
 Route::get('/public/config', [PublicConfigController::class, 'show'])
     ->name('api.public.config');
 Route::get('/public/directory/teachers', [PublicDirectoryController::class, 'teachers'])
@@ -263,6 +274,14 @@ Route::middleware(['tenant'])->group(function () {
         ->middleware('throttle:auth')
         ->name('api.auth.login');
 
+    // Forgot password: a mailed code, then a new password.
+    Route::post('/auth/password/forgot', [PasswordResetController::class, 'forgot'])
+        ->middleware('throttle:email-code')
+        ->name('api.auth.password.forgot');
+    Route::post('/auth/password/reset', [PasswordResetController::class, 'reset'])
+        ->middleware('throttle:email-code')
+        ->name('api.auth.password.reset');
+
     // Support exchange: POSTing the one-time code (from platform) returns the bearer token.
     // Not behind tenant.auth — the code itself is the credential.
     Route::post('/auth/support/exchange', [SupportExchangeController::class, 'exchange'])
@@ -292,6 +311,13 @@ Route::middleware(['tenant'])->group(function () {
             Route::get('/progress', [VideoEventController::class, 'myProgress'])->name('api.me.progress');
             Route::get('/attendance-qr', [MyResourceController::class, 'attendanceQr'])->name('api.me.attendance_qr');
             Route::get('/attendance', [MyResourceController::class, 'attendance'])->name('api.me.attendance');
+            // PERF-10: the student's assignments / exams across their active enrollments (one request, not per course)
+            Route::get('/assignments', [MyAssessmentController::class, 'assignments'])
+                ->middleware(['tenant.module:assessment', 'tenant.can:assignments.view'])
+                ->name('api.me.assignments');
+            Route::get('/exams', [MyAssessmentController::class, 'exams'])
+                ->middleware(['tenant.module:assessment', 'tenant.can:exams.view'])
+                ->name('api.me.exams');
             Route::get('/notification-preferences', [NotificationPreferenceController::class, 'show'])->name('api.me.notification_preferences.show');
             Route::put('/notification-preferences', [NotificationPreferenceController::class, 'update'])->name('api.me.notification_preferences.update');
             // OD-37: announcements addressed to me (banner / modal) and receipts
@@ -318,6 +344,8 @@ Route::middleware(['tenant'])->group(function () {
         // Notifications
         Route::prefix('notifications')->group(function () {
             Route::get('/', [NotificationController::class, 'index'])->name('api.notifications.index');
+            // PERF-06: light payload for the bell's poll (the list loads only when the bell is opened).
+            Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('api.notifications.unread_count');
             Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('api.notifications.read_all');
             Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('api.notifications.read');
         });
@@ -450,6 +478,9 @@ Route::middleware(['tenant'])->group(function () {
         Route::get('/users', [UserController::class, 'index'])->name('api.users.index');
         Route::get('/users/{id}', [UserController::class, 'show'])->name('api.users.show');
         Route::post('/users/{id}/reset-password', [UserController::class, 'resetPassword'])->name('api.users.reset_password');
+
+        // Staff dashboard summary (PERF-07): every section checks its own module + permission + scope.
+        Route::get('/dashboard/summary', DashboardSummaryController::class)->name('api.dashboard.summary');
 
         // Core - Students (R2-1, R2-2)
         Route::get('/students', [StudentController::class, 'index'])->name('api.students.index');

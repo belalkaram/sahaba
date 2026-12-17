@@ -1,11 +1,15 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
-import { educationApi } from '../../../lib/education-api';
-import { assessmentApi } from '../../../lib/assessment-api';
-import type { Course, Exam } from '../../../types';
+import { useAuth } from '../../../context/auth-context';
+import {
+  MyAssessmentsFailure,
+  TruncatedNotice,
+  studentKeyOf,
+  useMyExams,
+} from '../../../features/student-assessments';
 import { Card } from '../../../components/ui/card';
 import { Badge } from '../../../components/ui/badge';
 import { EmptyState } from '../../../components/ui/empty-state';
@@ -14,42 +18,23 @@ import { buttonClasses } from '../../../components/ui/button-styles';
 import { AwardIcon, ClockIcon } from '../../../components/icons';
 import { GraduationCap } from 'lucide-react';
 import { formatNumber } from '../../../lib/format';
-import { partial } from '../../../lib/partial-failure';
-import { mapWithConcurrency } from '../../../lib/concurrency';
 
 /**
  * Exam directory. Exams are NOT taken here: each one opens in its own secure, full-page session
  * (/exam/[courseId]/[examId]) with a briefing, fullscreen, server timer and integrity logging.
  */
 export default function StudentExamsPage() {
-  const [exams, setExams] = useState<{ course: Course; item: Exam }[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const loadExams = async () => {
-      try {
-        setLoading(true);
-        const courses = await educationApi.getCourses();
-        const all: { course: Course; item: Exam }[] = [];
-        const lists = await mapWithConcurrency(courses, 4, async (course) => ({
-          course,
-          list: await assessmentApi.getExams(course.id).catch(partial([])),
-        }));
-        for (const { course, list } of lists) for (const exam of list) all.push({ course, item: exam });
-        setExams(all);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadExams();
-  }, []);
+  const { user } = useAuth();
+  // One request for every exam of the student's active enrollments (PERF-10), keyed on the student id.
+  const { items: exams, total, state, reload } = useMyExams(studentKeyOf(user));
+  const loading = state === 'loading';
 
   return (
     <div className="space-y-6 text-start">
       <PageHeader
         title="الاختبارات الإلكترونية"
         subtitle="كل اختبار يفتح في صفحة مستقلة ومحمية، بوقت محدد وضوابط صارمة."
-        actions={<Badge variant="success">إجمالي الاختبارات: {formatNumber(exams.length)}</Badge>}
+        actions={<Badge variant="success">إجمالي الاختبارات: {formatNumber(total)}</Badge>}
       />
 
       <div className="flex items-start gap-3 rounded-lg border border-primary/25 bg-primary-subtle p-4 text-sm text-primary-subtle-fg">
@@ -64,6 +49,8 @@ export default function StudentExamsPage() {
           <div className="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           <p>لحظات...</p>
         </div>
+      ) : state !== 'ready' ? (
+        <MyAssessmentsFailure state={state} onRetry={reload} />
       ) : exams.length === 0 ? (
         <EmptyState
           icon={<GraduationCap size={20} strokeWidth={1.75} aria-hidden />}
@@ -72,7 +59,9 @@ export default function StudentExamsPage() {
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {exams.map(({ course, item }) => (
+          {exams.map((item) => {
+            const { course } = item;
+            return (
             <Card key={item.id} className="flex flex-col border-border bg-surface p-6 shadow-xs transition-colors hover:border-primary/40">
               <div className="flex items-center justify-between gap-2">
                 <span className="max-w-[60%] truncate rounded-xs border border-primary/20 bg-primary-subtle px-2 py-0.5 font-mono text-xs font-bold text-primary-subtle-fg">{course.code}</span>
@@ -98,9 +87,11 @@ export default function StudentExamsPage() {
                 </Link>
               </div>
             </Card>
-          ))}
+            );
+          })}
         </div>
       )}
+      {state === 'ready' && <TruncatedNotice shown={exams.length} total={total} />}
     </div>
   );
 }
