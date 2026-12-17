@@ -58,6 +58,7 @@ services:
       REDIS_PASSWORD:       ${REDIS_PASSWORD}
       REDIS_CLIENT:         phpredis
       CACHE_STORE:          redis
+      CACHE_LIMITER_STORE:  redis
       QUEUE_CONNECTION:     redis
       SESSION_DRIVER:       redis
       LOG_CHANNEL:          stderr

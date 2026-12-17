@@ -83,7 +83,12 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-02 — Cache and rate limiter off the database
 
-- Pending.
+- New `CACHE_LIMITER_STORE` (`config/cache.php` key `limiter`, which Laravel 13 reads for the `RateLimiter`): the rate limiter store is configurable on its own; empty = same as `CACHE_STORE`. Local dev and tests unchanged (no Redis needed; tests use `array`).
+- Measured in a Feature test (query listener on `GET /api/v1/health`, health probe's own cache key excluded): with `CACHE_STORE=database` the limiter costs **8 control-DB queries per request, 1 of them `SELECT … FOR UPDATE`**; with a separate limiter store (`array` in the test, `redis` in production) **0**. Limiting still works (429 after the limit).
+- `lms:config:check` in production now prints `[WARN]` (exit code unchanged) when the cache or limiter store is `database`/`file`, or the queue is `database`/`sync`.
+- `infrastructure/docker-compose.yml`: `CACHE_DRIVER` (ignored since Laravel 11) → `CACHE_STORE`, plus `CACHE_LIMITER_STORE`; `REDIS_PASSWORD` and `CACHE_STORE` passed to api, worker and scheduler (Redis runs with `requirepass`).
+- `infrastructure/RUNBOOK.md` and `apps/api/.env.example`: recommended production values, aaPanel Redis install/verify steps, rollback.
+- Not verified: Redis itself (no Redis in this environment), Docker compose, the VPS. `infrastructure/.env.production.example` still says `CACHE_DRIVER`: the file is git-ignored (`.env.*`), so it cannot be fixed in a PR.
 
 ### PERF-03 — Lesson access: no query per lesson
 
