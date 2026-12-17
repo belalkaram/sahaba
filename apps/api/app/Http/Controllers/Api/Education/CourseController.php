@@ -193,10 +193,10 @@ class CourseController extends Controller
 
         $courseDecision = $policy->canAccessCourse($user, $course);
 
-        $mapLesson = function ($lesson) use ($policy, $user, $isStudent, $progressMap) {
+        $mapLesson = function ($lesson) use ($policy, $user, $course, $isStudent, $progressMap) {
             $lessonArray = $lesson->toArray();
             if ($isStudent) {
-                $lessonArray['access'] = $policy->canAccessLesson($user, $lesson)->toArray();
+                $lessonArray['access'] = $policy->canAccessLesson($user, $lesson, $course)->toArray();
                 $prog = $progressMap->get($lesson->id);
                 $lessonArray['progress'] = $prog ? [
                     'percent' => $prog->percent,

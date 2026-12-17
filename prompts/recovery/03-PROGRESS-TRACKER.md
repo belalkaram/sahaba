@@ -211,8 +211,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-03 — Lesson access: no query per lesson
 
-- Status: TODO
-- Evidence: —
+- Status: DONE
+- Evidence: `docs/recovery-reports/PERF-03.md`; `apps/api/tests/Feature/LessonAccessQueryCountTest.php` (2 vs 20 lessons, equal tenant query counts)
 
 #### PERF-04 — Platform payments: SQL aggregates and SQL paging
 

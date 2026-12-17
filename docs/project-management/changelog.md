@@ -16,7 +16,7 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-03 — Lesson access: no query per lesson
 
-- Pending.
+- `ContentAccessPolicy::canAccessLesson()` takes the course the caller already holds (used only when it is the lesson's own course); `GET /courses/{id}/outline` and `GET /courses/{courseId}/lessons` pass it. Tenant queries for a 20-lesson course: outline 37 → 18 and lesson list 31 → 12 (student), lesson list 26 → 7 (teacher); now constant in the lesson count. No response or access-decision change. Test: `LessonAccessQueryCountTest`. Report: `docs/recovery-reports/PERF-03.md`.
 
 ### PERF-04 — Platform payments: SQL aggregates and SQL paging
 
