@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -53,6 +54,15 @@ class Assignment extends TenantModel
     public function submissions(): HasMany
     {
         return $this->hasMany(AssignmentSubmission::class, 'assignment_id');
+    }
+
+    /**
+     * The assignments a learner (student / parent) may list. The per-course list and GET /me/assignments share
+     * this rule: drafts and archived assignments stay with the staff.
+     */
+    public function scopeVisibleToStudents(Builder $query): Builder
+    {
+        return $query->where($query->qualifyColumn('status'), 'published');
     }
 
     public function isPastDue(): bool

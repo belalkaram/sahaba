@@ -1722,6 +1722,24 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /me/assignments:
+    get:
+      summary: "me.assignments"
+      description: "Auth: tenant.auth, tenant.module:assessment, tenant.can:assignments.view; student accounts only (others 403 NOT_A_STUDENT). PERF-10. Published assignments of the courses the student is actively enrolled in (same visibility rule as GET /courses/{courseId}/assignments for learners). Only the caller's own submission; score and feedback are null and status is never graded until the grade is published."
+      parameters:
+        - { name: course_id, in: query, required: false, schema: { type: string, format: uuid }, description: "Only this course (still limited to the student's active enrollments)." }
+        - { name: upcoming, in: query, required: false, schema: { type: boolean }, description: "Only assignments with due_at in the future, soonest first." }
+        - { name: page, in: query, required: false, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: "Paginated envelope { data: [{ id, title, description, points_possible, due_at, allow_resubmission, ..., course: { id, title, code }, my_status: pending|submitted|graded, my_submission: { id, attempt_number, submitted_at, is_late, status, is_grade_published, score, feedback } | null }], meta: { pagination: { total, page, per_page, last_page } } }"
+        '403':
+          description: "NOT_A_STUDENT, missing permission or assessment module disabled"
+        '422':
+          description: Invalid filter (course_id not a uuid, per_page over 100)
+        default:
+          description: Standard error envelope { error, meta }
   /me/attendance:
     get:
       summary: "me.attendance"
@@ -1774,6 +1792,24 @@ paths:
       responses:
         '200':
           description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /me/exams:
+    get:
+      summary: "me.exams"
+      description: "Auth: tenant.auth, tenant.module:assessment, tenant.can:exams.view; student accounts only (others 403 NOT_A_STUDENT). PERF-10. Published exams of the courses the student is actively enrolled in (same visibility rule as GET /courses/{courseId}/exams for learners). Only the caller's own attempts; the score is null until released (show_results after_submit, or grades published)."
+      parameters:
+        - { name: course_id, in: query, required: false, schema: { type: string, format: uuid }, description: "Only this course (still limited to the student's active enrollments)." }
+        - { name: upcoming, in: query, required: false, schema: { type: boolean }, description: "Only exams not closed yet (closes_at null or in the future), closing soonest first." }
+        - { name: page, in: query, required: false, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: "Paginated envelope { data: [{ id, title, description, opens_at, closes_at, duration_minutes, max_attempts, total_points, show_results, allow_split_sessions, status, questions_count, course: { id, title, code }, my_status: not_started|in_progress|submitted|graded, my_attempts_count, can_attempt, my_attempt: { id, attempt_number, status, started_at, submitted_at, score } | null }], meta: { pagination: { total, page, per_page, last_page } } }"
+        '403':
+          description: "NOT_A_STUDENT, missing permission or assessment module disabled"
+        '422':
+          description: Invalid filter (course_id not a uuid, per_page over 100)
         default:
           description: Standard error envelope { error, meta }
   /me/payment-reviewers:

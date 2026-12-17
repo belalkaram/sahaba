@@ -1,10 +1,17 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { educationApi } from '../../../lib/education-api';
 import { assessmentApi } from '../../../lib/assessment-api';
-import type { Course, Assignment, AssignmentQuestion } from '../../../types';
+import type { AssignmentQuestion } from '../../../types';
+import { useAuth } from '../../../context/auth-context';
+import {
+  MyAssessmentsFailure,
+  TruncatedNotice,
+  studentKeyOf,
+  useMyAssignments,
+  type MyAssignment,
+} from '../../../features/student-assessments';
 import { AssignmentSolver } from '../../../features/assessment/assignment-solver';
 import { buttonClasses } from '../../../components/ui/button-styles';
 import { Card } from '../../../components/ui/card';
@@ -16,47 +23,26 @@ import { ClockIcon, FileTextIcon } from '../../../components/icons';
 import { NotebookPen } from 'lucide-react';
 import { IconNext } from '../../../components/icons/directional';
 import { formatDate, formatNumber } from '../../../lib/format';
-import { partial } from '../../../lib/partial-failure';
-import { mapWithConcurrency } from '../../../lib/concurrency';
 import { ApiError } from '../../../lib/api-client';
 import { useToast } from '../../../components/ui/toast';
+const STATUS_BADGE: Record<MyAssignment['my_status'], { label: string; variant: 'info' | 'warning' | 'success' }> = {
+  pending: { label: 'مستحق', variant: 'info' },
+  submitted: { label: 'سلّمته', variant: 'warning' },
+  graded: { label: 'انصحّح', variant: 'success' },
+};
+
 export default function StudentAssignmentsPage() {
   const toast = useToast();
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [assignments, setAssignments] = useState<{ course: Course; item: Assignment }[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  // One request for every assignment of the student's active enrollments (PERF-10), keyed on the student id.
+  const { items: assignments, total, state, reload: loadAssignments } = useMyAssignments(studentKeyOf(user));
+  const loading = state === 'loading';
   const [submittingId, setSubmittingId] = useState<string | null>(null);
   const [submissionContent, setSubmissionContent] = useState('');
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   // Assignments that carry questions are answered question by question; the rest keep the free-text box.
   const [questions, setQuestions] = useState<AssignmentQuestion[]>([]);
   const [openingId, setOpeningId] = useState<string | null>(null);
-
-  const loadAssignments = async () => {
-    try {
-      setLoading(true);
-      const cList = await educationApi.getCourses();
-      setCourses(cList);
-
-      const allAssignments: { course: Course; item: Assignment }[] = [];
-      const lists = await mapWithConcurrency(cList, 4, async (course) => ({
-        course,
-        aList: await assessmentApi.getAssignments(course.id).catch(partial([])),
-      }));
-      for (const { course, aList } of lists) {
-        for (const a of aList) {
-          allAssignments.push({ course, item: a });
-        }
-      }
-      setAssignments(allAssignments);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadAssignments();
-  }, []);
 
   const openSubmission = async (courseId: string, assignmentId: string) => {
     setOpeningId(assignmentId);
@@ -92,7 +78,7 @@ export default function StudentAssignmentsPage() {
         title="واجباتي"
         subtitle="تابع واجباتك المطلوبة، ارفع حلولك، وشوف ملاحظات المعلم عليها."
         actions={
-          <Badge variant="success">إجمالي الواجبات: {formatNumber(assignments.length)}</Badge>
+          <Badge variant="success">إجمالي الواجبات: {formatNumber(total)}</Badge>
         }
       />
 
@@ -108,6 +94,8 @@ export default function StudentAssignmentsPage() {
           <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
           <p>نجيب واجباتك...</p>
         </div>
+      ) : state !== 'ready' ? (
+        <MyAssessmentsFailure state={state} onRetry={loadAssignments} />
       ) : assignments.length === 0 ? (
         <EmptyState
           icon={<NotebookPen size={20} strokeWidth={1.75} aria-hidden />}
@@ -116,7 +104,10 @@ export default function StudentAssignmentsPage() {
         />
       ) : (
         <div className="space-y-4">
-          {assignments.map(({ course, item }) => (
+          {assignments.map((item) => {
+            const { course } = item;
+            const badge = STATUS_BADGE[item.my_status];
+            return (
             <Card key={item.id} className="p-6 bg-surface border border-border">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -143,7 +134,7 @@ export default function StudentAssignmentsPage() {
                       <ClockIcon size={12} /> تاريخ الاستحقاق: {formatDate(item.due_at)}
                     </span>
                   )}
-                  <Badge variant="info">مستحق</Badge>
+                  <Badge variant={badge.variant}>{badge.label}</Badge>
                 </div>
               </div>
 
@@ -208,7 +199,9 @@ export default function StudentAssignmentsPage() {
                 )}
               </div>
             </Card>
-          ))}
+            );
+          })}
+          <TruncatedNotice shown={assignments.length} total={total} />
         </div>
       )}
     </div>

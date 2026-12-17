@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -60,11 +61,36 @@ class Exam extends TenantModel
     }
 
     /**
+     * The exams a learner (student / parent) may list: published ones. The per-course list, GET /me/exams and
+     * isOpen() share this rule.
+     */
+    public function scopeVisibleToStudents(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) use ($query) {
+            $q->where($query->qualifyColumn('status'), 'published')->orWhere($query->qualifyColumn('is_published'), true);
+        });
+    }
+
+    public function isVisibleToStudents(): bool
+    {
+        return $this->status === 'published' || $this->is_published;
+    }
+
+    /**
+     * May the student see their attempt score? Results shown right after submit, or grades published by the
+     * teacher. The results endpoint and GET /me/exams share this rule.
+     */
+    public function isScoreReleasedToStudents(): bool
+    {
+        return $this->show_results === 'after_submit' || (bool) $this->is_grades_published;
+    }
+
+    /**
      * Check if the exam is currently open for submissions.
      */
     public function isOpen(): bool
     {
-        if ($this->status !== 'published' && ! $this->is_published) {
+        if (! $this->isVisibleToStudents()) {
             return false;
         }
 

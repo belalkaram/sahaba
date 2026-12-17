@@ -64,6 +64,7 @@ use App\Http\Controllers\Api\Integration\MeetingController;
 use App\Http\Controllers\Api\Integration\WaapiIntegrationController;
 use App\Http\Controllers\Api\Integration\WebhookController;
 use App\Http\Controllers\Api\Me\MyAnnouncementController;
+use App\Http\Controllers\Api\Me\MyAssessmentController;
 use App\Http\Controllers\Api\Me\MyResourceController;
 use App\Http\Controllers\Api\Me\NotificationPreferenceController;
 use App\Http\Controllers\Api\NotificationController;
@@ -293,6 +294,13 @@ Route::middleware(['tenant'])->group(function () {
             Route::get('/progress', [VideoEventController::class, 'myProgress'])->name('api.me.progress');
             Route::get('/attendance-qr', [MyResourceController::class, 'attendanceQr'])->name('api.me.attendance_qr');
             Route::get('/attendance', [MyResourceController::class, 'attendance'])->name('api.me.attendance');
+            // PERF-10: the student's assignments / exams across their active enrollments (one request, not per course)
+            Route::get('/assignments', [MyAssessmentController::class, 'assignments'])
+                ->middleware(['tenant.module:assessment', 'tenant.can:assignments.view'])
+                ->name('api.me.assignments');
+            Route::get('/exams', [MyAssessmentController::class, 'exams'])
+                ->middleware(['tenant.module:assessment', 'tenant.can:exams.view'])
+                ->name('api.me.exams');
             Route::get('/notification-preferences', [NotificationPreferenceController::class, 'show'])->name('api.me.notification_preferences.show');
             Route::put('/notification-preferences', [NotificationPreferenceController::class, 'update'])->name('api.me.notification_preferences.update');
             // OD-37: announcements addressed to me (banner / modal) and receipts
