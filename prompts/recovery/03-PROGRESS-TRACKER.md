@@ -206,8 +206,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-02 — Cache and rate limiter off the database
 
-- Status: TODO
-- Evidence: —
+- Status: VERIFIED (code + tests; production `.env` / Redis on the VPS not changed by this PR)
+- Evidence: `docs/recovery-reports/PERF-02.md`; `tests/Feature/Performance/RateLimiterStoreTest.php`, `tests/Feature/Performance/ProductionStoreConfigCheckTest.php`
 
 #### PERF-03 — Lesson access: no query per lesson
 

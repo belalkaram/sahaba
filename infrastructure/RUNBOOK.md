@@ -118,6 +118,44 @@ php artisan lms:tenants:replace-dev-domains            # dry run: lists <slug>.l
 php artisan lms:tenants:replace-dev-domains --apply    # rewrites them to <slug>.sahabaplatform.com (audited)
 ```
 
+### Cache, rate limiter and queue on Redis (PERF-02)
+
+Every API request goes through the rate limiter (`throttle:api`). On `CACHE_STORE=database` that costs 8 queries on the control database per request, one of them a `SELECT … FOR UPDATE`, so parallel requests of one token wait on each other. Production should keep cache, limiter and queue in Redis. Recommended server `.env` lines:
+
+```bash
+CACHE_STORE=redis
+CACHE_LIMITER_STORE=redis      # rate limiter store; empty = same as CACHE_STORE
+QUEUE_CONNECTION=redis         # needs a running queue worker (see "Queue worker" below)
+REDIS_CLIENT=phpredis
+REDIS_HOST=127.0.0.1
+REDIS_PORT=6379
+REDIS_PASSWORD=CHANGE_ME_SECURE_REDIS_PASSWORD   # the requirepass of the Redis server
+# REDIS_DB=0  REDIS_CACHE_DB=1   (defaults: queue on db 0, cache + limiter on db 1)
+```
+
+`CACHE_DRIVER` is ignored by Laravel 11+; the variable is `CACHE_STORE`.
+
+Install and verify Redis on the aaPanel VPS:
+
+1. aaPanel → App Store → install **Redis**; in its settings set a password (`requirepass`) and keep it bound to `127.0.0.1`.
+2. aaPanel → App Store → the PHP version used by the site → Settings → Install extensions → **redis** (this is `phpredis`, required by `REDIS_CLIENT=phpredis`).
+3. Check, on the server:
+
+```bash
+redis-cli -a "$REDIS_PASSWORD" ping                    # PONG
+php -m | grep -i redis                                 # redis (CLI); check the FPM version too in aaPanel
+cd /www/wwwroot/api.sahabaplatform.com
+php artisan config:cache
+php artisan tinker --execute="Cache::store('redis')->put('perf02', 'ok', 10); echo Cache::store('redis')->get('perf02');"   # ok
+php artisan lms:config:check                           # the CACHE_STORE / CACHE_LIMITER_STORE / QUEUE_CONNECTION lines show OK, not WARN
+```
+
+`lms:config:check` only **warns** (never fails) about `database`/`file` cache or limiter stores and `database`/`sync` queues: they are slower, not unsafe.
+
+With `QUEUE_CONNECTION=redis`, the worker (aaPanel Supervisor: `php artisan queue:work --queue=media,default`) must be restarted (`php artisan queue:restart`). Jobs already waiting in the `jobs` table are not moved: let the old worker drain them first (`php artisan queue:work database --stop-when-empty`).
+
+Rollback: set `CACHE_STORE=database`, remove `CACHE_LIMITER_STORE` (or set it to `database`), set `QUEUE_CONNECTION=database`, then `php artisan config:cache` and `php artisan queue:restart`. Nothing in the cache is durable data; losing it only resets rate-limit counters and cached values.
+
 ---
 
 ## 3. Health Monitoring

@@ -19,6 +19,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Rate Limiter Store (PERF-02)
+    |--------------------------------------------------------------------------
+    |
+    | Store used by the RateLimiter (`throttle:*` middleware), read by the
+    | framework as `cache.limiter`. Every API request hits it, so production
+    | should use redis. Empty means "same as CACHE_STORE".
+    |
+    */
+
+    'limiter' => env('CACHE_LIMITER_STORE') ?: null,
+
+    /*
+    |--------------------------------------------------------------------------
     | Cache Stores
     |--------------------------------------------------------------------------
     |
