@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
 import { formatAlertError } from '../../lib/error-message';
 
@@ -14,8 +14,12 @@ export interface ToastItem {
   duration?: number;
 }
 
+/**
+ * What `useToast()` returns: actions only. The list of visible toasts is not part of the shared
+ * value, so showing or dismissing a toast does not re-render every component that calls
+ * `useToast()` (PERF-06) — only the viewport below re-renders.
+ */
 interface ToastContextType {
-  toasts: ToastItem[];
   addToast: (toast: Omit<ToastItem, 'id'>) => void;
   removeToast: (id: string) => void;
   success: (title: string, description?: string) => void;
@@ -160,8 +164,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     [addToast]
   );
 
+  const actions = useMemo<ToastContextType>(
+    () => ({ addToast, removeToast, success, danger, warning, info, fromError }),
+    [addToast, removeToast, success, danger, warning, info, fromError],
+  );
+
   return (
-    <ToastContext.Provider value={{ toasts, addToast, removeToast, success, danger, warning, info, fromError }}>
+    <ToastContext.Provider value={actions}>
       {children}
       <div
         className="pointer-events-none fixed inset-x-4 bottom-20 z-[90] flex flex-col gap-2.5 md:inset-x-auto md:bottom-5 md:end-5 md:w-full md:max-w-md"

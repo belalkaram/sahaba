@@ -109,7 +109,12 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-06 — Web: debounced search, visibility-aware polling, stable contexts
 
-- Pending.
+- API: `GET /notifications/unread-count` → `{data: {unread_count}}` (tenant.auth, own unread notifications in the current tenant only; OpenAPI + `NotificationUnreadCountTest`).
+- Web: shared hooks `hooks/use-visible-interval.ts` (interval paused while the tab is hidden, immediate refresh on return) and `hooks/use-latest-request.ts` (ignore out-of-order responses).
+- Header bell polls only the unread count (60 s, visible tab only) and loads the latest list when opened / when the count changes while open (`features/notifications/hooks/use-notification-bell.ts`).
+- Student card: QR token refresh paused while hidden and renewed immediately on return (`features/attendance/hooks/use-student-qr-token.ts`).
+- Admin users and platform payments: debounced search via `SearchInput` (300 ms), stale responses ignored; unlinked students / tenants loaded once (`features/users/hooks/*`, `features/platform/hooks/*`).
+- Contexts: auth, tenant and theme provider values memoised; `useToast()` now returns a stable actions object (the toast list is rendered by an internal viewport only).
 
 ### PERF-07 — Dashboard summary endpoints (admin, teacher)
 

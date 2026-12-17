@@ -2011,6 +2011,31 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /notifications/unread-count:
+    get:
+      summary: "notifications.unread_count"
+      description: "Auth: tenant.auth (same as GET /notifications; no extra permission). Counts only the signed-in user's own unread notifications in the current tenant (one COUNT query). Polled by the header bell (PERF-06)."
+      tags: [Notifications]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    required: [unread_count]
+                    properties:
+                      unread_count: { type: integer, minimum: 0 }
+                  meta: { type: object }
+        '401':
+          description: Missing/invalid token, or a token of another tenant.
+        default:
+          description: Standard error envelope { error, meta }
   /notifications/read-all:
     post:
       summary: "notifications.read_all"

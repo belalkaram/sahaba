@@ -1,47 +1,19 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Bell, CheckCheck } from 'lucide-react';
-import { notificationApi, type AppNotification } from '../../lib/notification-api';
 import { notificationHref, notificationText } from '../../features/notifications/notification-text';
 import { formatNumber, formatRelative } from '../../lib/format';
 import { cn } from '../../lib/cn';
 import { useAuth } from '../../context/auth-context';
+import { useNotificationBell } from '../../features/notifications/hooks/use-notification-bell';
 
-const POLL_MS = 60_000;
-
-/** R8-2 — bell with the real unread count (polls every 60s) and the latest notifications. */
+/** R8-2 — bell with the real unread count and the latest notifications (data: `useNotificationBell`, PERF-06). */
 export function NotificationBell() {
   const { isAuthenticated } = useAuth();
-  const [items, setItems] = useState<AppNotification[]>([]);
-  const [unread, setUnread] = useState(0);
-  const [open, setOpen] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const { items, unread, failed, open, setOpen, toggle, markAllAsRead } = useNotificationBell(isAuthenticated);
   const ref = useRef<HTMLDivElement>(null);
-  const failCount = useRef(0);
-
-  const refresh = useCallback(async () => {
-    if (!isAuthenticated) return;
-    if (failCount.current >= 3) return; // avoid request spam if server is temporarily unreachable
-    try {
-      const res = await notificationApi.getNotifications(1);
-      setItems(res.notifications.slice(0, 10));
-      setUnread(res.meta.unread_count);
-      setFailed(false);
-      failCount.current = 0;
-    } catch {
-      failCount.current += 1;
-      setFailed(true);
-    }
-  }, [isAuthenticated]);
-
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    refresh();
-    const timer = window.setInterval(refresh, POLL_MS);
-    return () => window.clearInterval(timer);
-  }, [refresh, isAuthenticated]);
 
   useEffect(() => {
     if (!open) return;
@@ -55,27 +27,13 @@ export function NotificationBell() {
       document.removeEventListener('touchstart', onDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [open]);
-
-  const markAll = async () => {
-    await notificationApi.markAllAsRead();
-    failCount.current = 0;
-    await refresh();
-  };
-
-  const handleToggle = () => {
-    if (!open) {
-      failCount.current = 0;
-      refresh();
-    }
-    setOpen((v) => !v);
-  };
+  }, [open, setOpen]);
 
   return (
     <div ref={ref} className="relative">
       <button
         type="button"
-        onClick={handleToggle}
+        onClick={toggle}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={unread ? `الإشعارات: ${formatNumber(unread)} غير مقروءة` : 'الإشعارات'}
@@ -93,7 +51,7 @@ export function NotificationBell() {
           <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
             <span className="text-sm font-bold text-fg">الإشعارات</span>
             {unread > 0 && (
-              <button type="button" onClick={markAll} className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+              <button type="button" onClick={markAllAsRead} className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
                 <CheckCheck size={14} aria-hidden />
                 علّم الكل مقروء
               </button>

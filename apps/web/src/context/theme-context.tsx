@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { spreadFrom, type WaveOrigin } from '../lib/theme/theme-wave';
 
@@ -83,7 +83,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => mediaQuery.removeEventListener('change', handler);
   }, [theme, mounted]);
 
-  const setTheme = (newTheme: Theme, origin?: WaveOrigin) => {
+  const setTheme = useCallback((newTheme: Theme, origin?: WaveOrigin) => {
     // One GPU cross-fade of the whole page (View Transitions) instead of transitioning colours on
     // every element: the old `* { transition }` approach repainted hundreds of glass layers and lagged.
     // The attribute is applied synchronously inside the transition so the snapshot is the new theme.
@@ -126,15 +126,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Storage unavailable (private mode): the choice still applies for this session.
     }
-  };
+  }, []);
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     const nextTheme: Theme = resolvedTheme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
-  };
+  }, [resolvedTheme, setTheme]);
+
+  // Stable value: consumers re-render only when the theme actually changes (PERF-06).
+  const value = useMemo(() => ({ theme, resolvedTheme, setTheme, toggleTheme }), [theme, resolvedTheme, setTheme, toggleTheme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );
