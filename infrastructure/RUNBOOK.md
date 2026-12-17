@@ -156,6 +156,26 @@ With `QUEUE_CONNECTION=redis`, the worker (aaPanel Supervisor: `php artisan queu
 
 Rollback: set `CACHE_STORE=database`, remove `CACHE_LIMITER_STORE` (or set it to `database`), set `QUEUE_CONNECTION=database`, then `php artisan config:cache` and `php artisan queue:restart`. Nothing in the cache is durable data; losing it only resets rate-limit counters and cached values.
 
+### Persistent database connections (`DB_PERSISTENT`, PERF-09)
+
+Default `false`: every request opens two Postgres sessions (control + tenant) and closes them at the end. With `DB_PERSISTENT=true` each php-fpm worker keeps its two sessions open and reuses them; on every reuse the app runs `ROLLBACK` (only if a transaction was left open) and `DISCARD ALL`, then sets `search_path` again, so no tenant schema, setting, lock or transaction from the previous request survives (`App\Support\Database\SessionResettingPostgresConnector`, `tests/Feature/PersistentConnectionIsolationTest.php`).
+
+| Where the database is | `DB_PERSISTENT` | Why |
+| --- | --- | --- |
+| Remote over TLS, direct endpoint (Neon direct, RDS, another server) | `true` | Saves TCP + TLS + SCRAM auth (several network round trips) per session, twice per request |
+| Same host as PHP (localhost TCP or unix socket) | optional | A local connect costs a few ms on Linux; small gain |
+| Pooled endpoint (Neon `-pooler` host, pgbouncer transaction mode, port 6432) | `false` | The session is not ours between statements; `lms:config:check` prints a WARN line |
+
+Before enabling, check capacity: `pm.max_children` (php-fpm pool) × 2 + queue workers + scheduler + admin sessions must stay below the server's limit:
+
+```bash
+grep -E '^pm.max_children' /etc/php/*/fpm/pool.d/*.conf   # path depends on the panel (aaPanel: /www/server/php/<ver>/etc/php-fpm.conf)
+psql "$DB_URL" -c 'show max_connections'                  # Neon: depends on the compute size
+psql "$DB_URL" -c "select application_name, count(*) from pg_stat_activity group by 1"   # lms-control / lms-tenant
+```
+
+Enable: set `DB_PERSISTENT=true`, `php artisan config:cache`, reload php-fpm. Roll back: set `DB_PERSISTENT=false`, `php artisan config:cache`, reload php-fpm (the reload closes the kept sessions). Measure locally with `php scripts/bench-db-connect.php`.
+
 ---
 
 ## 3. Health Monitoring
