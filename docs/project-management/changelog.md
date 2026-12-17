@@ -32,7 +32,7 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-07 — Dashboard summary endpoints (admin, teacher)
 
-- Pending.
+- New `GET /dashboard/summary?sections=…` (`app/Domain/Dashboard`): one small class per section (students, courses, payments, packages, sessions, upcoming_sessions, grading). Each is computed in SQL only when its module is on and the caller holds its existing view permission with a staff scope, follows the list endpoint's scope (a teacher counts only their own data), and is omitted otherwise. Admin dashboard: 6 full-table requests → 2 (summary + audit log). Teacher dashboard: up to 8 requests (5 + 3 sequential session lists) → 1. Upcoming sessions are now really the next sessions (from today), not the last sessions of the first 3 classes. Legacy list endpoints unchanged. Report: `docs/recovery-reports/PERF-07.md`.
 
 ### PERF-08 — Queued notification fan-out (ADR-012)
 

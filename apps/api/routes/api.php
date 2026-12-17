@@ -35,6 +35,7 @@ use App\Http\Controllers\Api\Billing\SubscriptionController;
 use App\Http\Controllers\Api\CapacityController;
 use App\Http\Controllers\Api\Communication\AnnouncementController;
 use App\Http\Controllers\Api\Credential\CredentialController;
+use App\Http\Controllers\Api\Dashboard\DashboardSummaryController;
 use App\Http\Controllers\Api\Education\CourseController;
 use App\Http\Controllers\Api\Education\CourseModuleController;
 use App\Http\Controllers\Api\Education\EnrollmentController;
@@ -388,6 +389,9 @@ Route::middleware(['tenant'])->group(function () {
         Route::get('/users', [UserController::class, 'index'])->name('api.users.index');
         Route::get('/users/{id}', [UserController::class, 'show'])->name('api.users.show');
         Route::post('/users/{id}/reset-password', [UserController::class, 'resetPassword'])->name('api.users.reset_password');
+
+        // Staff dashboard summary (PERF-07): every section checks its own module + permission + scope.
+        Route::get('/dashboard/summary', DashboardSummaryController::class)->name('api.dashboard.summary');
 
         // Core - Students (R2-1, R2-2)
         Route::get('/students', [StudentController::class, 'index'])->name('api.students.index');
