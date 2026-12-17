@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [CI fix] - 2026-12-17 — main CI red after PR #36
+
+- E2E `/admin/users/:id` (4 cases) crashed into the error boundary: `GET /users/{id}/effective-permissions` returns a map of permission to scope, the page read `effective_permissions` from it. `adminApi.getUserEffectivePermissions` now turns the map into a sorted list (`name (scope)` when the scope is not `tenant`). Checked in the browser on the demo tenant.
+- Security Scan: `laravel/pint` 1.32.1 → 1.33.0 (advisory GHSA-x3fj-vxgr-g763); advisories published 2026-12-16 fixed by patch updates: `guzzlehttp/guzzle` 8.8.1, `guzzlehttp/psr7` 3.7.0, `symfony/error-handler|http-foundation|http-kernel|mailer|mime|routing` 8.2.2. `composer audit` and `npm audit` clean (`npm audit fix` updated `semver`).
+
 ## [Audit fixes] - 2026-12-13 — P0 bugs, scope gaps and the deploy pipeline from the 2026-12-12 audit
 
 Report: `docs/recovery-reports/AUDIT-2026-12-12.md`.

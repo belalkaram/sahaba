@@ -242,10 +242,14 @@ export const adminApi = {
   },
 
   async getUserEffectivePermissions(userId: string): Promise<{ effective_permissions: string[] }> {
-    const res = await apiClient.get<{ effective_permissions: string[] }>(
-      `/users/${userId}/effective-permissions`
-    );
-    return res.data;
+    // The API returns a map of permission name to its widest scope (`{ "courses.view": "tenant" }`), not a list.
+    const res = await apiClient.get<Record<string, string> | null>(`/users/${userId}/effective-permissions`);
+    const map = res.data && typeof res.data === 'object' && !Array.isArray(res.data) ? res.data : {};
+    return {
+      effective_permissions: Object.entries(map)
+        .map(([name, scope]) => (scope && scope !== 'tenant' ? `${name} (${scope})` : name))
+        .sort(),
+    };
   },
 
   // ── Students (R2-1) ─────────────────────────────────────────────────────
