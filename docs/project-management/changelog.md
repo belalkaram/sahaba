@@ -96,7 +96,9 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-04 — Platform payments: SQL aggregates and SQL paging
 
-- Pending.
+- `GET /platform/payments`: per tenant one `GROUP BY status` query for the metrics, one filtered `COUNT` for the totals and only the keys of the first `page × per_page` rows (`submitted_at DESC, id`); keys are merged across tenants and only the rows of the requested page are loaded with `student.user`, `package`, `reviewLogs`. Filters (status, period, search, tenant) run in SQL; `tenant_id` queries only that tenant. Response shape unchanged. Logic moved to `App\Domain\Billing\Services\PlatformPaymentListingService`.
+- `GET /platform/payments/reports`: two aggregate queries per active tenant (monthly approved revenue buckets, summary with `FILTER`), no rows loaded (`PlatformPaymentReportService`). `monthly_revenue` keys are now sorted by month.
+- Tenant `databaseConfig` is eager-loaded (no control query per tenant). Tests: `tests/Feature/PlatformPaymentListingTest.php`. Report: `docs/recovery-reports/PERF-04.md`.
 
 ### PERF-05 — Web bundle: lazy GSAP, static public pages on the server
 

@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api\Platform;
 
 use App\Domain\Billing\Services\PaymentReviewService;
+use App\Domain\Billing\Services\PlatformPaymentListingService;
+use App\Domain\Billing\Services\PlatformPaymentReportService;
+use App\Domain\Billing\ValueObjects\PlatformPaymentFilters;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentRequest;
 use App\Models\PlatformPaymentReview;
@@ -20,7 +23,9 @@ class PlatformPaymentController extends Controller
 {
     public function __construct(
         private readonly TenantRunner $runner,
-        private readonly PaymentReviewService $reviewService
+        private readonly PaymentReviewService $reviewService,
+        private readonly PlatformPaymentListingService $listing,
+        private readonly PlatformPaymentReportService $reports,
     ) {}
 
     /**
@@ -28,117 +33,7 @@ class PlatformPaymentController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $tenantFilter = $request->query('tenant_id');
-        $statusFilter = $request->query('status', 'all');
-        $periodFilter = $request->query('period_month');
-        $search = trim((string) $request->query('search', ''));
-        $perPage = min(max((int) $request->query('per_page', 25), 5), 100);
-        $page = max((int) $request->query('page', 1), 1);
-
-        $tenantsQuery = Tenant::query();
-        if ($tenantFilter) {
-            $tenantsQuery->where('id', $tenantFilter);
-        }
-        $tenants = $tenantsQuery->get();
-
-        $allRequests = collect();
-        $totalApprovedAmount = 0.0;
-        $pendingCount = 0;
-        $approvedCount = 0;
-        $rejectedCount = 0;
-
-        foreach ($tenants as $tenant) {
-            try {
-                $this->runner->run($tenant, function () use (
-                    $tenant,
-                    $statusFilter,
-                    $periodFilter,
-                    $search,
-                    &$allRequests,
-                    &$totalApprovedAmount,
-                    &$pendingCount,
-                    &$approvedCount,
-                    &$rejectedCount
-                ) {
-                    $query = PaymentRequest::with(['student.user', 'package', 'reviewLogs']);
-
-                    // Count totals for metrics
-                    $allTenantRequests = PaymentRequest::all();
-                    foreach ($allTenantRequests as $r) {
-                        if ($r->status === 'pending') {
-                            $pendingCount++;
-                        } elseif ($r->status === 'approved') {
-                            $approvedCount++;
-                            $totalApprovedAmount += (float) $r->amount;
-                        } elseif ($r->status === 'rejected') {
-                            $rejectedCount++;
-                        }
-                    }
-
-                    // Apply filters for listing
-                    if ($statusFilter && $statusFilter !== 'all') {
-                        $query->where('status', $statusFilter);
-                    }
-
-                    if ($periodFilter) {
-                        $query->where('period_month', $periodFilter);
-                    }
-
-                    if ($search !== '') {
-                        $term = '%'.strtolower($search).'%';
-                        $query->where(function ($q) use ($term) {
-                            $q->where('reference_code', 'like', $term)
-                                ->orWhere('sender_phone', 'like', $term)
-                                ->orWhereHas('student.user', function ($uq) use ($term) {
-                                    $uq->where('name', 'like', $term)
-                                        ->orWhere('email', 'like', $term)
-                                        ->orWhere('phone', 'like', $term);
-                                });
-                        });
-                    }
-
-                    $requests = $query->orderByDesc('submitted_at')->get();
-
-                    foreach ($requests as $item) {
-                        $data = $item->toArray();
-                        $data['tenant'] = [
-                            'id' => $tenant->id,
-                            'name' => $tenant->name,
-                            'slug' => $tenant->slug,
-                        ];
-                        $data['proof_url'] = $item->proof_path
-                            ? url('/api/v1/platform/payments/'.$tenant->id.'/'.$item->id.'/proof')
-                            : $item->proof_url;
-                        $allRequests->push($data);
-                    }
-                });
-            } catch (\Throwable) {
-                // If a tenant DB is not migrated or unreachable, skip gracefully
-                continue;
-            }
-        }
-
-        // Sort descending by submitted_at
-        $sorted = $allRequests->sortByDesc(fn ($item) => $item['submitted_at'] ?? '')->values();
-        $totalItems = $sorted->count();
-        $pagedItems = $sorted->slice(($page - 1) * $perPage, $perPage)->values();
-
-        return ApiResponse::success([
-            'payment_requests' => $pagedItems,
-            'metrics' => [
-                'total_requests' => $totalItems,
-                'pending_count' => $pendingCount,
-                'approved_count' => $approvedCount,
-                'rejected_count' => $rejectedCount,
-                'total_amount_collected' => round($totalApprovedAmount, 2),
-            ],
-            'pagination' => [
-                'current_page' => $page,
-                'per_page' => $perPage,
-                'total' => $totalItems,
-                'last_page' => max((int) ceil($totalItems / $perPage), 1),
-            ],
-        ]);
+        return ApiResponse::success($this->listing->list(PlatformPaymentFilters::fromQuery($request->query())));
     }
 
     /**
@@ -338,40 +233,7 @@ class PlatformPaymentController extends Controller
      */
     public function reports(Request $request): JsonResponse
     {
-        $tenants = Tenant::where('status', 'active')->get();
-        $monthlyRevenue = [];
-        $tenantSummaries = [];
-
-        foreach ($tenants as $tenant) {
-            try {
-                $this->runner->run($tenant, function () use ($tenant, &$monthlyRevenue, &$tenantSummaries) {
-                    $requests = PaymentRequest::with('student')->get();
-                    $approved = $requests->where('status', 'approved');
-                    $pending = $requests->where('status', 'pending');
-
-                    foreach ($approved as $p) {
-                        $month = $p->period_month ?? $p->submitted_at?->format('Y-m') ?? now()->format('Y-m');
-                        $monthlyRevenue[$month] = ($monthlyRevenue[$month] ?? 0.0) + (float) $p->amount;
-                    }
-
-                    $tenantSummaries[] = [
-                        'tenant_id' => $tenant->id,
-                        'tenant_name' => $tenant->name,
-                        'tenant_slug' => $tenant->slug,
-                        'paid_students_count' => $approved->pluck('student_id')->unique()->count(),
-                        'pending_requests_count' => $pending->count(),
-                        'total_collected' => round($approved->sum('amount'), 2),
-                    ];
-                });
-            } catch (\Throwable) {
-                continue;
-            }
-        }
-
-        return ApiResponse::success([
-            'monthly_revenue' => $monthlyRevenue,
-            'tenants' => $tenantSummaries,
-        ]);
+        return ApiResponse::success($this->reports->reports());
     }
 
     private function resolveTenant(string $tenantId): Tenant
