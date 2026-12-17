@@ -5,6 +5,12 @@ return [
     'web_url' => rtrim((string) env('WEB_APP_URL', 'http://localhost:3000'), '/'),
 
     /*
+    | Sign-up requires proof of the email address (a mailed 6-digit code). On by default; the test suite and
+    | the e2e CI job turn it off. Turn it off in production only if outgoing mail is down.
+    */
+    'email_verification' => (bool) env('EMAIL_VERIFICATION_REQUIRED', true),
+
+    /*
     |--------------------------------------------------------------------------
     | Platform Admin Token (Interim — R0-1 / OD-10)
     |--------------------------------------------------------------------------

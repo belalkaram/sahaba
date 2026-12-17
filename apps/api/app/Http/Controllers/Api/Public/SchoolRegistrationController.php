@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api\Public;
 
+use App\Domain\Identity\Services\AccountMailer;
 use App\Domain\Identity\Services\ApplicationNotifier;
+use App\Domain\Identity\Services\EmailVerificationService;
 use App\Http\Controllers\Controller;
 use App\Models\OrganizationApplication;
 use App\Models\PlatformSetting;
@@ -123,6 +125,10 @@ class SchoolRegistrationController extends Controller
             ]);
         }
 
+        // The owner must hold the mailbox the account is created with.
+        $emailProof = app(EmailVerificationService::class);
+        $emailProof->assertVerified($validated['admin_email'], $request->input('email_token'));
+
         // 4b. OD-26 (F6) & ADR-012 §1 (SEG-8): organizations and content creators enter the review queue first;
         // the platform super admin approves before any tenant is created. Independent teachers activate immediately.
         if (in_array($type, ['organization', 'content_creator'], true)) {
@@ -149,6 +155,7 @@ class SchoolRegistrationController extends Controller
                 actorType: 'self_registration',
             );
 
+            $emailProof->consume($request->input('email_token'));
             app(ApplicationNotifier::class)->submitted($application, $trackingCode);
 
             $pendingMessage = $type === 'content_creator'
@@ -197,6 +204,9 @@ class SchoolRegistrationController extends Controller
                     'password' => $validated['password'],
                 ],
             ], actorType: 'self_registration');
+
+            $emailProof->consume($request->input('email_token'));
+            app(AccountMailer::class)->welcome($validated['admin_email'], $validated['admin_name'], $tenant);
 
             return ApiResponse::success([
                 'status' => 'active',

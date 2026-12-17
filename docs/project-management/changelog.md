@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Account emails and email verification] - 2026-12-17
+
+- **Email proof on public sign-up:** school/teacher, student and learner sign-up need a 6-digit code mailed to the address (`POST /public/email-verification/send|confirm`, then `email_token` on the sign-up request). Codes live 10 minutes, 5 tries, one resend a minute, hashed in the cache. `EMAIL_VERIFICATION_REQUIRED` (default true) switches it off; while on, the student registration form requires an email (it was optional).
+- **Emails:** one branded template (embedded logo, button, plain-text part) for: welcome (sign-up, and accounts an administrator creates, without the password), organization application (tracking button), student request received / approved / rejected. Nothing is sent on sign-in. CSV student import sends nothing.
+- Account emails are queued: the server needs a running queue worker. The verification code is sent inside the request.
+- **Forgot password** (`/forgot-password`, `POST /auth/password/forgot|reset`): a mailed code, then a new password; all sessions of the account are signed out. Same answer for unknown addresses.
+- **New-device alert:** a password sign-in from a device not seen before is mailed (the first device is only remembered). New tenant table `known_devices` (`lms:migrate-tenants`, run by the deploy).
+- **Reminders:** payment-request receipt to the learner; instalment due within 3 days; class session and live meeting within a day; exam opening or closing within a day. They run in `lms:notify-scheduled`, so the server needs `schedule:run` in cron. Notification emails carry an "open the platform" button.
+- **Web:** icons no longer drop under their label (preflight made every svg a block); sign-up, sign-in, status and contact forms use IBM Plex Sans Arabic, headings included.
+- Checklist fix: `MAIL_SCHEME` must be `smtp` or `smtps` (the documented `tls` is not a valid scheme).
+
 ## [CI fix] - 2026-12-17 — main CI red after PR #36
 
 - E2E `/admin/users/:id` (4 cases) crashed into the error boundary: `GET /users/{id}/effective-permissions` returns a map of permission to scope, the page read `effective_permissions` from it. `adminApi.getUserEffectivePermissions` now turns the map into a sorted list (`name (scope)` when the scope is not `tenant`). Checked in the browser on the demo tenant.

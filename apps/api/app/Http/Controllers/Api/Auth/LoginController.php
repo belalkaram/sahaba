@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Auth;
 
 use App\Domain\Authorization\Services\AuthPayloadBuilder;
 use App\Domain\Identity\Devices\LearnerDeviceCheck;
+use App\Domain\Identity\Services\NewDeviceAlert;
 use App\Domain\Identity\Services\ParentPortalGate;
 use App\Http\Controllers\Controller;
 use App\Models\AccessCredential;
@@ -161,6 +162,8 @@ class LoginController extends Controller
         if ($refused = app(LearnerDeviceCheck::class)($request, $user, $tenant)) {
             return $refused;
         }
+
+        app(NewDeviceAlert::class)($request, $user, $tenant);
 
         $tokenResult = TenantToken::createTokenFor($user);
         $authPayload = AuthPayloadBuilder::build($user, $tenant, $tokenResult['token']);

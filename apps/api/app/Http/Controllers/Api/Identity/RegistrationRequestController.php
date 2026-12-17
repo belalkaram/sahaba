@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Identity;
 
+use App\Domain\Identity\Services\AccountMailer;
 use App\Domain\Identity\Services\StudentRegistrationService;
 use App\Http\Controllers\Controller;
 use App\Models\StudentRegistrationRequest;
@@ -9,6 +10,7 @@ use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Authorization\ScopeResolver;
 use App\Support\Saudi\SaudiRules;
+use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,6 +57,8 @@ class RegistrationRequestController extends Controller
             return ApiResponse::error('REQUEST_NOT_PENDING', 'This request was already decided.', Response::HTTP_CONFLICT);
         }
 
+        app(AccountMailer::class)->studentRequestApproved($registration->email, $registration->full_name, app(TenantContext::class)->getTenantOrFail());
+
         return ApiResponse::success(['request' => $this->present($registration->fresh()), 'student_id' => $student->id]);
     }
 
@@ -70,6 +74,8 @@ class RegistrationRequestController extends Controller
         } catch (\DomainException) {
             return ApiResponse::error('REQUEST_NOT_PENDING', 'This request was already decided.', Response::HTTP_CONFLICT);
         }
+
+        app(AccountMailer::class)->studentRequestRejected($registration->email, $registration->full_name, app(TenantContext::class)->getTenantOrFail());
 
         return ApiResponse::success(['request' => $this->present($registration->fresh())]);
     }

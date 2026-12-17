@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api\Identity;
 
+use App\Domain\Identity\Services\AccountMailer;
 use App\Domain\Identity\Services\UserManagementService;
 use App\Http\Controllers\Controller;
 use App\Models\Staff;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -102,6 +104,7 @@ class StaffController extends Controller
         ]);
 
         $staff = $this->userService->createStaff($validated, $user);
+        app(AccountMailer::class)->welcome($staff->user->email, $staff->user->name, app(TenantContext::class)->getTenantOrFail(), selfSignup: false);
 
         return ApiResponse::success(['staff' => $staff], Response::HTTP_CREATED);
     }

@@ -4,6 +4,7 @@ import React from 'react';
 import { Input } from '../../components/ui/input';
 import { Select } from '../../components/ui/select';
 import { Textarea } from '../../components/ui/textarea';
+import { VerifiedEmailField } from './email-verification';
 import type { RegistrationOptions } from '../../lib/public-api';
 import { passwordStrength } from '../../lib/saudi';
 import { cn } from '../../lib/cn';
@@ -17,7 +18,7 @@ interface StepProps {
 
 const grid = 'grid gap-4 sm:grid-cols-2';
 
-export function StudentStep({ form, errors, set, options }: StepProps & { options: RegistrationOptions }) {
+export function StudentStep({ form, errors, set, options, proveEmail }: StepProps & { options: RegistrationOptions; proveEmail: boolean }) {
   const stage = options.stages.find((s) => s.value === form.education_stage);
   return (
     <div className={grid}>
@@ -71,7 +72,19 @@ export function StudentStep({ form, errors, set, options }: StepProps & { option
         onChange={(e) => set('grade', e.target.value)}
       />
       <div className="sm:col-span-2">
-        <Input label="البريد الإلكتروني (اختياري)" type="email" dir="ltr" autoComplete="email" value={form.email} error={errors.email} onChange={(e) => set('email', e.target.value)} />
+        <VerifiedEmailField
+          label={proveEmail ? 'البريد الإلكتروني' : 'البريد الإلكتروني (اختياري)'}
+          required={proveEmail}
+          email={form.email}
+          token={form.email_token}
+          error={errors.email ?? errors.email_token}
+          helperText="بنبعت عليه حالة طلبك."
+          onEmailChange={(v) => set('email', v)}
+          onToken={(v) => {
+            set('email_token', v);
+            if (v) set('email', form.email);
+          }}
+        />
       </div>
     </div>
   );

@@ -11,18 +11,16 @@ use App\Models\OrganizationApplication;
  */
 class ApplicationNotifier
 {
-    private const PLATFORM = 'منصة سحابة';
-
     public function submitted(OrganizationApplication $application, string $trackingCode): void
     {
         $url = config('platform.web_url').'/register-school/status?slug='.urlencode($application->slug).'&code='.urlencode($trackingCode);
-        $this->send($application, 'وصلنا طلب تسجيل مؤسستك', "فريق المنصة بيراجع طلب «{$application->name}». تقدر تتابع حالته من الرابط: {$url}");
+        $this->send($application, 'وصلنا طلب تسجيل مؤسستك', "طلب «{$application->name}» قيد المراجعة من فريق المنصة. أول ما يتخذ قرار هنبعت لك إيميل، وتقدر تتابع الحالة في أي وقت.", 'تابع حالة طلبك', $url);
     }
 
     public function approved(OrganizationApplication $application, string $tenantSlug): void
     {
         $url = config('platform.web_url').'/login?tenant='.urlencode($tenantSlug);
-        $this->send($application, 'تمت الموافقة على مؤسستك', "اتعملت مؤسسة «{$application->name}». ادخل بالإيميل والباسورد اللي اخترتهم من: {$url}");
+        $this->send($application, 'تمت الموافقة على مؤسستك', "اتعملت مؤسسة «{$application->name}». ادخل بالإيميل والباسورد اللي اخترتهم وقت التسجيل.", 'ادخل حسابك', $url);
     }
 
     public function rejected(OrganizationApplication $application, string $reason): void
@@ -30,8 +28,10 @@ class ApplicationNotifier
         $this->send($application, 'ما قدرنا نوافق على طلبك', "طلب «{$application->name}» اترفض. السبب: {$reason}");
     }
 
-    private function send(OrganizationApplication $application, string $title, string $body): void
+    private function send(OrganizationApplication $application, string $title, string $body, ?string $actionLabel = null, ?string $actionUrl = null): void
     {
-        SendNotificationEmail::dispatch($application->admin_email, $application->admin_name, self::PLATFORM, $title, $body);
+        rescue(function () use ($application, $title, $body, $actionLabel, $actionUrl) {
+            SendNotificationEmail::dispatch($application->admin_email, $application->admin_name, AccountMailer::PLATFORM, $title, $body, actionLabel: $actionLabel, actionUrl: $actionUrl);
+        });
     }
 }

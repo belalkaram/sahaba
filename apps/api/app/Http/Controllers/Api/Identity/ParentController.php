@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api\Identity;
 
+use App\Domain\Identity\Services\AccountMailer;
 use App\Domain\Identity\Services\UserManagementService;
 use App\Http\Controllers\Controller;
 use App\Models\ParentProfile;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -78,6 +80,7 @@ class ParentController extends Controller
         ]);
 
         $parent = $this->userService->createParent($validated, $user);
+        app(AccountMailer::class)->welcome($parent->user->email, $parent->user->name, app(TenantContext::class)->getTenantOrFail(), selfSignup: false);
 
         return ApiResponse::success(['parent' => $parent], Response::HTTP_CREATED);
     }

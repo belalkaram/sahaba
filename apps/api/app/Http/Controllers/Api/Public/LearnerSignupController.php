@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\Public;
 
 use App\Domain\Authorization\Services\AuthPayloadBuilder;
 use App\Domain\Identity\Devices\LearnerDeviceCheck;
+use App\Domain\Identity\Services\AccountMailer;
+use App\Domain\Identity\Services\EmailVerificationService;
 use App\Domain\Identity\Services\LearnerSignupService;
 use App\Http\Controllers\Controller;
 use App\Models\TenantToken;
@@ -49,6 +51,9 @@ class LearnerSignupController extends Controller
             }
         }
 
+        $emailProof = app(EmailVerificationService::class);
+        $emailProof->assertVerified($data['email'], $request->input('email_token'));
+
         $student = $this->service->signup([
             'name' => trim($data['name']),
             'email' => strtolower(trim($data['email'])),
@@ -56,6 +61,9 @@ class LearnerSignupController extends Controller
             'country' => strtoupper($data['country']),
             'password' => $data['password'],
         ]);
+
+        $emailProof->consume($request->input('email_token'));
+        app(AccountMailer::class)->welcome($student->user->email, $student->user->name, $tenant);
 
         $user = $student->user->load(['roles.permissions', 'student', 'staff', 'parentProfile']);
         if ($refused = app(LearnerDeviceCheck::class)($request, $user, $tenant)) {

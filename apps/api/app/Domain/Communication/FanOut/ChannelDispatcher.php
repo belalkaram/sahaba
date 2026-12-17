@@ -52,6 +52,10 @@ class ChannelDispatcher
                 $d->title($template),
                 $d->message($template),
                 $tenant?->primary_color,
+                actionLabel: $d->url && $tenant ? 'افتح المنصة' : null,
+                actionUrl: $d->url && $tenant
+                    ? config('platform.web_url').'/login?tenant='.urlencode($tenant->slug).'&redirect='.urlencode($d->url)
+                    : null,
             ));
         }
     }

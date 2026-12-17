@@ -9,6 +9,7 @@ export interface AdultSignupPayload {
   country?: string;
   password: string;
   password_confirmation: string;
+  email_token?: string;
 }
 
 export interface LearnerAccessSettings {

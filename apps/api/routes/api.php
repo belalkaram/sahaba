@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\LogoutController;
 use App\Http\Controllers\Api\Auth\MeController;
+use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Auth\SupportExchangeController;
 use App\Http\Controllers\Api\Authorization\RoleController;
 use App\Http\Controllers\Api\Billing\EntitlementController;
@@ -80,6 +81,7 @@ use App\Http\Controllers\Api\Platform\PlatformSettingsController;
 use App\Http\Controllers\Api\Platform\SupportAccessController;
 use App\Http\Controllers\Api\Platform\TenantController;
 use App\Http\Controllers\Api\Public\ContactMessageController;
+use App\Http\Controllers\Api\Public\EmailVerificationController;
 use App\Http\Controllers\Api\Public\LearnerSignupController;
 use App\Http\Controllers\Api\Public\OrganizationApplicationStatusController;
 use App\Http\Controllers\Api\Public\PublicAcademyController;
@@ -128,6 +130,13 @@ Route::prefix('identity')->middleware('identity.enabled')->group(function () {
         Route::get('/schedule', [IdentityController::class, 'schedule'])->name('api.identity.schedule');
     });
 });
+// Email proof for the sign-up forms: a mailed code, traded for a token the registration request carries.
+Route::post('/public/email-verification/send', [EmailVerificationController::class, 'send'])
+    ->middleware('throttle:email-code')
+    ->name('api.public.email_verification.send');
+Route::post('/public/email-verification/confirm', [EmailVerificationController::class, 'confirm'])
+    ->middleware('throttle:email-code')
+    ->name('api.public.email_verification.confirm');
 Route::get('/public/config', [PublicConfigController::class, 'show'])
     ->name('api.public.config');
 Route::get('/public/directory/teachers', [PublicDirectoryController::class, 'teachers'])
@@ -264,6 +273,14 @@ Route::middleware(['tenant'])->group(function () {
     Route::post('/auth/login', LoginController::class)
         ->middleware('throttle:auth')
         ->name('api.auth.login');
+
+    // Forgot password: a mailed code, then a new password.
+    Route::post('/auth/password/forgot', [PasswordResetController::class, 'forgot'])
+        ->middleware('throttle:email-code')
+        ->name('api.auth.password.forgot');
+    Route::post('/auth/password/reset', [PasswordResetController::class, 'reset'])
+        ->middleware('throttle:email-code')
+        ->name('api.auth.password.reset');
 
     // Support exchange: POSTing the one-time code (from platform) returns the bearer token.
     // Not behind tenant.auth — the code itself is the credential.

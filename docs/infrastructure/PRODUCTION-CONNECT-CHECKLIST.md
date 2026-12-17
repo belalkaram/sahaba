@@ -48,13 +48,18 @@ In **Google Cloud Console → APIs & Services → Credentials**:
 1. **Paste SMTP credentials into production `.env` (`apps/api/.env`):**
    ```env
    MAIL_MAILER=smtp
-   MAIL_SCHEME=tls
+   # smtp = STARTTLS on port 587; smtps = implicit TLS on port 465 ("tls" is not a valid scheme)
+   MAIL_SCHEME=smtp
    MAIL_HOST=<SMTP_HOST>
    MAIL_PORT=587
    MAIL_USERNAME=<SMTP_USER>
    MAIL_PASSWORD=<SMTP_PASSWORD>
    MAIL_FROM_ADDRESS=no-reply@sahabaplatform.com
    MAIL_FROM_NAME="سحابة التعليمية"
+   # Links inside emails point here
+   WEB_APP_URL=https://sahabaplatform.com
+   # Sign-up forms require a mailed code (default true). false only while outgoing mail is down.
+   EMAIL_VERIFICATION_REQUIRED=true
    ```
 2. **S3-compatible object storage (optional — when switching off local disk):**
    ```env

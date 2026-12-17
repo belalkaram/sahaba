@@ -92,6 +92,18 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        // Sign-up email codes: a few per address and per IP, so the form cannot be used to flood a mailbox.
+        RateLimiter::for('email-code', function (Request $request) {
+            $email = strtolower(trim((string) $request->input('email')));
+            $key = $email !== '' ? $email : $request->ip();
+
+            return [
+                Limit::perMinute(10)->by('email-code:'.$key),
+                Limit::perHour(30)->by('email-code-hour:'.$key),
+                Limit::perMinute((int) config('platform.auth_rate_limit.per_ip', 30))->by('email-code-ip:'.$request->ip()),
+            ];
+        });
+
         RateLimiter::for('auth', function (Request $request) {
             $identity = $request->input('email') ?: $request->input('identifier') ?: $request->input('coupon_code') ?: $request->input('phone');
             $identityKey = is_string($identity) && trim($identity) !== ''

@@ -10,8 +10,8 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Sends one notification email. Carries rendered text only, so it needs no tenant database.
- * Delivery depends on MAIL_MAILER (the `log` mailer until SMTP credentials are provided, OD-13).
+ * Sends one branded email: the platform logo, a title, a text, and optionally a code, detail rows and a button.
+ * Carries rendered text only, so it needs no tenant database. Delivery depends on MAIL_MAILER.
  */
 class SendNotificationEmail implements ShouldQueue
 {
@@ -21,6 +21,17 @@ class SendNotificationEmail implements ShouldQueue
 
     public int $backoff = 60;
 
+    // Plain properties with defaults, not promoted: jobs queued before these existed still unserialize.
+    public ?string $actionLabel = null;
+
+    public ?string $actionUrl = null;
+
+    /** @var list<array{0: string, 1: string}> */
+    public array $details = [];
+
+    public ?string $code = null;
+
+    /** @param  list<array{0: string, 1: string}>  $details */
     public function __construct(
         public readonly string $email,
         public readonly string $recipientName,
@@ -28,18 +39,34 @@ class SendNotificationEmail implements ShouldQueue
         public readonly string $title,
         public readonly string $body,
         public readonly ?string $brandColor = null,
-    ) {}
+        ?string $actionLabel = null,
+        ?string $actionUrl = null,
+        array $details = [],
+        ?string $code = null,
+    ) {
+        $this->actionLabel = $actionLabel;
+        $this->actionUrl = $actionUrl;
+        $this->details = $details;
+        $this->code = $code;
+    }
 
     public function handle(): void
     {
-        Mail::send('emails.notification', [
+        $brand = preg_match('/^#[0-9a-fA-F]{6}$/', (string) $this->brandColor) ? $this->brandColor : '#037161';
+
+        Mail::send(['emails.notification', 'emails.notification-text'], [
             'recipientName' => $this->recipientName,
             'tenantName' => $this->tenantName,
             'title' => $this->title,
             'body' => $this->body,
-            'brandColor' => $this->brandColor ?: '#0C7F6D',
+            'brandColor' => $brand,
+            'actionLabel' => $this->actionLabel,
+            'actionUrl' => $this->actionUrl,
+            'details' => $this->details,
+            'code' => $this->code,
+            'siteUrl' => config('platform.web_url'),
         ], function ($message) {
-            $message->to($this->email, $this->recipientName)
+            $message->to($this->email, $this->recipientName !== '' ? $this->recipientName : null)
                 ->subject("{$this->title} — {$this->tenantName}");
         });
     }

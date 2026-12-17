@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'متابعة طلب التسجيل' 
 export default function RegistrationStatusPage() {
   return (
     <PublicPage>
-      <div className="mx-auto max-w-lg px-4 py-10 sm:px-6 sm:py-14">
+      <div className="font-form mx-auto max-w-lg px-4 py-10 sm:px-6 sm:py-14">
         <header className="mb-8 space-y-2 text-center">
           <h1 className="font-display text-3xl text-fg">متابعة طلب التسجيل</h1>
           <p className="text-fg-muted">أدخل رمز الأكاديمية ورقم الطلب اللذين ظهرا لك بعد التسجيل، ورقم جوال الطالب.</p>
