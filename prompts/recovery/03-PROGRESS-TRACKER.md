@@ -184,6 +184,7 @@
 | AUD | AUD-9 | Teacher assigns their own assistants to classes/courses | owner decision | DONE | `GET/POST/DELETE /{classes,courses}/{id}/assistants` (`AssistantAssignmentService`, scope via `classes.update`/`courses.update`, assistants only, audited); panel on teacher class page + course settings tab; `TeacherAssistantAssignmentTest` 9/9, full API 438/438 on Postgres; browser-checked; `docs/recovery-reports/AUD-9.md` |
 | AUD | AUD-10 | Teacher-defined instalments | owner decision | TODO | not started |
 | AUD | AUD-11 | DB unique constraints on tenant user phone/email | code finding | TODO | needs a duplicate check on production data first |
+| AUD | CI-MAIN-2 | `CI / CD` on main green again: `/admin/packages` 404 after the page moved to `/teacher/packages`; Playwright artifact upload | CI run 46937136596 | IMPLEMENTED | `/admin/packages` is a redirect stub to `/teacher/packages`, admin dashboard links updated, route matrix expects the redirect; `include-hidden-files: true` for `e2e/.results`; local route-matrix admin subset (see changelog). Main CI not yet run |
 
 ## External prerequisites (owner action)
 

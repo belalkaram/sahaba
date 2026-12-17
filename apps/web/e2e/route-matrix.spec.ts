@@ -17,6 +17,7 @@ const id = f.ids;
 /** Backward-compatibility stubs that redirect on purpose (see each page's comment). */
 function expectedPath(route: string): string {
   if (route === '/teacher/assessments') return '/teacher/exams';
+  if (route === '/admin/packages') return '/teacher/packages';
   const scan = /^\/teacher\/attendance\/scan\/(.+)$/.exec(route);
   if (scan) return `/staff/attendance/scan/${scan[1]}`;
   const session = /^\/teacher\/sessions\/(.+)$/.exec(route);

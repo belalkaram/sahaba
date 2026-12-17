@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Fixed] - 2026-12-03 — Main pipeline: E2E red again after the packages page moved (CI-MAIN-2)
+
+- Main run 46937136596 (PR #21): Backend, Frontend, Docker and Security pass; E2E had 8 failures, all `/admin` and `/admin/packages` in the route matrix (owner, both themes, both widths).
+- App bug, not a test problem: commit a1b4ff8 moved `app/admin/packages/page.tsx` to `app/teacher/packages/` without a stub, so `/admin/packages` (sidebar, three links on the admin dashboard) returned 404; `/admin` failed because its links prefetch that URL.
+- `/admin/packages` is now a redirect stub to `/teacher/packages` (same file as PR #22, G-3), the admin dashboard links point to `/teacher/packages`, and the route matrix expects that redirect like the other stubs.
+- CI: the Playwright artifact upload found nothing because `actions/upload-artifact@v4` skips hidden paths and the output folder is `e2e/.results`. It now sets `include-hidden-files: true`.
+- The other failures from the first main run (51ed64e: axe `svg-img-alt`, client errors, flows, Docker, Security) were already fixed by E2E-FIX-1, PAY-REV-2 and CI-MAIN-1; run 46906449970 (PR #17) was fully green.
 ## [Fixed] - 2026-12-02 — Logout resets the URL
 
 - Logging out cleared the session first, so the dashboard URL stayed and showed "يلزم تسجيل الدخول" before an in-app push to /login; Back and "back to home" led back to protected pages. Logout now does `window.location.replace('/login')` after clearing the token and cookies: the URL resets at once, Back cannot reopen the dashboard, and "العودة إلى الرئيسية" reaches the landing page.

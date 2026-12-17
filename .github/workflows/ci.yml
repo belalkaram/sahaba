@@ -188,6 +188,8 @@ jobs:
         with:
           name: playwright-results
           path: apps/web/e2e/.results
+          # `.results` starts with a dot; upload-artifact v4 skips hidden paths unless told otherwise.
+          include-hidden-files: true
           retention-days: 7
 
   # ── 3. Security scan ─────────────────────────────────────────────────────────
