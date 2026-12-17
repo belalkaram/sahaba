@@ -33,6 +33,17 @@ class NotificationController extends Controller
     }
 
     /**
+     * Unread count of the signed-in user's own notifications in the current tenant (PERF-06).
+     * One COUNT query; the bell polls this instead of a full notifications page.
+     */
+    public function unreadCount(Request $request): JsonResponse
+    {
+        return ApiResponse::success([
+            'unread_count' => $request->user()->unreadNotifications()->count(),
+        ]);
+    }
+
+    /**
      * Mark a specific notification as read.
      */
     public function markAsRead(Request $request, string $id): JsonResponse

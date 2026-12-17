@@ -1,32 +1,58 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import Link from 'next/link';
 import { Card } from '../../../components/ui/card';
 import { Badge } from '../../../components/ui/badge';
 import { DataState } from '../../../components/ui/data-state';
 import { UsersIcon, ShieldIcon } from '../../../components/icons';
 import { adminApi, type UserSummary, type ParentProfileItem } from '../../../lib/admin-api';
-import type { ApiMeta } from '../../../lib/api-client';
+import { SearchInput } from '../../../components/ui/search-input';
+import { useUnlinkedStudents } from '../../../features/users/hooks/use-unlinked-students';
+import { useUserList } from '../../../features/users/hooks/use-user-list';
 
 import { Check, Import, KeyRound, MessageSquare, Plus, Unlink, UserPlus, Users, X, AlertTriangle } from 'lucide-react';
 
 import { Select } from '../../../components/ui/select';
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState<UserSummary[]>([]);
-  const [meta, setMeta] = useState<ApiMeta | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
   // Filters
   const [personaTab, setPersonaTab] = useState<'all' | 'student' | 'staff' | 'parent' | 'unlinked'>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Unlinked students
-  const [unlinkedStudents, setUnlinkedStudents] = useState<any[]>([]);
-  const [unlinkedCount, setUnlinkedCount] = useState<number>(0);
+  // Data (PERF-06): the user list follows the filters and the debounced search; the students without a
+  // parent are loaded once and only reloaded after a link/unlink.
+  const unlinked = useUnlinkedStudents();
+  const unlinkedStudents = unlinked.students;
+  const unlinkedCount = unlinked.error ? 0 : unlinkedStudents.length;
+  const fetchUnlinkedStudents = unlinked.reload;
+  const userList = useUserList(
+    {
+      persona: personaTab === 'all' ? undefined : personaTab,
+      status: statusFilter === 'all' ? undefined : statusFilter,
+      search: searchQuery,
+      page: currentPage,
+    },
+    personaTab !== 'unlinked',
+  );
+  const { users, setUsers, meta } = userList;
+  const fetchUsers = userList.reload;
+  const onUnlinkedTab = personaTab === 'unlinked';
+  const loading = onUnlinkedTab ? unlinked.loading : userList.loading;
+  const error = onUnlinkedTab
+    ? unlinked.error === 'forbidden'
+      ? 'ما عندك صلاحية تشوف الطلاب اللي بدون ولي أمر.'
+      : unlinked.error
+        ? 'ما قدرنا نحمّل الطلاب اللي بدون ولي أمر'
+        : null
+    : userList.error;
+  const retry = onUnlinkedTab ? fetchUnlinkedStudents : fetchUsers;
+
+  const handleSearchChange = useCallback((value: string) => {
+    setSearchQuery(value);
+    setCurrentPage(1);
+  }, []);
 
   // Password reset modal state
   const [resetModalUser, setResetModalUser] = useState<UserSummary | null>(null);
@@ -51,55 +77,6 @@ export default function AdminUsersPage() {
   const [newRelationType, setNewRelationType] = useState('father');
   const [isLinkingParent, setIsLinkingParent] = useState(false);
   const [parentLinkError, setParentLinkError] = useState<string | null>(null);
-
-  const fetchUnlinkedStudents = useCallback(async () => {
-    try {
-      const res = await adminApi.getStudentsWithoutParent();
-      setUnlinkedStudents(res.students || []);
-      setUnlinkedCount((res.students || []).length);
-    } catch {
-      // Non-blocking
-    }
-  }, []);
-
-  const fetchUsers = useCallback(async () => {
-    if (personaTab === 'unlinked') {
-      try {
-        setLoading(true);
-        setError(null);
-        const res = await adminApi.getStudentsWithoutParent();
-        setUnlinkedStudents(res.students || []);
-        setUnlinkedCount((res.students || []).length);
-      } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'ما قدرنا نحمّل الطلاب اللي بدون ولي أمر');
-      } finally {
-        setLoading(false);
-      }
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await adminApi.getUsers({
-        persona: personaTab === 'all' ? undefined : personaTab,
-        status: statusFilter === 'all' ? undefined : statusFilter,
-        search: searchQuery.trim() || undefined,
-        page: currentPage,
-      });
-      setUsers(res.users);
-      setMeta(res.meta);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'ما قدرنا نحمّل المستخدمين');
-    } finally {
-      setLoading(false);
-    }
-  }, [personaTab, statusFilter, searchQuery, currentPage]);
-
-  useEffect(() => {
-    fetchUsers();
-    fetchUnlinkedStudents();
-  }, [fetchUsers, fetchUnlinkedStudents]);
 
   const handleResetPassword = async () => {
     if (!resetModalUser) return;
@@ -359,6 +336,7 @@ export default function AdminUsersPage() {
               onClick={() => {
                 setPersonaTab('unlinked');
                 setCurrentPage(1);
+                void fetchUnlinkedStudents(); // fresh list when the tab is opened (as before PERF-06)
               }}
               className={`px-3 py-1.5 rounded-xl font-medium transition-colors flex items-center gap-1.5 ${
                 personaTab === 'unlinked'
@@ -392,15 +370,10 @@ export default function AdminUsersPage() {
               </Select>
 
               <div className="w-56">
-                <input
-                  type="text"
-                  placeholder="دوّر بالاسم أو الجوال أو الإيميل..."
+                <SearchInput
                   value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-primary"
+                  onChange={handleSearchChange}
+                  placeholder="دوّر بالاسم أو الجوال أو الإيميل..."
                 />
               </div>
             </div>
@@ -413,7 +386,7 @@ export default function AdminUsersPage() {
         {loading ? (
           <DataState state="loading" message="نجيب المستخدمين..." />
         ) : error ? (
-          <DataState state="error" message={error} onRetry={fetchUsers} />
+          <DataState state="error" message={error} onRetry={retry} />
         ) : personaTab === 'unlinked' ? (
           /* Unlinked Students View (OD-33) */
           <div>

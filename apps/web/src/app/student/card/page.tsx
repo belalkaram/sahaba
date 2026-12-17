@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
 import { Printer } from 'lucide-react';
-import { attendanceApi } from '../../../lib/attendance-api';
-import type { StudentQrTokenData } from '../../../types';
+import { useStudentQrToken } from '../../../features/attendance/hooks/use-student-qr-token';
 import {
   QrCodeIcon,
   RefreshCwIcon,
@@ -16,17 +15,12 @@ import {
 
 import { IconNext } from '../../../components/icons/directional';
 export default function StudentCardPage() {
-  const [data, setData] = useState<StudentQrTokenData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [secondsRemaining, setSecondsRemaining] = useState<number>(60);
+  const { data, loading, refreshing, error, setError, secondsRemaining, refresh } = useStudentQrToken();
   const [copied, setCopied] = useState(false);
   const [showPrintCard, setShowPrintCard] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const printCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const isMountedRef = useRef(true);
 
   useEffect(() => {
     if (showPrintCard && data?.student.student_code && printCanvasRef.current) {
@@ -39,42 +33,7 @@ export default function StudentCardPage() {
         },
       }).catch(() => setError('ما قدرنا نجهّز كود البطاقة للطباعة.'));
     }
-  }, [showPrintCard, data?.student.student_code]);
-
-  const fetchToken = useCallback(async (isManual = false) => {
-    try {
-      if (isManual) setRefreshing(true);
-      setError(null);
-      const res = await attendanceApi.getStudentQr();
-      if (!isMountedRef.current) return;
-      setData(res);
-
-      if (res.expires_at) {
-        const diff = Math.max(0, Math.floor((new Date(res.expires_at).getTime() - Date.now()) / 1000));
-        setSecondsRemaining(diff > 0 ? diff : 60);
-      } else {
-        setSecondsRemaining(60);
-      }
-    } catch (err: unknown) {
-      if (!isMountedRef.current) return;
-      const e = err as { response?: { data?: { message?: string } } };
-      setError(e.response?.data?.message || 'ما قدرنا نحمّل كود الحضور.');
-    } finally {
-      if (isMountedRef.current) {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    isMountedRef.current = true;
-    fetchToken();
-
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, [fetchToken]);
+  }, [showPrintCard, data?.student.student_code, setError]);
 
   useEffect(() => {
     if (data?.token && canvasRef.current) {
@@ -87,23 +46,7 @@ export default function StudentCardPage() {
         },
       }).catch(() => setError('ما قدرنا نجهّز كود QR. اضغط «جرّب مرة ثانية».'));
     }
-  }, [data?.token]);
-
-  useEffect(() => {
-    if (!data) return;
-
-    const timer = setInterval(() => {
-      setSecondsRemaining((prev) => {
-        if (prev <= 3) {
-          fetchToken();
-          return 60;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [data, fetchToken]);
+  }, [data?.token, setError]);
 
   const handleCopyCode = () => {
     if (!data?.student.student_code) return;
@@ -141,7 +84,7 @@ export default function StudentCardPage() {
           {error}
           <div className="mt-2">
             <button
-              onClick={() => fetchToken(true)}
+              onClick={refresh}
               className="px-4 py-1.5 rounded-xs bg-danger text-danger-fg text-xs font-bold hover:bg-danger-hover transition-colors"
             >
               جرّب مرة ثانية
@@ -232,7 +175,7 @@ export default function StudentCardPage() {
         {/* Card Actions */}
         <div className="pt-2 border-t border-border flex flex-col gap-2">
           <button
-            onClick={() => fetchToken(true)}
+            onClick={refresh}
             disabled={refreshing}
             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xs bg-primary text-primary-fg font-semibold text-xs hover:bg-primary-hover transition-colors shadow-xs disabled:opacity-50"
           >

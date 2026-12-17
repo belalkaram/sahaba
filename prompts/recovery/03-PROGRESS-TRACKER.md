@@ -226,8 +226,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-06 — Web: debounced search, visibility-aware polling, stable contexts
 
-- Status: TODO
-- Evidence: —
+- Status: VERIFIED (backend Feature test + web tsc/lint/build/unit; browser behaviour not exercised)
+- Evidence: `docs/recovery-reports/PERF-06.md`, `tests/Feature/NotificationUnreadCountTest.php`
 
 #### PERF-07 — Dashboard summary endpoints (admin, teacher)
 

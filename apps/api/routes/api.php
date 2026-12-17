@@ -298,6 +298,8 @@ Route::middleware(['tenant'])->group(function () {
         // Notifications
         Route::prefix('notifications')->group(function () {
             Route::get('/', [NotificationController::class, 'index'])->name('api.notifications.index');
+            // PERF-06: light payload for the bell's poll (the list loads only when the bell is opened).
+            Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('api.notifications.unread_count');
             Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('api.notifications.read_all');
             Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('api.notifications.read');
         });

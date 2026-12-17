@@ -47,6 +47,14 @@ export const notificationApi = {
   },
 
   /**
+   * Unread count only (one COUNT query): what the bell polls (PERF-06).
+   */
+  async getUnreadCount(): Promise<number> {
+    const res = await apiClient.get<{ unread_count: number }>('/notifications/unread-count');
+    return res.data.unread_count;
+  },
+
+  /**
    * Mark a specific notification as read.
    */
   async markAsRead(id: string): Promise<void> {
