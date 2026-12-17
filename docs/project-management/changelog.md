@@ -8,7 +8,10 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-01 — Indexes on hot tenant columns [migration]
 
-- Pending.
+- New tenant migration `2026_12_10_000001_add_hot_tenant_column_indexes`: 24 indexes on 20 tenant tables (profile `user_id` lookups, `student_id` on attendance/class/payment/subscription/grade/attempt/submission/credential tables, `entitlements (student_id, entitlement_key)`, `sessions (class_id, starts_at)`, course content FKs, `questions.exam_id`, `meetings.course_id/session_id`, `grades (gradable_type, gradable_id)`, `student_parent.parent_id`). Columns already covered by a unique/PK/index with the same leading column were left out.
+- Idempotent: skips any index whose leading columns already exist under any name, plus `IF NOT EXISTS`; `down()` drops by name. Plain `CREATE INDEX` (Laravel runs PostgreSQL migrations in a transaction, so no CONCURRENTLY; tables are small).
+- EXPLAIN on seeded test copies: `students where user_id` 0.84 ms seq scan → 0.05 ms index scan; `entitlements where student_id and entitlement_key in` 17.6 ms (1031 buffers) → 0.53 ms (5 buffers); a class's sessions by `starts_at` 1.8 ms → 0.10 ms.
+- Checked: `TenantHotColumnIndexesTest` (fails without the migration, passes with it), full API suite, Pint. Not checked: production-size data or lock time on large tables. Report: `docs/recovery-reports/PERF-01.md`.
 
 ### PERF-02 — Cache and rate limiter off the database
 

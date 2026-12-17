@@ -201,8 +201,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-01 — Indexes on hot tenant columns [migration]
 
-- Status: TODO
-- Evidence: —
+- Status: DONE
+- Evidence: `apps/api/tests/Feature/TenantHotColumnIndexesTest.php` (3 tests fail without the migration, pass with it); migration `apps/api/database/migrations/tenant/2026_12_10_000001_add_hot_tenant_column_indexes.php` (24 indexes); EXPLAIN before/after in `docs/recovery-reports/PERF-01.md`
 
 #### PERF-02 — Cache and rate limiter off the database
 
