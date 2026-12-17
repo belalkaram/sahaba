@@ -7,6 +7,7 @@ use App\Domain\Communication\Channels\MessagingManager;
 use App\Domain\Identity\Otp\HttpOtpSender;
 use App\Domain\Identity\Otp\LogOtpSender;
 use App\Domain\Identity\Otp\OtpSender;
+use App\Support\Database\SessionResettingPostgresConnector;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -33,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TenantDatabaseManager::class, function () {
             return new TenantDatabaseManager;
         });
+
+        // PERF-09: a reused persistent session is reset before search_path is set (see the class).
+        $this->app->bind('db.connector.pgsql', SessionResettingPostgresConnector::class);
 
         // ADR-003: the WhatsApp OTP gateway is whatever OTP_DRIVER names; `http` stays empty until the owner connects a service.
         $this->app->bind(OtpSender::class, function () {

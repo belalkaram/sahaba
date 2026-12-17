@@ -96,7 +96,8 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
             // Reuse the physical connection across requests (php-fpm worker / `artisan serve`). The pool key is
             // the DSN, so the control and tenant connections get distinct application_name values: they must
-            // never share a session (the tenant one carries a per-tenant search_path).
+            // never share a session (the tenant one carries a per-tenant search_path). A reused session is reset
+            // before use by App\Support\Database\SessionResettingPostgresConnector (PERF-09, RUNBOOK).
             'application_name' => env('DB_APP_NAME', 'lms').'-control',
             'options' => env('DB_PERSISTENT', false) ? [PDO::ATTR_PERSISTENT => true] : [],
         ],

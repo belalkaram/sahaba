@@ -40,7 +40,10 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. Each PERF PR replaces o
 
 ### PERF-09 — Database connections: persistent where safe
 
-- Pending.
+- `App\Support\Database\SessionResettingPostgresConnector` (bound as `db.connector.pgsql`): when `DB_PERSISTENT=true`, a reused Postgres session gets `ROLLBACK` (only if a transaction is open) + `DISCARD ALL` before Laravel sets `search_path`, so no previous request's transaction, `SET`, advisory lock, temp table or prepared statement survives; a session the server closed is reopened once. Non-persistent connections are unchanged (no extra round trip).
+- Measured before the fix (PHP 8.4, persistent PDO): a reused session kept the previous user's `SET` values and session advisory locks; an open transaction kept alive made the next tenant's work run inside it (uncommitted writes would be committed later). Tests: `tests/Feature/PersistentConnectionIsolationTest.php` (tenant A → tenant B on the same backend pid, with aborted/open transaction in between; control session always back on `public`; stale socket; config check).
+- `lms:config:check` prints a WARN line when `DB_PERSISTENT=true` points at a pooled endpoint (`-pooler` host / port 6432). `DB_PERSISTENT` documented in `.env.example` and `infrastructure/RUNBOOK.md` (when to enable, `pm.max_children × 2` vs `max_connections`, roll back). Default stays `false`.
+- `scripts/bench-db-connect.php`: local Postgres on Windows, 300 tenant (re)connects + `select 1`: off avg 123 ms (p50 115) → on avg 1.3 ms (p50 1.3). Windows starts a Postgres process per connection; Linux same-host gains are a few ms, remote TLS (Neon) several round trips per connection. Report: `docs/recovery-reports/PERF-09.md`.
 
 ### PERF-10 — Student /me/assignments and /me/exams (enrolled courses only)
 

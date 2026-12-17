@@ -241,8 +241,8 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 
 #### PERF-09 — Database connections: persistent where safe
 
-- Status: TODO
-- Evidence: —
+- Status: DONE (default stays `DB_PERSISTENT=false`; enabling on the server is an owner action)
+- Evidence: `docs/recovery-reports/PERF-09.md`, `tests/Feature/PersistentConnectionIsolationTest.php`
 
 #### PERF-10 — Student /me/assignments and /me/exams (enrolled courses only)
 
