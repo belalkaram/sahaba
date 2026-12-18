@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 - **New-device alert:** a password sign-in from a device not seen before is mailed (the first device is only remembered). New tenant table `known_devices` (`lms:migrate-tenants`, run by the deploy).
 - **Reminders:** payment-request receipt to the learner; instalment due within 3 days; class session and live meeting within a day; exam opening or closing within a day. They run in `lms:notify-scheduled`, so the server needs `schedule:run` in cron. Notification emails carry an "open the platform" button.
 - **Web:** icons no longer drop under their label (preflight made every svg a block); sign-up, sign-in, status and contact forms use IBM Plex Sans Arabic, headings included.
+- **Mail diagnostics:** `php artisan lms:mail:test you@example.com` sends a real test message and prints the transport; `lms:config:check` fails on a log mailer while sign-up needs a code; in production the sign-up code request answers `EMAIL_SEND_FAILED` instead of succeeding silently when the mailer is `log`/`array`.
 - Checklist fix: `MAIL_SCHEME` must be `smtp` or `smtps` (the documented `tls` is not a valid scheme).
 
 ## [CI fix] - 2026-12-17 — main CI red after PR #36
