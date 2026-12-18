@@ -370,7 +370,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                 ما عنده صلاحيات حالياً.
               </p>
             ) : (
-              <div className="flex flex-wrap gap-1.5 max-h-72 overflow-y-auto p-1">
+              <div role="region" aria-label="قائمة الصلاحيات" tabIndex={0} className="flex flex-wrap gap-1.5 max-h-72 overflow-y-auto p-1">
                 {effectivePermissions.map((perm) => (
                   <span
                     key={perm}
