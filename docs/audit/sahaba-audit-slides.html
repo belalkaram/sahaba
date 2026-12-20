@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تقرير الفحص الشامل وجاهزية النشر — منصة سحابة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+     * Sahaba (سحابة) Design Tokens — Emerald Glass (from apps/web/src/styles/tokens.css)
+     * ========================================================================= */
+    :root, [data-theme="light"] {
+      color-scheme: light;
+      --emerald-50: #EEFBF7;
+      --emerald-100: #D3F4EA;
+      --emerald-200: #A8E8D6;
+      --emerald-300: #6FD4BC;
+      --emerald-400: #36B89D;
+      --emerald-500: #149C84;
+      --emerald-600: #0C7F6D;
+      --emerald-700: #0B6659;
+      --emerald-800: #0D5249;
+      --emerald-900: #0E443D;
+      --sand-50: #FBF7F0;
+      --sand-100: #F4EBDA;
+      --sand-200: #E9D6B4;
+      --sand-400: #CDA061;
+      --sand-600: #9C6B36;
+
+      --surface-sunken: #E6F2EE;
+      --ambient-1: #6FD4BC;
+      --ambient-2: #E9D6B4;
+      --ambient-3: #A8E8D6;
+      --ambient-4: #CFE4FF;
+      --ambient-opacity: 0.75;
+
+      --glass-bg: linear-gradient(160deg, rgba(255,255,255,.78), rgba(255,255,255,.46));
+      --glass-bg-flat: rgba(255,255,255,.62);
+      --glass-bg-strong: rgba(255,255,255,.88);
+      --glass-border: rgba(255,255,255,.92);
+      --glass-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(12,127,109,.06), 0 30px 60px -32px rgba(12,90,78,.35);
+
+      --fg: #0B2E29;
+      --fg-strong: #0D4A42;
+      --fg-muted: #3D5A54;
+      --fg-subtle: #557069;
+
+      --border: rgba(12,90,78,.14);
+      --border-subtle: rgba(12,90,78,.08);
+
+      --primary: #0A7363;
+      --primary-hover: #0B6659;
+      --primary-fg: #FFFFFF;
+      --primary-gradient: linear-gradient(180deg, #149C84, #0A7363);
+      --primary-subtle: rgba(10,115,99,.12);
+      --primary-subtle-fg: #0B6659;
+
+      --accent: #9C6B36;
+      --accent-subtle: rgba(205,160,97,.22);
+      --accent-subtle-fg: #5F3F25;
+
+      --success: #137336;
+      --success-subtle: rgba(22,163,74,.13);
+      --success-subtle-fg: #14532D;
+
+      --warning: #A14A08;
+      --warning-subtle: rgba(217,119,6,.14);
+      --warning-subtle-fg: #78350F;
+
+      --danger: #C42020;
+      --danger-subtle: rgba(220,38,38,.11);
+      --danger-subtle-fg: #7F1D1D;
+
+      --info: #1D4ED8;
+      --info-subtle: rgba(37,99,235,.11);
+      --info-subtle-fg: #1E3A8A;
+
+      --logo-frame: #037161;
+      --logo-pages: #03A591;
+      --logo-arch: #D8AB71;
+
+      --gradient-brand: linear-gradient(135deg, var(--emerald-800) 0%, var(--emerald-600) 55%, var(--emerald-500) 100%);
+      --progress-fill: linear-gradient(90deg, #CDA061, #149C84);
+      --chrome-bg: rgba(255,255,255,.72);
+      --code-bg: rgba(12,90,78,.07);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --surface-sunken: #081A17;
+      --ambient-1: #0D5249;
+      --ambient-2: #5F3F25;
+      --ambient-3: #0B6659;
+      --ambient-4: #122B3B;
+      --ambient-opacity: 0.65;
+
+      --glass-bg: linear-gradient(160deg, rgba(16,46,40,.78), rgba(10,30,26,.58));
+      --glass-bg-flat: rgba(18,50,44,.55);
+      --glass-bg-strong: rgba(14,42,36,.88);
+      --glass-border: rgba(255,255,255,.12);
+      --glass-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 30px 60px -24px rgba(0,0,0,.65);
+
+      --fg: #E6F2EE;
+      --fg-strong: #FFFFFF;
+      --fg-muted: #B6D3CB;
+      --fg-subtle: #88ACA3;
+
+      --border: rgba(255,255,255,.12);
+      --border-subtle: rgba(255,255,255,.06);
+
+      --primary: #2FD3B1;
+      --primary-hover: #5CE3C6;
+      --primary-fg: #03201B;
+      --primary-gradient: linear-gradient(180deg, #2FD3B1, #149C84);
+      --primary-subtle: rgba(47,211,177,.16);
+      --primary-subtle-fg: #7FE6CF;
+
+      --accent: #E9D6B4;
+      --accent-subtle: rgba(233,214,180,.15);
+      --accent-subtle-fg: #F4EBDA;
+
+      --success: #4ADE80;
+      --success-subtle: rgba(34,197,94,.16);
+      --success-subtle-fg: #86EFAC;
+
+      --warning: #FBBF24;
+      --warning-subtle: rgba(245,158,11,.18);
+      --warning-subtle-fg: #FDE68A;
+
+      --danger: #F87171;
+      --danger-subtle: rgba(239,68,68,.18);
+      --danger-subtle-fg: #FCA5A5;
+
+      --info: #60A5FA;
+      --info-subtle: rgba(59,130,246,.18);
+      --info-subtle-fg: #BFDBFE;
+
+      --logo-frame: #FFFFFF;
+      --logo-pages: #A8E8D6;
+      --logo-arch: #E9D6B4;
+
+      --chrome-bg: rgba(8,40,34,.78);
+      --code-bg: rgba(255,255,255,.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      background: var(--surface-sunken);
+      color: var(--fg);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Background Orbs (Emerald Glass Signature) */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: var(--ambient-opacity);
+    }
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(90px);
+    }
+    .orb-1 { width: 520px; height: 520px; top: -140px; left: -100px; background: var(--ambient-1); }
+    .orb-2 { width: 480px; height: 480px; bottom: -140px; right: -100px; background: var(--ambient-2); }
+    .orb-3 { width: 360px; height: 360px; top: 38%; right: 20%; background: var(--ambient-3); opacity: 0.55; }
+    .orb-4 { width: 300px; height: 300px; bottom: 15%; left: 18%; background: var(--ambient-4); opacity: 0.45; }
+
+    /* App Chrome (Top Bar + Slide Stage + Bottom Controls) */
+    .deck-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .topbar {
+      height: 60px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--chrome-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      color: var(--fg-strong);
+      font-size: 15px;
+    }
+
+    .brand-mini svg { width: 34px; height: 34px; flex-shrink: 0; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--glass-bg-flat);
+      color: var(--fg-muted);
+    }
+    .chip-danger { background: var(--danger-subtle); color: var(--danger-subtle-fg); border-color: transparent; }
+    .chip-success { background: var(--success-subtle); color: var(--success-subtle-fg); border-color: transparent; }
+    .chip-warning { background: var(--warning-subtle); color: var(--warning-subtle-fg); border-color: transparent; }
+    .chip-primary { background: var(--primary-subtle); color: var(--primary-subtle-fg); border-color: transparent; }
+    .chip-accent { background: var(--accent-subtle); color: var(--accent-subtle-fg); border-color: transparent; }
+
+    .btn-icon {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--glass-bg-flat);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 150ms ease;
+    }
+    .btn-icon:hover { background: var(--glass-bg-strong); transform: translateY(-1px); }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 32px;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1240px;
+      height: 100%;
+      max-height: 700px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 32px;
+      box-shadow: var(--glass-shadow);
+      padding: 34px 40px;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      animation: slideIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide.active { display: flex; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Slide Header */
+    .slide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+    .kicker {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--fg-strong);
+      line-height: 1.25;
+    }
+    .slide-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-subtle-fg);
+      background: var(--primary-subtle);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    /* Content Grids & Cards */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--glass-bg-flat);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-strong {
+      background: var(--glass-bg-strong);
+      border-color: var(--glass-border);
+    }
+    .card-brand {
+      background: var(--gradient-brand);
+      color: #FFFFFF;
+      border: none;
+    }
+    .card-brand .muted { color: rgba(255,255,255,.82); }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--fg-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-brand .card-title { color: #FFFFFF; }
+    .card-brand code { background: rgba(255,255,255,.20); color: #FFFFFF; }
+    .card-brand ul.list li::before { background: #E9D6B4; }
+
+    .kpi-value {
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--fg-strong);
+      line-height: 1.1;
+    }
+    .card-brand .kpi-value { color: #FFFFFF; }
+
+    .muted { color: var(--fg-muted); font-size: 13.5px; line-height: 1.6; }
+    .small { font-size: 12.5px; color: var(--fg-subtle); line-height: 1.5; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--primary-subtle-fg);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    ul.list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    ul.list li {
+      position: relative;
+      padding-right: 18px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--fg);
+    }
+    ul.list li::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--primary);
+    }
+    ul.list.danger li::before { background: var(--danger); }
+    ul.list.warning li::before { background: var(--warning); }
+    ul.list.success li::before { background: var(--success); }
+
+    /* Cover Slide Specific */
+    .cover-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      height: 100%;
+      gap: 24px;
+    }
+    .cover-hero {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .cover-logo {
+      width: 104px;
+      height: 104px;
+      background: var(--glass-bg-strong);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--glass-shadow);
+      flex-shrink: 0;
+    }
+    .cover-logo svg { width: 78px; height: 78px; }
+    .cover-title {
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--fg-strong);
+      line-height: 1.2;
+    }
+    .cover-sub {
+      font-size: 18px;
+      color: var(--fg-muted);
+      margin-top: 8px;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 10px;
+      background: var(--code-bg);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--progress-fill);
+      border-radius: 9999px;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: right;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    th {
+      font-weight: 700;
+      color: var(--fg-strong);
+      font-size: 12.5px;
+      background: var(--code-bg);
+    }
+    th:first-child { border-radius: 0 10px 10px 0; }
+    th:last-child { border-radius: 10px 0 0 10px; }
+
+    /* Bottom Navigation */
+    .bottom-bar {
+      height: 60px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-primary {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary-gradient);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 150ms ease, opacity 150ms ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: var(--border);
+      cursor: pointer;
+      transition: all 180ms ease;
+      border: none;
+    }
+    .dot.active {
+      width: 26px;
+      background: var(--primary);
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .slide { padding: 22px; }
+      h1 { font-size: 22px; }
+      .cover-title { font-size: 28px; }
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #E6F2EE !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .ambient-bg, .topbar, .bottom-bar { display: none !important; }
+      .deck-shell { height: auto !important; width: 100% !important; display: block !important; }
+      .stage { display: block !important; padding: 0 !important; overflow: visible !important; }
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        width: 100% !important;
+        height: 100vh !important;
+        max-width: none !important;
+        max-height: none !important;
+        border-radius: 0 !important;
+        border: none !important;
+        padding: 32px 40px !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background:
+          radial-gradient(circle at 8% 12%, rgba(111, 212, 188, 0.35), transparent 42%),
+          radial-gradient(circle at 92% 88%, rgba(233, 214, 180, 0.42), transparent 45%),
+          radial-gradient(circle at 75% 25%, rgba(168, 232, 214, 0.25), transparent 35%),
+          #E6F2EE !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        animation: none !important;
+      }
+      .slide:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <div class="deck-shell">
+    <!-- Top Chrome -->
+    <header class="topbar">
+      <div class="brand-mini">
+        <svg viewBox="0 0 1254 1254" xmlns="http://www.w3.org/2000/svg">
+          <path fill="var(--logo-frame)" d="M 459.88 461.12 C 451.52 461.64, 443.04 459.38, 434.62 460.84 C 426.23 461.81, 417.79 462.70, 409.62 464.99 C 391.42 469.91, 374.14 478.37, 359.38 490.13 C 329.22 513.72, 310.00 550.30, 306.88 588.38 C 263.66 610.18, 236.05 657.71, 236.63 705.88 C 237.19 728.18, 243.14 750.41, 254.62 769.62 C 261.60 781.20, 270.47 791.58, 280.62 800.49 C 285.68 804.56, 290.76 808.78, 296.62 811.62 C 301.86 815.49, 307.32 811.62, 312.38 809.65 C 352.32 792.70, 396.21 783.85, 439.62 787.49 C 485.14 790.86, 529.28 807.11, 566.88 832.88 C 571.36 813.18, 583.82 794.98, 602.38 786.12 C 581.95 761.54, 554.07 743.87, 525.38 730.20 C 500.27 718.69, 473.46 710.99, 446.12 707.13 C 419.89 703.24, 393.23 702.48, 366.88 705.70 C 353.53 707.29, 340.18 709.23, 327.12 712.51 L 307.37 717.87 C 300.71 719.74, 294.35 723.13, 287.62 724.38 C 281.95 703.96, 284.94 681.36, 295.25 662.88 C 301.32 651.48, 310.59 641.99, 321.37 634.99 L 336.88 627.32 C 341.94 625.13, 348.46 624.93, 351.76 619.87 C 356.34 610.37, 352.31 599.25, 354.68 589.12 C 356.14 578.48, 359.11 567.91, 364.13 558.38 C 375.10 536.52, 395.64 519.91, 419.12 513.26 C 439.12 506.79, 460.74 509.00, 480.62 514.70 C 486.06 515.94, 492.21 513.51, 495.29 508.86 C 498.34 504.34, 498.10 498.61, 500.01 493.62 C 503.38 483.01, 507.38 472.58, 512.89 462.88 C 534.75 421.18, 580.01 393.17, 627.12 392.63 C 674.34 393.27, 719.64 421.48, 741.37 463.38 C 746.87 473.07, 750.80 483.52, 754.14 494.12 C 756.04 499.21, 755.72 505.14, 759.21 509.56 C 762.54 513.89, 768.58 515.98, 773.88 514.61 C 793.68 508.87, 815.23 506.88, 835.12 513.33 C 858.69 520.07, 879.23 536.87, 890.13 558.87 C 895.05 568.44, 898.00 578.98, 899.37 589.62 C 901.73 599.67, 897.53 610.79, 902.41 620.12 C 905.91 625.11, 912.52 625.17, 917.62 627.53 L 932.87 635.14 C 943.63 642.20, 952.86 651.70, 958.88 663.12 C 969.09 681.55, 972.02 704.05, 966.38 724.38 C 959.57 723.10, 953.12 719.68, 946.38 717.79 L 926.62 712.46 C 913.66 709.19, 900.39 707.28, 887.12 705.70 C 860.77 702.48, 834.11 703.24, 807.88 707.13 C 780.54 710.99, 753.73 718.69, 728.62 730.20 C 699.93 743.87, 672.05 761.54, 651.62 786.12 C 670.18 794.98, 682.64 813.18, 687.12 832.88 C 724.79 807.06, 769.03 790.81, 814.63 787.47 C 858.05 783.88, 901.93 792.78, 941.87 809.75 C 946.99 811.97, 952.62 815.39, 957.88 811.39 C 963.70 808.40, 968.84 804.21, 973.87 800.06 C 983.96 791.11, 992.76 780.71, 999.68 769.12 C 1011.00 749.95, 1016.86 727.82, 1017.37 705.62 C 1017.85 657.54, 990.26 610.14, 947.12 588.38 C 943.99 550.19, 924.67 513.52, 894.38 489.94 C 879.60 478.22, 862.31 469.80, 844.12 464.92 C 835.95 462.65, 827.52 461.78, 819.12 460.82 C 810.79 459.39, 802.39 461.65, 794.12 461.12 C 770.53 391.23, 701.18 339.14, 626.88 339.63 C 552.66 339.25, 483.45 391.31, 459.88 461.12 Z"/>
+          <path fill="var(--logo-pages)" d="M 413.88 543.88 C 411.30 548.66, 413.22 554.61, 412.62 559.88 L 412.62 670.38 C 416.54 672.23, 421.17 671.09, 425.37 671.86 L 438.12 673.19 L 463.38 677.48 C 480.71 681.32, 497.64 686.80, 514.12 693.35 C 531.79 700.63, 548.86 709.38, 564.87 719.81 C 573.78 725.43, 582.19 731.77, 590.38 738.38 L 602.97 749.30 C 607.38 752.53, 610.39 757.91, 615.38 760.12 L 615.37 680.38 C 614.51 666.88, 618.75 651.46, 608.63 640.38 C 598.65 626.06, 586.65 613.20, 573.38 601.89 C 529.49 564.48, 471.63 542.77, 413.88 543.88 Z"/>
+          <path fill="var(--logo-pages)" d="M 638.62 760.12 C 643.68 757.83, 646.77 752.38, 651.26 749.09 L 663.87 738.19 C 671.97 731.63, 680.31 725.38, 689.12 719.81 C 705.14 709.38, 722.21 700.63, 739.88 693.35 C 756.36 686.80, 773.29 681.32, 790.62 677.48 L 816.12 673.16 L 828.88 671.85 C 833.00 671.07, 837.54 672.23, 841.38 670.38 L 841.38 559.62 C 840.79 554.44, 842.69 548.58, 840.12 543.88 C 782.37 542.77, 724.51 564.48, 680.62 601.89 C 667.27 613.26, 655.21 626.21, 645.20 640.62 C 635.24 651.67, 639.52 666.99, 638.62 680.38 L 638.62 760.12 Z"/>
+          <path fill="var(--logo-arch)" d="M 584.38 853.62 C 590.95 854.47, 598.03 854.43, 604.62 853.62 C 604.51 846.53, 604.44 839.07, 607.85 832.62 C 611.56 825.62, 619.25 820.88, 627.12 820.42 C 635.00 821.02, 642.67 825.79, 646.28 832.88 C 649.57 839.28, 649.48 846.62, 649.38 853.62 C 655.97 854.43, 663.05 854.47, 669.62 853.62 C 670.28 841.19, 668.96 828.08, 661.57 817.62 C 653.83 806.34, 640.66 798.84, 626.88 798.89 C 613.07 798.93, 599.94 806.53, 592.25 817.87 C 585.01 828.30, 583.73 841.29, 584.38 853.62 Z"/>
+        </svg>
+        <span>سحابة · تقرير الفحص الشامل</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="chip chip-primary"><code>feat/waapi-integration</code></span>
+        <span class="chip chip-danger">NOT PRODUCTION READY</span>
+        <button class="btn-icon" id="themeToggle" onclick="toggleTheme()">🌙 الوضع الداكن</button>
+        <button class="btn-icon" onclick="window.print()">🖨️ PDF</button>
+      </div>
+    </header>
+
+    <!-- Slide Stage -->
+    <main class="stage">
+
+      <!-- SLIDE 1: COVER -->
+      <section class="slide active" data-title="الغلاف">
+        <div class="cover-wrap">
+          <div class="cover-hero">
+            <div class="cover-logo">
+              <svg viewBox="0 0 1254 1254" xmlns="http://www.w3.org/2000/svg">
+                <path fill="var(--logo-frame)" d="M 459.88 461.12 C 451.52 461.64, 443.04 459.38, 434.62 460.84 C 426.23 461.81, 417.79 462.70, 409.62 464.99 C 391.42 469.91, 374.14 478.37, 359.38 490.13 C 329.22 513.72, 310.00 550.30, 306.88 588.38 C 263.66 610.18, 236.05 657.71, 236.63 705.88 C 237.19 728.18, 243.14 750.41, 254.62 769.62 C 261.60 781.20, 270.47 791.58, 280.62 800.49 C 285.68 804.56, 290.76 808.78, 296.62 811.62 C 301.86 815.49, 307.32 811.62, 312.38 809.65 C 352.32 792.70, 396.21 783.85, 439.62 787.49 C 485.14 790.86, 529.28 807.11, 566.88 832.88 C 571.36 813.18, 583.82 794.98, 602.38 786.12 C 581.95 761.54, 554.07 743.87, 525.38 730.20 C 500.27 718.69, 473.46 710.99, 446.12 707.13 C 419.89 703.24, 393.23 702.48, 366.88 705.70 C 353.53 707.29, 340.18 709.23, 327.12 712.51 L 307.37 717.87 C 300.71 719.74, 294.35 723.13, 287.62 724.38 C 281.95 703.96, 284.94 681.36, 295.25 662.88 C 301.32 651.48, 310.59 641.99, 321.37 634.99 L 336.88 627.32 C 341.94 625.13, 348.46 624.93, 351.76 619.87 C 356.34 610.37, 352.31 599.25, 354.68 589.12 C 356.14 578.48, 359.11 567.91, 364.13 558.38 C 375.10 536.52, 395.64 519.91, 419.12 513.26 C 439.12 506.79, 460.74 509.00, 480.62 514.70 C 486.06 515.94, 492.21 513.51, 495.29 508.86 C 498.34 504.34, 498.10 498.61, 500.01 493.62 C 503.38 483.01, 507.38 472.58, 512.89 462.88 C 534.75 421.18, 580.01 393.17, 627.12 392.63 C 674.34 393.27, 719.64 421.48, 741.37 463.38 C 746.87 473.07, 750.80 483.52, 754.14 494.12 C 756.04 499.21, 755.72 505.14, 759.21 509.56 C 762.54 513.89, 768.58 515.98, 773.88 514.61 C 793.68 508.87, 815.23 506.88, 835.12 513.33 C 858.69 520.07, 879.23 536.87, 890.13 558.87 C 895.05 568.44, 898.00 578.98, 899.37 589.62 C 901.73 599.67, 897.53 610.79, 902.41 620.12 C 905.91 625.11, 912.52 625.17, 917.62 627.53 L 932.87 635.14 C 943.63 642.20, 952.86 651.70, 958.88 663.12 C 969.09 681.55, 972.02 704.05, 966.38 724.38 C 959.57 723.10, 953.12 719.68, 946.38 717.79 L 926.62 712.46 C 913.66 709.19, 900.39 707.28, 887.12 705.70 C 860.77 702.48, 834.11 703.24, 807.88 707.13 C 780.54 710.99, 753.73 718.69, 728.62 730.20 C 699.93 743.87, 672.05 761.54, 651.62 786.12 C 670.18 794.98, 682.64 813.18, 687.12 832.88 C 724.79 807.06, 769.03 790.81, 814.63 787.47 C 858.05 783.88, 901.93 792.78, 941.87 809.75 C 946.99 811.97, 952.62 815.39, 957.88 811.39 C 963.70 808.40, 968.84 804.21, 973.87 800.06 C 983.96 791.11, 992.76 780.71, 999.68 769.12 C 1011.00 749.95, 1016.86 727.82, 1017.37 705.62 C 1017.85 657.54, 990.26 610.14, 947.12 588.38 C 943.99 550.19, 924.67 513.52, 894.38 489.94 C 879.60 478.22, 862.31 469.80, 844.12 464.92 C 835.95 462.65, 827.52 461.78, 819.12 460.82 C 810.79 459.39, 802.39 461.65, 794.12 461.12 C 770.53 391.23, 701.18 339.14, 626.88 339.63 C 552.66 339.25, 483.45 391.31, 459.88 461.12 Z"/>
+                <path fill="var(--logo-pages)" d="M 413.88 543.88 C 411.30 548.66, 413.22 554.61, 412.62 559.88 L 412.62 670.38 C 416.54 672.23, 421.17 671.09, 425.37 671.86 L 438.12 673.19 L 463.38 677.48 C 480.71 681.32, 497.64 686.80, 514.12 693.35 C 531.79 700.63, 548.86 709.38, 564.87 719.81 C 573.78 725.43, 582.19 731.77, 590.38 738.38 L 602.97 749.30 C 607.38 752.53, 610.39 757.91, 615.38 760.12 L 615.37 680.38 C 614.51 666.88, 618.75 651.46, 608.63 640.38 C 598.65 626.06, 586.65 613.20, 573.38 601.89 C 529.49 564.48, 471.63 542.77, 413.88 543.88 Z"/>
+                <path fill="var(--logo-pages)" d="M 638.62 760.12 C 643.68 757.83, 646.77 752.38, 651.26 749.09 L 663.87 738.19 C 671.97 731.63, 680.31 725.38, 689.12 719.81 C 705.14 709.38, 722.21 700.63, 739.88 693.35 C 756.36 686.80, 773.29 681.32, 790.62 677.48 L 816.12 673.16 L 828.88 671.85 C 833.00 671.07, 837.54 672.23, 841.38 670.38 L 841.38 559.62 C 840.79 554.44, 842.69 548.58, 840.12 543.88 C 782.37 542.77, 724.51 564.48, 680.62 601.89 C 667.27 613.26, 655.21 626.21, 645.20 640.62 C 635.24 651.67, 639.52 666.99, 638.62 680.38 L 638.62 760.12 Z"/>
+                <path fill="var(--logo-arch)" d="M 584.38 853.62 C 590.95 854.47, 598.03 854.43, 604.62 853.62 C 604.51 846.53, 604.44 839.07, 607.85 832.62 C 611.56 825.62, 619.25 820.88, 627.12 820.42 C 635.00 821.02, 642.67 825.79, 646.28 832.88 C 649.57 839.28, 649.48 846.62, 649.38 853.62 C 655.97 854.43, 663.05 854.47, 669.62 853.62 C 670.28 841.19, 668.96 828.08, 661.57 817.62 C 653.83 806.34, 640.66 798.84, 626.88 798.89 C 613.07 798.93, 599.94 806.53, 592.25 817.87 C 585.01 828.30, 583.73 841.29, 584.38 853.62 Z"/>
+              </svg>
+            </div>
+            <div>
+              <span class="chip chip-accent" style="margin-bottom: 10px;">تقرير مراجعة الكود والبنية التحتية</span>
+              <div class="cover-title">فحص منصة سحابة وجاهزيتها للنشر</div>
+              <div class="cover-sub">تقييم شامل للـ Backend (Laravel 13) والـ Frontend (Next.js 16) والـ Docker / CI/CD</div>
+            </div>
+          </div>
+
+          <div class="grid-4" style="width: 100%; margin-top: 8px;">
+            <div class="card card-brand">
+              <div class="card-title">الحالة العامة</div>
+              <div class="kpi-value" style="font-size: 22px; margin-top: 6px;">غير جاهز للنشر</div>
+              <div class="muted">يوجد عوائق منطقية وأمنية وتشغيلية</div>
+            </div>
+            <div class="card card-strong">
+              <div class="card-title">بوابات Release Gate</div>
+              <div class="kpi-value">7 / 12</div>
+              <div class="progress-track" style="margin-top: 6px;"><div class="progress-fill" style="width: 58%;"></div></div>
+            </div>
+            <div class="card card-strong">
+              <div class="card-title">أخطاء المنطق</div>
+              <div class="kpi-value" style="color: var(--danger);">16+</div>
+              <div class="muted">7 Backend + 9 Frontend</div>
+            </div>
+            <div class="card card-strong">
+              <div class="card-title">ثغرات الأمان والـ Infra</div>
+              <div class="kpi-value" style="color: var(--warning);">11+</div>
+              <div class="muted">Scope / SSRF / Docker / CI</div>
+            </div>
+          </div>
+
+          <div class="small">استخدم الأسهم <strong>← →</strong> أو الأزرار بالأسفل للتنقل بين الشرائح · تاريخ الفحص: 2026-12-12</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: EXECUTIVE SUMMARY -->
+      <section class="slide" data-title="الخلاصة التنفيذية">
+        <div class="slide-header">
+          <div>
+            <div class="kicker">01 · الخلاصة التنفيذية</div>
+            <h1>أين يقف المشروع اليوم؟</h1>
+          </div>
+          <span class="slide-num">2 / 10</span>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card-strong">
+              <div class="card-title"><span>نقاط القوة المعمارية</span><span class="chip chip-success">مبني باحترافية</span></div>
+              <ul class="list success">
+                <li><strong>عزل قواعد البيانات (Multi-Tenancy):</strong> كل Tenant في Schema مستقلة في PostgreSQL مع <code>TenantToken</code> معزول داخل الـ Schema.</li>
+                <li><strong>نظام صلاحيات متكامل:</strong> RBAC + Scope (<code>self</code>, <code>linked</code>, <code>own</code>, <code>assigned</code>, <code>branch</code>, <code>tenant</code>) + ABAC على الكورسات.</li>
+                <li><strong>فصل الدفع والاستحقاق:</strong> معاملات ذرية <code>lockForUpdate()</code> وحساب الأسعار في السيرفر فقط.</li>
+                <li><strong>واجهة كاملة + تحسينات حديثة:</strong> كل البورتالات حقيقية ومربوطة بالـ API، مع إضافات PR #34/#35 (<code>/login/demo</code>، التحقق من النماذج، موجة الثيم، الترحيب، وزر إظهار كلمة المرور).</li>
+              </ul>
+            </div>
+            <div class="card card-strong">
+              <div class="card-title"><span>لماذا النشر محظور حاليًا؟</span><span class="chip chip-danger">5 عوائق رئيسية</span></div>
+              <ul class="list danger">
+                <li><strong>أخطاء منطقية قاتلة:</strong> تعطل تسليم الواجبات، انهيار صفحة أدوار المستخدم، اختفاء طلبات الدفع للطلاب، وفشل عرض صور الإثباتات.</li>
+                <li><strong>ثغرات عزل نطاقات (Scope):</strong> فجوات في <code>BranchController</code> و<code>ClassroomController</code> و<code>CredentialController</code> وSSRF في WAAPI.</li>
+                <li><strong>توثيق OpenAPI ناقص:</strong> 18 مسارًا جديدًا في فرع <code>feat/waapi-integration</code> تكسر اختبار التغطية.</li>
+                <li><strong>Docker & CI/CD معطلة:</strong> نقص <code>phpredis</code>، خطأ <code>CACHE_DRIVER</code>، ونسيان <code>lms:migrate-tenants</code>.</li>
+                <li><strong>محتوى تجريبي:</strong> 14 عنصر <code>sample: true</code> في صفحة الهبوط.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: LIVE TESTS & GATES -->
+      <section class="slide" data-title="نتائج الفحوصات">
+        <div class="slide-header">
+          <div>
+            <div class="kicker">02 · نتائج الفحوصات والاختبارات الحية</div>
+            <h1>مخرجات <code>release-gate.mjs</code> والاختبارات</h1>
+          </div>
+          <span class="slide-num">3 / 10</span>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span>البوابات الناجحة (7 بوابات)</span><span class="chip chip-success">PASS</span></div>
+              <table>
+                <thead><tr><th>الفحص</th><th>النتيجة</th></tr></thead>
+                <tbody>
+                  <tr><td><code>npm test</code> (Navigation + Theme + Error)</td><td><span class="chip chip-success">50/50 نجح</span></td></tr>
+                  <tr><td><code>npx tsc --noEmit</code> (TypeScript)</td><td><span class="chip chip-success">0 أخطاء</span></td></tr>
+                  <tr><td><code>npm run lint</code> (ESLint)</td><td><span class="chip chip-success">0 أخطاء (195 تحذير)</span></td></tr>
+                  <tr><td><code>npm run lint:design</code></td><td><span class="chip chip-success">نجح</span></td></tr>
+                  <tr><td><code>npm run build</code> (Next.js Production)</td><td><span class="chip chip-success">نجح (37s)</span></td></tr>
+                  <tr><td><code>composer audit</code> & <code>npm audit</code></td><td><span class="chip chip-success">نجح</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>البوابات الفاشلة (5 بوابات)</span><span class="chip chip-danger">FAIL</span></div>
+              <table>
+                <thead><tr><th>الفحص</th><th>السبب المرصود</th></tr></thead>
+                <tbody>
+                  <tr><td><code>PHPUnit</code> (529 اختبار)</td><td><span class="chip chip-danger">524 خطأ pdo_pgsql + 18 مسار WAAPI غير موثق</span></td></tr>
+                  <tr><td><code>Pint</code> (Code Style)</td><td><span class="chip chip-warning">فشل مسار Windows (<code>vendor</code>)</span></td></tr>
+                  <tr><td><code>Playwright E2E</code></td><td><span class="chip chip-danger">فشل في <code>e2e/global-setup.ts</code></span></td></tr>
+                  <tr><td><code>Coverage matrix</code></td><td><span class="chip chip-danger">3 صفوف ما زالت BROKEN/SIMULATED</span></td></tr>
+                  <tr><td><code>Landing content</code></td><td><span class="chip chip-danger">14 عنصر <code>sample: true</code></span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: BACKEND LOGIC BUGS -->
+      <section class="slide" data-title="أخطاء Backend">
+        <div class="slide-header">
+          <div>
+            <div class="kicker">03 · أخطاء المنطق في الـ Backend</div>
+            <h1>7 أخطاء برمجية في <code>apps/api</code></h1>
+          </div>
+          <span class="slide-num">4 / 10</span>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span>1. اختفاء طلبات الدفع للطلاب والأهل</span><span class="chip chip-danger">حرج</span></div>
+              <p class="muted">في <code>PaymentRequestController::index</code> و<code>PaymentReviewScope::restrict</code>: الطالب وولي الأمر يملكان <code>payments.view</code> (<code>self</code>/<code>linked</code>)، لكن <code>teacherIdsFor()</code> ترجع <code>[]</code> لغير الموظفين فتطبق <code>1 = 0</code> وتعيد قائمة فارغة دائمًا.</p>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>2. كشف كل الفروع لمدير الفرع</span><span class="chip chip-danger">حرج</span></div>
+              <p class="muted">في <code>BranchController::index</code>: يسمح بالدخول عبر <code>classrooms.manage</code>، لكنه يفلتر حسب نطاق <code>branches.manage</code> فقط، مما يجعل مدير الفرع يرى كل فروع الأكاديمية.</p>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>3. دروس المعاينة في الكورسات المسودة</span><span class="chip chip-warning">متوسط</span></div>
+              <p class="muted">في <code>ContentAccessPolicy::canAccessLesson</code>: يسمح بالوصول لدروس <code>is_free_preview</code> قبل التحقق من أن الكورس بحالة <code>published</code>.</p>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>4. إعادة تفعيل استحقاق ملغي يدويًا</span><span class="chip chip-warning">متوسط</span></div>
+              <p class="muted">في <code>InstalmentService::refreshAccess</code>: سداد قسط متأخر يعيد تفعيل <strong>كل</strong> الـ Entitlements الخاصة بالاشتراك، بما فيها ما ألغاه الموظف يدويًا.</p>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-title">5. AuditLog بـ <code>tenant_id = null</code></div>
+              <p class="small"><code>CredentialController::requestReplacement</code> يمرر <code>$user->tenant_id</code> (وهو <code>null</code> على <code>TenantUser</code>).</p>
+            </div>
+            <div class="card">
+              <div class="card-title">6. نقص عداد إشعارات واتساب</div>
+              <p class="small"><code>NotificationService::send</code> يزيد <code>$count</code> فقط عند الإرسال الداخلي أو البريدي ويتجاهل واتساب-فقط.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">7. إخفاء تفاصيل الامتحان عن المصحح</div>
+              <p class="small"><code>ExamController::results</code> يخفي التفاصيل عند <code>after_publish</code> حتى عن الموظف الذي يملك <code>exams.grade</code>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: FRONTEND LOGIC BUGS -->
+      <section class="slide" data-title="أخطاء Frontend">
+        <div class="slide-header">
+          <div>
+            <div class="kicker">04 · أخطاء المنطق وعقود الـ API في الـ Frontend</div>
+            <h1>أعطال وظيفية في <code>apps/web</code></h1>
+          </div>
+          <span class="slide-num">5 / 10</span>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span>1. تسليم الواجبات ورفع الملفات</span><span class="chip chip-danger">معطل</span></div>
+              <ul class="list danger">
+                <li><code>assessmentApi.submitAssignment</code> يسقط <code>payload.answers</code> بالكامل عند الإرسال كـ JSON.</li>
+                <li>عند وجود ملف، يفرض <code>Content-Type: multipart/form-data</code> يدويًا ويكسر الـ <code>boundary</code>.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>2. انهيار صفحة <code>/admin/users/[id]</code></span><span class="chip chip-danger">معطل</span></div>
+              <ul class="list danger">
+                <li><code>GET /roles</code> و<code>GET /users/{id}/roles</code> يرجعان مصفوفة مباشرة، بينما <code>admin-api.ts</code> يقرأ <code>.roles</code> فيرمي <code>TypeError</code>.</li>
+                <li><code>PUT /users/{id}/roles</code> يرسل أسماء الأدوار بدل <code>role_ids</code>.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>3. روابط الصور والملفات بدون توكن</span><span class="chip chip-danger">401/400</span></div>
+              <p class="muted">عرض إثباتات الدفع (<code>&lt;img src&gt;</code>) وتحميل ملفات التسليم ومواد الدروس (<code>&lt;a href&gt;</code>) يضرب الـ API بدون Bearer Token أو <code>X-Tenant-Slug</code>.</p>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>4. أخطاء أخرى متفرقة</span><span class="chip chip-warning">5 مشاكل</span></div>
+              <ul class="list warning">
+                <li>قراءة <code>e.response?.data</code> في ماسح QR و17 صفحة أخرى رغم أن <code>apiClient</code> يرمي <code>ApiError</code>.</li>
+                <li><code>SupportSessionBanner</code> ينهي الجلسة بدون <code>platformAuthHeader()</code> (401).</li>
+                <li>صفحة الدرس تطلب <code>GET /media</code> (403 للطالب).</li>
+                <li>تجاهل <code>?redirect=</code> في <code>/login</code>، وفشل صامت لـ <code>flush()</code> في الامتحان الآمن.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: SECURITY & SCOPE -->
+      <section class="slide" data-title="الأمان والصلاحيات">
+        <div class="slide-header">
+          <div>
+            <div class="kicker">05 · الثغرات الأمنية وعزل الصلاحيات</div>
+            <h1>فجوات في الـ Scope والـ SSRF</h1>
+          </div>
+          <span class="slide-num">6 / 10</span>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card-strong">
+              <div class="card-title"><span>ثغرات عزل النطاق (Missing Scope)</span><span class="chip chip-danger">خطر عالٍ</span></div>
+              <ul class="list danger">
+                <li><strong>الفروع والقاعات:</strong> <code>BranchController</code> (<code>show</code>, <code>classrooms</code>, <code>storeClassroom</code>) و<code>ClassroomController</code> لا تتحقق من <code>branch</code> scope — يمكن لمدير فرع تعديل أو حذف قاعات فرع آخر.</li>
+                <li><strong>شهادات وبطاقات الطلاب:</strong> <code>CredentialController</code> (<code>store</code>, <code>replaceDevice</code>, <code>revoke</code>) لا تستدعي <code>ScopeResolver::authorize</code> على الطالب.</li>
+                <li><strong>صور الكورسات والموظفين:</strong> <code>ProfileImageController</code> يسمح لأي مستخدم في الـ Tenant بجلب غلاف أي كورس (حتى المسودات) عبر UUID.</li>
+              </ul>
+            </div>
+            <div class="card card-strong">
+              <div class="card-title"><span>ثغرات شبكة ومصادقة</span><span class="chip chip-warning">مراجعة مطلوبة</span></div>
+              <ul class="list warning">
+                <li><strong>ثغرة SSRF في WAAPI:</strong> <code>WaapiIntegrationController::updateSettings</code> يقبل أي URL لـ <code>base_url</code> دون حظر عناوين الشبكة الداخلية (<code>127.0.0.1</code> / <code>169.254.169.254</code>) ويرسل له <code>auth_key</code>.</li>
+                <li><strong>توكن المنصة الثابت:</strong> <code>PlatformAuthenticate</code> ما زال يقبل <code>PLATFORM_ADMIN_TOKEN</code> الثابت، مما يعطل المحاسبة الفردية وإلغاء التوكنات.</li>
+                <li><strong>مسار <code>/exam</code> في الـ Edge:</strong> غير مشمول في <code>src/proxy.ts</code> (تتم حمايته في الـ Client فقط عبر <code>ExperienceGuard</code>).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: MISSING & INCOMPLETE -->
+      <section class="slide" data-title="النواقص">
+        <div class="slide-header">
+          <div>
+            <div class="kicker">06 · ما هو ناقص أو غير مكتمل</div>
+            <h1>ميزات وبيانات لم تكتمل بعد</h1>
+          </div>
+          <span class="slide-num">7 / 10</span>
+        </div>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-title"><span>توثيق OpenAPI لـ WAAPI</span><span class="chip chip-danger">مطلوب</span></div>
+              <p class="muted">18 مسارًا جديدًا تحت <code>api/v1/integrations/waapi/*</code> غير مولدة في OpenAPI، وتكسر اختبار <code>OpenApiCoverageTest</code>.</p>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>استبدال الجهاز</span><span class="chip chip-warning">ناقص</span></div>
+              <p class="muted"><code>requestReplacement</code> يسجل في <code>AuditLogger</code> فقط دون إنشاء كيان طلب قابل للمراجعة أو إرسال إشعار للموظف.</p>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>تصدير تقارير PDF</span><span class="chip chip-accent">غير متاح</span></div>
+              <p class="muted"><code>ReportController::store</code> يدعم <code>json</code> و<code>csv</code> فقط ويرفض <code>pdf</code> برمز <code>422</code>.</p>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>تكامل البريد بالواجهة</span><span class="chip chip-accent">مؤجل</span></div>
+              <p class="muted">صفحة <code>/admin/integrations</code> تعرض بطاقة "مو متاح للحين" لعدم وجود endpoint لحالة SMTP.</p>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>بيانات صفحة الهبوط</span><span class="chip chip-danger">مانع إطلاق</span></div>
+              <p class="muted">14 عنصرًا في <code>features/landing/content.ts</code> ما زالت تحمل <code>sample: true</code> (إحصاءات وشعارات تجريبية).</p>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>الهوية العالمية والأداء</span><span class="chip chip-warning">مؤجل</span></div>
+              <p class="muted"><code>IDENTITY_ENABLED=false</code> بانتظار بوابة OTP، و<code>PlatformPaymentController::index</code> يحمل بيانات كل الـ Tenants في ذاكرة PHP.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: INFRA & DOCKER -->
+      <section class="slide" data-title="البنية التحتية">
+        <div class="slide-header">
+          <div>
+            <div class="kicker">07 · مشاكل البنية التحتية وDocker</div>
+            <h1>أعطال تمنع تشغيل الحاويات في الإنتاج</h1>
+          </div>
+          <span class="slide-num">8 / 10</span>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span>إضافات PHP وإعدادات Redis</span><span class="chip chip-danger">معطل</span></div>
+              <ul class="list danger">
+                <li><strong>غياب <code>phpredis</code>:</strong> <code>Dockerfile</code> لا يثبت <code>phpredis</code> و<code>composer.json</code> لا يحتوي <code>predis/predis</code> رغم اعتماد Redis للـ Queue والـ Session.</li>
+                <li><strong>خطأ <code>CACHE_DRIVER</code>:</strong> <code>docker-compose.yml</code> و<code>.env.production.example</code> يستخدمان <code>CACHE_DRIVER=redis</code> بينما Laravel 13 يقرأ <code>CACHE_STORE</code>.</li>
+                <li><strong>متغيرات مفقودة:</strong> <code>api</code> و<code>worker</code> و<code>scheduler</code> لا يأخذون <code>REDIS_PASSWORD</code> ولا <code>env_file: .env</code>.</li>
+                <li><strong>دعم S3:</strong> حزمة <code>league/flysystem-aws-s3-v3</code> غير مثبتة في <code>composer.json</code>.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>أخطاء <code>deploy.sh</code> وNginx و<code>backup.sh</code></span><span class="chip chip-danger">معطل</span></div>
+              <ul class="list danger">
+                <li><strong>كاش ضائع:</strong> <code>deploy.sh</code> يشغل <code>config:cache</code> داخل حاوية <code>--rm</code> تُحذف فورًا.</li>
+                <li><strong>فحص صحة فاشل:</strong> يطلب <code>http://localhost/api/v1/health</code> بدون <code>-L</code> فيستقبل <code>301</code> ويقوم بإيقاف الحاويات (<code>down</code>).</li>
+                <li><strong>Nginx Docker:</strong> يحد الجسم بـ <code>50M</code> (المطلوب <code>110M</code> لمواد الدروس) ولا يشارك مجلد <code>storage/app/public</code>.</li>
+                <li><strong>Backup:</strong> <code>backup.sh</code> يفترض وجود <code>/data/dump.rdb</code> على المضيف بدل حاوية Redis.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: CI/CD -->
+      <section class="slide" data-title="CI/CD والنشر">
+        <div class="slide-header">
+          <div>
+            <div class="kicker">08 · مشاكل الـ CI/CD ومسار النشر</div>
+            <h1>ثغرات في <code>.github/workflows/deploy.yml</code></h1>
+          </div>
+          <span class="slide-num">9 / 10</span>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card-strong">
+              <div class="card-title"><span>تضارب معماريتي نشر + تجاوز الاختبارات</span><span class="chip chip-danger">خطر</span></div>
+              <ul class="list danger">
+                <li><strong>النشر لا ينتظر CI:</strong> <code>deploy.yml</code> يعمل بالتوازي مع <code>ci.yml</code> — فشل الاختبارات لا يمنع النشر للسيرفر!</li>
+                <li><strong>ملف مكرر:</strong> يوجد نسخة ثانية <code>deploy.yaml</code> في جذر المستودع مطابقة لـ <code>.github/workflows/deploy.yml</code>.</li>
+                <li><strong>وظيفة E2E معزولة:</strong> في <code>ci.yml</code>، بناء الصور لا ينتظر نجاح اختبارات Playwright E2E.</li>
+              </ul>
+            </div>
+            <div class="card card-strong">
+              <div class="card-title"><span>أوامر ناقصة وإعدادات متضاربة</span><span class="chip chip-warning">مطلوب إصلاحها</span></div>
+              <ul class="list warning">
+                <li><strong>نسيان ترحيل الـ Tenants:</strong> <code>deploy.yml</code> يشغل <code>migrate --force</code> لكنه ينسى <code>php artisan lms:migrate-tenants</code> و<code>storage:link</code>.</li>
+                <li><strong>فحص غير ملزم:</strong> <code>lms:config:check || echo "::warning::"</code> يسمح بالنشر بإعدادات خاطئة.</li>
+                <li><strong>تفاوت بيئي:</strong> يستخدم Node 20 (بينما المشروع وDocker على Node 22) ويثبت IP السيرفر مباشرة في الملف.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: ACTION PLAN -->
+      <section class="slide" data-title="خطة الإصلاح">
+        <div class="slide-header">
+          <div>
+            <div class="kicker">09 · خطة العمل المقترحة قبل النشر</div>
+            <h1>الأولويات للوصول إلى <code>PRODUCTION_READY</code></h1>
+          </div>
+          <span class="slide-num">10 / 10</span>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card-brand">
+              <div class="card-title"><span>P0 — إصلاح الأعطال القاتلة والأمان</span><span class="chip" style="background: rgba(255,255,255,.2); color: #fff;">أولوية قصوى</span></div>
+              <ul class="list" style="color: #fff;">
+                <li style="color:#fff;">إصلاح <code>submitAssignment</code>، عقود <code>admin-api.ts</code>، <code>PaymentReviewScope</code>، وروابط الصور/الملفات المحمية.</li>
+                <li style="color:#fff;">تفعيل <code>ScopeResolver</code> في <code>Branch</code> و<code>Classroom</code> و<code>Credential</code>، ومنع SSRF في WAAPI.</li>
+                <li style="color:#fff;">تحديث معالجة <code>ApiError</code> في ماسح الحضور وبقية الصفحات.</li>
+              </ul>
+            </div>
+            <div class="card card-strong">
+              <div class="card-title"><span>P1 — التوثيق والاختبارات الكاملة</span><span class="chip chip-primary">التحقق</span></div>
+              <ul class="list">
+                <li>توليد OpenAPI لمسارات WAAPI عبر <code>php scripts/generate-openapi.php</code>.</li>
+                <li>تشغيل <code>php artisan test</code> بالكامل على بيئة تحتوي PostgreSQL + <code>pdo_pgsql</code>.</li>
+                <li>إصلاح <code>e2e/global-setup.ts</code> وتشغيل Playwright E2E.</li>
+              </ul>
+            </div>
+            <div class="card card-strong">
+              <div class="card-title"><span>P2 — البنية التحتية وCI/CD</span><span class="chip chip-warning">التشغيل</span></div>
+              <ul class="list warning">
+                <li>اعتماد مسار نشر واحد (حذف <code>deploy.yaml</code> المكرر) وربط النشر بنجاح <code>ci.yml</code>.</li>
+                <li>إضافة <code>phpredis</code> و<code>CACHE_STORE=redis</code> و<code>lms:migrate-tenants</code>.</li>
+                <li>توحيد حدود الرفع <code>110M</code> في Nginx وإصلاح <code>deploy.sh</code>.</li>
+              </ul>
+            </div>
+            <div class="card card-strong">
+              <div class="card-title"><span>P3 — إقفال متطلبات الإطلاق</span><span class="chip chip-accent">الإطلاق</span></div>
+              <ul class="list">
+                <li>استبدال الـ 14 عنصر <code>sample: true</code> في صفحة الهبوط بمحتوى فعلي.</li>
+                <li>تجهيز مفاتيح الإنتاج (SMTP، S3، Google OAuth، WhatsApp OTP).</li>
+                <li>إعادة تشغيل <code>release-gate.mjs</code> حتى اجتياز <code>12/12</code> بوابة.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="bottom-bar">
+      <div class="nav-controls">
+        <button class="btn-primary" id="prevBtn" onclick="changeSlide(-1)">السابق</button>
+        <button class="btn-primary" id="nextBtn" onclick="changeSlide(1)">التالي</button>
+      </div>
+      <div class="dots" id="dots"></div>
+      <div class="small" id="slideLabel">الغلاف · 1 من 10</div>
+    </footer>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dotsEl = document.getElementById('dots');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const slideLabel = document.getElementById('slideLabel');
+    const themeToggle = document.getElementById('themeToggle');
+    let current = 0;
+
+    slides.forEach((s, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'dot' + (i === 0 ? ' active' : '');
+      btn.setAttribute('aria-label', s.dataset.title || `شريحة ${i + 1}`);
+      btn.onclick = () => goTo(i);
+      dotsEl.appendChild(btn);
+    });
+
+    function goTo(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[current].classList.remove('active');
+      dotsEl.children[current].classList.remove('active');
+      current = index;
+      slides[current].classList.add('active');
+      dotsEl.children[current].classList.add('active');
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+      slideLabel.textContent = `${slides[current].dataset.title} · ${current + 1} من ${slides.length}`;
+    }
+
+    function changeSlide(delta) {
+      goTo(current + delta);
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      themeToggle.textContent = isDark ? '🌙 الوضع الداكن' : '☀️ الوضع الفاتح';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      // RTL: ArrowLeft moves forward (next), ArrowRight moves backward (prev)
+      if (e.key === 'ArrowLeft' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        changeSlide(1);
+      } else if (e.key === 'ArrowRight' || e.key === 'PageUp') {
+        e.preventDefault();
+        changeSlide(-1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goTo(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goTo(slides.length - 1);
+      }
+    });
+
+    goTo(0);
+  </script>
+</body>
+</html>

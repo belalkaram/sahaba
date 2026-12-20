@@ -64,7 +64,7 @@ export default function CapacityPage() {
     setSending(true);
     try {
       await capacityApi.request({ seats: seatsN, amount: amountN, proof, note: note.trim() || undefined });
-      toast.success('انرسل الطلب', 'إدارة المنصة بتراجع التحويل وتضيف المقاعد.');
+      toast.success('انرسل الطلب', 'إدارة المنصة تراجع التحويل وتضيف المقاعد.');
       setSeats('');
       setAmount('');
       setNote('');

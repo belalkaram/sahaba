@@ -95,7 +95,7 @@ export default function PlatformPaymentsPage() {
       {/* Header */}
       <PageHeader
         title="مدفوعات الطلاب في المؤسسات"
-        subtitle="عرض وتقارير فقط: كل أكاديمية بتراجع مدفوعات باقاتها بنفسها (OD-34)، ورسوم الطالب للمنصة اتلغت (OD-39)."
+        subtitle="عرض وتقارير فقط: كل أكاديمية تراجع مدفوعات باقاتها بنفسها (OD-34)، ورسوم الطالب للمنصة التغت (OD-39)."
         actions={
           <Button variant="secondary" size="sm" onClick={loadData} disabled={loading}>
             <RefreshCw size={14} className={`me-1.5 ${loading ? 'animate-spin' : ''}`} />
@@ -462,7 +462,7 @@ export default function PlatformPaymentsPage() {
 
             {inspectingPayment.status === 'pending' && (
               <p className="pt-4 border-t border-border text-sm text-fg-muted">
-                الطلب ده بتراجعه الأكاديمية نفسها (المدرس أو مساعده المفوَّض) من صفحة مراجعة المدفوعات عندها، مش المنصة.
+                الطلب هذا تراجعه الأكاديمية نفسها (المعلم أو مساعده المفوَّض) من صفحة مراجعة المدفوعات عندها، مو المنصة.
               </p>
             )}
           </div>
