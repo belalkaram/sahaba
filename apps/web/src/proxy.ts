@@ -13,6 +13,8 @@
  *   /notifications/* — any signed-in tenant user
  *   /platform/*  — NOT here: platform session lives in sessionStorage, guarded client-side
  *
+ * `<academy>.<root domain>` at `/` is sent to `/a/<academy>` on the main domain (lib/tenant-host.ts).
+ *
  * Public routes (no token required):
  *   /login, /register-school, /, /about, /pricing, /contact, /privacy, /terms
  *
@@ -22,6 +24,7 @@
 
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { tenantSlugFromHost } from './lib/tenant-host';
 
 /** Cookie / localStorage key used by token-store.ts */
 const TOKEN_COOKIE_KEY = 'lms_auth_token';
@@ -42,8 +45,22 @@ const PROTECTED_PREFIXES = [
   '/exam',
 ];
 
+/** The platform's own domain; an academy lives at `<slug>.<this>`. */
+const ROOT_DOMAIN = process.env.PLATFORM_ROOT_DOMAIN || 'sahabaplatform.com';
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // `<academy>.sahabaplatform.com` opens that academy's landing page on the main domain.
+  if (pathname === '/') {
+    const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
+    const slug = tenantSlugFromHost(host, ROOT_DOMAIN);
+    if (slug) {
+      const local = ROOT_DOMAIN === 'localhost';
+      const port = local ? (host?.match(/:\d+$/)?.[0] ?? '') : '';
+      return NextResponse.redirect(`${local ? 'http' : 'https'}://${ROOT_DOMAIN}${port}/a/${slug}`, 307);
+    }
+  }
   const tokenFromCookie = request.cookies.get(TOKEN_COOKIE_KEY)?.value;
 
   if (pathname === '/') {
