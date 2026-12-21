@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Academy theme buttons and platform hero labels] - 2026-12-21
+
+- **Theme-aware primary button:** `.btn-primary` (used by the public academy CTAs, including the registration request section) read `--primary-gradient` and `--primary-glow`, which were never set per tenant, so every academy showed the platform green. `deriveTenantTheme` now emits both from the academy's primary colour, in light and dark mode.
+- **Platform-set hero labels:** the hero meta line (kind · city · أونلاين · حضوري) reads `labels` from `GET /public/academy/profile`, stored in the new `tenants.public_labels` column (control DB migration `2026_12_21_000001`). Only the platform admin sets it: `PUT /platform/tenants/{id}` accepts `public_labels.{kind,city,online,offline}`. A blank or missing key shows the default wording (the academy's kind, its city, أونلاين, حضوري).
+- Not done: no platform admin screen for the labels yet (API only).
+- Checked: `apps/web` `npm test` 85/85, `tsc --noEmit` clean; `apps/api` `TenantLandingSettingsTest` 19/19, `PublicAcademyAndImagesTest`, `PublicShowcaseDirectoryTest`, `PlatformTenantProvisioningSecurityTest` (25 with the labels unit test).
+
 ## [Account emails and email verification] - 2026-12-17
 
 - **Email proof on public sign-up:** school/teacher, student and learner sign-up need a 6-digit code mailed to the address (`POST /public/email-verification/send|confirm`, then `email_token` on the sign-up request). Codes live 10 minutes, 5 tries, one resend a minute, hashed in the cache. `EMAIL_VERIFICATION_REQUIRED` (default true) switches it off; while on, the student registration form requires an email (it was optional).

@@ -206,8 +206,17 @@ export interface AcademyProfile {
   services: ('online' | 'offline')[];
   accepts_registrations: boolean;
   is_listed: boolean;
+  /** Platform-set hero labels; a null key means the page shows its default wording. */
+  labels?: PublicHeroLabels | null;
   /** Published landing page settings — null when the academy has not published any yet. */
   landing?: TenantLandingPublic | null;
+}
+
+export interface PublicHeroLabels {
+  kind: string | null;
+  city: string | null;
+  online: string | null;
+  offline: string | null;
 }
 
 export interface PublicTeacherRef {
