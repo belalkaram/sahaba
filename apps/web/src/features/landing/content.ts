@@ -1,8 +1,8 @@
 /**
  * Landing page content (OD-21).
  *
- * Everything marked `sample: true` is placeholder marketing content: fictional names, generated
- * logos, illustrative numbers. Rules:
+ * Everything marked `sample: true` is placeholder marketing content with fictional names (today: the
+ * testimonials). Rules:
  *   - no real people, organizations or logos;
  *   - replace with real, verifiable content before launch;
  *   - scripts/release-gate.ps1 fails while any `sample: true` remains in this file.
@@ -23,22 +23,6 @@ export const HERO = {
   primaryCta: { label: 'سجّل أكاديميتك الحين', href: '/register-school' },
   secondaryCta: { label: 'تسجيل الدخول', href: '/login' },
 };
-
-export const STATS: ({ value: string; label: string } & Sampled)[] = [
-  { value: '+١٢٠', label: 'مركز وأكاديمية معنا', sample: true },
-  { value: '+٣٨ ألف', label: 'طالب يتعلّم كل يوم', sample: true },
-  { value: '٩٨٪', label: 'من الحضور يتسجّل رقمي', sample: true },
-  { value: '٤٫٨ / ٥', label: 'رضا المعلمين عن المنصة', sample: true },
-];
-
-/** Generated wordmarks for fictional academies (rendered as geometric marks + name). */
-export const LOGOS: ({ name: string; shape: 'cloud' | 'star' | 'dome' | 'wave' | 'tower' } & Sampled)[] = [
-  { name: 'أكاديمية الواحة', shape: 'cloud', sample: true },
-  { name: 'مركز النخبة', shape: 'star', sample: true },
-  { name: 'معهد الأفق', shape: 'dome', sample: true },
-  { name: 'مدارس الرمال', shape: 'wave', sample: true },
-  { name: 'أكاديمية المنارة', shape: 'tower', sample: true },
-];
 
 export type RoleKey = 'student' | 'teacher' | 'creator' | 'admin' | 'parent';
 
@@ -217,18 +201,15 @@ export const ANALYTICS = {
     { label: 'متوسط الاختبارات', value: 85, hint: 'من الدرجات المنشورة' },
   ],
   features: [
-    { icon: 'ChartColumn', title: 'لوحة لكل دور', text: 'الطالب يشوف تقدّمه، والمعلم فصله، والإدارة المؤسسة كاملة.' },
-    { icon: 'FileText', title: 'تقارير جاهزة للطباعة', text: 'اطلب تقرير الطالب أو الشُّعبة، يتجهّز في الخلفية وتنزّله.' },
-    { icon: 'TriangleAlert', title: 'تنبيه بدري للطالب المتعثر', text: 'قائمة باللي يحتاجون متابعة قبل لا يتأخرون كثير.' },
+    { icon: 'ChartColumn', title: 'لوحة لكل دور', short: 'الطالب يشوف تقدّمه، والمعلم فصله، والإدارة الكل.', text: 'الطالب يشوف تقدّمه، والمعلم فصله، والإدارة المؤسسة كاملة.' },
+    { icon: 'FileText', title: 'تقارير جاهزة للطباعة', short: 'اطلب التقرير، ويتجهّز وتنزّله.', text: 'اطلب تقرير الطالب أو الشُّعبة، يتجهّز في الخلفية وتنزّله.' },
+    { icon: 'TriangleAlert', title: 'تنبيه بدري للطالب المتعثر', short: 'قائمة باللي يحتاجون متابعة بدري.', text: 'قائمة باللي يحتاجون متابعة قبل لا يتأخرون كثير.' },
   ],
 };
 
-/** True while any placeholder content remains (used to label sections in development). */
-export const HAS_SAMPLE_CONTENT = [...STATS, ...LOGOS, ...TESTIMONIALS].some((i) => i.sample);
-
-/** What the academy pays for (OD-39). Live details come from GET /public/pricing. */
+/** What the academy pays for (OD-39). `short` is the same statement for phone widths. Live details come from GET /public/pricing. */
 export const PRICING_POINTS = [
-  { icon: 'UserCheck', title: 'الطالب ما يدفع للمنصة', text: 'رسوم المنصة على الأكاديمية مو على الطالب. وباقات أكاديميتك تبقى لك كاملة.' },
-  { icon: 'Ticket', title: 'السعة = عدد الأكواد المفعّلة', text: 'كل طالب له كود واحد مربوط بجهاز واحد، ويغطي الأونلاين والحضوري مع بعض.' },
-  { icon: 'ArrowUpRight', title: 'زوّد سعتك وقت ما تبي', text: 'اطلب سعة زيادة وارفق إثبات التحويل، وتنعتمد بعد المراجعة.' },
+  { icon: 'UserCheck', title: 'الطالب ما يدفع للمنصة', short: 'الرسوم على الأكاديمية مو على الطالب، وباقاتك تبقى لك كاملة.', text: 'رسوم المنصة على الأكاديمية مو على الطالب. وباقات أكاديميتك تبقى لك كاملة.' },
+  { icon: 'Ticket', title: 'السعة = عدد الأكواد المفعّلة', short: 'كل طالب له كود واحد لجهاز واحد، للأونلاين والحضوري.', text: 'كل طالب له كود واحد مربوط بجهاز واحد، ويغطي الأونلاين والحضوري مع بعض.' },
+  { icon: 'ArrowUpRight', title: 'زوّد سعتك وقت ما تبي', short: 'اطلب زيادة وارفق إثبات التحويل، وتنعتمد بعد المراجعة.', text: 'اطلب سعة زيادة وارفق إثبات التحويل، وتنعتمد بعد المراجعة.' },
 ];

@@ -193,7 +193,7 @@ See `prompts/recovery/03-PROGRESS-TRACKER.md`. 2026-12-10: SEG-0..13 done; SEG-1
   - Full Responsive Mobile Navigation: slide-in mobile drawers and hamburger menus across all role layouts
   - Verification: 0 TypeScript errors (`tsc --noEmit`), PHPUnit 37 tests / 407 assertions PASS, 404 and 200 routes verified
 - **M15-003 Public Ecosystem & Advanced Interactivity**:
-  - High-Converting Public Landing Page (`/`): Glowing ambient gradients, live platform metrics (100% DB isolation, 30s QR tokens, 1-device policy), key feature pillars grid, and 1-Click demo CTA
+  - High-Converting Public Landing Page (`/`): Glowing ambient gradients, platform metrics shown from 10 academies, academy and teacher sliders (100% DB isolation, 30s QR tokens, 1-device policy), key feature pillars grid, and 1-Click demo CTA
   - Institution Onboarding Wizard (`/register-school`): Self-service school registration, slug auto-generation, and immediate activation
   - Public Information Pages: Pricing comparison (`/pricing`), About (`/about`), Contact sales & support (`/contact`), Terms of Service (`/terms`), Privacy Policy (`/privacy`)
   - Interactive AI Tutor Chatbot Drawer (`/student/courses`): Dedicated AI assistant tab in lesson viewer with prompt suggestions, real-time chat input, and context-aware educational answers

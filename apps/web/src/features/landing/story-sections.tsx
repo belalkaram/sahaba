@@ -52,9 +52,9 @@ const ICONS: Record<string, LucideIcon> = {
   Video,
 };
 
-function Icon({ name, size = 20 }: { name: string; size?: number }) {
+function Icon({ name, size = 20, className }: { name: string; size?: number; className?: string }) {
   const Cmp = ICONS[name] ?? Circle;
-  return <Cmp size={size} strokeWidth={1.75} aria-hidden />;
+  return <Cmp size={size} strokeWidth={1.75} className={className} aria-hidden />;
 }
 
 export function SectionHeading({ eyebrow, title, description, align = 'center' }: { eyebrow?: string; title: string; description?: string; align?: 'center' | 'start' }) {
@@ -79,15 +79,15 @@ export function ProblemSolution() {
         <SectionHeading eyebrow={PROBLEM.eyebrow} title={PROBLEM.title} description={PROBLEM.description} />
 
         <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto_1fr]">
-          <ul className="grid gap-3" data-reveal>
+          <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-1 sm:gap-3" data-reveal>
             {PROBLEM.pains.map((pain, i) => (
               <li
                 key={pain.text}
                 data-converge
                 style={{ ['--converge-x' as string]: `${(i % 2 === 0 ? -1 : 1) * (10 + i * 4)}px` }}
-                className="flex items-center gap-3 rounded-lg border border-dashed border-border-strong bg-surface-muted/60 px-4 py-3 text-sm text-fg-muted"
+                className="flex min-w-0 items-center gap-2 rounded-lg border border-dashed border-border-strong bg-surface-muted/60 px-2.5 py-3 text-xs text-fg-muted max-sm:leading-relaxed last:odd:col-span-2 sm:gap-3 sm:px-4 sm:text-sm sm:last:odd:col-span-1"
               >
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-surface text-fg-subtle">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-surface text-fg-subtle sm:h-9 sm:w-9">
                   <Icon name={pain.icon} size={18} />
                 </span>
                 {pain.text}
@@ -130,26 +130,27 @@ export function Services() {
           description="فعّل اللي تحتاجه بس، والشاشات والصلاحيات تتعدّل على كيفك — بدون أقسام فاضية في القائمة."
         />
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        {/* Phones: the two services side by side, each a compact column. */}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-1 sm:gap-6 lg:grid-cols-2">
           {SERVICES.map((service) => (
-            <article key={service.key} className="flex flex-col glass rounded-xl p-6 sm:p-8" data-reveal>
-              <div className="mb-6 flex items-center gap-3">
-                <span className="arch grid h-14 w-12 place-items-center bg-primary-subtle text-primary">
-                  <Icon name={service.icon} size={24} />
+            <article key={service.key} className="flex min-w-0 flex-col glass rounded-xl p-2.5 sm:p-8" data-reveal>
+              <div className="mb-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 sm:mb-6 sm:gap-x-3">
+                <span className="arch grid h-10 w-9 place-items-center bg-primary-subtle text-primary sm:row-span-2 sm:h-14 sm:w-12">
+                  <Icon name={service.icon} size={24} className="h-5 w-5 sm:h-6 sm:w-6" />
                 </span>
-                <div>
-                  <h3 className="font-display text-2xl text-fg">{service.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-fg-muted">{service.description}</p>
-                </div>
+                <h3 className="font-display text-base text-fg max-sm:leading-snug sm:text-2xl">{service.title}</h3>
+                <p className="col-span-2 mt-2 text-xs leading-relaxed text-fg-muted sm:col-span-1 sm:mt-1 sm:text-sm">{service.description}</p>
               </div>
-              <ul className="grid flex-1 gap-4 sm:grid-cols-2">
+              <ul className="grid flex-1 gap-2 sm:grid-cols-2 sm:gap-4">
                 {service.items.map((item) => (
-                  <li key={item.title} className="rounded-lg border border-border-subtle bg-surface p-4">
-                    <span className="mb-2 inline-grid h-9 w-9 place-items-center rounded-md bg-surface-muted text-primary">
-                      <Icon name={item.icon} size={18} />
-                    </span>
-                    <h4 className="mb-1 text-sm font-bold text-fg">{item.title}</h4>
-                    <p className="text-xs leading-relaxed text-fg-muted">{item.text}</p>
+                  <li key={item.title} className="min-w-0 rounded-lg border border-border-subtle bg-surface p-2 sm:p-4">
+                    <div className="mb-1.5 flex items-center gap-1.5 sm:mb-0 sm:block">
+                      <span className="inline-grid h-6 w-6 shrink-0 place-items-center rounded-md bg-surface-muted text-primary sm:mb-2 sm:h-9 sm:w-9">
+                        <Icon name={item.icon} size={18} className="h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]" />
+                      </span>
+                      <h4 className="min-w-0 text-xs font-bold text-fg sm:mb-1 sm:text-sm">{item.title}</h4>
+                    </div>
+                    <p className="text-[0.6875rem] sm:text-xs leading-relaxed text-fg-muted">{item.text}</p>
                   </li>
                 ))}
               </ul>
@@ -168,13 +169,15 @@ export function Security() {
       <div className="mx-auto grid max-w-[var(--content-max)] items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr]">
         <div>
           <SectionHeading eyebrow={SECURITY.eyebrow} title={SECURITY.title} description={SECURITY.description} align="start" />
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid grid-cols-2 gap-2.5 sm:gap-4">
             {SECURITY.points.map((point) => (
-              <li key={point.title} className="rounded-lg border border-border bg-surface p-5 shadow-xs" data-reveal>
-                <span className="mb-3 inline-grid h-10 w-10 place-items-center rounded-md bg-primary-subtle text-primary">
-                  <Icon name={point.icon} />
-                </span>
-                <h3 className="mb-1 text-sm font-bold text-fg">{point.title}</h3>
+              <li key={point.title} className="min-w-0 rounded-lg border border-border bg-surface p-3 shadow-xs sm:p-5" data-reveal>
+                <div className="mb-2 flex items-center gap-2 sm:mb-0 sm:block">
+                  <span className="inline-grid h-8 w-8 shrink-0 place-items-center rounded-md bg-primary-subtle text-primary sm:mb-3 sm:h-10 sm:w-10">
+                    <Icon name={point.icon} className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </span>
+                  <h3 className="min-w-0 text-xs font-bold text-fg sm:mb-1 sm:text-sm">{point.title}</h3>
+                </div>
                 <p className="text-xs leading-relaxed text-fg-muted">{point.text}</p>
               </li>
             ))}
@@ -258,15 +261,16 @@ export function Analytics() {
             </p>
           </div>
 
-          <ul className="grid gap-4">
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-1 sm:gap-4">
             {ANALYTICS.features.map((feature) => (
-              <li key={feature.title} className="flex gap-4 rounded-lg border border-border bg-surface p-5 shadow-xs" data-reveal>
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-accent-subtle text-accent">
+              <li key={feature.title} className="flex min-w-0 flex-col items-center gap-2 rounded-lg border border-border bg-surface px-2 py-3 text-center shadow-xs sm:flex-row sm:items-stretch sm:gap-4 sm:p-5 sm:text-start" data-reveal>
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-accent-subtle text-accent sm:h-11 sm:w-11">
                   <Icon name={feature.icon} />
                 </span>
                 <div>
-                  <h3 className="mb-1 text-sm font-bold text-fg">{feature.title}</h3>
-                  <p className="text-xs leading-relaxed text-fg-muted">{feature.text}</p>
+                  <h3 className="mb-1 text-xs font-bold text-fg sm:text-sm">{feature.title}</h3>
+                  <p className="text-[0.6875rem] leading-relaxed text-fg-muted sm:hidden">{feature.short}</p>
+                  <p className="hidden text-xs leading-relaxed text-fg-muted sm:block">{feature.text}</p>
                 </div>
               </li>
             ))}

@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Landing, login and registration polish] - 2026-12-21
+
+- **Phones:** hero facts in one row with a centred eyebrow; problem, role and security cards two per row; online and in-person side by side; role screens, analytics features and pricing points three per row; icons beside their titles; menu rows with icon, arrow and current-page highlight; registration buttons side by side.
+- **All widths:** academies and teachers in one slider (`features/landing/card-slider.tsx`) with redesigned cards (also used by `/academies` and `/teachers`) and the directory link under it; testimonials move right to left with a pause button (`testimonials.tsx`); pricing icons beside titles; full-width login tabs (`Tabs fullWidth`); centred footer.
+- **Trust strip:** the platform's numbers show only from 10 academies; the sample numbers and logos are deleted. Testimonials are still `sample: true` (3), so the release gate keeps failing on them.
+- **Fixed:** an image that failed before hydration showed a broken icon instead of the fallback; the tabs indicator now follows a resize.
+- Removed the mouse-drag handler for card rails (replaced by the slider buttons).
+- Checked: see `docs/recovery-reports/LANDING-V2.md` (L8).
+
 ## [Owner requests] - 2026-12-21 [migration] [permissions]
 
 - **Reports:** live numbers for a chosen period (`GET /reports/overview`): students, attendance, marks, payments, courses, classes; each within the caller's scope.

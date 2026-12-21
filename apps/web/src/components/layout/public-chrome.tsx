@@ -2,25 +2,28 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Menu, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Building2, GraduationCap, Info, LayoutGrid, Menu, MessageCircle, Tag, X } from 'lucide-react';
 import { BrandLockup } from '../brand/brand-mark';
 import { ThemeSwitcher } from './theme-switcher';
 import { buttonClasses } from '../ui/button';
 import { BRAND } from '../../config/brand';
 import { cn } from '../../lib/cn';
+import { IconChevronNext } from '../icons/directional';
 
 const NAV = [
-  { href: '/academies', label: 'الأكاديميات' },
-  { href: '/teachers', label: 'المعلمون' },
-  { href: '/#features', label: 'المزايا' },
-  { href: '/pricing', label: 'الأسعار' },
-  { href: '/about', label: 'عن سحابة' },
-  { href: '/contact', label: 'كلّمنا' },
+  { href: '/academies', label: 'الأكاديميات', icon: Building2 },
+  { href: '/teachers', label: 'المعلمون', icon: GraduationCap },
+  { href: '/#features', label: 'المزايا', icon: LayoutGrid },
+  { href: '/pricing', label: 'الأسعار', icon: Tag },
+  { href: '/about', label: 'عن سحابة', icon: Info },
+  { href: '/contact', label: 'كلّمنا', icon: MessageCircle },
 ];
 
 /** Shared header for public pages (landing, pricing, about, contact, legal, register). */
 export function PublicHeader() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
   const openRef = useRef(false);
@@ -158,22 +161,47 @@ export function PublicHeader() {
         )}
       >
         <div className="overflow-hidden">
-          <div className="border-t border-border-subtle px-4 pb-4 pt-2">
-            <nav className="grid gap-1" aria-label="روابط الموقع">
-              {NAV.map((item, i) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  style={{ transitionDelay: open ? `${80 + i * 35}ms` : '0ms' }}
-                  className={cn(
-                    'rounded-md px-3 py-3 text-base font-medium text-fg transition-[opacity,transform] duration-300 hover:bg-surface-muted motion-reduce:transition-none',
-                    open ? 'translate-y-0 opacity-100' : '-translate-y-1.5 opacity-0',
-                  )}
-                >
-                  {item.label}
-                </Link>
-              ))}
+          {/* Scrolls on its own when the screen is shorter than the menu (e.g. a phone on its side). */}
+          <div className="max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain border-t border-border-subtle px-3 pb-4 pt-2 sm:px-4">
+            <nav className="grid divide-y divide-border-subtle" aria-label="روابط الموقع">
+              {NAV.map((item, i) => {
+                const active = pathname === item.href;
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.href}
+                    style={{ transitionDelay: open ? `${80 + i * 35}ms` : '0ms' }}
+                    className={cn(
+                      'py-1 transition-[opacity,transform] duration-300 motion-reduce:transition-none',
+                      open ? 'translate-y-0 opacity-100' : '-translate-y-1.5 opacity-0',
+                    )}
+                  >
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={active ? 'page' : undefined}
+                      className={cn(
+                        'group flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-1.5 text-base font-semibold transition-colors',
+                        active ? 'bg-primary-subtle text-primary-subtle-fg' : 'text-fg hover:bg-surface-muted active:bg-primary-subtle',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'grid h-9 w-9 shrink-0 place-items-center rounded-lg',
+                          active ? 'bg-primary text-primary-fg' : 'bg-primary-subtle text-primary',
+                        )}
+                      >
+                        <Icon size={18} strokeWidth={1.75} aria-hidden />
+                      </span>
+                      <span className="flex-1">{item.label}</span>
+                      <IconChevronNext
+                        size={18}
+                        className={cn('shrink-0 transition-transform group-hover:-translate-x-0.5', active ? 'text-primary' : 'text-fg-subtle')}
+                      />
+                    </Link>
+                  </div>
+                );
+              })}
             </nav>
             <div
               style={{ transitionDelay: open ? `${80 + NAV.length * 35}ms` : '0ms' }}
@@ -198,10 +226,10 @@ export function PublicFooter() {
   return (
     <footer className="border-t border-border bg-surface">
       <div className="sadu w-full opacity-70" aria-hidden />
-      <div className="mx-auto grid max-w-[var(--content-max)] grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_repeat(4,1fr)]">
+      <div className="mx-auto grid max-w-[var(--content-max)] grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 text-center sm:px-6 md:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div className="col-span-2 space-y-3 md:col-span-1">
           <BrandLockup size={40} />
-          <p className="max-w-sm text-sm leading-relaxed text-fg-muted">{BRAND.descriptionAr}</p>
+          <p className="mx-auto max-w-sm text-sm leading-relaxed text-fg-muted">{BRAND.descriptionAr}</p>
         </div>
         <FooterCol title="المنصة" links={[['المزايا', '/#features'], ['كيف تشتغل', '/#how'], ['الأسعار', '/pricing'], ['سجّل أكاديميتك', '/register-school']]} />
         <FooterCol title="استكشف" links={[['الأكاديميات', '/academies'], ['المعلمون', '/teachers'], ['الأسئلة الشائعة', '/#faq']]} />
@@ -209,7 +237,7 @@ export function PublicFooter() {
         <FooterCol title="قانوني" links={[['سياسة الخصوصية', '/privacy'], ['الشروط والأحكام', '/terms']]} />
       </div>
       <div className="border-t border-border-subtle">
-        <p className="mx-auto max-w-[var(--content-max)] px-4 py-5 text-xs text-fg-subtle sm:px-6">
+        <p className="mx-auto max-w-[var(--content-max)] px-4 py-5 text-center text-xs text-fg-subtle sm:px-6">
           © {new Date().getFullYear()} {BRAND.nameAr} <span className="ltr-isolate">({BRAND.nameEn})</span> — جميع الحقوق محفوظة.
         </p>
       </div>

@@ -104,7 +104,6 @@ export function LandingMotion() {
           });
 
           cleanups.push(magnetic(gsap));
-          cleanups.push(dragRails());
         });
         cleanups.push(() => ctx.revert());
       } catch {
@@ -120,49 +119,6 @@ export function LandingMotion() {
   }, []);
 
   return null;
-}
-
-/**
- * Lets a mouse drag the horizontal card rails, the way a finger already can. Touch is untouched:
- * the browser's own scrolling is smoother than anything re-implemented here.
- */
-function dragRails(): () => void {
-  const rails = Array.from(document.querySelectorAll<HTMLElement>('[data-rail]'));
-  if (!rails.length || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return () => {};
-
-  const cleanups: (() => void)[] = [];
-  rails.forEach((rail) => {
-    let startX = 0;
-    let startScroll = 0;
-    let dragging = false;
-
-    const down = (e: PointerEvent) => {
-      if (e.button !== 0 || rail.scrollWidth <= rail.clientWidth) return;
-      dragging = true;
-      startX = e.clientX;
-      startScroll = rail.scrollLeft;
-      rail.style.cursor = 'grabbing';
-    };
-    const move = (e: PointerEvent) => {
-      if (!dragging) return;
-      rail.scrollLeft = startScroll - (e.clientX - startX);
-    };
-    const up = () => {
-      dragging = false;
-      rail.style.cursor = '';
-    };
-
-    rail.addEventListener('pointerdown', down);
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    cleanups.push(() => {
-      rail.removeEventListener('pointerdown', down);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-    });
-  });
-
-  return () => cleanups.forEach((fn) => fn());
 }
 
 /** A CTA that leans very slightly toward the cursor. Pointer devices only, never on touch. */

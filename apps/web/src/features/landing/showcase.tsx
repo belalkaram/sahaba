@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Building2, GraduationCap, MapPin, Sparkles, UserRound, Users } from 'lucide-react';
+import { BookOpen, Building2, GraduationCap, MapPin, MonitorPlay, Sparkles, UserRound, Users } from 'lucide-react';
 import { publicApi, type DirectoryAcademy, type DirectoryTeacher } from '../../lib/public-api';
+import { CardSlider } from './card-slider';
 import { SectionHeading } from './story-sections';
 import { Badge } from '../../components/ui/badge';
 import { buttonClasses } from '../../components/ui/button-styles';
@@ -26,10 +27,14 @@ export function SafeImage({
   children: React.ReactNode;
 }) {
   const [failed, setFailed] = useState(false);
+  // A server-rendered image can fail before React attaches onError; catch that on mount.
+  const checkLoaded = useCallback((img: HTMLImageElement | null) => {
+    if (img?.complete && img.naturalWidth === 0) setFailed(true);
+  }, []);
   if (!src || failed) return <>{children}</>;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- tenant-served image in a fixed box
-    <img src={src} alt="" width={width} height={height} loading="lazy" decoding="async" onError={() => setFailed(true)} className={className} />
+    <img ref={checkLoaded} src={src} alt="" width={width} height={height} loading="lazy" decoding="async" onError={() => setFailed(true)} className={className} />
   );
 }
 
@@ -37,117 +42,127 @@ export function academyKind(academy: Pick<DirectoryAcademy, 'type' | 'organizati
   return tenantWording(academy).kind;
 }
 
-/** Academy card used on the landing rail and in the full directory. */
+/** Academy card used on the landing slider and in the full directory. */
 export function AcademyCard({ academy }: { academy: DirectoryAcademy }) {
   const w = tenantWording(academy);
+  const Mark = w.isTeacher ? UserRound : Building2;
+  const counts = [
+    { key: 'courses', icon: BookOpen, value: academy.courses_count, label: 'مقرر' },
+    { key: 'teachers', icon: Users, value: w.isTeacher ? null : academy.teachers_count, label: 'معلم' },
+  ].filter((item) => Boolean(item.value));
+
   return (
-    <article className="group flex h-full min-w-0 flex-col rounded-xl border border-border bg-surface p-5 shadow-xs transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md">
-      <div className="mb-4 flex items-start gap-3">
-        <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-surface-muted">
-          <SafeImage src={academy.logo_url} width={56} height={56} className="h-full w-full object-contain p-1.5">
-            {w.isTeacher ? <UserRound size={22} className="text-fg-subtle" aria-hidden /> : <Building2 size={22} className="text-fg-subtle" aria-hidden />}
-          </SafeImage>
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="truncate text-base font-bold text-fg transition-colors group-hover:text-primary">{academy.name}</h3>
-            {academy.is_featured && (
-              <Badge variant="accent" size="sm" icon={<Sparkles size={11} aria-hidden />}>
-                {w.featured}
-              </Badge>
-            )}
-          </div>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-fg-muted">
-            <span>{academyKind(academy)}</span>
-            {academy.city && (
-              <>
-                <span aria-hidden>•</span>
-                <span className="inline-flex items-center gap-1">
-                  <MapPin size={11} aria-hidden />
-                  {academy.city}
-                </span>
-              </>
-            )}
-          </p>
-        </div>
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xs transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md">
+      {/* The academy's own colour is decoration only: no text sits on it, so its contrast never matters. */}
+      <div className="relative h-20 shrink-0 bg-gradient-brand" style={academy.primary_color ? { background: academy.primary_color } : undefined} aria-hidden>
+        <span className="pattern-overlay opacity-60 [background-color:rgba(255,255,255,0.18)]" />
       </div>
 
-      {academy.tagline && <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-fg-muted">{academy.tagline}</p>}
+      <div className="flex flex-1 flex-col px-5 pb-5">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <span className="relative -mt-9 grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center overflow-hidden rounded-xl border-4 border-surface-raised bg-surface-raised text-primary shadow-sm">
+            <SafeImage src={academy.logo_url} width={72} height={72} className="h-full w-full object-contain p-1">
+              <Mark size={28} strokeWidth={1.75} aria-hidden />
+            </SafeImage>
+          </span>
+          {academy.is_featured && (
+            <Badge variant="accent" size="sm" icon={<Sparkles size={11} aria-hidden />}>
+              {w.featured}
+            </Badge>
+          )}
+        </div>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border-subtle pt-4">
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-subtle">
-          {academy.courses_count !== null && (
+        <h3 className="line-clamp-2 break-words text-lg font-bold leading-snug text-fg transition-colors group-hover:text-primary">{academy.name}</h3>
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted">
+          <span>{academyKind(academy)}</span>
+          {academy.city && (
             <span className="inline-flex items-center gap-1">
-              <GraduationCap size={13} aria-hidden /> {formatNumber(academy.courses_count)} مقرر
+              <MapPin size={14} className="text-primary" aria-hidden />
+              {academy.city}
             </span>
           )}
-          {academy.teachers_count !== null && !w.isTeacher && (
-            <span className="inline-flex items-center gap-1">
-              <Users size={13} aria-hidden /> {formatNumber(academy.teachers_count)} معلم
-            </span>
+        </p>
+
+        {academy.tagline && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-fg-muted">{academy.tagline}</p>}
+
+        <div className="mb-5 mt-4 flex flex-wrap items-center gap-2">
+          {academy.services.includes('online') && (
+            <Badge variant="brand" size="sm" icon={<MonitorPlay size={12} aria-hidden />}>
+              أونلاين
+            </Badge>
           )}
-          {academy.services.includes('offline') && <span>حضوري</span>}
-          {academy.services.includes('online') && <span>أونلاين</span>}
-        </span>
-        <Link href={academy.academy_url} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary hover:underline">
+          {academy.services.includes('offline') && (
+            <Badge variant="neutral" size="sm" icon={<Building2 size={12} aria-hidden />}>
+              حضوري
+            </Badge>
+          )}
+          {counts.map(({ key, icon: Icon, value, label }) => (
+            <span key={key} className="inline-flex items-center gap-1 text-xs text-fg-muted">
+              <Icon size={13} aria-hidden /> {formatNumber(value ?? 0)} {label}
+            </span>
+          ))}
+        </div>
+
+        <Link href={academy.academy_url} aria-label={`شوف الصفحة: ${academy.name}`} className={buttonClasses('subtle', 'md', 'mt-auto w-full')}>
           شوف الصفحة
-          <IconNext size={13} />
+          <IconNext size={16} />
         </Link>
       </div>
     </article>
   );
 }
 
-/** Teacher card used on the landing rail and in the full directory. */
+/** Teacher card used on the landing slider and in the full directory. */
 export function TeacherCard({ teacher }: { teacher: DirectoryTeacher }) {
   return (
-    <article className="group flex h-full min-w-0 flex-col rounded-xl border border-border bg-surface p-5 shadow-xs transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md">
-      <div className="mb-4 flex items-center gap-3">
-        <span className="arch h-16 w-14 shrink-0 overflow-hidden bg-primary-subtle">
-          <SafeImage src={teacher.photo_url} width={56} height={64} className="h-full w-full object-cover">
-            <span className="grid h-full w-full place-items-center text-lg font-bold text-primary">{teacher.name.slice(0, 1)}</span>
-          </SafeImage>
+    <article className="group relative flex h-full min-w-0 flex-col items-center overflow-hidden rounded-xl border border-border bg-surface p-5 text-center shadow-xs transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md">
+      <span className="absolute inset-x-0 top-0 h-20 bg-primary-subtle" aria-hidden />
+      {teacher.is_featured && (
+        <span className="absolute end-4 top-4">
+          <Badge variant="accent" size="sm" icon={<Sparkles size={11} aria-hidden />}>
+            مميّز
+          </Badge>
         </span>
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h3 className="truncate text-base font-bold text-fg transition-colors group-hover:text-primary">{teacher.name}</h3>
-            {teacher.is_featured && <Sparkles size={13} className="shrink-0 text-accent" aria-label="معلم مميّز" />}
-          </div>
-          <p className="line-clamp-1 text-xs text-fg-muted">{teacher.headline || 'معلم معتمد'}</p>
-        </div>
-      </div>
+      )}
 
-      {teacher.bio && <p className="mb-4 line-clamp-2 text-xs leading-relaxed text-fg-muted">{teacher.bio}</p>}
+      <span className="arch relative mb-4 h-32 w-28 shrink-0 overflow-hidden border-4 border-surface-raised bg-surface-raised shadow-sm">
+        <SafeImage src={teacher.photo_url} width={112} height={128} className="h-full w-full object-cover">
+          <span className="grid h-full w-full place-items-center font-display text-4xl text-primary">{teacher.name.slice(0, 1)}</span>
+        </SafeImage>
+      </span>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border-subtle pt-4 text-xs">
-        <Link href={teacher.academy_url} className="inline-flex min-w-0 items-center gap-1 text-fg-subtle hover:text-fg">
-          <GraduationCap size={13} className="shrink-0" aria-hidden />
+      <h3 className="line-clamp-2 max-w-full break-words text-lg font-bold leading-snug text-fg transition-colors group-hover:text-primary">{teacher.name}</h3>
+      <p className="mt-1 line-clamp-1 max-w-full text-sm text-fg-muted">{teacher.headline || 'معلم معتمد'}</p>
+      {teacher.bio && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-fg-muted">{teacher.bio}</p>}
+
+      <div className="mb-4 mt-2 flex max-w-full flex-wrap items-center justify-center gap-x-4 text-xs text-fg-muted">
+        <Link href={teacher.academy_url} className="inline-flex min-h-10 min-w-0 max-w-full items-center gap-1.5 hover:text-primary">
+          <GraduationCap size={14} className="shrink-0 text-primary" aria-hidden />
           <span className="truncate">{teacher.tenant_name}</span>
         </Link>
-        <Link href={teacher.profile_url} className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary hover:underline">
-          شوف صفحته
-          <IconNext size={13} />
-        </Link>
+        {Boolean(teacher.courses_count) && (
+          <span className="inline-flex items-center gap-1.5">
+            <BookOpen size={14} className="shrink-0 text-primary" aria-hidden /> {formatNumber(teacher.courses_count ?? 0)} مقرر
+          </span>
+        )}
       </div>
+
+      <Link href={teacher.profile_url} aria-label={`شوف صفحته: ${teacher.name}`} className={buttonClasses('subtle', 'md', 'mt-auto w-full')}>
+        شوف صفحته
+        <IconNext size={16} />
+      </Link>
     </article>
   );
 }
 
-/**
- * Horizontal rail: scroll-snap and a drag handler (landing-motion.tsx) on touch and pointer, a
- * plain grid from `lg` up. Keyboard users tab through the cards, which scrolls them into view.
- */
-function Rail({ children }: { children: React.ReactNode }) {
+/** Link to the full directory, centred under the slider it belongs to. */
+function DirectoryLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <div
-      data-rail
-      className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:grid lg:snap-none lg:grid-cols-3 lg:overflow-visible lg:pb-0"
-    >
-      {React.Children.map(children, (child) => (
-        <div className="w-[85vw] max-w-sm shrink-0 snap-start sm:w-[22rem] lg:w-auto lg:max-w-none" data-reveal>
-          {child}
-        </div>
-      ))}
+    <div className="mt-8 flex justify-center" data-reveal>
+      <Link href={href} className={buttonClasses('secondary', 'lg')}>
+        {children}
+        <IconNext size={16} />
+      </Link>
     </div>
   );
 }
@@ -179,23 +194,17 @@ export function AcademiesSection({ initial }: { initial: DirectoryAcademy[] | nu
   return (
     <section id="academies" className="scroll-mt-24 py-20 lg:py-28" data-reveal-group>
       <div className="mx-auto max-w-[var(--content-max)] px-4 sm:px-6">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <SectionHeading
-            eyebrow="معنا على سحابة"
-            title="أكاديميات ومراكز ومعلمين مستقلين يدرّسون عليها الحين"
-            description="ادخل صفحة أي واحد منهم وشوف مقرراته ومعلمينه وكيف تسجّل عنده."
-            align="start"
-          />
-          <Link href="/academies" className={buttonClasses('secondary', 'md', 'mb-12 shrink-0')} data-reveal>
-            تصفّح الدليل كامل
-            <IconNext size={16} />
-          </Link>
-        </div>
-        <Rail>
+        <SectionHeading
+          eyebrow="معنا على سحابة"
+          title="أكاديميات ومراكز ومعلمين مستقلين يدرّسون عليها الحين"
+          description="ادخل صفحة أي واحد منهم وشوف مقرراته ومعلمينه وكيف تسجّل عنده."
+        />
+        <CardSlider label="الأكاديميات والمراكز">
           {academies.map((academy) => (
             <AcademyCard key={academy.slug} academy={academy} />
           ))}
-        </Rail>
+        </CardSlider>
+        <DirectoryLink href="/academies">تصفّح الدليل كامل</DirectoryLink>
       </div>
     </section>
   );
@@ -208,23 +217,17 @@ export function TeachersSection({ initial }: { initial: DirectoryTeacher[] | nul
   return (
     <section id="teachers" className="scroll-mt-24 bg-surface py-20 lg:py-28" data-reveal-group>
       <div className="mx-auto max-w-[var(--content-max)] px-4 sm:px-6">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <SectionHeading
-            eyebrow="نخبة المعلمين"
-            title="معلمين اختاروا يطلعون للناس"
-            description="كل معلم هنا فعّل ملفه العام بنفسه، وصفحته فيها مقرراته المنشورة."
-            align="start"
-          />
-          <Link href="/teachers" className={buttonClasses('secondary', 'md', 'mb-12 shrink-0')} data-reveal>
-            كل المعلمين
-            <IconNext size={16} />
-          </Link>
-        </div>
-        <Rail>
+        <SectionHeading
+          eyebrow="نخبة المعلمين"
+          title="معلمين اختاروا يطلعون للناس"
+          description="كل معلم هنا فعّل ملفه العام بنفسه، وصفحته فيها مقرراته المنشورة."
+        />
+        <CardSlider label="المعلمين">
           {teachers.map((teacher) => (
             <TeacherCard key={teacher.id} teacher={teacher} />
           ))}
-        </Rail>
+        </CardSlider>
+        <DirectoryLink href="/teachers">كل المعلمين</DirectoryLink>
       </div>
     </section>
   );

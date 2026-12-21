@@ -23,16 +23,20 @@ export function PricingSection({ pricing }: { pricing: PublicPricing | null }) {
           description={pricing?.headline ?? 'الطالب ما يدفع للمنصة شي. الأكاديمية أو المدرس المستقل يشتري سعة المقاعد اللي يحتاجها وبس.'}
         />
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 md:gap-5">
           {PRICING_POINTS.map((point) => {
             const Icon = ICONS[point.icon] ?? Circle;
             return (
-              <article key={point.title} className="rounded-xl border border-border bg-surface p-6 shadow-xs" data-reveal>
-                <span className="arch mb-5 grid h-14 w-12 place-items-center bg-primary-subtle text-primary">
-                  <Icon size={22} strokeWidth={1.75} aria-hidden />
-                </span>
-                <h3 className="mb-2 text-base font-bold text-fg">{point.title}</h3>
-                <p className="text-sm leading-relaxed text-fg-muted">{point.text}</p>
+              <article key={point.title} className="min-w-0 rounded-xl border border-border bg-surface p-2 shadow-xs sm:p-4 md:p-6" data-reveal>
+                {/* Icon beside the title at every width; phones drop the arch to leave room for the words. */}
+                <div className="mb-2 flex items-start gap-1 sm:mb-3 sm:items-center sm:gap-3">
+                  <span className="grid shrink-0 place-items-center text-primary max-sm:mt-0.5 sm:arch sm:h-14 sm:w-12 sm:bg-primary-subtle">
+                    <Icon size={22} strokeWidth={1.75} className="h-3.5 w-3.5 sm:h-[22px] sm:w-[22px]" aria-hidden />
+                  </span>
+                  <h3 className="min-w-0 text-xs font-bold text-fg sm:text-base">{point.title}</h3>
+                </div>
+                <p className="text-[0.6875rem] leading-relaxed text-fg-muted sm:hidden">{point.short}</p>
+                <p className="hidden text-sm leading-relaxed text-fg-muted sm:block">{point.text}</p>
               </article>
             );
           })}

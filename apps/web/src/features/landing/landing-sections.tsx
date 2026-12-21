@@ -1,16 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
-import { Quote } from 'lucide-react';
-import { STEPS, TESTIMONIALS } from './content';
+import { STEPS } from './content';
 import { SectionHeading } from './story-sections';
 import { buttonClasses } from '../../components/ui/button-styles';
 import { IconNext } from '../../components/icons/directional';
-import { SampleTag } from './sample-tag';
 import { toArabicDigits } from '../../lib/format';
 
 /*
  * Static landing sections, rendered on the server. The interactive ones are client islands in
- * their own files: role-features.tsx (role tabs) and faq.tsx (accordion).
+ * their own files: role-features.tsx (role tabs), testimonials.tsx (moving row) and faq.tsx (accordion).
  */
 
 export function HowItWorks() {
@@ -31,31 +29,6 @@ export function HowItWorks() {
             </li>
           ))}
         </ol>
-      </div>
-    </section>
-  );
-}
-
-export function Testimonials() {
-  return (
-    <section className="py-20 lg:py-28" data-reveal-group>
-      <div className="mx-auto max-w-[var(--content-max)] px-4 sm:px-6">
-        <SectionHeading eyebrow="من أهل الميدان" title="وش يقولون اللي جرّبوا سحابة" />
-        <div className="grid gap-5 md:grid-cols-3">
-          {TESTIMONIALS.map((t) => (
-            <figure key={t.name} className="flex flex-col rounded-lg border border-border bg-surface p-6 shadow-sm" data-reveal>
-              <Quote size={28} className="mb-4 text-accent" aria-hidden />
-              <blockquote className="flex-1 text-base leading-relaxed text-fg">{t.quote}</blockquote>
-              <figcaption className="mt-6 border-t border-border-subtle pt-4">
-                <span className="block text-sm font-bold text-fg">{t.name}</span>
-                <span className="block text-xs text-fg-muted">{t.role}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <div className="mt-6 flex justify-center">
-          <SampleTag show={TESTIMONIALS.some((t) => t.sample)} />
-        </div>
       </div>
     </section>
   );

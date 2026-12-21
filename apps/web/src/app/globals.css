@@ -439,6 +439,29 @@ html.motion-ready [data-hero-visual] {
   animation: page-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/*
+ * Landing testimonials: the row holds five identical sets and shifts by exactly one, so the loop has
+ * no seam. In RTL the row overflows to the left; going from +20% to 0 moves it right to left.
+ * Paused by the button or a finger (data-paused), hover and keyboard focus.
+ */
+@keyframes testimonial-marquee {
+  from { transform: translateX(20%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .testimonial-track {
+    animation: testimonial-marquee 32s linear infinite;
+  }
+  .testimonial-marquee:is([data-paused], :focus-visible) .testimonial-track {
+    animation-play-state: paused;
+  }
+}
+@media (hover: hover) {
+  .testimonial-marquee:hover .testimonial-track {
+    animation-play-state: paused;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -18,8 +18,9 @@ export function LandingHero() {
       <HeroPattern />
       <div className="relative mx-auto grid max-w-[var(--content-max)] items-center gap-12 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-16">
         <div className="space-y-6">
-          <HeroLine delay={0}>
-            <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-subtle px-3 py-1 text-sm font-semibold text-primary-subtle-fg">
+          {/* Centred on phones only; the headline and buttons keep their alignment. */}
+          <HeroLine className="max-sm:w-full max-sm:text-center" delay={0}>
+            <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-subtle-fg sm:text-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
               {HERO.eyebrow}
             </p>
@@ -48,10 +49,10 @@ export function LandingHero() {
             </Link>
           </div>
 
-          <ul data-hero-cta style={{ animationDelay: '0.54s' }} className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm text-fg-muted">
+          <ul data-hero-cta style={{ animationDelay: '0.54s' }} className="grid grid-cols-3 gap-2 pt-1 text-[0.6875rem] text-fg-muted max-sm:leading-relaxed sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2 sm:text-sm">
             {['بيانات كل أكاديمية في قاعدتها', 'التحضير بمسحة جوال', 'ولي الأمر يدري أول بأول'].map((item) => (
-              <li key={item} className="flex items-center gap-1.5">
-                <CheckCircle2 size={15} className="shrink-0 text-primary" aria-hidden />
+              <li key={item} className="flex min-w-0 items-start gap-1 sm:items-center sm:gap-1.5">
+                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-primary sm:mt-0" aria-hidden />
                 {item}
               </li>
             ))}
