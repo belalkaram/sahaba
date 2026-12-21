@@ -22,13 +22,16 @@ import {
 import { InstalmentPlanModal } from '../../../features/packages/components/instalment-plan-modal';
 
 import { X } from 'lucide-react';
+import { apiMessage } from '../../../lib/api-message';
 const initialFormData: PackageFormData = {
   name: '',
   code: '',
   description: '',
   price: 0,
   currency: 'SAR',
-  billing_cycle: 'monthly',
+  billing_cycle: 'custom',
+  duration_months: 1,
+  duration_days: 0,
   entitlements: [],
 };
 
@@ -109,6 +112,8 @@ export default function AdminPackagesPage() {
       price: Number(pkg.price || 0),
       currency: pkg.currency || 'SAR',
       billing_cycle: pkg.billing_cycle || 'monthly',
+      duration_months: pkg.duration_months ?? 0,
+      duration_days: pkg.duration_days ?? 0,
       entitlements: (pkg.entitlements || []).map((e) =>
         typeof e === 'string' ? e : e.entitlement_key
       ),
@@ -118,6 +123,7 @@ export default function AdminPackagesPage() {
   const handleCreateOrUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) return;
+    if (formData.billing_cycle === 'custom' && formData.duration_months + formData.duration_days < 1) return; // the form shows why
     setIsSubmitting(true);
     try {
       if (editingPackage) {
@@ -130,8 +136,8 @@ export default function AdminPackagesPage() {
         setIsCreateModalOpen(false);
       }
       await loadData();
-    } catch {
-      setFeedback({ type: 'error', text: 'صار خطأ وإحنا نحفظ الباقة. جرّب بعد شوي.' });
+    } catch (err) {
+      setFeedback({ type: 'error', text: apiMessage(err, 'صار خطأ وإحنا نحفظ الباقة. جرّب بعد شوي.') });
     } finally {
       setIsSubmitting(false);
     }
@@ -156,7 +162,7 @@ export default function AdminPackagesPage() {
     <div className="space-y-6 text-start">
       <PageHeader
         title="الباقات والاشتراكات"
-        description="سوّ باقاتك (شهري، ترم، سنوي) وحدد وش يدخل فيها كل طالب."
+        description="سوّ باقاتك، وحدد مدة كل باقة بالشهور والأيام اللي تناسبك، ووش يدخل فيها."
         breadcrumbs={[
           { label: 'لوحة التحكم', href: '/admin' },
           { label: 'الباقات والأسعار' },

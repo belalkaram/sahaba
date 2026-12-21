@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Domain\Credentials\Services\CredentialLifecycleService;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Staff;
 use App\Models\StaffAssignment;
@@ -55,6 +56,13 @@ class CredentialScopeTest extends TestCase
         $this->assistant = $this->staff('assistant@credscope.test', 'assistant');
         $this->assignedStudent = $this->student('assigned@credscope.test');
         $this->otherStudent = $this->student('other@credscope.test');
+
+        // The system assistant role no longer issues access codes (OD-52); an academy may still give it through a custom role.
+        $issuer = Role::create(['name' => 'code_issuer', 'label' => 'مسؤول الأكواد', 'is_system' => false]);
+        foreach (['credentials.view', 'credentials.create', 'credentials.issue', 'credentials.manage_devices', 'devices.replace'] as $name) {
+            $issuer->permissions()->attach(Permission::where('name', $name)->firstOrFail()->id, ['scope' => 'assigned']);
+        }
+        $this->assistant['user']->roles()->attach($issuer->id);
 
         StaffAssignment::create([
             'staff_id' => $this->assistant['staff']->id,

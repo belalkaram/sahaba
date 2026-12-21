@@ -14,6 +14,9 @@ class PlatformSetting extends Model
     /** ADR-012 §1 (SEG-8): super admin switch for public content-creator sign-ups (default off). */
     public const CREATOR_SIGNUP_ENABLED = 'creator_signup_enabled';
 
+    /** The platform's main email: told when a student signs up with any academy. Empty = no mail. */
+    public const NOTIFICATION_EMAIL = 'notification_email';
+
     protected $primaryKey = 'key';
 
     protected $keyType = 'string';

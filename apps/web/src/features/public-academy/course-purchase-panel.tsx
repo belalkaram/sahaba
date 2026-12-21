@@ -1,5 +1,6 @@
 'use client';
 
+import { packageDuration } from '../../lib/package-duration';
 import React from 'react';
 import Link from 'next/link';
 import { CreditCard, PlayCircle, Sparkles } from 'lucide-react';
@@ -8,13 +9,6 @@ import { Badge } from '../../components/ui/badge';
 import { buttonClasses } from '../../components/ui/button-styles';
 import { formatNumber } from '../../lib/format';
 import { tokenStore } from '../../lib/token-store';
-
-const CYCLE_LABELS: Record<string, string> = {
-  monthly: 'شهري',
-  term: 'فصل دراسي',
-  yearly: 'سنوي',
-  one_time: 'دفعة واحدة (وصول مفتوح)',
-};
 
 const METHOD_LABELS: Record<string, string> = {
   bank_transfer: 'تحويل بنكي',
@@ -70,7 +64,7 @@ export function CoursePurchasePanel({ academy, course }: { academy: AcademyProfi
                   {offer.description && <p className="mt-0.5 text-xs text-fg-muted">{offer.description}</p>}
                 </div>
                 <Badge variant="info" size="sm">
-                  {CYCLE_LABELS[offer.billing_cycle] ?? offer.billing_cycle}
+                  {packageDuration(offer)}
                 </Badge>
               </div>
               <div className="flex items-center justify-between gap-2 pt-1">

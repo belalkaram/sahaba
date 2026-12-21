@@ -1,4 +1,6 @@
 import { apiClient, type ApiMeta } from './api-client';
+import type { AuditPage, AuditQuery } from '../features/audit/audit-types';
+import { withLinks, type LinkedChild, type LinkedParent } from './user-links';
 
 export interface ParentProfileItem {
   id: string;
@@ -59,32 +61,46 @@ export interface UserSummary {
       pivot?: { relation_type?: string };
     }[];
   } | null;
-  children?: { id: string; name: string; student_code: string; relation_type?: string }[];
-  parents?: { id: string; name: string; phone: string | null; relation_type?: string }[];
+  children?: LinkedChild[];
+  parents?: LinkedParent[];
 }
 
 export interface UserDetail extends UserSummary {
   effective_permissions?: string[];
   branch?: { id: string; name: string; code: string } | null;
-  children?: { id: string; name: string; student_code: string; relation_type?: string }[];
-  parents?: { id: string; name: string; phone: string | null; relation_type?: string }[];
+  children?: LinkedChild[];
+  parents?: LinkedParent[];
 }
 
 export interface Branch {
   id: string;
   name: string;
-  code: string;
+  code: string | null;
+  status: 'active' | 'inactive';
+  ownership: BranchOwnership;
+  host_name: string | null;
   address: string | null;
-  ownership?: 'owned' | 'rented' | 'external_center';
-  host_name?: string | null;
-  city?: string | null;
-  map_url?: string | null;
-  contact_phone?: string | null;
-  phone: string | null;
-  is_active: boolean;
-  classrooms_count?: number;
-  classrooms?: Classroom[];
+  city: string | null;
+  map_url: string | null;
+  contact_phone: string | null;
+  manager_name: string | null;
+  email: string | null;
+  working_hours: string | null;
+  notes: string | null;
+  classrooms_count: number;
+  classes_count: number;
+  /** Seats of the active rooms; null when the branch has none. */
+  total_capacity: number | string | null;
+  classrooms: Classroom[];
 }
+
+export type BranchOwnership = 'owned' | 'rented' | 'external_center';
+
+/** What the branch form sends (names as the API stores them). */
+export type BranchInput = Pick<
+  Branch,
+  'name' | 'code' | 'status' | 'ownership' | 'host_name' | 'address' | 'city' | 'map_url' | 'contact_phone' | 'manager_name' | 'email' | 'working_hours' | 'notes'
+>;
 
 export interface Classroom {
   id: string;
@@ -93,8 +109,14 @@ export interface Classroom {
   code: string | null;
   capacity: number;
   room_type: string;
-  is_active: boolean;
+  status: 'active' | 'inactive';
+  floor: string | null;
+  equipment: string[] | null;
+  notes: string | null;
+  upcoming_sessions_count?: number;
 }
+
+export type ClassroomInput = Pick<Classroom, 'name' | 'code' | 'capacity' | 'room_type' | 'status' | 'floor' | 'equipment' | 'notes'>;
 
 export interface StudentImportRecord {
   id: string;
@@ -125,6 +147,11 @@ export interface TenantCurrentInfo {
   brand_settings: Record<string, unknown>;
   domains: string[];
   features: string[];
+}
+
+export interface NotificationSettings {
+  notification_email: string | null;
+  recipients: string[];
 }
 
 export interface RoleItem {
@@ -167,39 +194,6 @@ export interface PermissionCatalogCategory {
   }[];
 }
 
-export interface AuditLogItem {
-  id: string;
-  tenant_id: string;
-  actor_id?: string | null;
-  actor_type?: string | null;
-  action: string;
-  entity_type?: string | null;
-  entity_id?: string | null;
-  actor_email?: string | null;
-  payload?: Record<string, unknown> | null;
-  ip_address?: string | null;
-  user_agent?: string | null;
-  created_at: string;
-}
-
-export interface AuditLogsResponse {
-  audit_logs: AuditLogItem[];
-  pagination: {
-    current_page: number;
-    per_page: number;
-    total: number;
-    last_page: number;
-  };
-}
-
-/**
- * `/users` returns the model as stored: the persona is its `type` column (`student`, `staff`, `parent`).
- * The screens read `persona`, so it is filled here once instead of in every page.
- */
-function withPersona<T extends { persona?: string }>(user: T & { type?: string }): T {
-  return { ...user, persona: user.persona ?? user.type } as T;
-}
-
 export const adminApi = {
   // ── Users (R2-1) ────────────────────────────────────────────────────────
   async getUsers(params?: {
@@ -214,12 +208,12 @@ export const adminApi = {
     const res = await apiClient.get<UserSummary[]>('/users', {
       params: params as Record<string, string | number | boolean>,
     });
-    return { users: res.data.map(withPersona), meta: res.meta };
+    return { users: res.data.map(withLinks), meta: res.meta };
   },
 
   async getUser(id: string): Promise<UserDetail> {
     const res = await apiClient.get<{ user: UserDetail }>(`/users/${id}`);
-    return withPersona(res.data.user);
+    return withLinks(res.data.user);
   },
 
   async resetPassword(userId: string): Promise<{ temporary_password: string; message: string }> {
@@ -405,18 +399,7 @@ export const adminApi = {
     return res.data.branches ?? [];
   },
 
-  async createBranch(payload: {
-    name: string;
-    code: string;
-    address?: string | null;
-    ownership?: 'owned' | 'rented' | 'external_center';
-    host_name?: string | null;
-    city?: string | null;
-    map_url?: string | null;
-    contact_phone?: string | null;
-    phone?: string | null;
-    is_active?: boolean;
-  }): Promise<Branch> {
+  async createBranch(payload: BranchInput): Promise<Branch> {
     const res = await apiClient.post<{ branch: Branch }>('/branches', payload);
     return res.data.branch;
   },
@@ -426,7 +409,7 @@ export const adminApi = {
     return res.data.branch;
   },
 
-  async updateBranch(id: string, payload: Partial<Branch>): Promise<Branch> {
+  async updateBranch(id: string, payload: BranchInput): Promise<Branch> {
     const res = await apiClient.put<{ branch: Branch }>(`/branches/${id}`, payload);
     return res.data.branch;
   },
@@ -440,21 +423,12 @@ export const adminApi = {
     return res.data.classrooms ?? [];
   },
 
-  async createClassroom(
-    branchId: string,
-    payload: {
-      name: string;
-      code?: string | null;
-      capacity: number;
-      room_type?: string;
-      is_active?: boolean;
-    }
-  ): Promise<Classroom> {
+  async createClassroom(branchId: string, payload: ClassroomInput): Promise<Classroom> {
     const res = await apiClient.post<{ classroom: Classroom }>(`/branches/${branchId}/classrooms`, payload);
     return res.data.classroom;
   },
 
-  async updateClassroom(id: string, payload: Partial<Classroom>): Promise<Classroom> {
+  async updateClassroom(id: string, payload: ClassroomInput): Promise<Classroom> {
     const res = await apiClient.put<{ classroom: Classroom }>(`/classrooms/${id}`, payload);
     return res.data.classroom;
   },
@@ -502,6 +476,15 @@ export const adminApi = {
     return apiClient.blob('/public/academy/logo');
   },
 
+  /** The main email that hears about new sign-ups, and who is mailed while it is empty. */
+  async getNotificationSettings(): Promise<NotificationSettings> {
+    return (await apiClient.get<NotificationSettings>('/tenant/notification-settings')).data;
+  },
+
+  async updateNotificationSettings(notification_email: string | null): Promise<NotificationSettings> {
+    return (await apiClient.put<NotificationSettings>('/tenant/notification-settings', { notification_email })).data;
+  },
+
   // ── Roles & Permissions Catalog (R1A/R2) ────────────────────────────────
   async getRoles(): Promise<RoleItem[]> {
     // The API returns the role list itself as `data` (no wrapper object).
@@ -515,13 +498,8 @@ export const adminApi = {
   },
 
   // ── Tenant Audit Logs (R0-4 / R7E) ──────────────────────────────────────
-  async getAuditLogs(params?: {
-    action?: string;
-    actor_id?: string;
-    per_page?: number;
-    page?: number;
-  }): Promise<AuditLogsResponse> {
-    const res = await apiClient.get<AuditLogsResponse>('/audit-logs', { params });
+  async getAuditLogs(params: AuditQuery): Promise<AuditPage> {
+    const res = await apiClient.get<AuditPage>('/audit-logs', { params: { ...params } });
     return res.data;
   },
 };

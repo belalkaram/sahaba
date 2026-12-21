@@ -11,6 +11,8 @@ use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\AbacEngine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 class PackageController extends Controller
@@ -22,6 +24,40 @@ class PackageController extends Controller
         return $user instanceof TenantUser && app(AbacEngine::class)->authorize($user, 'packages.manage');
     }
 
+    /** @return array<string, mixed> */
+    private static function durationRules(): array
+    {
+        return [
+            'billing_cycle' => ['nullable', 'string', Rule::in(Package::CYCLES)],
+            'duration_months' => ['nullable', 'integer', 'min:0', 'max:60'],
+            'duration_days' => ['nullable', 'integer', 'min:0', 'max:366'],
+        ];
+    }
+
+    /**
+     * The duration columns to write. A custom cycle needs a length of at least one day; any other cycle clears them.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, int|null>
+     */
+    private static function duration(array $validated): array
+    {
+        if (! isset($validated['billing_cycle'])) {
+            return [];
+        }
+        if ($validated['billing_cycle'] !== Package::CYCLE_CUSTOM) {
+            return ['duration_months' => null, 'duration_days' => null];
+        }
+
+        $months = (int) ($validated['duration_months'] ?? 0);
+        $days = (int) ($validated['duration_days'] ?? 0);
+        if ($months + $days < 1) {
+            throw ValidationException::withMessages(['duration_days' => ['حدد مدة الباقة: يوم واحد على الأقل.']]);
+        }
+
+        return ['duration_months' => $months, 'duration_days' => $days];
+    }
+
     /**
      * List packages.
      */
@@ -30,6 +66,10 @@ class PackageController extends Controller
         // Only staff who manage packages may see draft/archived ones; everyone else sees active only.
         $status = $this->canManage($request) ? $request->query('status', 'active') : 'active';
         $query = Package::with('entitlements');
+        if ($this->canManage($request)) {
+            $query->withCount(['subscriptions' => fn ($q) => $q->where('status', 'active')
+                ->where(fn ($w) => $w->whereNull('ends_at')->orWhere('ends_at', '>=', now()))]);
+        }
 
         if ($status !== 'all') {
             $query->where('status', $status);
@@ -74,7 +114,7 @@ class PackageController extends Controller
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'currency' => 'nullable|string|max:10',
-            'billing_cycle' => 'nullable|string|in:monthly,term,yearly,one_time',
+            ...self::durationRules(),
             'entitlements' => 'nullable|array',
             'entitlements.*' => 'string',
         ]);
@@ -86,6 +126,7 @@ class PackageController extends Controller
             'price' => $validated['price'],
             'currency' => $validated['currency'] ?? 'EGP',
             'billing_cycle' => $validated['billing_cycle'] ?? 'monthly',
+            ...self::duration($validated),
             'status' => 'active',
         ]);
 
@@ -135,7 +176,7 @@ class PackageController extends Controller
             'description' => 'nullable|string',
             'price' => 'sometimes|required|numeric|min:0',
             'currency' => 'nullable|string|max:10',
-            'billing_cycle' => 'nullable|string|in:monthly,term,yearly,one_time',
+            ...self::durationRules(),
             'status' => 'nullable|string|in:active,archived',
             'entitlements' => 'nullable|array',
             'entitlements.*' => 'string',
@@ -149,7 +190,7 @@ class PackageController extends Controller
             'currency' => $validated['currency'] ?? null,
             'billing_cycle' => $validated['billing_cycle'] ?? null,
             'status' => $validated['status'] ?? null,
-        ], fn ($val) => $val !== null));
+        ], fn ($val) => $val !== null) + self::duration($validated));
 
         if (array_key_exists('entitlements', $validated)) {
             $package->entitlements()->delete();

@@ -11,6 +11,7 @@ use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\ScopeResolver;
 use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,6 +20,17 @@ class BranchController extends Controller
 {
     /** Either permission lets a user see branches; each is limited to its own scope. */
     private const VIEW_PERMISSIONS = ['branches.manage', 'classrooms.manage'];
+
+    /** A branch with its rooms and the numbers the branches page shows. */
+    private function withDetails(Builder $query): Builder
+    {
+        return $query
+            ->with(['classrooms' => fn ($q) => $q->orderBy('name')->withCount([
+                'sessions as upcoming_sessions_count' => fn ($s) => $s->where('starts_at', '>=', now())->where('status', '!=', 'cancelled'),
+            ])])
+            ->withCount(['classrooms', 'classes'])
+            ->withSum(['classrooms as total_capacity' => fn ($q) => $q->where('status', 'active')], 'capacity');
+    }
 
     /**
      * List all branches.
@@ -32,7 +44,7 @@ class BranchController extends Controller
             throw new AuthorizationException('Forbidden. You do not have permission to view branches.');
         }
 
-        $query = Branch::with(['classrooms']);
+        $query = $this->withDetails(Branch::query());
 
         // A branch manager (classrooms.manage at `branch` scope) sees only their own branches.
         $branchIds = ScopeResolver::branchIdsFor($user, self::VIEW_PERMISSIONS);
@@ -40,7 +52,7 @@ class BranchController extends Controller
             $query->whereIn('id', $branchIds);
         }
 
-        $branches = $query->get();
+        $branches = $query->orderBy('name')->get();
 
         return ApiResponse::success(['branches' => $branches]);
     }
@@ -57,7 +69,7 @@ class BranchController extends Controller
             throw new AuthorizationException('Forbidden. You do not have permission to view branches.');
         }
 
-        $branch = Branch::with('classrooms')->findOrFail($id);
+        $branch = $this->withDetails(Branch::query())->findOrFail($id);
         ScopeResolver::authorizeBranch($user, self::VIEW_PERMISSIONS, $branch->id);
 
         return ApiResponse::success(['branch' => $branch]);
@@ -85,6 +97,10 @@ class BranchController extends Controller
             'city' => 'nullable|string|max:100',
             'map_url' => 'nullable|url|max:500',
             'contact_phone' => 'nullable|string|max:40',
+            'manager_name' => 'nullable|string|max:255',
+            'email' => 'nullable|email|max:255',
+            'working_hours' => 'nullable|string|max:255',
+            'notes' => 'nullable|string|max:2000',
         ]);
 
         $branch = Branch::create($validated);
@@ -99,7 +115,7 @@ class BranchController extends Controller
             actorType: 'tenant_user'
         );
 
-        return ApiResponse::success(['branch' => $branch], Response::HTTP_CREATED);
+        return ApiResponse::success(['branch' => $this->withDetails(Branch::query())->findOrFail($branch->id)], Response::HTTP_CREATED);
     }
 
     /**
@@ -126,6 +142,10 @@ class BranchController extends Controller
             'city' => 'nullable|string|max:100',
             'map_url' => 'nullable|url|max:500',
             'contact_phone' => 'nullable|string|max:40',
+            'manager_name' => 'nullable|string|max:255',
+            'email' => 'nullable|email|max:255',
+            'working_hours' => 'nullable|string|max:255',
+            'notes' => 'nullable|string|max:2000',
         ]);
 
         $branch->update($validated);
@@ -140,7 +160,7 @@ class BranchController extends Controller
             actorType: 'tenant_user'
         );
 
-        return ApiResponse::success(['branch' => $branch]);
+        return ApiResponse::success(['branch' => $this->withDetails(Branch::query())->findOrFail($branch->id)]);
     }
 
     /**
@@ -218,6 +238,7 @@ class BranchController extends Controller
             'capacity' => 'nullable|integer|min:1',
             'room_type' => 'nullable|string|max:50',
             'status' => 'nullable|string|in:active,inactive',
+            ...ClassroomController::DETAIL_RULES,
         ]);
 
         $validated['branch_id'] = $branch->id;
@@ -233,6 +254,6 @@ class BranchController extends Controller
             actorType: 'tenant_user'
         );
 
-        return ApiResponse::success(['classroom' => $classroom], Response::HTTP_CREATED);
+        return ApiResponse::success(['classroom' => $classroom->fresh()], Response::HTTP_CREATED);
     }
 }

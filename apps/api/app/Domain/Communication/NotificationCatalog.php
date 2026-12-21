@@ -19,6 +19,9 @@ final class NotificationCatalog
 
     public const SUBSCRIPTION_EXPIRING = 'subscription_expiring';
 
+    /** Somebody signed up with the academy; the web app shows it as a wide pop-up. Mail goes to the main email. */
+    public const STUDENT_SIGNED_UP = 'student_signed_up';
+
     /** The learner's own receipt for a payment request (PAYMENT_SUBMITTED is the reviewers' side). */
     public const PAYMENT_RECEIVED = 'payment_received';
 
@@ -78,6 +81,13 @@ final class NotificationCatalog
                 'message' => ':body',
                 'mail' => false,
                 'recipients' => 'both',
+            ],
+            self::STUDENT_SIGNED_UP => [
+                'label' => 'تسجيل طالب جديد',
+                'title' => 'تسجيل جديد',
+                'message' => ':student :text',
+                'mail' => false,
+                'recipients' => 'staff',
             ],
             self::PAYMENT_SUBMITTED => [
                 'label' => 'طلبات دفع جديدة',

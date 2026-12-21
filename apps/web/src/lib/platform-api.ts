@@ -86,6 +86,8 @@ export interface PlatformSettings {
   demo_login_enabled: boolean;
   /** ADR-012 §1 (SEG-8): public content-creator sign-up toggle (default off). */
   creator_signup_enabled: boolean;
+  /** Main platform email: told when a student signs up with any academy. */
+  notification_email: string | null;
 }
 
 export interface PlatformAuditItem {
@@ -435,7 +437,7 @@ export const platformApi = {
     return res.data;
   },
 
-  async getAuditLogs(params: { action?: string; page?: number; per_page?: number }): Promise<PlatformAuditResponse> {
+  async getAuditLogs(params: { group?: string; from?: string; to?: string; page?: number; per_page?: number }): Promise<PlatformAuditResponse> {
     const res = await apiClient.get<PlatformAuditResponse>('/platform/audit-logs', {
       headers: platformAuthHeader(),
       skipUnauthorizedHandler: true,

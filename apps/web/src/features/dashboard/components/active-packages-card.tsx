@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { packageDuration } from '../../../lib/package-duration';
 import Link from 'next/link';
 import { Card } from '../../../components/ui/card';
 import { Badge } from '../../../components/ui/badge';
@@ -39,7 +40,7 @@ export const ActivePackagesCard: React.FC<{ packages?: PackagesSummary; creator?
             <div>
               <div className="font-bold text-fg">{pkg.name}</div>
               <div className="text-xs text-fg-muted font-mono mt-0.5">
-                {pkg.price ? `${pkg.price} ر.س` : 'مجانية'} • {pkg.billing_cycle || 'شهري'}
+                {pkg.price ? `${pkg.price} ر.س` : 'مجانية'} • {packageDuration(pkg)}
               </div>
             </div>
             <Badge variant={pkg.status === 'active' ? 'success' : 'neutral'}>

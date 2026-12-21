@@ -90,10 +90,10 @@
 | FR-ANALYTICS-002/003 | KPIs مخصصة وتعريفات | API موجود | لا واجهة تعريف المقاييس | PARTIAL | T-FEAT-31 |
 | FR-ANALYTICS-004 | تاريخي | versions موجودة | — | PARTIAL | — |
 | FR-PARENT-001..005 | تجربة ولي الأمر | `/me/children` (R1-A8) + ربط إلزامي (P9) | `/parent/*` | PARTIAL (لا E2E؛ سجل الحضور بلا قائمة جلسات J-03) | T-RBAC-08, 09 |
-| FR-REPORT-001..003 | التقارير | Jobs + CSV/طباعة (R8-5)؛ PDF غير منفذ | `/teacher/reports` | PARTIAL | T-FEAT-31, 32 |
+| FR-REPORT-001..003 | التقارير | أرقام مباشرة للفترة (`/reports/overview`, 2026-12-21) + Jobs + CSV/طباعة (R8-5)؛ PDF غير منفذ | `/teacher/reports` | PARTIAL | T-FEAT-31, 32 |
 | FR-NOTIFY-001 | إشعارات داخلية | أحداث نطاق + توجيه طالب/ولي أمر (R8-1, P9) | الجرس + `/notifications` + تفضيلات (R8-2) | PARTIAL (لا E2E للجرس خارج سيناريو الدفع) | T-FEAT-28 |
 | FR-NOTIFY-002 | بريد / واتساب | `SendNotificationEmail`، `SendWhatsAppMessage` (adapter؛ بانتظار بيانات Meta و SMTP) | — | PARTIAL | T-FEAT-28 |
-| BR-029 | قابلية التدقيق | `AuditLogger` + `/admin/audit` | شاشة `/admin/audit` | PARTIAL | C-13 |
+| BR-029 | قابلية التدقيق | `AuditLogger` + `AuditCatalog` (عربي مبسّط، أسماء، فلترة بالموضوع والتاريخ — 2026-12-21) | شاشة `/admin/audit` | IMPLEMENTED | C-13 |
 
 ## Cross-Cutting Frontend
 

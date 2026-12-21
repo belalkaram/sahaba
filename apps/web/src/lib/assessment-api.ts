@@ -67,6 +67,16 @@ export type ReleaseTarget =
   | { scope: 'class'; class_id: string }
   | { scope: 'student'; student_ids: string[] };
 
+export interface SubmissionAnswerItem {
+  id: string;
+  question_id: string;
+  answer_text: string | null;
+  selected_options: string[] | null;
+  /** null = waits for the teacher (an essay). */
+  awarded_points: number | string | null;
+  question?: { question_text: string; points: number | string } | null;
+}
+
 export interface AnswerPayload {
   question_id: string;
   answer_text?: string;
@@ -276,6 +286,12 @@ export const assessmentApi = {
 
   async deleteAssignmentQuestion(courseId: string, assignmentId: string, questionId: string): Promise<void> {
     await apiClient.delete(`/courses/${courseId}/assignments/${assignmentId}/questions/${questionId}`);
+  },
+
+  /** What a student answered to the questions of a homework (staff). */
+  async getSubmissionAnswers(courseId: string, assignmentId: string, submissionId: string): Promise<SubmissionAnswerItem[]> {
+    const res = await apiClient.get<{ answers: SubmissionAnswerItem[] }>(`/courses/${courseId}/assignments/${assignmentId}/submissions/${submissionId}/answers`);
+    return res.data.answers;
   },
 
   /** Upload (or replace) the image of a question, or of its model answer. */

@@ -30,6 +30,7 @@ class PlatformSettingsController extends Controller
         $validated = $request->validate([
             'demo_login_enabled' => 'sometimes|boolean',
             'creator_signup_enabled' => 'sometimes|boolean',
+            'notification_email' => 'sometimes|nullable|email:rfc|max:255',
         ]);
 
         if ($validated === []) {
@@ -52,6 +53,10 @@ class PlatformSettingsController extends Controller
             if (array_key_exists($field, $validated)) {
                 PlatformSetting::setValue($key, (bool) $validated[$field], $actorId);
             }
+        }
+
+        if (array_key_exists('notification_email', $validated)) {
+            PlatformSetting::setValue(PlatformSetting::NOTIFICATION_EMAIL, $validated['notification_email'], $actorId);
         }
 
         AuditLogger::log(
@@ -117,6 +122,7 @@ class PlatformSettingsController extends Controller
         return [
             'demo_login_enabled' => (bool) PlatformSetting::getValue(PlatformSetting::DEMO_LOGIN_ENABLED, false),
             'creator_signup_enabled' => (bool) PlatformSetting::getValue(PlatformSetting::CREATOR_SIGNUP_ENABLED, false),
+            'notification_email' => PlatformSetting::getValue(PlatformSetting::NOTIFICATION_EMAIL),
         ];
     }
 }

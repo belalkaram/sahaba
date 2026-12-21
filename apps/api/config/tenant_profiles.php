@@ -63,6 +63,17 @@ return [
                     'payments.approve' => 'tenant',
                     'payments.reject' => 'tenant',
                 ],
+                // OD-52 is about teaching assistants. A creator has no attendance to follow, so the creator's
+                // assistant keeps helping with the content assigned to them.
+                'assistant' => [
+                    'enrollments.view' => 'assigned',
+                    'courses.view' => 'assigned',
+                    'lessons.view' => 'assigned',
+                    'assignments.view' => 'assigned',
+                    'assignments.grade' => 'assigned',
+                    'exams.view' => 'assigned',
+                    'exams.grade' => 'assigned',
+                ],
             ],
             'labels' => [
                 'students' => 'المشتركين',

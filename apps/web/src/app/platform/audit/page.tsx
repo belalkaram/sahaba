@@ -2,10 +2,10 @@
 
 import React from 'react';
 import { PageHeader } from '../../../components/ui/page-header';
-import { AuditLogView, type AuditPage } from '../../../features/audit/audit-log-view';
+import { AuditLogView, type AuditPage, type AuditQuery } from '../../../features/audit/audit-log-view';
 import { platformApi } from '../../../lib/platform-api';
 
-const loadAudit = (params: { action?: string; page: number; per_page: number }) => platformApi.getAuditLogs(params) as Promise<AuditPage>;
+const loadAudit = (params: AuditQuery) => platformApi.getAuditLogs(params) as Promise<AuditPage>;
 
 /** R7F — global audit log across the platform. */
 export default function PlatformAuditPage() {

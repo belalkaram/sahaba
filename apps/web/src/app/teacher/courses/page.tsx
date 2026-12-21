@@ -1,10 +1,9 @@
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
-import Link from 'next/link';
 import { educationApi } from '../../../lib/education-api';
 import type { Course } from '../../../types';
-import { BookOpenIcon, ClockIcon, SearchIcon, PlusIcon, EditIcon } from '../../../components/icons';
+import { BookOpenIcon, SearchIcon, PlusIcon } from '../../../components/icons';
 
 import { X } from 'lucide-react';
 import { Select } from '../../../components/ui/select';
@@ -12,11 +11,14 @@ import { useToast } from '../../../components/ui/toast';
 import { useConfirm } from '../../../components/ui/confirm-dialog';
 import { useTenantKind } from '../../../hooks/useTenantKind';
 import { apiMessage } from '../../../lib/api-message';
+import { useCan } from '../../../hooks/useCan';
+import { CourseCard } from '../../../features/courses/course-card';
 
 export default function TeacherCoursesPage() {
   const kind = useTenantKind();
   const toast = useToast();
   const confirm = useConfirm();
+  const canPublish = useCan('courses.publish');
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -120,12 +122,6 @@ export default function TeacherCoursesPage() {
     });
   }, [courses, searchQuery, statusFilter]);
 
-  const levelLabels: Record<string, string> = {
-    beginner: 'مبتدئ',
-    intermediate: 'متوسط',
-    advanced: 'متقدم',
-  };
-
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -225,99 +221,9 @@ export default function TeacherCoursesPage() {
       {/* Courses Cards Grid */}
       {!loading && !error && filteredCourses.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredCourses.map((course) => {
-            const isPublished = course.status === 'published';
-            const modulesCount = course.modules?.length ?? 0;
-            const lessonsCount = course.lessons?.length ?? 0;
-
-            return (
-              <div
-                key={course.id}
-                className="flex flex-col justify-between rounded-2xl bg-card border border-border p-5 shadow-sm hover:shadow-md hover:border-primary/40 transition-all group"
-              >
-                <div>
-                  {/* Badges Bar */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="font-mono text-xs font-bold text-primary-subtle-fg px-2.5 py-1 rounded-sm bg-[color-mix(in_srgb,var(--pri)_10%,transparent)] border border-primary/20">
-                      {course.code || 'NO-CODE'}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      {course.is_free ? (
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary-subtle-fg border border-primary/20">
-                          مجاني
-                        </span>
-                      ) : (
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-warning/10 text-warning border border-warning/20">
-                          باقة اشتراك
-                        </span>
-                      )}
-                      <span
-                        className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                          isPublished
-                            ? 'bg-success/10 text-success border border-success/20'
-                            : 'bg-surface-muted/10 text-fg-muted border border-border-strong/20'
-                        }`}
-                      >
-                        {isPublished ? 'منشور' : 'مسودة'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Title & Description */}
-                  <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
-                    {course.title}
-                  </h3>
-                  <p className="text-xs text-secondary mt-1.5 line-clamp-2 leading-relaxed h-8">
-                    {course.description || 'للحين ما فيه وصف لهذا المقرر.'}
-                  </p>
-
-                  {/* Meta stats */}
-                  <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-border/60 text-xs text-secondary">
-                    <div className="flex items-center gap-1.5">
-                      <BookOpenIcon size={14} className="text-secondary/60" />
-                      <span>{modulesCount} وحدات دراسية</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <ClockIcon size={14} className="text-secondary/60" />
-                      <span>{lessonsCount} محاضرة / درس</span>
-                    </div>
-                  </div>
-
-                  {course.level && (
-                    <div className="mt-2 text-xs text-secondary">
-                      المستوى:{' '}
-                      <span className="font-semibold text-foreground">
-                        {levelLabels[course.level] || course.level}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Actions */}
-                <div className="mt-5 pt-4 border-t border-border flex items-center justify-between gap-2">
-                  <Link
-                    href={`/teacher/courses/${course.id}`}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-3 py-2 rounded-lg text-xs transition-opacity shadow-sm"
-                  >
-                    <EditIcon size={14} />
-                    رتّب المحتوى
-                  </Link>
-
-                  <button
-                    onClick={() => handleTogglePublish(course)}
-                    title={isPublished ? 'وقّف النشر ورجّعه مسودة' : kind.t('انشر المقرر للطلاب')}
-                    className={`px-3 py-2 rounded-[14px] text-xs font-semibold border transition-colors ${
-                      isPublished
-                        ? 'border-border text-secondary hover:text-foreground hover:bg-background'
-                        : 'border-success/30 text-success bg-success/10 hover:bg-success/20'
-                    }`}
-                  >
-                    {isPublished ? 'إلغاء النشر' : 'نشر'}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+          {filteredCourses.map((course) => (
+            <CourseCard key={course.id} course={course} canPublish={canPublish} onTogglePublish={handleTogglePublish} />
+          ))}
         </div>
       )}
 

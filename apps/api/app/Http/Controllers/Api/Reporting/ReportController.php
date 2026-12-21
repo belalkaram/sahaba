@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Reporting;
 
 use App\Domain\Reporting\Services\ReportGenerationService;
+use App\Domain\Reporting\Services\ReportOverviewService;
 use App\Http\Controllers\Controller;
 use App\Jobs\GenerateReport;
 use App\Models\Course;
@@ -16,6 +17,7 @@ use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
@@ -40,6 +42,31 @@ class ReportController extends Controller
         $reports = $query->orderBy('created_at', 'desc')->limit(100)->get()->makeHidden('data_payload');
 
         return ApiResponse::success(['reports' => $reports]);
+    }
+
+    /**
+     * GET /reports/overview — live numbers for a period (Saudi days, default the last 30).
+     */
+    public function overview(Request $request, TenantContext $context, ReportOverviewService $overview): JsonResponse
+    {
+        $validated = $request->validate([
+            'from' => 'nullable|date_format:Y-m-d',
+            'to' => 'nullable|date_format:Y-m-d|after_or_equal:from',
+        ]);
+
+        $day = fn (?string $value, int $daysBack) => $value
+            ? Carbon::createFromFormat('Y-m-d', $value, 'Asia/Riyadh')
+            : now('Asia/Riyadh')->subDays($daysBack);
+        $from = $day($validated['from'] ?? null, 29)->startOfDay();
+        $to = $day($validated['to'] ?? null, 0)->endOfDay();
+        $modules = $context->getTenantOrFail()->features()->where('enabled', true)->pluck('feature_key')->all();
+
+        return ApiResponse::success([
+            'from' => $from->toDateString(),
+            'to' => $to->toDateString(),
+            'generated_at' => now()->toIso8601String(),
+            ...$overview->build($request->user(), $modules, $from->copy()->utc(), $to->copy()->utc()),
+        ]);
     }
 
     /**

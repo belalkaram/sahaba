@@ -1429,6 +1429,42 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /follow-up/dues:
+    get:
+      summary: "follow_up.dues"
+      description: "Auth: tenant.auth. Permission: grades.view."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /follow-up/grades:
+    get:
+      summary: "follow_up.grades"
+      description: "Auth: tenant.auth. Permission: grades.view."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /follow-up/needs-contact:
+    get:
+      summary: "follow_up.needs_contact"
+      description: "Auth: tenant.auth. Permission: grades.view."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /follow-up/summary:
+    get:
+      summary: "follow_up.summary"
+      description: "Auth: tenant.auth. Permission: grades.view."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /grading/pending:
     get:
       summary: "grading.pending"
@@ -2061,6 +2097,15 @@ paths:
   /notifications/read-all:
     post:
       summary: "notifications.read_all"
+      description: "Auth: tenant.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /notifications/sign-ups:
+    get:
+      summary: "notifications.sign_ups"
       description: "Auth: tenant.auth."
       responses:
         '200':
@@ -2895,6 +2940,15 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /reports/overview:
+    get:
+      summary: "reports.overview"
+      description: "Auth: tenant.auth. Permission: reports.view."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /reports/{id}:
     get:
       summary: "reports.show"
@@ -3409,6 +3463,23 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "tenant.logo.destroy"
+      description: "Auth: tenant.auth. Permission: tenant.settings."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /tenant/notification-settings:
+    get:
+      summary: "tenant.notification_settings.show"
+      description: "Auth: tenant.auth. Permission: tenant.settings."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    put:
+      summary: "tenant.notification_settings.update"
       description: "Auth: tenant.auth. Permission: tenant.settings."
       responses:
         '200':

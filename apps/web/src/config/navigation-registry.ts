@@ -64,12 +64,12 @@ export const NAVIGATION_REGISTRY: NavItem[] = [
   { id: 'staff-schedule', href: '/staff/schedule', label: 'الجدول الأسبوعي', iconName: 'sessions', experience: ['admin', 'staff'], group: 'teaching', module: 'offline', anyOf: ['sessions.view'] },
   { id: 'staff-exams', href: '/teacher/exams', label: 'الاختبارات', iconName: 'exams', experience: ['admin', 'staff'], group: 'teaching', module: 'assessment', anyOf: ['exams.view', 'exams.create'] },
   { id: 'staff-assignments', href: '/teacher/assignments', label: 'الواجبات', iconName: 'assignments', experience: ['admin', 'staff'], group: 'teaching', module: 'assessment', anyOf: ['assignments.view', 'assignments.create'] },
-  { id: 'staff-grading', href: '/teacher/grading', label: 'التصحيح', iconName: 'grading', experience: ['admin', 'staff'], group: 'teaching', module: 'assessment', anyOf: ['assignments.grade', 'exams.grade'] },
+  { id: 'staff-grading', href: '/teacher/grading', label: 'النتايج والتصحيح', iconName: 'grading', experience: ['admin', 'staff'], group: 'teaching', module: 'assessment', anyOf: ['assignments.grade', 'exams.grade'] },
   { id: 'staff-meetings', href: '/teacher/meetings', label: 'الحصص المباشرة', iconName: 'meetings', experience: ['admin', 'staff'], group: 'teaching', module: 'online', anyOf: ['meetings.view', 'meetings.create'] },
   { id: 'staff-media', href: '/teacher/media', label: 'مكتبة الوسائط', iconName: 'media', experience: ['admin', 'staff'], group: 'teaching', module: 'online', anyOf: ['media.view', 'media.upload'] },
   { id: 'staff-analytics', href: '/teacher/analytics', label: 'التحليلات', iconName: 'analytics', experience: ['admin', 'staff'], group: 'teaching', module: 'analytics', anyOf: ['analytics.view'] },
   { id: 'staff-reports', href: '/teacher/reports', label: 'التقارير', iconName: 'reports', experience: 'staff', group: 'teaching', module: 'analytics', anyOf: ['reports.generate', 'reports.view'] },
-  { id: 'admin-assistant', href: '/teacher/assistant', label: 'مهامي كمساعد', iconName: 'tasks', experience: ['admin', 'staff'], group: 'teaching', anyOf: ['attendance.scan', 'exams.grade', 'assignments.grade'] },
+  { id: 'admin-assistant', href: '/teacher/dashboard', label: 'مهامي ومتابعة الطلاب', iconName: 'tasks', experience: 'staff', group: 'home', primary: true, anyOf: ['grades.view'] },
   { id: 'admin-payments', href: '/teacher/payments', label: 'مراجعة المدفوعات', iconName: 'receipts', experience: ['admin', 'staff'], group: 'finance', module: 'billing', anyOf: ['payments.view', 'payments.approve', 'payments.reject'] },
   { id: 'admin-packages', href: '/teacher/packages', label: 'الباقات والأسعار', iconName: 'packages', experience: ['admin', 'staff'], group: 'finance', module: 'billing', anyOf: ['packages.view', 'packages.create', 'packages.manage'] },
   { id: 'admin-capacity', href: '/admin/capacity', label: 'السعة: الطلاب والأكواد', iconName: 'capacity', experience: 'admin', group: 'management', anyOf: ['tenant.settings', 'students.view'] },
@@ -127,6 +127,9 @@ export const NAVIGATION_REGISTRY: NavItem[] = [
 // Filter helpers
 // ---------------------------------------------------------------------------
 
+/** Teacher pages that would only repeat (or go beyond) what an assistant follows. A custom role's other pages still show. */
+const ASSISTANT_HIDDEN = ['staff-dashboard', 'staff-classes', 'staff-sessions', 'staff-schedule', 'admin-students', 'staff-profile'];
+
 function experienceMatches(
   itemExperience: Experience | Experience[],
   userExperience: Experience
@@ -155,12 +158,19 @@ export function filterNavItems(
   permissions: PermissionsMap,
   area: 'tenant' | 'platform' = 'tenant',
   tenantType?: string,
-  userMode?: 'online' | 'offline' | 'both'
+  userMode?: 'online' | 'offline' | 'both',
+  staffType?: string
 ): NavItem[] {
   const isIndividualTeacher = tenantType === 'individual_teacher';
   const isContentCreator = tenantType === 'content_creator';
 
+  // OD-52: a teaching assistant works from one follow-up page, plus attendance and payments.
+  const isAssistant = staffType === 'assistant' && !isContentCreator;
+
   return NAVIGATION_REGISTRY.filter((item) => {
+    if (item.id === 'admin-assistant' && !isAssistant) return false;
+    if (isAssistant && ASSISTANT_HIDDEN.includes(item.id)) return false;
+
     // Platform-console items live only in the platform area (and vice versa)
     if ((item.area === 'platform') !== (area === 'platform')) return false;
 
@@ -171,8 +181,7 @@ export function filterNavItems(
     if (isIndividualTeacher && item.id === 'admin-roles') return false;
 
     // ADR-012 (SEG-9): Content creator UI has no complex roles or school registration requests
-    // «مهامي كمساعد» is the assistant's attendance/grading queue: nothing in it exists for a creator.
-    if (isContentCreator && ['admin-roles', 'registrations', 'admin-assistant'].includes(item.id)) return false;
+    if (isContentCreator && ['admin-roles', 'registrations'].includes(item.id)) return false;
 
     // Grades and certificates come from exams and assignments: without them the page has nothing to show.
     if (isContentCreator && item.id === 'student-grades' && !modules.includes('assessment')) return false;

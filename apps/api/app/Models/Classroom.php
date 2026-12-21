@@ -15,6 +15,15 @@ class Classroom extends TenantModel
         'capacity',
         'room_type',
         'status',
+        'code',
+        'floor',
+        'equipment',
+        'notes',
+    ];
+
+    protected $casts = [
+        'capacity' => 'integer',
+        'equipment' => 'array',
     ];
 
     public function branch(): BelongsTo

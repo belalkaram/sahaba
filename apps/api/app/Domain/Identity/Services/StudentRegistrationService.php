@@ -26,7 +26,8 @@ class StudentRegistrationService
 
     public function __construct(
         protected TenantRunner $runner,
-        protected UserManagementService $users
+        protected UserManagementService $users,
+        protected SignUpAlert $alert,
     ) {}
 
     /** Tenants that currently accept registrations (the public directory). */
@@ -62,7 +63,14 @@ class StudentRegistrationService
             }
 
             try {
-                $outcome = $this->runner->run($tenant, fn () => $this->createRequest($data));
+                $outcome = $this->runner->run($tenant, function () use ($tenant, $data) {
+                    $outcome = $this->createRequest($data);
+                    if ($outcome['status'] === 'submitted') {
+                        $this->alert->requested($tenant, $data['full_name'], SaudiRules::gradeLabel($data['education_stage'], (int) $data['grade']), $outcome['reference']);
+                    }
+
+                    return $outcome;
+                });
                 $results[] = ['slug' => $slug, 'name' => $tenant->name, 'status' => $outcome['status'], 'reference_code' => $outcome['reference']];
             } catch (Throwable $e) {
                 // No applicant data in the log line.

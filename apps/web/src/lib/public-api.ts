@@ -230,7 +230,9 @@ export interface PublicCourseOffer {
   description: string | null;
   price: number;
   currency: string;
-  billing_cycle: 'monthly' | 'term' | 'yearly' | 'one_time' | string;
+  billing_cycle: 'monthly' | 'term' | 'yearly' | 'one_time' | 'custom' | string;
+  duration_months?: number | null;
+  duration_days?: number | null;
 }
 
 export interface PublicCourse {

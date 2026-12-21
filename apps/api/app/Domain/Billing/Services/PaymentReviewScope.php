@@ -53,6 +53,15 @@ class PaymentReviewScope
         return $this->packageBelongsTo($payment->package, $teacherIds);
     }
 
+    /** Does the user review any payments at all? An assistant needs a teacher's delegation first. */
+    public function canReviewAny(TenantUser $user): bool
+    {
+        $scope = $user->permissionScope('payments.approve');
+
+        return in_array($scope, ['tenant', 'branch'], true)
+            || ($scope !== null && ! ScopeResolver::isLearnerScope($scope) && $this->teacherIdsFor($user, $scope) !== []);
+    }
+
     /** Limits a payment-request query to what the user may review. */
     public function restrict(Builder $query, TenantUser $user, string $permission = 'payments.view'): Builder
     {

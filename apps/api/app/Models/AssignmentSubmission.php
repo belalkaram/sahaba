@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AssignmentSubmission extends TenantModel
 {
@@ -48,6 +49,11 @@ class AssignmentSubmission extends TenantModel
         return $this->belongsTo(Student::class, 'student_id');
     }
 
+    public function answers(): HasMany
+    {
+        return $this->hasMany(AssignmentAnswer::class, 'submission_id');
+    }
+
     public function gradedBy(): BelongsTo
     {
         return $this->belongsTo(TenantUser::class, 'graded_by_user_id');
@@ -64,9 +70,14 @@ class AssignmentSubmission extends TenantModel
         return (bool) $this->is_grade_published && $this->score !== null;
     }
 
-    /** Submitted and not graded. The grading inbox and the assignments overview share this rule. */
+    /**
+     * Submitted and not graded, or auto-graded with an essay answer still waiting for the teacher. The grading inbox
+     * and the assignments overview share this rule.
+     */
     public function scopePendingGrading(Builder $query): Builder
     {
-        return $query->where('status', 'submitted')->whereNull('score');
+        return $query->where('status', 'submitted')->where(fn (Builder $q) => $q
+            ->whereNull('score')
+            ->orWhereHas('answers', fn (Builder $a) => $a->whereNull('awarded_points')));
     }
 }

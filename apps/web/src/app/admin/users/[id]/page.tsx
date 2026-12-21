@@ -1,5 +1,6 @@
 'use client';
 
+import { relationLabel } from '../../../../lib/user-links';
 import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { Card } from '../../../../components/ui/card';
@@ -266,7 +267,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
               <div className="space-y-2">
                 {user.parents.map((p) => (
                   <div key={p.id} className="p-2.5 rounded-sm bg-background border border-border text-xs">
-                    <div className="font-semibold text-fg">{p.name}</div>
+                    <div className="font-semibold text-fg">{p.name} <span className="font-normal text-secondary">({relationLabel(p.relation_type)})</span></div>
                     <div className="text-secondary text-xs font-mono mt-0.5">{p.phone || '—'}</div>
                   </div>
                 ))}
@@ -286,9 +287,11 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                       <div className="font-semibold text-fg">{c.name}</div>
                       <div className="text-primary font-mono text-xs">{c.student_code}</div>
                     </div>
-                    <Link href={`/admin/users/${c.id}`} className="text-xs text-secondary hover:text-fg">
-                      عرض
-                    </Link>
+                    {c.user_id && (
+                      <Link href={`/admin/users/${c.user_id}`} className="text-xs text-secondary hover:text-fg">
+                        عرض
+                      </Link>
+                    )}
                   </div>
                 ))}
               </div>

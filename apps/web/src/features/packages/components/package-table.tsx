@@ -9,6 +9,8 @@ import { PackageItem } from '../../../lib/billing-api';
 import { EditIcon, TrashIcon, ShieldIcon } from '../../../components/icons';
 
 import { Package, ReceiptText } from 'lucide-react';
+import { formatNumber } from '../../../lib/format';
+import { packageDuration } from '../../../lib/package-duration';
 export interface PackageTableProps {
   packages: PackageItem[];
   loading: boolean;
@@ -44,23 +46,13 @@ export const PackageTable: React.FC<PackageTableProps> = ({
     );
   }
 
-  const getCycleLabel = (cycle?: string) => {
-    switch (cycle) {
-      case 'monthly': return 'شهرياً';
-      case 'term': return 'ترم دراسي';
-      case 'yearly': return 'سنوياً';
-      case 'one_time': return 'دفعة واحدة';
-      default: return cycle || 'مخصص';
-    }
-  };
-
   return (
     <div tabIndex={0} className="overflow-x-auto rounded-md border border-border bg-surface">
       <table className="w-full text-start border-collapse text-xs">
         <thead className="border-b border-border bg-surface-sunken text-fg-muted font-semibold">
           <tr>
             <th className="py-3 px-4">اسم الباقة وكودها</th>
-            <th className="py-3 px-4">السعر ودورة الفوترة</th>
+            <th className="py-3 px-4">السعر والمدة</th>
             <th className="py-3 px-4">الصلاحيات المشمولة (Entitlements)</th>
             <th className="py-3 px-4">المشتركون النشطون</th>
             <th className="py-3 px-4">الحالة</th>
@@ -93,7 +85,7 @@ export const PackageTable: React.FC<PackageTableProps> = ({
                     {pkg.price} {pkg.currency || 'ر.س'}
                   </div>
                   <div className="text-xs text-fg-muted">
-                    {getCycleLabel(pkg.billing_cycle)}
+                    المدة: {packageDuration(pkg)}
                   </div>
                 </td>
 
@@ -122,7 +114,7 @@ export const PackageTable: React.FC<PackageTableProps> = ({
 
                 <td className="py-3.5 px-4">
                   <span className="font-bold text-fg font-mono text-xs">
-                    {(pkg as any).subscriptions_count ?? 0}
+                    {formatNumber(pkg.subscriptions_count)}
                   </span>
                   <span className="text-fg-muted text-xs ms-1">مشترك</span>
                 </td>

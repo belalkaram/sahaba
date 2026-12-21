@@ -14,6 +14,7 @@ import { Skeleton } from '../../../components/ui/skeleton';
 import { platformApi, type ContactMessagesResponse, type PlatformSettings } from '../../../lib/platform-api';
 import { formatDateTime } from '../../../lib/format';
 import { useToast } from '../../../components/ui/toast';
+import { NotificationEmailCard } from '../../../features/notifications/notification-email-card';
 
 /** R7F / SEG-8 — platform settings (OD-20 demo login switch, ADR-012 creator sign-up switch) and contact form messages. */
 export default function PlatformSettingsPage() {
@@ -91,6 +92,16 @@ export default function PlatformSettingsPage() {
           <Skeleton className="h-10 w-full" />
         )}
       </Card>
+
+      {settings && (
+        <NotificationEmailCard
+          title="الإيميل الأساسي للمنصة"
+          description="يوصله إيميل كل ما سجّل طالب جديد عند أي أكاديمية. ما فيه بيانات الطالب، بس اسم الأكاديمية."
+          value={settings.notification_email}
+          hint="فاضي = ما ينرسل للمنصة شي."
+          onSave={async (email) => setSettings(await platformApi.updateSettings({ notification_email: email }))}
+        />
+      )}
 
       <Card>
         <CardHeader title="الدخول التجريبي" description="يتحكم في ظهور الحسابات التجريبية بصفحة تسجيل الدخول في بيئة الإنتاج." />

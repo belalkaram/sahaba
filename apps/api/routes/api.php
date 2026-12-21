@@ -48,6 +48,7 @@ use App\Http\Controllers\Api\Education\ProfileImageController;
 use App\Http\Controllers\Api\Education\StudentController;
 use App\Http\Controllers\Api\Education\StudentUnifiedOverviewController;
 use App\Http\Controllers\Api\Education\VideoEventController;
+use App\Http\Controllers\Api\FollowUp\StudentFollowUpController;
 use App\Http\Controllers\Api\HealthCheckController;
 use App\Http\Controllers\Api\Identity\AssistantAssignmentController;
 use App\Http\Controllers\Api\Identity\IdentityController;
@@ -92,6 +93,7 @@ use App\Http\Controllers\Api\Public\SchoolRegistrationController;
 use App\Http\Controllers\Api\Reporting\ReportController;
 use App\Http\Controllers\Api\TenantCurrentController;
 use App\Http\Controllers\Api\TenantLandingController;
+use App\Http\Controllers\Api\TenantNotificationSettingsController;
 use App\Http\Controllers\Api\TenantPlanController;
 use Illuminate\Support\Facades\Route;
 
@@ -346,6 +348,8 @@ Route::middleware(['tenant'])->group(function () {
             Route::get('/', [NotificationController::class, 'index'])->name('api.notifications.index');
             // PERF-06: light payload for the bell's poll (the list loads only when the bell is opened).
             Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('api.notifications.unread_count');
+            // New sign-ups waiting to be seen: what the wide pop-up shows.
+            Route::get('/sign-ups', [NotificationController::class, 'signUps'])->name('api.notifications.sign_ups');
             Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('api.notifications.read_all');
             Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('api.notifications.read');
         });
@@ -452,6 +456,12 @@ Route::middleware(['tenant'])->group(function () {
         Route::put('/tenant/learner-access', [LearnerDeviceController::class, 'updateSettings'])
             ->middleware('tenant.can:tenant.settings')
             ->name('api.tenant.learner_access.update');
+        Route::get('/tenant/notification-settings', [TenantNotificationSettingsController::class, 'show'])
+            ->middleware('tenant.can:tenant.settings')
+            ->name('api.tenant.notification_settings.show');
+        Route::put('/tenant/notification-settings', [TenantNotificationSettingsController::class, 'update'])
+            ->middleware('tenant.can:tenant.settings')
+            ->name('api.tenant.notification_settings.update');
         Route::get('/tenant/academic-settings', [AcademicSettingsController::class, 'show'])
             ->middleware('tenant.can:tenant.settings')
             ->name('api.tenant.academic_settings.show');
@@ -518,6 +528,14 @@ Route::middleware(['tenant'])->group(function () {
         Route::post('/staff/{id}/photo', [ProfileImageController::class, 'storeStaffPhoto'])->name('api.staff.photo.store');
         Route::delete('/staff/{id}/photo', [ProfileImageController::class, 'destroyStaffPhoto'])->name('api.staff.photo.destroy');
         Route::get('/staff/{id}/photo', [ProfileImageController::class, 'showStaffPhoto'])->name('api.staff.photo.show');
+
+        // OD-52: the assistant's follow-up page (marks, parents to call, money due); staff only, scoped by grades.view
+        Route::prefix('follow-up')->middleware('tenant.can:grades.view')->group(function () {
+            Route::get('/summary', [StudentFollowUpController::class, 'summary'])->name('api.follow_up.summary');
+            Route::get('/grades', [StudentFollowUpController::class, 'grades'])->name('api.follow_up.grades');
+            Route::get('/needs-contact', [StudentFollowUpController::class, 'needsContact'])->name('api.follow_up.needs_contact');
+            Route::get('/dues', [StudentFollowUpController::class, 'dues'])->name('api.follow_up.dues');
+        });
 
         // Core - Parents (R2-1)
         Route::get('/parents', [ParentController::class, 'index'])->name('api.parents.index');
@@ -1037,6 +1055,10 @@ Route::middleware(['tenant'])->group(function () {
             // Reporting
             Route::get('/reports', [ReportController::class, 'index'])->name('api.reports.index');
             Route::post('/reports', [ReportController::class, 'store'])->name('api.reports.store');
+            // Before /reports/{id}: live numbers for a period.
+            Route::get('/reports/overview', [ReportController::class, 'overview'])
+                ->middleware('tenant.can:reports.view')
+                ->name('api.reports.overview');
             Route::get('/reports/{id}', [ReportController::class, 'show'])->name('api.reports.show');
             Route::get('/reports/{id}/download', [ReportController::class, 'download'])->name('api.reports.download');
             Route::get('/reports/{id}/file', [ReportController::class, 'file'])->name('api.reports.file');

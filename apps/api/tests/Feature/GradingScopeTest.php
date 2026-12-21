@@ -9,6 +9,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Staff;
 use App\Models\StaffAssignment;
@@ -164,9 +165,14 @@ class GradingScopeTest extends TestCase
         $this->assertFalse((bool) $exam->fresh()->is_grades_published);
     }
 
-    public function test_assistant_sees_and_publishes_only_assigned_courses(): void
+    public function test_a_grader_with_assigned_scope_sees_and_publishes_only_assigned_courses(): void
     {
-        [$assistant, $token] = $this->staff('assistant', 'assistant');
+        // The system assistant role no longer grades (OD-52); an academy may still give it through a custom role.
+        $grader = Role::create(['name' => 'grader', 'label' => 'مصحّح', 'is_system' => false]);
+        foreach (['assignments.grade', 'exams.grade'] as $name) {
+            $grader->permissions()->attach(Permission::where('name', $name)->firstOrFail()->id, ['scope' => 'assigned']);
+        }
+        [$assistant, $token] = $this->staff('grader', 'grader');
         $assigned = $this->course($this->teacherStaff);
         $assignedExam = $this->exam($assigned);
         $assignedHomework = Assignment::create(['course_id' => $assigned->id, 'title' => 'Homework', 'status' => 'published', 'points_possible' => 10]);

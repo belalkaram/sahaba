@@ -12,6 +12,7 @@ import { ImageUploader } from '../../../components/ui/image-uploader';
 import { Switch } from '../../../components/ui/switch';
 
 import { Check } from 'lucide-react';
+import { TenantNotificationEmail } from '../../../features/notifications/tenant-notification-email';
 export default function TenantSettingsPage() {
   const { refreshSession } = useAuth();
   const kind = useTenantKind();
@@ -137,6 +138,8 @@ export default function TenantSettingsPage() {
           {error}
         </div>
       )}
+
+      <TenantNotificationEmail />
 
       <form onSubmit={handleSave} className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

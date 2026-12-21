@@ -261,6 +261,11 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 - Status: IMPLEMENTED (tsc, lint, build, unit tests pass; manual browser run against the API pending)
 - Evidence: `docs/recovery-reports/PERF-12.md`, `apps/web/tests/exam-builder.test.ts`
 
+#### OPS-1221 — Owner requests of 2026-12-21 (reports, places, users, courses, assistant, grading, packages, alerts, audit)
+
+- Status: VERIFIED (not deployed; email needs SMTP on the server and a running queue worker)
+- Evidence: `docs/recovery-reports/OPS-1221.md`, `AssistantFollowUpTest`, `AcademyOperationsTest`, `apps/web/tests/user-links.test.ts`
+
 ## Segments program (ADR-012, 2026-12-10)
 
 Plan: `docs/plans/2026-12-10-all-segments-production-plan.md`.

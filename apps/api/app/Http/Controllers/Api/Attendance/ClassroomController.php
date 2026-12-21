@@ -15,6 +15,15 @@ use Illuminate\Http\Request;
 
 class ClassroomController extends Controller
 {
+    /** Optional room details, shared by create (BranchController) and update. */
+    public const DETAIL_RULES = [
+        'code' => 'nullable|string|max:50',
+        'floor' => 'nullable|string|max:50',
+        'equipment' => 'nullable|array|max:20',
+        'equipment.*' => 'string|max:50',
+        'notes' => 'nullable|string|max:2000',
+    ];
+
     /**
      * List all classrooms.
      */
@@ -75,6 +84,7 @@ class ClassroomController extends Controller
             'room_type' => 'nullable|string|max:50',
             'status' => 'sometimes|string|in:active,inactive',
             'branch_id' => 'nullable|string',
+            ...self::DETAIL_RULES,
         ]);
 
         // Both the classroom's branch and, when it moves, the target branch must be in scope.

@@ -17,7 +17,7 @@ export function AssessmentTabs() {
   const tabs = [
     canViewExams && { href: '/teacher/exams', label: 'الاختبارات' },
     canViewAssignments && { href: '/teacher/assignments', label: 'الواجبات' },
-    canGradeExams && { href: '/teacher/grading', label: 'التصحيح' },
+    canGradeExams && { href: '/teacher/grading', label: 'النتايج والتصحيح' },
   ].filter(Boolean) as { href: string; label: string }[];
 
   return (

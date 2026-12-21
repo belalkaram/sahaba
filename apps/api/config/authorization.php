@@ -825,7 +825,7 @@ return [
         // 5. Assistant — Assigned scope
         'assistant' => [
             'label' => 'مساعد تعليمي',
-            'description' => 'رصد الحضور ومسح QR وتصحيح الواجبات في الفصول المسندة إليه',
+            'description' => 'متابعة الحضور والدرجات والمستحقات ومراجعة المدفوعات للطلاب المسندين إليه',
             'is_system' => true,
             'permissions' => [
                 'students.view' => 'assigned',
@@ -833,9 +833,6 @@ return [
                 'payments.view' => 'assigned',
                 'payments.approve' => 'assigned',
                 'payments.reject' => 'assigned',
-                'enrollments.view' => 'assigned',
-                'courses.view' => 'assigned',
-                'lessons.view' => 'assigned',
                 'classes.view' => 'assigned',
                 'sessions.view' => 'assigned',
                 'sessions.update' => 'assigned',
@@ -845,16 +842,8 @@ return [
                 'attendance.correct' => 'assigned',
                 'homework_checks.record' => 'assigned',
                 'offline_scores.record' => 'assigned',
-                'assignments.view' => 'assigned',
-                'assignments.grade' => 'assigned',
-                'exams.view' => 'assigned',
-                'exams.grade' => 'assigned',
+                // OD-52: marks only. No content, exam papers, grading or access codes (the system grades).
                 'grades.view' => 'assigned',
-                'credentials.view' => 'assigned',
-                'credentials.create' => 'assigned',
-                'credentials.issue' => 'assigned',
-                'credentials.manage_devices' => 'assigned',
-                'devices.replace' => 'assigned',
             ],
         ],
 

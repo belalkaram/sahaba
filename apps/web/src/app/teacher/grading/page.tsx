@@ -16,10 +16,12 @@ import { formatDateTime, formatNumber, formatPercent } from '../../../lib/format
 import { partial } from '../../../lib/partial-failure';
 import { Select } from '../../../components/ui/select';
 import { useToast } from '../../../components/ui/toast';
-import { useConfirm } from '../../../components/ui/confirm-dialog';
 import { useTenantKind } from '../../../hooks/useTenantKind';
 import { ProtectedFileLink } from '../../../components/ui/protected-file-link';
 import { apiMessage } from '../../../lib/api-message';
+import { AutoResultsPanel } from '../../../features/assessment/grading/auto-results-panel';
+import { SubmissionAnswers } from '../../../features/assessment/grading/submission-answers';
+
 export default function TeacherGradingInboxPage() {
   return (
     <Suspense fallback={null}>
@@ -31,7 +33,6 @@ export default function TeacherGradingInboxPage() {
 function GradingInbox() {
   const kind = useTenantKind();
   const toast = useToast();
-  const confirm = useConfirm();
   // Set by the "تصحيح" button on a row of the exams or assignments page.
   const searchParams = useSearchParams();
   const examFilter = searchParams.get('exam');
@@ -39,7 +40,7 @@ function GradingInbox() {
   const [data, setData] = useState<PendingGradingResponse>({ count: 0, submissions: [], attempts: [] });
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedType, setSelectedType] = useState<'all' | 'assignment' | 'exam'>(examFilter ? 'exam' : assignmentFilter ? 'assignment' : 'all');
+  const [selectedType, setSelectedType] = useState<'results' | 'assignment' | 'essay'>(examFilter ? 'essay' : assignmentFilter ? 'assignment' : 'results');
   const [selectedCourseId, setSelectedCourseId] = useState<string>('all');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -56,9 +57,6 @@ function GradingInbox() {
   const [examFeedback, setExamFeedback] = useState('');
   const [answersScores, setAnswersScores] = useState<Record<string, { points: number; feedback: string }>>({});
   const [submittingExamGrade, setSubmittingExamGrade] = useState(false);
-
-  // Bulk Publish State
-  const [bulkPublishing, setBulkPublishing] = useState(false);
 
   const loadData = async () => {
     try {
@@ -81,14 +79,14 @@ function GradingInbox() {
   }, []);
 
   const filteredSubmissions = data.submissions.filter((sub) => {
-    if (selectedType === 'exam' || examFilter) return false;
+    if (selectedType !== 'assignment' || examFilter) return false;
     if (assignmentFilter && sub.assignment_id !== assignmentFilter) return false;
     if (selectedCourseId !== 'all' && sub.assignment?.course_id !== selectedCourseId) return false;
     return true;
   });
 
   const filteredAttempts = data.attempts.filter((att) => {
-    if (selectedType === 'assignment' || assignmentFilter) return false;
+    if (selectedType !== 'essay' || assignmentFilter) return false;
     if (examFilter && att.exam_id !== examFilter) return false;
     if (selectedCourseId !== 'all' && att.exam?.course_id !== selectedCourseId) return false;
     return true;
@@ -183,37 +181,6 @@ function GradingInbox() {
     }
   };
 
-  // Bulk Publish
-  const handleBulkPublish = async () => {
-    // Opened for one exam or assignment: the button must not publish the others.
-    const isItemView = Boolean(examFilter || assignmentFilter);
-    const examIds = Array.from(new Set((isItemView ? filteredAttempts : data.attempts).map((a) => a.exam_id)));
-    const assignIds = Array.from(new Set((isItemView ? filteredSubmissions : data.submissions).map((s) => s.assignment_id)));
-
-    if (examIds.length === 0 && assignIds.length === 0) return;
-    const ok = await confirm({
-      title: 'نشر الدرجات',
-      description: kind.t('متأكد تبي تنشر كل الدرجات للطلاب مرة وحدة؟'),
-      confirmText: 'نشر الدرجات',
-      isDestructive: false,
-    });
-    if (!ok) return;
-
-    setBulkPublishing(true);
-    try {
-      const res = await assessmentApi.bulkPublishGrades({
-        exam_ids: examIds,
-        assignment_ids: assignIds,
-      });
-      setFeedback({ type: 'success', text: `انتشرت الدرجات لـ ${res.published_count} تقييم!` });
-      loadData();
-    } catch (err: unknown) {
-      toast.fromError(err, 'ما قدرنا ننشر الدرجات');
-    } finally {
-      setBulkPublishing(false);
-    }
-  };
-
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
@@ -238,22 +205,8 @@ function GradingInbox() {
           </div>
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-black text-foreground">صندوق التصحيح</h1>
-            <Badge variant={data.count > 0 ? 'warning' : 'success'}>
-              {data.count} بانتظار التصحيح
-            </Badge>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {data.count > 0 && (
-            <button
-              onClick={handleBulkPublish}
-              disabled={bulkPublishing}
-              className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
-            >
-              {bulkPublishing ? 'ننشر...' : 'انشر كل الدرجات'}
-            </button>
-          )}
+          <p className="mt-1 text-sm text-secondary">{kind.t('النظام يصحّح الاختبارات بنفسه وهنا تشوف أرقامها. عليك بس واجبات الملفات والإجابات المكتوبة.')}</p>
         </div>
       </div>
 
@@ -280,30 +233,24 @@ function GradingInbox() {
       {/* Filter Tabs & Course Dropdown */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-surface p-3 rounded-lg border border-border">
         <div className="flex items-center gap-1.5 w-full sm:w-auto">
-          <button
-            onClick={() => setSelectedType('all')}
-            className={`px-3 py-1.5 rounded-[10px] text-xs font-bold transition-colors ${
-              selectedType === 'all' ? 'bg-primary text-primary-fg' : 'text-secondary hover:text-foreground'
-            }`}
-          >
-            الكل ({data.count})
-          </button>
-          <button
-            onClick={() => setSelectedType('assignment')}
-            className={`px-3 py-1.5 rounded-[10px] text-xs font-bold transition-colors ${
-              selectedType === 'assignment' ? 'bg-primary text-primary-fg' : 'text-secondary hover:text-foreground'
-            }`}
-          >
-            واجبات ({formatNumber(data.submissions.length)})
-          </button>
-          <button
-            onClick={() => setSelectedType('exam')}
-            className={`px-3 py-1.5 rounded-[10px] text-xs font-bold transition-colors ${
-              selectedType === 'exam' ? 'bg-primary text-primary-fg' : 'text-secondary hover:text-foreground'
-            }`}
-          >
-            اختبارات تبي تصحيح ({formatNumber(data.attempts.length)})
-          </button>
+          {(
+            [
+              ['results', 'نتايج الاختبارات'],
+              ['assignment', `واجبات تنتظرك (${formatNumber(data.submissions.length)})`],
+              // Only an essay needs a person; without one the tab does not exist.
+              ...(data.attempts.length > 0 || examFilter ? [['essay', `إجابات مقالية (${formatNumber(data.attempts.length)})`]] : []),
+            ] as ['results' | 'assignment' | 'essay', string][]
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={selectedType === id}
+              onClick={() => setSelectedType(id)}
+              className={`rounded-md px-3 py-1.5 text-sm font-bold transition-colors ${selectedType === id ? 'bg-primary text-primary-fg' : 'text-secondary hover:text-foreground'}`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         {courses.length > 0 && (
@@ -326,15 +273,17 @@ function GradingInbox() {
       </div>
 
       {/* Pending Items List */}
-      {totalVisibleCount === 0 ? (
+      {selectedType === 'results' ? (
+        <AutoResultsPanel courseId={selectedCourseId === 'all' ? '' : selectedCourseId} />
+      ) : totalVisibleCount === 0 ? (
         <Card className="p-12 text-center space-y-4">
           <div className="w-12 h-12 rounded-full bg-primary/10 text-primary-subtle-fg flex items-center justify-center mx-auto">
             <CheckCircleIcon className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="font-bold text-foreground text-sm">صندوق التصحيح فاضي!</h3>
+            <h3 className="font-bold text-foreground text-sm">ما عليك شي</h3>
             <p className="text-xs text-secondary mt-1">
-              صحّحت كل الواجبات والاختبارات. يعطيك العافية!
+              ما فيه واجبات أو إجابات مكتوبة تنتظرك. يعطيك العافية!
             </p>
           </div>
         </Card>
@@ -442,6 +391,8 @@ function GradingInbox() {
                 {activeSubmission.content || 'ما كتب إجابة.'}
               </div>
             </div>
+
+            <SubmissionAnswers submission={activeSubmission} />
 
             {/* Attached File Download */}
             {activeSubmission.file_name && (
