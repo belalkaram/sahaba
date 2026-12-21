@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Registration request emails: tests] - 2026-12-21
+
+- **Applicant emails were already built** (`AccountMailer`, see the 2026-12-17 entry): "وصلنا طلب تسجيلك" on submit, and the approval or rejection mail when staff decide. The rejection mail never carries the reviewer's note.
+- Added feature tests in `StudentRegistrationTest` that assert each of the three mails is dispatched to the applicant's address, the rejection mail omits the internal note, and nothing is sent when no address was given.
+- Known gap: an applicant without an address gets no mail. Email is required only while `EMAIL_VERIFICATION_REQUIRED` is on (default true), so turning it off leaves applicants without any notification.
+- Checked: `php vendor/bin/phpunit tests/Feature/StudentRegistrationTest.php` 13/13 (97 assertions).
+
 ## [Academy theme buttons and platform hero labels] - 2026-12-21
 
 - **Theme-aware primary button:** `.btn-primary` (used by the public academy CTAs, including the registration request section) read `--primary-gradient` and `--primary-glow`, which were never set per tenant, so every academy showed the platform green. `deriveTenantTheme` now emits both from the academy's primary colour, in light and dark mode.

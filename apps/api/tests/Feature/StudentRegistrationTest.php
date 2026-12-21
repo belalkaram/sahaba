@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
+use App\Jobs\SendNotificationEmail;
 use App\Models\Role;
 use App\Models\Student;
 use App\Models\StudentRegistrationRequest;
@@ -14,6 +15,7 @@ use App\Support\Saudi\SaudiRules;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -259,5 +261,45 @@ class StudentRegistrationTest extends TestCase
             ->assertOk()->assertJsonPath('data.status', 'pending');
         $this->getJson('/api/v1/public/registration/status?'.http_build_query($q + ['phone' => '0599999999']))->assertNotFound();
         $this->getJson('/api/v1/public/registration/status?'.http_build_query(['tenant' => $t['slug'], 'reference' => 'REG-NOPE', 'phone' => '0512345678']))->assertNotFound();
+    }
+
+    /** The applicant is mailed when the request is received, and again when it is approved. */
+    public function test_applicant_is_emailed_when_the_request_is_received_and_when_it_is_approved(): void
+    {
+        Bus::fake([SendNotificationEmail::class]);
+        $t = $this->tenant('مركز', true);
+
+        $this->postJson('/api/v1/public/registration', $this->payload([$t['slug']], ['email' => 'applicant@example.com']))->assertCreated();
+        Bus::assertDispatched(SendNotificationEmail::class, fn (SendNotificationEmail $job) => $job->email === 'applicant@example.com' && $job->title === 'وصلنا طلب تسجيلك');
+
+        $id = $this->as($t, 'adminToken')->getJson('/api/v1/registration-requests')->json('data.0.id');
+        $this->as($t, 'adminToken')->postJson("/api/v1/registration-requests/{$id}/approve")->assertOk();
+        Bus::assertDispatched(SendNotificationEmail::class, fn (SendNotificationEmail $job) => $job->email === 'applicant@example.com' && $job->title === 'تمت الموافقة على طلبك');
+    }
+
+    /** A rejection is mailed too, and carries no reviewer note. */
+    public function test_applicant_is_emailed_when_the_request_is_rejected_without_the_internal_note(): void
+    {
+        Bus::fake([SendNotificationEmail::class]);
+        $t = $this->tenant('مركز', true);
+
+        $this->postJson('/api/v1/public/registration', $this->payload([$t['slug']], ['email' => 'applicant@example.com']))->assertCreated();
+        $id = $this->as($t, 'adminToken')->getJson('/api/v1/registration-requests')->json('data.0.id');
+        $this->as($t, 'adminToken')->postJson("/api/v1/registration-requests/{$id}/reject", ['note' => 'ملاحظة داخلية'])->assertOk();
+
+        Bus::assertDispatched(SendNotificationEmail::class, fn (SendNotificationEmail $job) => $job->email === 'applicant@example.com' && $job->title === 'بخصوص طلب التسجيل');
+        Bus::assertNotDispatched(SendNotificationEmail::class, fn (SendNotificationEmail $job) => str_contains($job->body.$job->title, 'ملاحظة داخلية'));
+    }
+
+    /** No address given: nothing can be mailed to the applicant, and the request is still stored. */
+    public function test_no_applicant_email_is_sent_without_an_address(): void
+    {
+        Bus::fake([SendNotificationEmail::class]);
+        $t = $this->tenant('مركز', true);
+
+        $this->postJson('/api/v1/public/registration', $this->payload([$t['slug']]))->assertCreated();
+
+        Bus::assertNotDispatched(SendNotificationEmail::class, fn (SendNotificationEmail $job) => $job->title === 'وصلنا طلب تسجيلك');
+        $this->as($t, 'adminToken')->getJson('/api/v1/registration-requests')->assertJsonCount(1, 'data');
     }
 }
