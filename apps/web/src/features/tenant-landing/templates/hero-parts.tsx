@@ -12,6 +12,7 @@ import { academyKind } from '../../landing/showcase';
 import { formatNumber } from '../../../lib/format';
 import { cn } from '../../../lib/cn';
 import { tenantWording } from '../../../lib/tenant-wording';
+import { resolveHeroLabels } from '../hero-labels';
 
 export interface HeroStats {
   courses: number | null;
@@ -36,27 +37,28 @@ export function heroLinks(academy: AcademyProfile) {
   };
 }
 
-/** Kind · city · online/offline, as chips or plain inline text. */
+/** Kind · city · online/offline, as chips or plain inline text. Labels come from the platform (hero-labels). */
 export function HeroMeta({ academy, className, chipClassName }: { academy: AcademyProfile; className?: string; chipClassName?: string }) {
+  const labels = resolveHeroLabels(academy.labels, academyKind(academy), academy.city);
   return (
     <p className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-sm', className)}>
       <span className={cn('inline-flex items-center gap-1.5', chipClassName)}>
         {tenantWording(academy).isTeacher ? <UserRound size={13} aria-hidden /> : <Building2 size={13} aria-hidden />}
-        {academyKind(academy)}
+        {labels.kind}
       </span>
-      {academy.city && (
+      {labels.city && (
         <span className="inline-flex items-center gap-1.5">
           <MapPin size={13} aria-hidden />
-          {academy.city}
+          {labels.city}
         </span>
       )}
       {academy.services.includes('online') && (
         <span className="inline-flex items-center gap-1.5">
           <MonitorPlay size={13} aria-hidden />
-          أونلاين
+          {labels.online}
         </span>
       )}
-      {academy.services.includes('offline') && <span>حضوري</span>}
+      {academy.services.includes('offline') && <span>{labels.offline}</span>}
     </p>
   );
 }

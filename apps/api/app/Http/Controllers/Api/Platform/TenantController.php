@@ -147,7 +147,17 @@ class TenantController extends Controller
             'city' => 'nullable|string|max:100',
             'contact_phone' => 'nullable|string|max:50',
             'brand_settings' => 'nullable|array',
+            // Public hero labels (kind · city · online · offline); set here by the platform, not by the school.
+            'public_labels' => 'nullable|array',
+            'public_labels.kind' => 'nullable|string|max:40',
+            'public_labels.city' => 'nullable|string|max:40',
+            'public_labels.online' => 'nullable|string|max:40',
+            'public_labels.offline' => 'nullable|string|max:40',
         ]);
+
+        if (array_key_exists('public_labels', $validated)) {
+            $validated['public_labels'] = Tenant::normalizePublicLabels($validated['public_labels']);
+        }
 
         // ADR-012: moving into or out of `content_creator` changes roles, modules and the learner
         // profile; a plain metadata update must not do it.

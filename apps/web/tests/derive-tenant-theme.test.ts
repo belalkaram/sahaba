@@ -172,3 +172,22 @@ describe('deriveTenantTheme — custom palette', () => {
     assert.strictEqual(warnings.length, 0, `Unexpected warnings: ${warnings.join(', ')}`);
   });
 });
+
+describe('deriveTenantTheme — button brand tokens', () => {
+  const CUSTOM: TenantPalette = { primary: '#7A1F5C', secondary: '#5C1744', accent: '#C9A227', surface: '#FFFFFF' };
+
+  test('--primary-gradient and --primary-glow follow the tenant primary in both modes', () => {
+    const css = deriveTenantTheme(CUSTOM).css;
+    const [light, dark] = [css.split('[data-tenant-theme][data-theme')[0], css.split('[data-tenant-theme][data-theme')[1] ?? ''];
+    for (const block of [light, dark]) {
+      assert.match(block, /--primary-gradient: linear-gradient\(180deg, #[0-9a-f]{6}, #[0-9a-f]{6}\);/);
+      assert.match(block, /--primary-glow: 0 10px 24px -10px color-mix\(in oklch, #[0-9a-f]{6} 75%, transparent\);/);
+    }
+  });
+
+  test('the gradient ends on the tenant primary, not the platform green', () => {
+    const light = deriveTenantTheme(CUSTOM).css.split('[data-tenant-theme][data-theme')[0];
+    assert.match(light, new RegExp(`--primary-gradient: linear-gradient\\(180deg, #[0-9a-f]{6}, ${CUSTOM.primary.toLowerCase()}\\);`));
+    assert.doesNotMatch(light, /#0A7363|#149C84/i);
+  });
+});

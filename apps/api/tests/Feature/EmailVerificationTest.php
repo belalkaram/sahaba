@@ -206,4 +206,26 @@ class EmailVerificationTest extends TestCase
         $this->assertSame('teacher@example.com', $mail->getTo()[0]->getAddress());
         $this->assertStringNotContainsString('Hidden-pass-1', (string) $mail->getHtmlBody().$mail->getTextBody());
     }
+
+    public function test_production_with_a_mailer_that_delivers_nothing_refuses_instead_of_pretending(): void
+    {
+        $this->app['env'] = 'production';
+        config(['mail.default' => 'log']);
+
+        $this->postJson('/api/v1/public/email-verification/send', ['email' => 'someone@example.com'])
+            ->assertStatus(503)->assertJsonPath('error.code', 'EMAIL_SEND_FAILED');
+    }
+
+    public function test_mail_test_command_sends_through_the_configured_mailer(): void
+    {
+        $this->artisan('lms:mail:test', ['email' => 'probe@example.com'])->assertSuccessful();
+
+        $this->assertSame('probe@example.com', $this->lastMail()->getTo()[0]->getAddress());
+    }
+
+    public function test_config_check_fails_on_a_log_mailer_while_sign_up_needs_a_code(): void
+    {
+        config(['mail.default' => 'log', 'platform.email_verification' => true]);
+        $this->artisan('lms:config:check')->expectsOutputToContain('Mail: log')->assertFailed();
+    }
 }

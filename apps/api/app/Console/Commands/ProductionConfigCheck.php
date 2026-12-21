@@ -55,6 +55,7 @@ class ProductionConfigCheck extends Command
             $this->line(sprintf('  [%s] IDENTITY_ENABLED needs OTP_DRIVER=http with OTP_GATEWAY_URL and OTP_GATEWAY_TOKEN', $gatewayReady ? ' OK ' : 'FAIL'));
         }
 
+        $failed += $this->checkMail();
         $this->warnPersistentConnectionsBehindPooler();
 
         if ($failed > 0) {
@@ -66,6 +67,34 @@ class ProductionConfigCheck extends Command
         $this->info('All URLs point at real hosts and both databases are PostgreSQL.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * A log/array mailer, a localhost SMTP host or a scheme other than smtp/smtps means no email reaches anyone.
+     * Fails while sign-up needs a mailed code (it would lock everyone out), otherwise only warns.
+     *
+     * @return int number of failures
+     */
+    private function checkMail(): int
+    {
+        $mailer = (string) config('mail.default');
+        $config = (array) config("mail.mailers.{$mailer}");
+        $transport = (string) ($config['transport'] ?? $mailer);
+        $problem = match (true) {
+            in_array($transport, ['log', 'array'], true) => "MAIL_MAILER={$mailer} delivers nothing (use smtp)",
+            $transport === 'smtp' && $this->isDevHost((string) ($config['host'] ?? '')) => 'MAIL_HOST points at this machine',
+            $transport === 'smtp' && ! in_array($config['scheme'] ?? null, [null, 'smtp', 'smtps'], true) => 'MAIL_SCHEME must be smtp or smtps',
+            default => null,
+        };
+
+        $blocking = $problem !== null && (bool) config('platform.email_verification');
+        if ($problem !== null && ! $blocking && ! $this->laravel->isProduction()) {
+            return 0; // a development machine is allowed to log its mail
+        }
+
+        $this->line(sprintf('  [%s] Mail: %s%s', $problem === null ? ' OK ' : ($blocking ? 'FAIL' : 'WARN'), $mailer, $problem ? " - {$problem}" : ''));
+
+        return $blocking ? 1 : 0;
     }
 
     /**

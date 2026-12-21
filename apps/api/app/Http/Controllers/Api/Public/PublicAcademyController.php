@@ -60,6 +60,8 @@ class PublicAcademyController extends Controller
             'services' => $tenant->services,
             'accepts_registrations' => (bool) $tenant->accepts_registrations,
             'is_listed' => (bool) $tenant->is_listed,
+            // Platform-set hero labels; a null key means the public page shows its default wording.
+            'labels' => $tenant->publicLabels(),
             'landing' => $landing,
         ]);
     }
@@ -97,7 +99,7 @@ class PublicAcademyController extends Controller
             ->where('status', 'active')
             ->whereHas('entitlements', fn ($q) => $q->whereIn('entitlement_key', $keys))
             ->orderBy('price')
-            ->get(['id', 'name', 'description', 'price', 'currency', 'billing_cycle'])
+            ->get(['id', 'name', 'description', 'price', 'currency', 'billing_cycle', 'duration_months', 'duration_days'])
             ->map(fn (Package $p) => [
                 'package_id' => $p->id,
                 'name' => $p->name,
@@ -105,6 +107,8 @@ class PublicAcademyController extends Controller
                 'price' => (float) $p->price,
                 'currency' => $p->currency ?? 'SAR',
                 'billing_cycle' => $p->billing_cycle,
+                'duration_months' => $p->duration_months,
+                'duration_days' => $p->duration_days,
             ])
             ->values()
             ->all();

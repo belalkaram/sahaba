@@ -208,6 +208,20 @@ function gradientBrand(primary: string, secondary: string): string {
   return `linear-gradient(135deg, ${dark} 0%, ${primary} 55%, ${light} 100%)`;
 }
 
+/**
+ * Brand gradient and glow for `.btn-primary` (styles/glass.css). Without these per-tenant values
+ * the button keeps the platform's green tokens from tokens.css, whatever the owner's palette is.
+ */
+function primaryGradient(hex: string): string {
+  const ok = hexToOklch(hex);
+  const top = oklchToHex({ ...ok, l: Math.min(0.95, ok.l + 0.06) });
+  return `linear-gradient(180deg, ${top}, ${hex})`;
+}
+
+function primaryGlow(hex: string): string {
+  return `0 10px 24px -10px color-mix(in oklch, ${hex} 75%, transparent)`;
+}
+
 // ─── Public API ─────────────────────────────────────────────────────────────
 
 export interface TenantPalette {
@@ -249,6 +263,8 @@ export function deriveTenantTheme(palette: TenantPalette): DeriveResult {
     ...colorTokens(accent,  'accent',  false, warnings),
     ...surfaceTokens(palette.surface, false, warnings),
     '--gradient-brand': gradientBrand(primary, secondary),
+    '--primary-gradient': primaryGradient(primary),
+    '--primary-glow': primaryGlow(primary),
   };
 
   const dark: Record<string, string> = {
@@ -259,6 +275,8 @@ export function deriveTenantTheme(palette: TenantPalette): DeriveResult {
       oklchToHex({ ...hexToOklch(primary), l: Math.min(0.90, hexToOklch(primary).l + 0.12) }),
       oklchToHex({ ...hexToOklch(secondary), l: Math.min(0.90, hexToOklch(secondary).l + 0.12) }),
     ),
+    '--primary-gradient': primaryGradient(oklchToHex({ ...hexToOklch(primary), l: Math.min(0.90, hexToOklch(primary).l + 0.12) })),
+    '--primary-glow': primaryGlow(oklchToHex({ ...hexToOklch(primary), l: Math.min(0.90, hexToOklch(primary).l + 0.12) })),
   };
 
   const block = (sel: string, tokens: Record<string, string>) =>

@@ -74,6 +74,8 @@ class ProductionStoreConfigCheckTest extends TestCase
         Config::set('cache.default', 'redis');
         Config::set('cache.limiter', 'redis');
         Config::set('queue.default', 'redis');
+        Config::set('mail.default', 'smtp');
+        Config::set('mail.mailers.smtp.host', 'smtp.example.com');
 
         $this->artisan('lms:config:check')
             ->doesntExpectOutputToContain('[WARN]')

@@ -34,6 +34,13 @@ class EmailVerificationService
     public function sendCode(string $email): string
     {
         $email = $this->normalize($email);
+        if (app()->isProduction() && in_array(config('mail.mailers.'.config('mail.default').'.transport', config('mail.default')), ['log', 'array'], true)) {
+            // A log mailer "succeeds" without delivering: the person would wait for a code that never comes.
+            Log::error('email_verification.mailer_not_deliverable', ['mailer' => config('mail.default')]);
+
+            return 'failed';
+        }
+
         $code = $this->codes->issue('signup:'.$email);
         if ($code === null) {
             return 'cooldown';

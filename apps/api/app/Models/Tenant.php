@@ -33,6 +33,7 @@ class Tenant extends Model
         'contact_phone',
         'onboarding_source',
         'brand_settings',
+        'public_labels',
     ];
 
     protected $casts = [
@@ -40,6 +41,7 @@ class Tenant extends Model
         'is_listed' => 'boolean',
         'is_featured' => 'boolean',
         'brand_settings' => 'array',
+        'public_labels' => 'array',
     ];
 
     protected $appends = [
@@ -150,5 +152,49 @@ class Tenant extends Model
     public function activeServices(): array
     {
         return $this->getServicesAttribute();
+    }
+
+    /** Keys of the platform-set public labels (see public_labels). */
+    public const PUBLIC_LABEL_KEYS = ['kind', 'city', 'online', 'offline'];
+
+    /**
+     * Normalises platform input: trims each label and drops blanks, so a cleared field falls back
+     * to the default wording on the public pages. Returns null when nothing is set.
+     *
+     * @param  array<string, mixed>|null  $labels
+     * @return array<string, string>|null
+     */
+    public static function normalizePublicLabels(?array $labels): ?array
+    {
+        if ($labels === null) {
+            return null;
+        }
+
+        $clean = [];
+        foreach (self::PUBLIC_LABEL_KEYS as $key) {
+            $value = isset($labels[$key]) ? trim((string) $labels[$key]) : '';
+            if ($value !== '') {
+                $clean[$key] = $value;
+            }
+        }
+
+        return $clean ?: null;
+    }
+
+    /**
+     * The four public labels with null for each unset key (the public page fills the defaults).
+     *
+     * @return array{kind: ?string, city: ?string, online: ?string, offline: ?string}
+     */
+    public function publicLabels(): array
+    {
+        $stored = is_array($this->public_labels) ? $this->public_labels : [];
+
+        return [
+            'kind' => $stored['kind'] ?? null,
+            'city' => $stored['city'] ?? null,
+            'online' => $stored['online'] ?? null,
+            'offline' => $stored['offline'] ?? null,
+        ];
     }
 }

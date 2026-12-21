@@ -404,6 +404,20 @@ class TenantLandingSettingsTest extends TestCase
             ->assertJsonMissing(['draft']);
     }
 
+    /** 16. Public profile carries the platform-set hero labels (null when the platform set none). */
+    public function test_public_profile_exposes_platform_hero_labels(): void
+    {
+        $env = $this->createTenantEnv('tl_labels');
+        $env['tenant']->update(['public_labels' => ['kind' => 'أكاديمية', 'city' => null, 'online' => 'عن بُعد', 'offline' => null]]);
+
+        $this->getJson('/api/v1/public/academy/profile', ['X-Tenant-Slug' => 'tl_labels', 'Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('data.labels.kind', 'أكاديمية')
+            ->assertJsonPath('data.labels.online', 'عن بُعد')
+            ->assertJsonPath('data.labels.city', null)
+            ->assertJsonPath('data.labels.offline', null);
+    }
+
     /** 15. Preview token: valid returns draft, invalid returns published. */
     public function test_preview_token_returns_draft_when_valid(): void
     {
