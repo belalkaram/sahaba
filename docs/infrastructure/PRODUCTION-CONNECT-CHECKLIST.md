@@ -82,6 +82,13 @@ In **Google Cloud Console → APIs & Services → Credentials**:
    0 2 * * * /opt/lms/infrastructure/scripts/backup.sh >> /var/log/lms-backup.log 2>&1
    ```
 
+4. **Academy subdomains (`<slug>.sahabaplatform.com` -> `/a/<slug>`):** the redirect is in the web app, but the request must reach it:
+   - DNS: a wildcard record `*` (A or CNAME, proxied in Cloudflare) pointing where `sahabaplatform.com` points. Wildcard certificate or Cloudflare's universal SSL covers one level (`slug.sahabaplatform.com`).
+   - Web server: the site for `sahabaplatform.com` must also answer `server_name *.sahabaplatform.com` and pass the `Host` header to Next.js (and `X-Forwarded-Host` if a proxy rewrites it).
+   - `api.` and `www.` keep their own records; they are never treated as academies.
+   - Optional env on the web app: `PLATFORM_ROOT_DOMAIN` (default `sahabaplatform.com`).
+   - Check: `curl -sI https://almustaqbal.sahabaplatform.com/` returns `307` with `location: https://sahabaplatform.com/a/almustaqbal`.
+
 ---
 
 ## 3. Single-Command Verification After Pasting Credentials
