@@ -134,7 +134,7 @@ export default function WorkspacesPage() {
         {step === 'loading' && <div className="h-32 animate-pulse rounded-xl bg-surface-muted" aria-busy="true" />}
 
         {step === 'closed' && (
-          <EmptyState title="الخدمة مش متاحة دلوقتي" description="الدخول برقم الجوال لكل مؤسساتك لسه ما اتفعّلش. ادخل من صفحة تسجيل الدخول العادية." />
+          <EmptyState title="الخدمة مو متاحة الحين" description="الدخول برقم الجوال لكل مؤسساتك للحين ما تفعّل. ادخل من صفحة تسجيل الدخول العادية." />
         )}
 
         {step === 'phone' && (
@@ -145,10 +145,10 @@ export default function WorkspacesPage() {
               void sendCode();
             }}
           >
-            <p className="text-sm text-fg-muted">اكتب رقم جوالك وهنبعتلك كود على الواتساب.</p>
+            <p className="text-sm text-fg-muted">اكتب رقم جوالك وبنرسل لك رمز على الواتساب.</p>
             <Input label="رقم الجوال" dir="ltr" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="05xxxxxxxx" required />
             <Button type="submit" isLoading={busy} disabled={!phone.trim()}>
-              ابعت الكود
+              أرسل الرمز
             </Button>
           </form>
         )}
@@ -162,7 +162,7 @@ export default function WorkspacesPage() {
             }}
           >
             <p className="text-sm text-fg-muted">
-              بعتنا كود على واتساب <span dir="ltr">{phone}</span>.
+              أرسلنا رمز على واتساب <span dir="ltr">{phone}</span>.
             </p>
             <Input label="الكود" dir="ltr" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required />
             <div className="flex gap-2">
@@ -170,7 +170,7 @@ export default function WorkspacesPage() {
                 تأكيد
               </Button>
               <Button type="button" variant="ghost" onClick={() => setStep('phone')} disabled={busy}>
-                رقم تاني
+                رقم ثاني
               </Button>
             </div>
           </form>
@@ -201,7 +201,7 @@ export default function WorkspacesPage() {
             <section className="space-y-3" aria-labelledby="ws-h">
               <h2 id="ws-h" className="text-lg font-bold text-fg">مؤسساتك</h2>
               {workspaces.length === 0 ? (
-                <EmptyState title="مفيش مؤسسات مربوطة" description="لما مؤسسة تبعتلك دعوة وتقبلها، بتظهر هنا." />
+                <EmptyState title="ما فيه مؤسسات مربوطة" description="لما مؤسسة ترسل لك دعوة وتقبلها، بتطلع هنا." />
               ) : (
                 <ul className="space-y-2">
                   {workspaces.map((w) => (

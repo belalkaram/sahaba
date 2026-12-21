@@ -45,23 +45,23 @@ class TenantIdentityLinkController extends Controller
 
         $phone = SaudiRules::normalizeMobile($user->phone);
         if ($phone === null) {
-            return ApiResponse::error('PHONE_REQUIRED', 'المستخدم محتاج رقم جوال سعودي صحيح قبل الدعوة.', Response::HTTP_UNPROCESSABLE_ENTITY);
+            return ApiResponse::error('PHONE_REQUIRED', 'المستخدم يحتاج رقم جوال سعودي صحيح قبل الدعوة.', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
         // AUD-11: two accounts with one number inside this organization would make the link ambiguous.
         $sameNumber = TenantUser::whereIn('phone', array_unique([$user->phone, $phone]))->count();
         if ($sameNumber > 1) {
-            return ApiResponse::error('PHONE_AMBIGUOUS', 'الرقم ده مستخدم في أكتر من حساب في المؤسسة.', Response::HTTP_UNPROCESSABLE_ENTITY);
+            return ApiResponse::error('PHONE_AMBIGUOUS', 'هذا الرقم مستخدم في أكثر من حساب في المؤسسة.', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $actor = $request->user();
         $persona = $user->student ? 'student' : ($user->staff ? 'staff' : ($user->parentProfile ? 'parent' : null));
         if ($persona === null) {
-            return ApiResponse::error('PERSONA_REQUIRED', 'الحساب ده مش طالب ولا كادر ولا ولي أمر.', Response::HTTP_UNPROCESSABLE_ENTITY);
+            return ApiResponse::error('PERSONA_REQUIRED', 'هذا الحساب مو طالب ولا كادر ولا ولي أمر.', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $link = IdentityLink::where('tenant_id', $tenant->id)->where('tenant_user_id', $user->id)->first();
         if ($link && $link->status !== 'revoked') {
-            return ApiResponse::error('ALREADY_INVITED', 'في دعوة أو ربط قائم لنفس المستخدم.', Response::HTTP_CONFLICT);
+            return ApiResponse::error('ALREADY_INVITED', 'فيه دعوة أو ربط قائم لنفس المستخدم.', Response::HTTP_CONFLICT);
         }
 
         $fields = [

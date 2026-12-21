@@ -14,18 +14,18 @@ class ApplicationNotifier
     public function submitted(OrganizationApplication $application, string $trackingCode): void
     {
         $url = config('platform.web_url').'/register-school/status?slug='.urlencode($application->slug).'&code='.urlencode($trackingCode);
-        $this->send($application, 'وصلنا طلب تسجيل مؤسستك', "طلب «{$application->name}» قيد المراجعة من فريق المنصة. أول ما يتخذ قرار هنبعت لك إيميل، وتقدر تتابع الحالة في أي وقت برمز المتابعة: {$trackingCode}", 'تابع حالة طلبك', $url);
+        $this->send($application, 'وصلنا طلب تسجيل مؤسستك', "طلب «{$application->name}» قيد المراجعة من فريق المنصة. أول ما يتخذ قرار بنرسل لك إيميل، وتقدر تتابع الحالة في أي وقت برمز المتابعة: {$trackingCode}", 'تابع حالة طلبك', $url);
     }
 
     public function approved(OrganizationApplication $application, string $tenantSlug): void
     {
         $url = config('platform.web_url').'/login?tenant='.urlencode($tenantSlug);
-        $this->send($application, 'تمت الموافقة على مؤسستك', "اتعملت مؤسسة «{$application->name}». ادخل بالإيميل والباسورد اللي اخترتهم وقت التسجيل.", 'ادخل حسابك', $url);
+        $this->send($application, 'تمت الموافقة على مؤسستك', "تم إنشاء مؤسسة «{$application->name}». ادخل بالإيميل وكلمة المرور اللي اخترتها وقت التسجيل.", 'ادخل حسابك', $url);
     }
 
     public function rejected(OrganizationApplication $application, string $reason): void
     {
-        $this->send($application, 'ما قدرنا نوافق على طلبك', "طلب «{$application->name}» اترفض. السبب: {$reason}");
+        $this->send($application, 'ما قدرنا نوافق على طلبك', "طلب «{$application->name}» انرفض. السبب: {$reason}");
     }
 
     private function send(OrganizationApplication $application, string $title, string $body, ?string $actionLabel = null, ?string $actionUrl = null): void

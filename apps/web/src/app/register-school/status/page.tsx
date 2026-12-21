@@ -14,8 +14,8 @@ import { ApiError } from '../../../lib/api-client';
 import { organizationApplicationApi, type PublicApplicationStatus } from '../../../lib/organization-application-api';
 
 const COPY = {
-  pending: { label: 'بانتظار المراجعة', variant: 'warning' as const, text: 'فريق المنصة بيراجع طلبك. هنبعت لك إيميل أول ما يتخذ قرار.' },
-  approved: { label: 'تمت الموافقة', variant: 'success' as const, text: 'اتعملت مؤسستك. ادخل بالإيميل والباسورد اللي اخترتهم وقت التسجيل.' },
+  pending: { label: 'بانتظار المراجعة', variant: 'warning' as const, text: 'فريق المنصة يراجع طلبك. بنرسل لك إيميل أول ما يتخذ قرار.' },
+  approved: { label: 'تمت الموافقة', variant: 'success' as const, text: 'تم إنشاء مؤسستك. ادخل بالإيميل وكلمة المرور اللي اخترتها وقت التسجيل.' },
   rejected: { label: 'مرفوض', variant: 'danger' as const, text: 'للأسف ما قدرنا نوافق على الطلب. تقدر تقدّم طلب جديد بعد التعديل.' },
 };
 

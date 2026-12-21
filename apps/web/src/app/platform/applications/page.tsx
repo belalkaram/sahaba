@@ -108,10 +108,10 @@ export default function PlatformApplicationsPage() {
     try {
       if (decision.kind === 'approve') {
         await organizationApplicationApi.approve(decision.item.id, text.trim() || undefined);
-        toast.success('اتعملت المؤسسة', `${decision.item.name} تقدر تدخل دلوقتي.`);
+        toast.success('تم إنشاء المؤسسة', `${decision.item.name} تقدر تدخل الحين.`);
       } else {
         await organizationApplicationApi.reject(decision.item.id, text.trim());
-        toast.success('اترفض الطلب');
+        toast.success('انرفض الطلب');
       }
       setDecision(null);
       void load();
@@ -178,7 +178,7 @@ export default function PlatformApplicationsPage() {
       ) : !data ? (
         <div className="h-40 animate-pulse rounded-xl bg-surface-muted" aria-busy="true" />
       ) : data.items.length === 0 ? (
-        <EmptyState title="مفيش طلبات هنا" description="أول ما مؤسسة تسجّل من صفحة التسجيل، طلبها بيظهر هنا." />
+        <EmptyState title="ما فيه طلبات هنا" description="أول ما مؤسسة تسجّل من صفحة التسجيل، طلبها يطلع هنا." />
       ) : (
         <ul className="space-y-3">
           {data.items.map((a) => (
