@@ -6,6 +6,7 @@ use App\Domain\Communication\NotificationCatalog;
 use App\Domain\Communication\NotificationService;
 use App\Models\Enrollment;
 use App\Models\Entitlement;
+use App\Models\Package;
 use App\Models\PaymentRequest;
 use App\Models\PaymentReviewLog;
 use App\Models\PlatformUser;
@@ -95,7 +96,7 @@ class PaymentReviewService
             }
 
             // Subscription period from the package cycle: monthly = that calendar month, yearly = 12 months from it,
-            // one_time = no end (ADR-012 §6: a course bought once stays open). `term` has no decided length yet and
+            // custom = the academy's months + days, one_time = no end (ADR-012 §6: a course bought once stays open). `term` has no decided length yet and
             // keeps the old one-month behaviour until the owner decides it (reported in SEG.md).
             try {
                 $periodDate = Carbon::createFromFormat('Y-m', $targetPeriod);
@@ -111,6 +112,16 @@ class PaymentReviewService
                 $endsAt = null;
             } elseif ($cycle === 'yearly') {
                 $endsAt = $startsAt->copy()->addYear()->subSecond();
+            } elseif ($cycle === Package::CYCLE_CUSTOM) {
+                // The academy's own length counts from the approval, or from the end of a running subscription to the
+                // same package, so an early renewal never loses days.
+                $runningUntil = Subscription::where('student_id', $paymentRequest->student_id)
+                    ->where('package_id', $paymentRequest->package_id)
+                    ->where('status', 'active')
+                    ->where('ends_at', '>', now())
+                    ->max('ends_at');
+                $startsAt = $runningUntil ? Carbon::parse($runningUntil) : now();
+                $endsAt = $paymentRequest->package->customEndFrom($startsAt);
             }
 
             // 3. Activate Subscription (Payment ≠ Subscription)

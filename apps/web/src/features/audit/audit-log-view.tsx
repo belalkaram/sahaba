@@ -1,180 +1,134 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { History, Search } from 'lucide-react';
+import { ChevronDown, History } from 'lucide-react';
 import { Card } from '../../components/ui/card';
-import { Input } from '../../components/ui/input';
-import { Button } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
-import { Drawer } from '../../components/ui/drawer';
+import { Button } from '../../components/ui/button';
+import { DatePicker } from '../../components/ui/date-picker';
 import { EmptyState } from '../../components/ui/empty-state';
 import { ErrorState } from '../../components/ui/error-state';
 import { Forbidden } from '../../components/ui/forbidden';
 import { Pagination } from '../../components/ui/pagination';
+import { Select } from '../../components/ui/select';
 import { TableSkeleton } from '../../components/ui/skeleton';
 import { ApiError } from '../../lib/api-client';
-import { formatDateTime, formatDual, formatNumber } from '../../lib/format';
+import { formatDateTime, formatNumber } from '../../lib/format';
+import { actorName, type AuditPage, type AuditQuery, type AuditRow } from './audit-types';
 
-export interface AuditRow {
-  id: string | number;
-  action: string;
-  actor_type?: string | null;
-  actor_email?: string | null;
-  actor_id?: string | null;
-  entity_type?: string | null;
-  entity_id?: string | null;
-  ip_address?: string | null;
-  payload?: Record<string, unknown> | null;
-  created_at: string;
-}
-
-export interface AuditPage {
-  audit_logs: AuditRow[];
-  pagination: { current_page: number; last_page?: number; per_page: number; total: number };
-}
-
-const ACTOR_LABELS: Record<string, string> = {
-  user: 'مستخدم',
-  TenantUser: 'مستخدم',
-  system: 'النظام',
-  public: 'زائر',
-  support: 'دعم فني',
-  platform_admin: 'مشرف المنصة',
-  platform_user: 'مشرف المنصة',
-  platform_token: 'مشرف المنصة',
-};
+export type { AuditPage, AuditQuery } from './audit-types';
 
 type LoadState = 'loading' | 'ready' | 'forbidden' | 'error';
+const NO_FILTERS = { group: '', from: '', to: '' };
 
-/** Filterable audit log table with a detail drawer; shared by tenant and platform consoles. */
-export function AuditLogView({ load }: { load: (params: { action?: string; page: number; per_page: number }) => Promise<AuditPage> }) {
+/** The audit log as sentences: who did what, to whom, and when. Shared by tenant and platform consoles. */
+export function AuditLogView({ load }: { load: (params: AuditQuery) => Promise<AuditPage> }) {
   const [state, setState] = useState<LoadState>('loading');
   const [data, setData] = useState<AuditPage | null>(null);
-  const [action, setAction] = useState('');
-  const [appliedAction, setAppliedAction] = useState('');
+  const [filters, setFilters] = useState(NO_FILTERS);
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<AuditRow | null>(null);
 
   const fetchPage = useCallback(async () => {
     setState('loading');
     try {
-      setData(await load({ action: appliedAction || undefined, page, per_page: 25 }));
+      setData(await load({ group: filters.group || undefined, from: filters.from || undefined, to: filters.to || undefined, page, per_page: 25 }));
       setState('ready');
     } catch (err) {
       setState(err instanceof ApiError && err.status === 403 ? 'forbidden' : 'error');
     }
-  }, [load, appliedAction, page]);
+  }, [load, filters, page]);
 
   useEffect(() => {
     fetchPage();
   }, [fetchPage]);
 
   if (state === 'forbidden') return <Forbidden description="ما عندك صلاحية تشوف سجل التدقيق." />;
-  if (state === 'error') return <ErrorState onRetry={fetchPage} />;
 
-  const rows = data?.audit_logs ?? [];
-  const totalPages = data?.pagination.last_page ?? Math.max(1, Math.ceil((data?.pagination.total ?? 0) / (data?.pagination.per_page ?? 25)));
+  const change = (patch: Partial<typeof NO_FILTERS>) => {
+    setPage(1);
+    setFilters((f) => ({ ...f, ...patch }));
+  };
+  const filtered = Object.values(filters).some(Boolean);
+  const totalPages = data?.pagination.last_page ?? 1;
 
   return (
     <div className="space-y-4">
-      <form
-        className="flex flex-col gap-3 sm:flex-row sm:items-end"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setPage(1);
-          setAppliedAction(action.trim());
-        }}
-      >
-        <div className="w-full sm:max-w-sm">
-          <Input
-            label="نوع الإجراء"
-            value={action}
-            onChange={(e) => setAction(e.target.value)}
-            placeholder="مثلاً: tenant.updated"
-            dir="ltr"
-            iconPrefix={<Search size={16} strokeWidth={1.75} aria-hidden />}
-          />
-        </div>
-        <Button type="submit" variant="secondary">
-          طبّق
+      <div className="grid gap-3 sm:grid-cols-3 lg:max-w-3xl">
+        <Select
+          label="الموضوع"
+          value={filters.group}
+          onChange={(e) => change({ group: e.target.value })}
+          options={[{ value: '', label: 'كل المواضيع' }, ...(data?.groups ?? []).map((g) => ({ value: g.key, label: g.label }))]}
+        />
+        <DatePicker label="من تاريخ" value={filters.from} max={filters.to || undefined} onValueChange={(from) => change({ from })} />
+        <DatePicker label="إلى تاريخ" value={filters.to} min={filters.from || undefined} onValueChange={(to) => change({ to })} />
+      </div>
+      {filtered && (
+        <Button variant="link" size="sm" onClick={() => change(NO_FILTERS)}>
+          امسح الفلاتر
         </Button>
-      </form>
+      )}
 
-      {state === 'loading' ? (
+      {state === 'error' ? (
+        <ErrorState onRetry={fetchPage} />
+      ) : state === 'loading' ? (
         <Card>
-          <TableSkeleton rows={6} cols={4} />
+          <TableSkeleton rows={6} cols={2} />
         </Card>
-      ) : rows.length === 0 ? (
+      ) : !data || data.audit_logs.length === 0 ? (
         <EmptyState
           icon={<History size={24} strokeWidth={1.75} aria-hidden />}
           title="ما فيه سجلات"
-          description={appliedAction ? 'ما فيه إجراءات تطابق هذا البحث.' : 'بتطلع هنا الإجراءات المهمة أول ما تصير.'}
+          description={filtered ? 'ما صار شي يطابق هذي الفلاتر.' : 'أول ما يصير شي مهم في مؤسستك بيطلع لك هنا.'}
         />
       ) : (
-        <Card padding="none" className="overflow-x-auto" tabIndex={0}>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-start text-xs text-fg-muted">
-                <th className="px-4 py-3 text-start font-semibold">الإجراء</th>
-                <th className="px-4 py-3 text-start font-semibold">المنفّذ</th>
-                <th className="hidden px-4 py-3 text-start font-semibold md:table-cell">الكيان</th>
-                <th className="px-4 py-3 text-start font-semibold">الوقت</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border-subtle">
-              {rows.map((row) => (
-                <tr key={row.id} onClick={() => setSelected(row)} className="cursor-pointer transition-colors hover:bg-surface-muted">
-                  <td className="px-4 py-3">
-                    <span className="ltr-isolate font-semibold text-fg">{row.action}</span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge size="sm">{ACTOR_LABELS[row.actor_type ?? ''] ?? row.actor_type ?? '—'}</Badge>
-                    {row.actor_email && <span className="ltr-isolate ms-2 hidden text-xs text-fg-muted lg:inline">{row.actor_email}</span>}
-                  </td>
-                  <td className="hidden px-4 py-3 text-fg-muted md:table-cell">
-                    <span className="ltr-isolate">{row.entity_type ?? '—'}</span>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-fg-muted">{formatDateTime(row.created_at)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <Card padding="none">
+          <ul className="divide-y divide-border-subtle">
+            {data.audit_logs.map((row) => (
+              <AuditEntry key={row.id} row={row} />
+            ))}
+          </ul>
         </Card>
       )}
 
       {totalPages > 1 && <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />}
       {data && <p className="text-xs text-fg-subtle">إجمالي السجلات: {formatNumber(data.pagination.total)}</p>}
-
-      <Drawer isOpen={!!selected} onClose={() => setSelected(null)} title="تفاصيل السجل" subtitle={selected ? formatDual(selected.created_at) : undefined} width="lg">
-        {selected && (
-          <dl className="space-y-3 text-sm">
-            {(
-              [
-                ['الإجراء', selected.action],
-                ['المنفّذ', selected.actor_email ?? selected.actor_id ?? '—'],
-                ['نوع الكيان', selected.entity_type ?? '—'],
-                ['معرّف الكيان', selected.entity_id ?? '—'],
-                ['عنوان IP', selected.ip_address ?? '—'],
-              ] as const
-            ).map(([label, value]) => (
-              <div key={label} className="flex justify-between gap-4 border-b border-border-subtle pb-2">
-                <dt className="text-fg-muted">{label}</dt>
-                <dd className="ltr-isolate break-all font-medium text-fg">{value}</dd>
-              </div>
-            ))}
-            {selected.payload && (
-              <div>
-                <dt className="mb-1 text-fg-muted">البيانات</dt>
-                <dd>
-                  <pre dir="ltr" className="overflow-x-auto rounded-md bg-surface-muted p-3 text-xs text-fg">
-                    {JSON.stringify(selected.payload, null, 2)}
-                  </pre>
-                </dd>
-              </div>
-            )}
-          </dl>
-        )}
-      </Drawer>
     </div>
+  );
+}
+
+function AuditEntry({ row }: { row: AuditRow }) {
+  const summary = (
+    <>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm leading-relaxed text-fg">
+          <b>{actorName(row)}</b> {row.action_label}
+          {row.entity_name && <b>: {row.entity_name}</b>}
+        </span>
+        <span className="mt-0.5 block text-xs text-fg-muted">{formatDateTime(row.created_at)}</span>
+      </span>
+      {row.group_label && <Badge size="sm">{row.group_label}</Badge>}
+    </>
+  );
+
+  if (row.details.length === 0) return <li className="flex flex-wrap items-center gap-3 px-5 py-3.5">{summary}</li>;
+
+  return (
+    <li>
+      <details className="group">
+        <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 px-5 py-3.5 transition-colors hover:bg-surface-muted">
+          {summary}
+          <ChevronDown size={16} className="shrink-0 text-fg-muted transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <dl className="grid gap-x-6 gap-y-2 bg-surface-muted px-5 py-3 text-sm sm:grid-cols-2">
+          {row.details.map((item) => (
+            <div key={item.label} className="flex gap-2">
+              <dt className="text-fg-muted">{item.label}:</dt>
+              <dd className="min-w-0 break-words font-medium text-fg">{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+    </li>
   );
 }

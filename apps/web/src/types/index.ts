@@ -175,7 +175,13 @@ export interface Course {
   /** Lessons created without a module (outline endpoint only). */
   unassigned_lessons?: Lesson[];
   lessons?: Lesson[];
+  /** Counters of the staff course list. */
   enrollments_count?: number;
+  modules_count?: number;
+  lessons_count?: number;
+  published_lessons_count?: number;
+  exams_count?: number;
+  assignments_count?: number;
 }
 
 export interface Lesson {
@@ -204,7 +210,7 @@ export interface Lesson {
 export interface Branch {
   id: string;
   name: string;
-  code?: string;
+  code?: string | null;
   status?: string;
   classrooms_count?: number;
 }

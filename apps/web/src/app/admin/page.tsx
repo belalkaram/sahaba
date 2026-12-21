@@ -3,14 +3,15 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../../context/auth-context';
-import { adminApi, AuditLogItem } from '../../lib/admin-api';
+import { adminApi } from '../../lib/admin-api';
+import { actorName, type AuditRow } from '../../features/audit/audit-types';
 import { PageHeader } from '../../components/ui/page-header';
 import { Card } from '../../components/ui/card';
 import { Skeleton } from '../../components/ui/skeleton';
 
 import { CreditCardIcon, ShieldIcon, FileTextIcon, PlusIcon, IconNext } from '../../components/icons';
 
-import { formatTime } from '../../lib/format';
+import { formatRelative } from '../../lib/format';
 import { partial } from '../../lib/partial-failure';
 import { useTenantKind } from '../../hooks/useTenantKind';
 import { useDashboardSummary } from '../../features/dashboard/hooks/use-dashboard-summary';
@@ -33,13 +34,13 @@ export default function TenantAdminDashboardPage() {
   const { state: summary, reload: reloadSummary } = useDashboardSummary(creator ? CREATOR_SECTIONS : ADMIN_SECTIONS);
   const sections = summary.status === 'ready' ? summary.sections : null;
 
-  const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     adminApi
       .getAuditLogs({ per_page: 6 })
-      .catch(partial({ audit_logs: [] as AuditLogItem[] }))
+      .catch(partial({ audit_logs: [] as AuditRow[] }))
       .then((auditData) => setAuditLogs(auditData.audit_logs ?? []))
       .finally(() => setLoading(false));
   }, []);
@@ -216,29 +217,12 @@ export default function TenantAdminDashboardPage() {
             ) : (
               <div className="space-y-3">
                 {auditLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="p-3 rounded-md bg-surface-sunken border border-border text-xs space-y-1"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-primary-subtle-fg text-xs truncate max-w-[150px]">
-                        {log.action}
-                      </span>
-                      <span className="text-xs text-fg-muted font-mono">
-                        {formatTime(log.created_at)}
-                      </span>
-                    </div>
-                    <div className="text-xs text-fg-muted truncate">
-                      المنفذ:{' '}
-                      <strong className="text-fg font-mono">
-                        {log.actor_id ? `${log.actor_id.slice(0, 8)}...` : 'النظام'}
-                      </strong>
-                    </div>
-                    {log.ip_address && (
-                      <div className="text-xs text-fg-muted font-mono">
-                        IP: {log.ip_address}
-                      </div>
-                    )}
+                  <div key={log.id} className="space-y-1 rounded-md border border-border bg-surface-sunken p-3">
+                    <p className="text-sm text-fg">
+                      <b>{actorName(log)}</b> {log.action_label}
+                      {log.entity_name && <b>: {log.entity_name}</b>}
+                    </p>
+                    <p className="text-xs text-fg-muted">{formatRelative(log.created_at)}</p>
                   </div>
                 ))}
               </div>

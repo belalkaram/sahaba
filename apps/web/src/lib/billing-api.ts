@@ -58,7 +58,12 @@ export interface PackageItem {
   description?: string | null;
   price: number;
   currency: string;
-  billing_cycle?: 'monthly' | 'term' | 'yearly' | 'one_time';
+  billing_cycle?: 'monthly' | 'term' | 'yearly' | 'one_time' | 'custom';
+  /** Set when billing_cycle is `custom`. */
+  duration_months?: number | null;
+  duration_days?: number | null;
+  /** Active subscribers; only returned to whoever manages packages. */
+  subscriptions_count?: number;
   status: 'active' | 'archived';
   entitlements?: PackageEntitlementItem[];
   instalment_plan?: {
@@ -158,6 +163,8 @@ export const billingApi = {
     price: number;
     currency?: string;
     billing_cycle?: string;
+    duration_months?: number;
+    duration_days?: number;
     entitlements?: string[];
   }): Promise<PackageItem> {
     const res = await apiClient.post<{ package: PackageItem }>('/packages', payload);
@@ -173,6 +180,8 @@ export const billingApi = {
       price: number;
       currency?: string;
       billing_cycle?: string;
+      duration_months?: number;
+      duration_days?: number;
       status?: 'active' | 'archived';
       entitlements?: string[];
     }>

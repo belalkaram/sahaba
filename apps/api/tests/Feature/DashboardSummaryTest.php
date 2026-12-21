@@ -118,7 +118,7 @@ class DashboardSummaryTest extends TestCase
         $this->assertSame(['total' => 3, 'published' => 2], $sections['courses']);
         $this->assertEquals(['pending_count' => 2, 'pending_amount' => 300, 'approved_count' => 1, 'approved_amount' => 50], $sections['payments']);
         $this->assertSame(2, $sections['packages']['active_count']);
-        $this->assertSame(['id', 'name', 'price', 'currency', 'billing_cycle', 'status'], array_keys($sections['packages']['items'][0]));
+        $this->assertSame(['id', 'name', 'price', 'currency', 'billing_cycle', 'duration_months', 'duration_days', 'status'], array_keys($sections['packages']['items'][0]));
         $this->assertSame(['total' => 4], $sections['sessions']);
         $this->assertSame(['Running', 'Tomorrow A', 'Tomorrow B'], array_column($sections['upcoming_sessions']['items'], 'title'));
         $this->assertSame(['id', 'title', 'class_name', 'classroom_name', 'starts_at', 'status'], array_keys($sections['upcoming_sessions']['items'][0]));
@@ -154,7 +154,7 @@ class DashboardSummaryTest extends TestCase
         $this->assertSame(['total' => 0, 'active' => 0], $sections['students']);
         $this->assertSame(0, $sections['payments']['pending_count']);
         $this->assertSame([], $sections['upcoming_sessions']['items']);
-        $this->assertSame(0, $sections['grading']['pending_count']);
+        $this->assertArrayNotHasKey('grading', $sections); // OD-52: an assistant does not grade
     }
 
     public function test_a_role_only_gets_the_sections_its_permissions_cover(): void

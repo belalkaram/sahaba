@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Domain\Communication\AnnouncementService;
+use App\Domain\Communication\NotificationCatalog;
 use App\Http\Controllers\Controller;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -41,6 +42,20 @@ class NotificationController extends Controller
         return ApiResponse::success([
             'unread_count' => $request->user()->unreadNotifications()->count(),
         ]);
+    }
+
+    /**
+     * The user's unread "somebody signed up" notifications, newest first: what the wide pop-up shows.
+     */
+    public function signUps(Request $request): JsonResponse
+    {
+        $items = $request->user()->unreadNotifications()
+            // `data` is a text column, so match the encoded event instead of a JSON path.
+            ->where('data', 'like', '%"event":"'.NotificationCatalog::STUDENT_SIGNED_UP.'"%')
+            ->limit(20)
+            ->get();
+
+        return ApiResponse::success(['notifications' => $items]);
     }
 
     /**

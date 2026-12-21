@@ -7,6 +7,7 @@ use App\Domain\Identity\Devices\LearnerDeviceCheck;
 use App\Domain\Identity\Services\AccountMailer;
 use App\Domain\Identity\Services\EmailVerificationService;
 use App\Domain\Identity\Services\LearnerSignupService;
+use App\Domain\Identity\Services\SignUpAlert;
 use App\Http\Controllers\Controller;
 use App\Models\TenantToken;
 use App\Support\ApiResponse;
@@ -64,6 +65,7 @@ class LearnerSignupController extends Controller
 
         $emailProof->consume($request->input('email_token'));
         app(AccountMailer::class)->welcome($student->user->email, $student->user->name, $tenant);
+        app(SignUpAlert::class)->joined($tenant, $student->user->name);
 
         $user = $student->user->load(['roles.permissions', 'student', 'staff', 'parentProfile']);
         if ($refused = app(LearnerDeviceCheck::class)($request, $user, $tenant)) {

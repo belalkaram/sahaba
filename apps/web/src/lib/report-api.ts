@@ -26,7 +26,24 @@ export interface ReportItem {
   completed_at?: string | null;
 }
 
+/** Live numbers for a period; a section the caller may not see is null. */
+export interface ReportOverview {
+  from: string;
+  to: string;
+  generated_at: string;
+  students: { total: number; active: number; new: number } | null;
+  attendance: { recorded: number; present: number; late: number; absent: number; excused: number; rate: number | null } | null;
+  grades: { count: number; average: number | null; high: number; medium: number; low: number } | null;
+  payments: { approved: { currency: string; amount: number; count: number }[]; pending_count: number; rejected_count: number } | null;
+  courses: { id: string; title: string; teacher: string | null; students: number; lessons: number; exams: number; exam_average: number | null }[] | null;
+  classes: { id: string; name: string; students: number; recorded: number; attendance_rate: number | null }[] | null;
+}
+
 export const reportApi = {
+  async overview(from: string, to: string): Promise<ReportOverview> {
+    return (await apiClient.get<ReportOverview>('/reports/overview', { params: { from, to } })).data;
+  },
+
   async list(): Promise<ReportItem[]> {
     const res = await apiClient.get<{ reports: ReportItem[] }>('/reports');
     return res.data.reports ?? [];

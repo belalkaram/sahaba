@@ -7,11 +7,12 @@ import { Badge } from '../../../components/ui/badge';
 import { DataState } from '../../../components/ui/data-state';
 import { UsersIcon, ShieldIcon } from '../../../components/icons';
 import { adminApi, type UserSummary, type ParentProfileItem } from '../../../lib/admin-api';
+import { relationLabel } from '../../../lib/user-links';
 import { SearchInput } from '../../../components/ui/search-input';
 import { useUnlinkedStudents } from '../../../features/users/hooks/use-unlinked-students';
 import { useUserList } from '../../../features/users/hooks/use-user-list';
 
-import { Check, Import, KeyRound, MessageSquare, Plus, Unlink, UserPlus, Users, X, AlertTriangle } from 'lucide-react';
+import { Check, Import, Link2, KeyRound, MessageSquare, Plus, Unlink, UserPlus, Users, X, AlertTriangle } from 'lucide-react';
 
 import { Select } from '../../../components/ui/select';
 import { useToast } from '../../../components/ui/toast';
@@ -73,7 +74,7 @@ export default function AdminUsersPage() {
 
   // Link child to parent modal (F-10)
   const [linkChildParent, setLinkChildParent] = useState<{ id: string; name: string } | null>(null);
-  const [allStudents, setAllStudents] = useState<{ id: string; name: string; student_code: string }[]>([]);
+  const [allStudents, setAllStudents] = useState<{ id: string; name: string; student_code: string; parentIds: string[]; parentName?: string }[]>([]);
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [linkRelationType, setLinkRelationType] = useState('father');
   const [isLinkingChild, setIsLinkingChild] = useState(false);
@@ -141,6 +142,8 @@ export default function AdminUsersPage() {
             id: u.student!.id,
             name: u.name,
             student_code: u.student!.student_code,
+            parentIds: (u.parents ?? []).map((p) => p.id),
+            parentName: u.parents?.[0]?.name,
           }))
       );
     } catch {
@@ -496,9 +499,8 @@ export default function AdminUsersPage() {
               </thead>
               <tbody className="divide-y divide-border">
                 {users.map((user) => {
-                  const parentProfile = user.parent_profile || (user.persona === 'parent' ? user.parent : null);
-                  const linkedStudents = user.parent_profile?.students || user.children || [];
-                  const parentOptIn = user.parent?.whatsapp_opt_in ?? user.parent_profile?.whatsapp_opt_in ?? true;
+                  const linkedStudents = user.children ?? [];
+                  const parentOptIn = user.parent?.whatsapp_opt_in ?? true;
 
                   return (
                     <tr key={user.id} className="hover:bg-card/40 transition-colors">
@@ -529,11 +531,12 @@ export default function AdminUsersPage() {
                               {user.student?.grade_level ? ` • ${user.student.grade_level}` : ''}
                             </div>
                             {user.parents && user.parents.length > 0 ? (
-                              <div className="flex flex-wrap items-center gap-1">
-                                <span className="text-xs text-secondary">ولي الأمر:</span>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <Badge variant="success" size="sm" icon={<Link2 size={12} aria-hidden />}>مربوط بولي أمر</Badge>
                                 {user.parents.map((p) => (
                                   <span key={p.id} className="text-xs text-fg font-medium bg-surface px-1.5 py-0.5 rounded-xs border border-border">
-                                    {p.name} ({p.phone || 'بدون جوال'})
+                                    {relationLabel(p.relation_type)}: {p.name}{' '}
+                                    {p.phone && <span className="ltr-isolate text-fg-muted">{p.phone}</span>}
                                   </span>
                                 ))}
                               </div>
@@ -582,16 +585,16 @@ export default function AdminUsersPage() {
                               {linkedStudents.length === 0 ? (
                                 <span className="text-xs text-secondary">ما فيه عيال مربوطين حالياً</span>
                               ) : (
-                                linkedStudents.map((child: any) => (
+                                linkedStudents.map((child) => (
                                   <span
                                     key={child.id}
                                     className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-surface border border-border text-fg text-xs"
                                   >
-                                    <span>{child.user?.name || child.name} ({child.student_code})</span>
+                                    <span>{child.name} ({child.student_code})</span>
                                     {user.parent?.id && (
                                       <button
                                         type="button"
-                                        onClick={() => handleUnlinkChild(user.parent!.id, child.id, child.user?.name || child.name)}
+                                        onClick={() => handleUnlinkChild(user.parent!.id, child.id, child.name)}
                                         className="text-danger hover:text-danger-hover p-0.5 rounded-xs"
                                         title="فك ربط الطالب"
                                       >
@@ -751,8 +754,8 @@ export default function AdminUsersPage() {
                 >
                   <option value="">-- اختار طالب --</option>
                   {allStudents.map((st) => (
-                    <option key={st.id} value={st.id}>
-                      {st.name} ({st.student_code})
+                    <option key={st.id} value={st.id} disabled={st.parentIds.includes(linkChildParent.id)}>
+                      {`${st.name} (${st.student_code})${st.parentIds.includes(linkChildParent.id) ? ' — مربوط بهذا الولي' : st.parentName ? ` — مربوط بـ ${st.parentName}` : ''}`}
                     </option>
                   ))}
                 </Select>

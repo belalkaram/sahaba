@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Owner requests] - 2026-12-21 [migration] [permissions]
+
+- **Reports:** live numbers for a chosen period (`GET /reports/overview`): students, attendance, marks, payments, courses, classes; each within the caller's scope.
+- **Branches and rooms:** the page sent `phone`/`is_active` while the API stores `contact_phone`/`status`, so the phone was lost and rooms showed as disabled. Fixed; full details and forms (manager, hours, map, floor, equipment, notes) and counters.
+- **Users:** a linked student showed as "without a parent" because the page read a field the API does not send. Fixed; same for a parent's children, the WhatsApp switch and role names.
+- **Courses:** cards show real counters (modules were always 0), cover, teacher, archived status.
+- **Assistant (OD-52):** one follow-up page (`/follow-up/*`): marks, parents to call, payments, dues. The system role lost content, grading and access-code permissions; `lms:sync-roles` applies it on deploy.
+- **Grading (OD-53):** automatic results now reach the grade book (before, only manual grading did); homework with an essay answer appears in the inbox. Run `php artisan lms:grades:record-auto` once for older exams.
+- **Packages (OD-54):** length in months and days; active subscriber count is real.
+- **Sign-up alerts (OD-55):** email to the main address and a wide pop-up.
+- **Audit log:** plain Arabic sentences with names, filter by subject and date, no codes or JSON.
+- Migration `2026_12_21_000001` (tenant, additive): package duration, branch and room details.
+
 ## [Registration request emails: tests] - 2026-12-21
 
 - **Applicant emails were already built** (`AccountMailer`, see the 2026-12-17 entry): "وصلنا طلب تسجيلك" on submit, and the approval or rejection mail when staff decide. The rejection mail never carries the reviewer's note.

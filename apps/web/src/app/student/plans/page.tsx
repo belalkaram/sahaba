@@ -1,5 +1,6 @@
 'use client';
 
+import { packageDuration } from '../../../lib/package-duration';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { billingApi, PackageItem } from '../../../lib/billing-api';
@@ -40,18 +41,6 @@ export default function StudentPlansPage() {
     }
     loadPackages();
   }, []);
-
-  const formatCycle = (cycle?: string) => {
-    switch (cycle) {
-      case 'yearly':
-        return 'سنوياً';
-      case 'term':
-        return 'للترم الدراسي';
-      case 'monthly':
-      default:
-        return 'شهرياً';
-    }
-  };
 
   const getEntitlementLabel = (key: string) => {
     if (key === 'all_courses' || key === 'ONLINE_ACCESS') {
@@ -184,7 +173,7 @@ export default function StudentPlansPage() {
                         {pkg.currency || 'EGP'}
                       </span>
                       <span className="text-xs text-fg-muted">
-                        / {formatCycle(pkg.billing_cycle)}
+                        / {packageDuration(pkg)}
                       </span>
                     </div>
                   </div>

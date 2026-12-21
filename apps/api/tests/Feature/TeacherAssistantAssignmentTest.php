@@ -261,8 +261,9 @@ class TeacherAssistantAssignmentTest extends TestCase
             ->assertCreated();
         $this->assertTrue(AuditLog::where('action', 'course.assistant_assigned')->where('entity_id', $this->courseA->id)->exists());
 
-        // The assignment gives the assistant the course (courses.view scope assigned).
-        $this->as($this->assistant)->getJson("/api/v1/courses/{$this->courseA->id}")->assertOk();
+        // OD-52: the assignment gives the course's students to follow, never its content.
+        $this->as($this->assistant)->getJson("/api/v1/courses/{$this->courseA->id}")->assertForbidden();
+        $this->as($this->assistant)->getJson('/api/v1/follow-up/summary')->assertOk();
 
         $this->as($this->teacherA)
             ->postJson("/api/v1/courses/{$this->courseB->id}/assistants", ['staff_id' => $this->assistant['staff']->id])

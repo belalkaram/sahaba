@@ -8,6 +8,7 @@ import { Select } from '../../../components/ui/select';
 import type { PackageCourseOption } from '../../../lib/billing-api';
 
 import { Check } from 'lucide-react';
+import { PackageDurationFields } from './package-duration-fields';
 export interface PackageFormData {
   name: string;
   code: string;
@@ -15,6 +16,8 @@ export interface PackageFormData {
   price: number;
   currency: string;
   billing_cycle: string;
+  duration_months: number;
+  duration_days: number;
   entitlements: string[];
 }
 
@@ -57,7 +60,7 @@ export const PackageFormModal: React.FC<PackageFormModalProps> = ({
       <form onSubmit={onSubmit} className="space-y-4 py-2 text-xs text-start">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
-            label="اسم الباقة *"
+            label="اسم الباقة"
             required
             placeholder="مثال: الباقة الشهرية الشاملة"
             value={formData.name}
@@ -78,9 +81,9 @@ export const PackageFormModal: React.FC<PackageFormModalProps> = ({
           onChange={(e) => onFormChange({ ...formData, description: e.target.value })}
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
-            label="السعر *"
+            label="السعر"
             required
             type="number"
             min="0"
@@ -99,18 +102,9 @@ export const PackageFormModal: React.FC<PackageFormModalProps> = ({
             value={formData.currency}
             onChange={(e) => onFormChange({ ...formData, currency: e.target.value })}
           />
-          <Select
-            label="دورة الفوترة"
-            options={[
-              { value: 'monthly', label: 'شهرياً' },
-              { value: 'term', label: 'ترم دراسي' },
-              { value: 'yearly', label: 'سنوياً' },
-              { value: 'one_time', label: 'دفعة واحدة' },
-            ]}
-            value={formData.billing_cycle}
-            onChange={(e) => onFormChange({ ...formData, billing_cycle: e.target.value })}
-          />
         </div>
+
+        <PackageDurationFields formData={formData} onFormChange={onFormChange} />
 
         {/* Entitlements Selector */}
         <div className="space-y-2 pt-2 border-t border-border">

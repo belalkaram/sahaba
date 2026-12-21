@@ -34,13 +34,15 @@ class PackagesSection implements DashboardSection
             ->orderBy('created_at')
             ->orderBy('id')
             ->limit(self::LIST_LIMIT)
-            ->get(['id', 'name', 'price', 'currency', 'billing_cycle', 'status'])
+            ->get(['id', 'name', 'price', 'currency', 'billing_cycle', 'duration_months', 'duration_days', 'status'])
             ->map(fn (Package $package) => [
                 'id' => $package->id,
                 'name' => $package->name,
                 'price' => $package->price === null ? null : (float) $package->price,
                 'currency' => $package->currency,
                 'billing_cycle' => $package->billing_cycle,
+                'duration_months' => $package->duration_months,
+                'duration_days' => $package->duration_days,
                 'status' => $package->status,
             ])
             ->all();

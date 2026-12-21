@@ -98,17 +98,18 @@ describe('NavigationRegistry Filtering', () => {
     assert.ok(!withoutPerms.some((i) => i.id === 'admin-courses'));
   });
 
-  test('assistant tasks item needs a scan or grading permission (J-05)', () => {
-    const modules = ['online', 'offline', 'assessment'];
+  test('an assistant sees follow-up, attendance and payments only (OD-52); a teacher does not get the assistant page', () => {
+    const modules = ['online', 'offline', 'assessment', 'billing', 'credentials'];
+    const perms: PermissionsMap = {
+      'students.view': 'assigned', 'payments.view': 'assigned', 'payments.approve': 'assigned', 'classes.view': 'assigned', 'sessions.view': 'assigned',
+      'attendance.view': 'assigned', 'attendance.scan': 'assigned', 'grades.view': 'assigned',
+    };
 
-    assert.ok(!filterNavItems('staff', modules, {}).some((i) => i.id === 'admin-assistant'));
-    assert.ok(!filterNavItems('staff', modules, { 'courses.view': 'tenant' }).some((i) => i.id === 'admin-assistant'));
-    for (const permission of ['attendance.scan', 'exams.grade', 'assignments.grade']) {
-      assert.ok(
-        filterNavItems('staff', modules, { [permission]: 'assigned' }).some((i) => i.id === 'admin-assistant'),
-        `${permission} shows the item`,
-      );
-    }
+    const ids = filterNavItems('staff', modules, perms, 'tenant', 'organization', undefined, 'assistant').map((i) => i.id);
+    assert.deepEqual([...ids].sort(), ['admin-assistant', 'admin-attendance', 'admin-payments']);
+    assert.ok(!filterNavItems('staff', modules, perms, 'tenant', 'organization', undefined, 'teacher').some((i) => i.id === 'admin-assistant'));
+    // A page granted through a custom role still shows.
+    assert.ok(filterNavItems('staff', modules, { ...perms, 'courses.view': 'assigned' }, 'tenant', 'organization', undefined, 'assistant').some((i) => i.id === 'admin-courses'));
   });
 
   test('admin experience gets both admin-only and staff items', () => {

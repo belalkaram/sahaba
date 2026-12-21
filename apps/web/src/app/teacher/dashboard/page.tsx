@@ -22,10 +22,18 @@ import { toScheduleItems } from '../../../features/dashboard/lib/summary-view';
 import { DashboardSummaryError } from '../../../features/dashboard/components/dashboard-summary-error';
 
 import { formatTime } from '../../../lib/format';
+import { AssistantWorkspace } from '../../../features/follow-up/assistant-workspace';
 
 const TEACHER_SECTIONS: DashboardSectionKey[] = ['students', 'courses', 'payments', 'upcoming_sessions', 'grading'];
 
-export default function TeacherDashboardPage() {
+/** OD-52: an assistant's home is the follow-up page, not the teacher's dashboard. */
+export default function StaffDashboardPage() {
+  const { session, tenant } = useAuth();
+  const isAssistant = session?.profiles?.staff?.staff_type === 'assistant' && tenant?.type !== 'content_creator';
+  return isAssistant ? <AssistantWorkspace /> : <TeacherDashboard />;
+}
+
+function TeacherDashboard() {
   const { user } = useAuth();
   const { state, reload } = useDashboardSummary(TEACHER_SECTIONS);
   const sections = state.status === 'ready' ? state.sections : null;

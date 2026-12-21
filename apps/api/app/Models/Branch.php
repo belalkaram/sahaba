@@ -18,7 +18,16 @@ class Branch extends TenantModel
         'city',
         'map_url',
         'contact_phone',
+        'manager_name',
+        'email',
+        'working_hours',
+        'notes',
     ];
+
+    public function classes(): HasMany
+    {
+        return $this->hasMany(SchoolClass::class, 'branch_id');
+    }
 
     public function classrooms(): HasMany
     {

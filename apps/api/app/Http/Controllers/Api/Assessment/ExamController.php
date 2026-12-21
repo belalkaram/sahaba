@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Assessment;
 
+use App\Domain\Assessment\Services\AutoGradeRecorder;
 use App\Domain\Assessment\Services\ExamTimeBudget;
 use App\Domain\Assessment\Services\QuestionAutoGrader;
 use App\Domain\Attendance\Services\ExamAttendanceGate;
@@ -788,6 +789,7 @@ class ExamController extends Controller
                 'score' => $autoScore,
                 'status' => 'submitted',
             ]);
+            app(AutoGradeRecorder::class)->recordExam($attempt);
 
             return ApiResponse::success([
                 'attempt' => $attempt->fresh('answers'),
@@ -972,6 +974,7 @@ class ExamController extends Controller
             'score' => $autoScore,
             'status' => 'submitted',
         ]);
+        app(AutoGradeRecorder::class)->recordExam($attempt);
     }
 
     /**

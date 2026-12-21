@@ -50,7 +50,15 @@ class CourseController extends Controller
         $user = $request->user();
 
         if ($user->hasPermissionTo('courses.view')) {
-            $query = Course::query()->with(['teacher.user', 'lessons']);
+            // Counters for the course cards: the list never loads modules, so the page must not count relations.
+            $query = Course::query()->with(['teacher.user', 'lessons'])->withCount([
+                'modules',
+                'lessons',
+                'lessons as published_lessons_count' => fn ($q) => $q->where('status', 'published'),
+                'enrollments' => fn ($q) => $q->where('status', 'active'),
+                'exams',
+                'assignments',
+            ]);
             $query = ScopeResolver::scopeCourses($query, $user, 'courses.view');
             $courses = $query->get();
 
@@ -58,6 +66,7 @@ class CourseController extends Controller
             $coursesWithAccess = $courses->map(function ($course) use ($policy, $user) {
                 $courseArray = $course->toArray();
                 $courseArray['access'] = $policy->canAccessCourse($user, $course)->toArray();
+                $courseArray['has_cover'] = ! empty($course->cover_path);
 
                 return $courseArray;
             });

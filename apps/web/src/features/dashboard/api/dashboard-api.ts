@@ -29,6 +29,8 @@ export interface PackageSummaryItem {
   price: number | null;
   currency: string | null;
   billing_cycle: string | null;
+  duration_months?: number | null;
+  duration_days?: number | null;
   status: string;
 }
 

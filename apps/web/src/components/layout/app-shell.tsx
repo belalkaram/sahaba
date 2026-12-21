@@ -22,6 +22,7 @@ import { navIcon } from '../../config/nav-icons';
 import { BRAND } from '../../config/brand';
 import { SupportSessionBanner } from './support-session-banner';
 import { AnnouncementHost } from '../announcements/announcement-host';
+import { SignUpPopup } from '../../features/notifications/sign-up-popup';
 import { MobileSheet } from './mobile-sheet';
 import { WelcomeBanner } from './welcome-banner';
 import { ThemeSwitcher } from './theme-switcher';
@@ -143,6 +144,7 @@ const WELCOME_PATHS = ['/student/dashboard', '/teacher/dashboard', '/parent/dash
 export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride, area = 'tenant', identity }) => {
   const { session, experience: authExp, permissions, tenant, logout } = useAuth();
   const studyMode = session?.profiles?.student?.study_mode;
+  const staffType = session?.profiles?.staff?.staff_type;
   const [identityOpen, setIdentityOpen] = useState(false);
   useEffect(() => {
     // ADR-003: the switcher only exists while the platform has opened the global identity.
@@ -158,9 +160,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
   const activeExperience: Experience = experienceOverride || authExp || 'student';
   // OD-37: academy announcements reach students and parents (support sessions do not trigger receipts).
   const receivesAnnouncements = area === 'tenant' && (authExp === 'student' || authExp === 'parent') && activeExperience === authExp && !session?.support_session;
+  // The wide "somebody signed up" pop-up, for whoever manages students in this workspace.
+  const receivesSignUps = area === 'tenant' && (authExp === 'admin' || authExp === 'staff') && 'students.create' in permissions && !session?.support_session;
   const navItems = useMemo(
-    () => filterNavItems(activeExperience, tenant?.modules ?? [], permissions, area, tenant?.type, studyMode),
-    [activeExperience, tenant?.modules, permissions, area, tenant?.type, studyMode],
+    () => filterNavItems(activeExperience, tenant?.modules ?? [], permissions, area, tenant?.type, studyMode, staffType),
+    [activeExperience, tenant?.modules, permissions, area, tenant?.type, studyMode, staffType],
   );
   const groups = useMemo(() => groupItems(navItems), [navItems]);
   const mobilePrimary = useMemo(() => navItems.filter((i) => i.primary).slice(0, 4), [navItems]);
@@ -461,6 +465,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
             </div>
           </main>
           {receivesAnnouncements && <AnnouncementHost placement="modal" />}
+          {receivesSignUps && <SignUpPopup />}
         </div>
       </div>
 

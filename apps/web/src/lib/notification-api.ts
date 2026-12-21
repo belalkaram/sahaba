@@ -54,6 +54,12 @@ export const notificationApi = {
     return res.data.unread_count;
   },
 
+  /** Unread "somebody signed up" notifications: what the wide pop-up shows. */
+  async getSignUps(): Promise<AppNotification[]> {
+    const res = await apiClient.get<{ notifications: AppNotification[] }>('/notifications/sign-ups');
+    return res.data.notifications;
+  },
+
   /**
    * Mark a specific notification as read.
    */

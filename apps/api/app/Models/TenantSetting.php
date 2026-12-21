@@ -16,6 +16,9 @@ class TenantSetting extends TenantModel
     /** OD-35: minimum attendance % in a course to sit its exams; null = no rule (the academy chooses). */
     public const MIN_ATTENDANCE_FOR_EXAMS = 'min_attendance_for_exams';
 
+    /** The academy's main email: new sign-ups are mailed to it. Empty = the owners' own addresses. */
+    public const NOTIFICATION_EMAIL = 'notification_email';
+
     /** PAY-SET-1: accepted payment methods and receiving account for academy packages. */
     public const PAYMENT_SETTINGS = 'payment_settings';
 

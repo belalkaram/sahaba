@@ -7,6 +7,7 @@ import { ErrorState } from '../../components/ui/error-state';
 import { educationApi } from '../../lib/education-api';
 import { attendanceApi } from '../../lib/attendance-api';
 import { useCan } from '../../hooks/useCan';
+import { ReportOverviewPanel } from './report-overview-panel';
 import { ReportsView, type ReportTypeOption } from './reports-view';
 
 /** Reports for staff and tenant admins; choices are loaded from what the user may access. */
@@ -56,9 +57,10 @@ export function StaffReportsPage({ home }: { home: { label: string; href: string
     <div className="space-y-6">
       <PageHeader
         title="التقارير"
-        description="تقارير الطلاب والحضور والتقدّم والمدفوعات على حسب صلاحياتك."
+        description="أرقام مؤسستك الحين للفترة اللي تختارها، وتحتها تقارير تفصيلية تنزّلها أو تطبعها."
         breadcrumbs={[{ label: home.label, href: home.href }, { label: 'التقارير' }]}
       />
+      <ReportOverviewPanel />
       {failed ? <ErrorState /> : types ? <ReportsView types={types} /> : <Skeleton className="h-64 w-full" />}
     </div>
   );

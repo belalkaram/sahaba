@@ -2,13 +2,10 @@
 
 import React from 'react';
 import { PageHeader } from '../../../components/ui/page-header';
-import { AuditLogView, type AuditPage } from '../../../features/audit/audit-log-view';
-import { apiClient } from '../../../lib/api-client';
+import { AuditLogView, type AuditPage, type AuditQuery } from '../../../features/audit/audit-log-view';
+import { adminApi } from '../../../lib/admin-api';
 
-async function loadAudit(params: { action?: string; page: number; per_page: number }): Promise<AuditPage> {
-  const res = await apiClient.get<AuditPage>('/audit-logs', { params });
-  return res.data;
-}
+const loadAudit = (params: AuditQuery): Promise<AuditPage> => adminApi.getAuditLogs(params);
 
 /** R7E — tenant audit log (backend enforces audit.view). */
 export default function AdminAuditPage() {
@@ -16,7 +13,7 @@ export default function AdminAuditPage() {
     <div className="space-y-6">
       <PageHeader
         title="سجل التدقيق"
-        description="كل حركة حساسة في مؤسستك: مين سوّاها، ومتى، وعلى وش."
+        description="كل اللي صار في مؤسستك بكلام واضح: مين، وش سوّى، ومتى."
         breadcrumbs={[{ label: 'لوحة المؤسسة', href: '/admin' }, { label: 'سجل التدقيق' }]}
       />
       <AuditLogView load={loadAudit} />

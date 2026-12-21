@@ -10,7 +10,7 @@ use App\Models\TenantUser;
 /** Stores a student's answers to assignment questions, auto-grades what it can and keeps the score in step. */
 class AssignmentAnswerService
 {
-    public function __construct(protected QuestionAutoGrader $grader) {}
+    public function __construct(protected QuestionAutoGrader $grader, protected AutoGradeRecorder $grades) {}
 
     /**
      * @param  array<int, array{question_id: string, answer_text?: string|null, selected_options?: array<int, mixed>|null}>  $answers
@@ -42,15 +42,15 @@ class AssignmentAnswerService
     }
 
     /**
-     * Score = sum of awarded points. When nothing is left for the teacher (every question answered and graded)
-     * the submission is marked graded; otherwise it stays "submitted" waiting for manual grading.
+     * Score = sum of awarded points; a question left blank earns nothing. When no answer waits for the teacher
+     * the submission is graded and its grade recorded; otherwise it stays "submitted" in the grading inbox.
      */
     public function recompute(AssignmentSubmission $submission, ?TenantUser $gradedBy): void
     {
         $assignment = $submission->assignment()->first();
         $questionCount = $assignment->questions()->count();
         $answers = AssignmentAnswer::where('submission_id', $submission->id)->get();
-        $pending = $answers->whereNull('awarded_points')->count() + max(0, $questionCount - $answers->count());
+        $pending = $answers->whereNull('awarded_points')->count();
 
         $update = ['score' => $answers->sum('awarded_points')];
         if ($pending === 0 && $questionCount > 0) {
@@ -60,5 +60,10 @@ class AssignmentAnswerService
             }
         }
         $submission->update($update);
+
+        if ($pending === 0 && $questionCount > 0) {
+            // A teacher's own correction always wins; an automatic result only replaces a lower one.
+            $this->grades->recordAssignment($submission, $assignment, overwrite: $gradedBy !== null);
+        }
     }
 }
