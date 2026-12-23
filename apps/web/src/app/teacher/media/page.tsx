@@ -117,7 +117,13 @@ function MediaCard({ asset }: { asset: MediaAsset }) {
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <Badge variant="info" size="sm" icon={<Folder size={14} aria-hidden />}>
-              {asset.provider === 'google_drive' ? 'Google Drive' : asset.provider}
+              {asset.provider === 'google_drive'
+                ? 'Google Drive'
+                : asset.provider === 'youtube'
+                  ? 'YouTube'
+                  : asset.provider === 'vimeo'
+                    ? 'Vimeo'
+                    : asset.provider}
             </Badge>
             <Badge variant={status.variant} size="sm">{status.label}</Badge>
             {asset.provider === 'google_drive' && (

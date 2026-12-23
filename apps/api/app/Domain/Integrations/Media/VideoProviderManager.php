@@ -23,6 +23,7 @@ class VideoProviderManager
             'mock' => new MockVideoProvider,
             'google_drive' => app(GoogleDriveVideoProvider::class),
             'vimeo' => new VimeoVideoProvider,
+            'youtube' => new YouTubeVideoProvider,
         ];
     }
 

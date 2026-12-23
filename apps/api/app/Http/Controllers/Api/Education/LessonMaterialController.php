@@ -19,8 +19,14 @@ use Symfony\Component\HttpFoundation\Response;
 
 class LessonMaterialController extends Controller
 {
-    /** PDF and the Microsoft Office family (Word, Excel, PowerPoint). */
-    public const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
+    /** Allowed safe educational material extensions (documents, images, archives, audio, video). */
+    public const ALLOWED_EXTENSIONS = [
+        'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'rtf', 'odt', 'ods', 'odp',
+        'png', 'jpg', 'jpeg', 'webp', 'gif',
+        'zip', 'rar', '7z',
+        'mp3', 'wav', 'm4a', 'ogg', 'aac',
+        'mp4', 'webm', 'mov',
+    ];
 
     /** 100MB, in kilobytes (Laravel's `max` rule for files). */
     public const MAX_FILE_KB = 102400;

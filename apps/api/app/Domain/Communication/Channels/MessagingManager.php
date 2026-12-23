@@ -16,10 +16,7 @@ class MessagingManager
     {
         $waapi = app(WaapiSettingsService::class);
         if ($waapi->isEnabled()) {
-            $status = $waapi->status();
-            $appKey = $status['has_app_key'] ? 'configured' : null;
-
-            return new WaapiMessagingChannel($waapi->client(), $appKey);
+            return new WaapiMessagingChannel($waapi->client(), $waapi->hasAppKey());
         }
 
         $enabled = (bool) (TenantSetting::getValue(TenantSetting::WHATSAPP_ENABLED, config('services.whatsapp.enabled', false)));

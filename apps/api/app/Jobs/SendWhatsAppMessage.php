@@ -34,6 +34,7 @@ class SendWhatsAppMessage implements ShouldQueue
         public readonly array $parameters = [],
         public readonly ?string $userId = null,
         public readonly ?string $eventKey = null,
+        public readonly ?string $renderedMessage = null,
     ) {}
 
     public function handle(TenantRunner $runner): void
@@ -55,6 +56,7 @@ class SendWhatsAppMessage implements ShouldQueue
                     'tenant_id' => $this->tenantId,
                     'user_id' => $this->userId,
                     'event_key' => $this->eventKey,
+                    'rendered_message' => $this->renderedMessage,
                 ]
             );
 

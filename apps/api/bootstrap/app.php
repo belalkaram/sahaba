@@ -5,6 +5,7 @@ use App\Http\Middleware\IdentityAuthenticate;
 use App\Http\Middleware\IdentityEnabled;
 use App\Http\Middleware\PlatformAuthenticate;
 use App\Http\Middleware\RequestCorrelationMiddleware;
+use App\Http\Middleware\ResolveDialect;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use App\Http\Middleware\TenantAuthenticate;
 use App\Http\Middleware\TenantAuthorize;
@@ -45,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: $trustedProxies === ['*'] ? '*' : $trustedProxies);
         $middleware->prepend(SecurityHeadersMiddleware::class);
         $middleware->prepend(RequestCorrelationMiddleware::class);
+        $middleware->appendToGroup('api', ResolveDialect::class);
         $middleware->appendToGroup('api', 'throttle:api');
         $middleware->alias([
             'tenant' => TenantResolutionMiddleware::class,

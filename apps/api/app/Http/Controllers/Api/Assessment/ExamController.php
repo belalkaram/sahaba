@@ -325,10 +325,7 @@ class ExamController extends Controller
             'sort_order' => $sortOrder,
         ]);
 
-        // Only auto-update total_points if not explicitly set
-        if ($exam->total_points <= 0) {
-            $exam->update(['total_points' => $exam->questions()->sum('points')]);
-        }
+        $exam->update(['total_points' => $exam->questions()->sum('points')]);
 
         $question->makeVisible(['correct_answer', 'acceptable_answers', 'model_answer']);
 
@@ -502,6 +499,8 @@ class ExamController extends Controller
             'attempt' => $attempt,
             'server_now' => $now->toIso8601String(),
             'remaining_seconds' => max(0, now()->diffInSeconds($expiresAt, false)),
+            'split_sessions' => (bool) $exam->allow_split_sessions,
+            'window_closes_at' => $exam->closes_at?->toIso8601String(),
             'max_violations' => self::MAX_VIOLATIONS,
             'questions' => $questions,
         ], Response::HTTP_CREATED);

@@ -194,6 +194,18 @@ export interface PermissionCatalogCategory {
   }[];
 }
 
+export interface StaffListItem {
+  id: string;
+  staff_type: string;
+  user?: {
+    id: string;
+    name: string;
+    email?: string | null;
+    phone?: string | null;
+    status?: string;
+  } | null;
+}
+
 export const adminApi = {
   // ── Users (R2-1) ────────────────────────────────────────────────────────
   async getUsers(params?: {
@@ -290,13 +302,14 @@ export const adminApi = {
 
   // ── Staff (R2-1) ────────────────────────────────────────────────────────
   async getStaff(params?: { staff_type?: string; branch_id?: string; page?: number }): Promise<{
-    staff: unknown[];
+    staff: StaffListItem[];
     meta: ApiMeta;
   }> {
-    const res = await apiClient.get<unknown[]>('/staff', {
+    const res = await apiClient.get<{ staff: StaffListItem[] } | StaffListItem[]>('/staff', {
       params: params as Record<string, string | number | boolean>,
     });
-    return { staff: res.data, meta: res.meta };
+    const staff = Array.isArray(res.data) ? res.data : (res.data?.staff ?? []);
+    return { staff, meta: res.meta };
   },
 
   async createStaff(payload: {

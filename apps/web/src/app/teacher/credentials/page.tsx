@@ -8,6 +8,8 @@
 import React, { useEffect, useState } from 'react';
 import { credentialsApi, CredentialItem, IssueCredentialResponse } from '../../../lib/credentials-api';
 import { educationApi } from '../../../lib/education-api';
+import { waapiApi } from '../../../features/waapi/api';
+import { ApiError } from '../../../lib/api-client';
 import type { Student } from '../../../types';
 import { Card } from '../../../components/ui/card';
 import { Button } from '../../../components/ui/button';
@@ -34,6 +36,8 @@ export default function TeacherCredentialsPage() {
   const [issueExpiresAt, setIssueExpiresAt] = useState('');
   const [isIssuing, setIsIssuing] = useState(false);
   const [issuedResult, setIssuedResult] = useState<IssueCredentialResponse | null>(null);
+  const [sendingWhatsApp, setSendingWhatsApp] = useState(false);
+  const [whatsAppStatus, setWhatsAppStatus] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
 
   const [replacingCred, setReplacingCred] = useState<CredentialItem | null>(null);
   const [replaceReason, setReplaceReason] = useState('');
@@ -100,12 +104,31 @@ export default function TeacherCredentialsPage() {
         issueExpiresAt ? issueExpiresAt : undefined
       );
       setIssuedResult(res);
+      setWhatsAppStatus(null);
       setFeedback({ type: 'success', text: 'طلع كود الدخول.' });
       await loadStudentCredentials(selectedStudentId);
     } catch {
       setFeedback({ type: 'error', text: 'ما قدرنا نطلّع كود الدخول.' });
     } finally {
       setIsIssuing(false);
+    }
+  };
+
+  const handleSendIssuedCodeWhatsApp = async () => {
+    if (!currentStudent || !issuedResult) return;
+    setSendingWhatsApp(true);
+    setWhatsAppStatus(null);
+    try {
+      await waapiApi.sendStudentWhatsApp(currentStudent.id, {
+        credential_code: issuedResult.credential.credential_code,
+        plain_text_secret: issuedResult.plain_text_secret,
+      });
+      setWhatsAppStatus({ tone: 'success', text: 'تم إرسال الكود للطالب على واتساب بنجاح.' });
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'تعذر إرسال الكود على واتساب.';
+      setWhatsAppStatus({ tone: 'danger', text: msg });
+    } finally {
+      setSendingWhatsApp(false);
     }
   };
 
@@ -227,7 +250,10 @@ export default function TeacherCredentialsPage() {
 
       <IssueCredentialModal
         isOpen={isIssueModalOpen}
-        onClose={() => setIsIssueModalOpen(false)}
+        onClose={() => {
+          setIsIssueModalOpen(false);
+          setWhatsAppStatus(null);
+        }}
         student={currentStudent}
         expiresAt={issueExpiresAt}
         onExpiresAtChange={setIssueExpiresAt}
@@ -235,6 +261,9 @@ export default function TeacherCredentialsPage() {
         isLoading={isIssuing}
         issuedResult={issuedResult}
         onCopyCode={copyToClipboard}
+        onSendWhatsApp={handleSendIssuedCodeWhatsApp}
+        sendingWhatsApp={sendingWhatsApp}
+        whatsAppStatus={whatsAppStatus}
       />
 
       <ReplaceDeviceModal

@@ -51,23 +51,63 @@ export default function StudentLessonPlayerPage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeTab, setActiveTab] = useState<'video' | 'materials'>('video');
 
-  // Anti-abuse watermark position
+  // Anti-abuse watermark position & capture deterrence (paid/subscription lessons only)
   const [watermarkPos, setWatermarkPos] = useState({ top: '15%', left: '20%' });
+  const [windowHidden, setWindowHidden] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
 
   // Video player ref & tracking state
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const pendingEventsRef = useRef<VideoPlaybackEvent[]>([]);
 
-  // Dynamic watermark movement
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const top = Math.floor(Math.random() * 75 + 10) + '%';
-      const left = Math.floor(Math.random() * 70 + 10) + '%';
-      setWatermarkPos({ top, left });
-    }, 9000);
+  // Paid / subscription content gets watermark + copy/capture deterrents; free content stays shareable.
+  const isProtectedVideo = !(lesson?.is_free_preview || course?.is_free);
 
-    return () => clearInterval(interval);
-  }, []);
+  // Dynamic watermark movement & capture-deterrence listeners (only for protected content)
+  useEffect(() => {
+    if (!isProtectedVideo) {
+      setWindowHidden(false);
+      return;
+    }
+
+    const interval = setInterval(() => {
+      const top = Math.floor(Math.random() * 72 + 10) + '%';
+      const left = Math.floor(Math.random() * 68 + 10) + '%';
+      setWatermarkPos({ top, left });
+    }, 6000);
+
+    const onVisibility = () => setWindowHidden(document.hidden);
+    const onBlur = () => setWindowHidden(true);
+    const onFocus = () => setWindowHidden(false);
+    const onKeyDown = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      if (
+        e.key === 'PrintScreen'
+        || e.key === 'F12'
+        || ((e.ctrlKey || e.metaKey) && (key === 's' || key === 'u' || key === 'p'))
+        || ((e.ctrlKey || e.metaKey) && e.shiftKey && (key === 'i' || key === 'j' || key === 'c'))
+      ) {
+        e.preventDefault();
+        if (e.key === 'PrintScreen') {
+          setWindowHidden(true);
+          window.setTimeout(() => setWindowHidden(false), 1800);
+        }
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isProtectedVideo]);
 
   // Flush video events to backend
   const flushEvents = useCallback(async () => {
@@ -404,14 +444,23 @@ export default function StudentLessonPlayerPage() {
           {/* Player / Content Container */}
           <div className="rounded-lg bg-surface border border-border overflow-hidden shadow-xs relative">
             {lesson.type === 'video' ? (
-              <div className="relative aspect-video w-full bg-black flex items-center justify-center overflow-hidden group select-none">
+              <div
+                onContextMenu={isProtectedVideo ? (e) => e.preventDefault() : undefined}
+                className={`relative aspect-video w-full bg-black flex items-center justify-center overflow-hidden group ${
+                  isProtectedVideo ? 'select-none print:hidden' : ''
+                }`}
+              >
                 {directVideoUrl ? (
                   <video
                     ref={videoRef}
                     src={directVideoUrl}
                     controls
-                    controlsList="nodownload"
-                    className="w-full h-full object-contain"
+                    controlsList={isProtectedVideo ? 'nodownload noplaybackrate' : undefined}
+                    disablePictureInPicture={isProtectedVideo}
+                    onContextMenu={isProtectedVideo ? (e) => e.preventDefault() : undefined}
+                    className={`w-full h-full object-contain transition-all duration-150 ${
+                      isProtectedVideo && windowHidden ? 'blur-2xl opacity-15' : ''
+                    }`}
                     onLoadedMetadata={handleLoadedMetadata}
                     onPlay={handlePlay}
                     onPause={handlePause}
@@ -424,7 +473,9 @@ export default function StudentLessonPlayerPage() {
                     title={lesson.title}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
-                    className="w-full h-full border-0"
+                    className={`w-full h-full border-0 transition-all duration-150 ${
+                      isProtectedVideo && windowHidden ? 'blur-2xl opacity-15' : ''
+                    }`}
                   />
                 ) : (
                   <div className="text-center p-8 text-fg-muted text-xs space-y-2">
@@ -433,13 +484,43 @@ export default function StudentLessonPlayerPage() {
                   </div>
                 )}
 
-                {/* Anti-Abuse Floating Dynamic Watermark */}
-                <div
-                  className="absolute pointer-events-none text-xs font-mono font-bold text-white/35 bg-black/40 px-3 py-1 rounded-xs backdrop-blur-[2px] transition-all duration-1000 z-20"
-                  style={{ top: watermarkPos.top, left: watermarkPos.left }}
-                >
-                  {watermarkText}
-                </div>
+                {isProtectedVideo && windowHidden && (
+                  <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/85 text-center p-6">
+                    <p className="text-sm font-bold text-white">
+                      تم إخفاء الفيديو مؤقتاً لحماية المحتوى — ارجع للنافذة عشان تكمل المشاهدة.
+                    </p>
+                  </div>
+                )}
+
+                {/* Anti-Abuse Floating Dynamic Watermark (subscription/paid lessons only) */}
+                {isProtectedVideo && (
+                  <div
+                    className="absolute pointer-events-none text-xs font-mono font-bold text-white/45 bg-black/45 px-3 py-1 rounded-xs backdrop-blur-[2px] transition-all duration-1000 z-20"
+                    style={{ top: watermarkPos.top, left: watermarkPos.left }}
+                  >
+                    {watermarkText}
+                  </div>
+                )}
+
+                {/* Share action for free/outside-subscription videos */}
+                {!isProtectedVideo && (directVideoUrl || effectiveEmbed) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = window.location.href;
+                      if (navigator.share) {
+                        void navigator.share({ title: lesson.title, url }).catch(() => {});
+                      } else if (navigator.clipboard) {
+                        void navigator.clipboard.writeText(url);
+                        setShareCopied(true);
+                        window.setTimeout(() => setShareCopied(false), 2000);
+                      }
+                    }}
+                    className="absolute top-3 left-3 z-20 rounded-md bg-black/65 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/85 transition-colors"
+                  >
+                    {shareCopied ? 'تم نسخ الرابط' : 'مشاركة الفيديو'}
+                  </button>
+                )}
               </div>
             ) : (
               /* Document / Text Lesson View */

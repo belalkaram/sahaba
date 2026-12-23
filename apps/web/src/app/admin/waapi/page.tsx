@@ -1,16 +1,16 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   KeyRound,
-  MessageSquare,
+  PlugZap,
   QrCode,
   RefreshCw,
   Send,
   Smartphone,
   Trash2,
-  Webhook,
+  Users,
 } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/page-header';
 import { Card } from '../../../components/ui/card';
@@ -20,17 +20,24 @@ import { Input } from '../../../components/ui/input';
 import { ConfirmDialog } from '../../../components/ui/confirm-dialog';
 import { ApiError } from '../../../lib/api-client';
 import { formatDate } from '../../../lib/format';
+import { adminApi, type StaffListItem } from '../../../lib/admin-api';
 import {
   waapiApi,
   type WaapiLogEntry,
   type WaapiSettingsStatus,
 } from '../../../features/waapi/api';
 
-type TabKey = 'settings' | 'devices' | 'apps' | 'send' | 'webhooks';
+type TabKey = 'settings' | 'send' | 'devices';
+type SendTargetMode = 'teachers' | 'direct';
 
 interface Notice {
   tone: 'success' | 'danger';
   text: string;
+}
+
+interface SendFailure {
+  label: string;
+  reason: string;
 }
 
 function extractList(raw: unknown): Record<string, unknown>[] {
@@ -39,8 +46,6 @@ function extractList(raw: unknown): Record<string, unknown>[] {
     const obj = raw as Record<string, unknown>;
     if (Array.isArray(obj.data)) return obj.data as Record<string, unknown>[];
     if (Array.isArray(obj.devices)) return obj.devices as Record<string, unknown>[];
-    if (Array.isArray(obj.apps)) return obj.apps as Record<string, unknown>[];
-    if (Array.isArray(obj.groups)) return obj.groups as Record<string, unknown>[];
   }
   return [];
 }
@@ -53,51 +58,71 @@ function extractQrValue(raw: unknown): string | null {
   return typeof candidate === 'string' && candidate.length > 0 ? candidate : null;
 }
 
+function extractDeviceStatusLabel(raw: unknown): string {
+  if (!raw || typeof raw !== 'object') return 'غير معروف';
+  const obj = raw as Record<string, unknown>;
+  const data = (obj.data && typeof obj.data === 'object' ? obj.data : obj) as Record<string, unknown>;
+  const value = data.status ?? data.state ?? obj.status ?? obj.state;
+  if (typeof value !== 'string' || !value.trim()) return 'غير معروف';
+  const lower = value.toLowerCase();
+  if (lower.includes('connect') || lower === 'ready' || lower === 'authenticated') return 'متصل';
+  if (lower.includes('disconnect') || lower === 'offline') return 'غير متصل';
+  if (lower.includes('qr') || lower.includes('scan') || lower.includes('wait')) return 'بانتظار مسح QR';
+  return value;
+}
+
+function formatEventLabel(eventKey: string): string {
+  if (eventKey.startsWith('admin.waapi.')) return 'رسالة مباشرة';
+  const map: Record<string, string> = {
+    payment_submitted: 'طلب دفع جديد',
+    payment_approved: 'قبول دفعة',
+    payment_rejected: 'رفض دفعة',
+    student_signed_up: 'تسجيل طالب جديد',
+    instalment_overdue_staff: 'قسط متأخر',
+    support_session_started: 'بدء جلسة دعم',
+    grade_published: 'نشر درجة',
+    attendance_absent: 'تسجيل غياب',
+    attendance_late: 'تسجيل تأخير',
+    homework_missing: 'واجب غير مسلّم',
+    announcement: 'تعميم',
+  };
+  return map[eventKey] ?? eventKey;
+}
+
+function extractLoggedMessage(log: WaapiLogEntry): string {
+  const msg = log.parameters && typeof log.parameters.message === 'string' ? log.parameters.message.trim() : '';
+  return msg || log.template_name || '—';
+}
+
 export default function AdminWaapiPage() {
   const [tab, setTab] = useState<TabKey>('settings');
   const [status, setStatus] = useState<WaapiSettingsStatus | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // Settings form
+  // Settings
   const [authKey, setAuthKey] = useState('');
   const [appKey, setAppKey] = useState('');
   const [baseUrl, setBaseUrl] = useState('https://waapi.octopusteam.net/api');
-  const [defaultDeviceId, setDefaultDeviceId] = useState('');
   const [enabled, setEnabled] = useState(false);
   const [disconnectOpen, setDisconnectOpen] = useState(false);
 
-  // Devices
+  // Send to teachers / direct
+  const [targetMode, setTargetMode] = useState<SendTargetMode>('teachers');
+  const [teachers, setTeachers] = useState<StaffListItem[]>([]);
+  const [teachersLoaded, setTeachersLoaded] = useState(false);
+  const [selectedTeacherIds, setSelectedTeacherIds] = useState<string[]>([]);
+  const [directPhone, setDirectPhone] = useState('');
+  const [messageText, setMessageText] = useState('');
+  const [fileUrl, setFileUrl] = useState('');
+  const [sendSummary, setSendSummary] = useState<{ sent: number; total: number; failures: SendFailure[] } | null>(null);
+
+  // Devices & logs
   const [devices, setDevices] = useState<Record<string, unknown>[]>([]);
   const [newDeviceName, setNewDeviceName] = useState('');
-  const [qrPreview, setQrPreview] = useState<{ deviceId: string; qr: string | null; raw: unknown } | null>(null);
-  const [deviceStatusPreview, setDeviceStatusPreview] = useState<{ deviceId: string; raw: unknown } | null>(null);
-
-  // Apps
-  const [apps, setApps] = useState<Record<string, unknown>[]>([]);
-  const [newAppName, setNewAppName] = useState('');
-  const [newAppDeviceId, setNewAppDeviceId] = useState('');
-
-  // Send & Groups
-  const [sendMode, setSendMode] = useState<'auto' | 'app' | 'conversation' | 'group'>('auto');
-  const [sendType, setSendType] = useState<'text' | 'media' | 'template'>('text');
-  const [sendTo, setSendTo] = useState('');
-  const [sendDeviceId, setSendDeviceId] = useState('');
-  const [sendGroupId, setSendGroupId] = useState('');
-  const [sendMessageText, setSendMessageText] = useState('');
-  const [sendFileUrl, setSendFileUrl] = useState('');
-  const [sendTemplateId, setSendTemplateId] = useState('');
-  const [sendResult, setSendResult] = useState<unknown>(null);
-  const [groups, setGroups] = useState<Record<string, unknown>[]>([]);
-  const [presencePhone, setPresencePhone] = useState('');
-  const [presenceResult, setPresenceResult] = useState<unknown>(null);
-
-  // Webhooks & Logs
-  const [webhookUrl, setWebhookUrl] = useState('');
-  const [webhookRaw, setWebhookRaw] = useState<unknown>(null);
+  const [qrPreview, setQrPreview] = useState<{ deviceId: string; qr: string | null } | null>(null);
+  const [deviceStatuses, setDeviceStatuses] = useState<Record<string, string>>({});
   const [logs, setLogs] = useState<WaapiLogEntry[]>([]);
-  const [statusMessageId, setStatusMessageId] = useState('');
-  const [statusCheckResult, setStatusCheckResult] = useState<unknown>(null);
 
   const showError = (err: unknown, fallback: string) => {
     const msg = err instanceof ApiError ? err.message : fallback;
@@ -109,22 +134,30 @@ export default function AdminWaapiPage() {
       const s = await waapiApi.settings();
       setStatus(s);
       setBaseUrl(s.base_url || 'https://waapi.octopusteam.net/api');
-      setDefaultDeviceId(s.default_device_id ?? '');
       setEnabled(s.enabled);
-      if (s.default_device_id) {
-        setSendDeviceId((prev) => prev || s.default_device_id || '');
-        setNewAppDeviceId((prev) => prev || s.default_device_id || '');
-      }
     } catch (err) {
       showError(err, 'تعذر تحميل إعدادات WAAPI.');
     }
   }, []);
 
-  useEffect(() => {
-    void loadSettings();
-  }, [loadSettings]);
+  const loadTeachers = useCallback(async () => {
+    try {
+      const res = await adminApi.getStaff({ staff_type: 'teacher' });
+      const rows = res.staff ?? [];
+      setTeachers(rows);
+      setTeachersLoaded(true);
+      setSelectedTeacherIds((prev) => {
+        const validIds = new Set(
+          rows.filter((t) => Boolean(t.user?.phone?.trim())).map((t) => t.id)
+        );
+        return prev.filter((id) => validIds.has(id));
+      });
+    } catch (err) {
+      showError(err, 'تعذر تحميل قائمة المدرسين.');
+    }
+  }, []);
 
-  const loadDevices = async () => {
+  const loadDevices = useCallback(async () => {
     setBusy(true);
     try {
       const res = await waapiApi.listDevices();
@@ -134,36 +167,29 @@ export default function AdminWaapiPage() {
     } finally {
       setBusy(false);
     }
-  };
+  }, []);
 
-  const loadApps = async () => {
-    setBusy(true);
+  const loadLogs = useCallback(async () => {
     try {
-      const res = await waapiApi.listApps();
-      setApps(extractList(res));
+      setLogs(await waapiApi.logs());
     } catch (err) {
-      showError(err, 'تعذر جلب التطبيقات.');
-    } finally {
-      setBusy(false);
+      showError(err, 'تعذر تحميل سجل الرسائل.');
     }
-  };
+  }, []);
 
-  const loadWebhooksAndLogs = async () => {
-    setBusy(true);
-    try {
-      const [logRows, wh] = await Promise.allSettled([
-        waapiApi.logs(),
-        status?.configured ? waapiApi.getWebhookSettings() : Promise.resolve(null),
-      ]);
-      if (logRows.status === 'fulfilled') setLogs(logRows.value);
-      if (wh.status === 'fulfilled' && wh.value) {
-        setWebhookRaw(wh.value);
-        const obj = wh.value as Record<string, unknown>;
-        const data = (obj.data && typeof obj.data === 'object' ? obj.data : obj) as Record<string, unknown>;
-        if (typeof data.webhook_url === 'string') setWebhookUrl(data.webhook_url);
-      }
-    } finally {
-      setBusy(false);
+  useEffect(() => {
+    void loadSettings();
+  }, [loadSettings]);
+
+  const teachersWithPhone = useMemo(
+    () => teachers.filter((t) => Boolean(t.user?.phone?.trim())),
+    [teachers]
+  );
+
+  const handleAuthKeyChange = (value: string) => {
+    setAuthKey(value);
+    if (!status?.configured && value.trim().length > 0 && !enabled) {
+      setEnabled(true);
     }
   };
 
@@ -177,14 +203,39 @@ export default function AdminWaapiPage() {
         base_url: baseUrl.trim() || undefined,
         auth_key: authKey.trim() || undefined,
         app_key: appKey.trim() !== '' ? appKey.trim() : undefined,
-        default_device_id: defaultDeviceId.trim(),
       });
       setStatus(updated);
+      setEnabled(updated.enabled);
       setAuthKey('');
       setAppKey('');
-      setNotice({ tone: 'success', text: 'تم حفظ إعدادات WAAPI بنجاح.' });
+      setNotice({
+        tone: 'success',
+        text: updated.enabled
+          ? 'تم حفظ البيانات وتفعيل الإرسال عبر WAAPI بنجاح.'
+          : 'تم حفظ إعدادات WAAPI بنجاح.',
+      });
     } catch (err) {
       showError(err, 'تعذر حفظ الإعدادات.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleTestConnection = async () => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const res = await waapiApi.listDevices();
+      const list = extractList(res);
+      setDevices(list);
+      setNotice({
+        tone: 'success',
+        text: list.length > 0
+          ? `الاتصال ناجح — يوجد ${list.length} جهاز مرتبط في حساب WAAPI.`
+          : 'الاتصال ناجح بمفتاح WAAPI، ولكن لا توجد أجهزة مرتبطة بعد.',
+      });
+    } catch (err) {
+      showError(err, 'فشل الاتصال بخدمة WAAPI. تحقق من Auth Key و Base URL.');
     } finally {
       setBusy(false);
     }
@@ -196,7 +247,8 @@ export default function AdminWaapiPage() {
       const updated = await waapiApi.disconnect();
       setStatus(updated);
       setEnabled(false);
-      setDefaultDeviceId('');
+      setDevices([]);
+      setQrPreview(null);
       setNotice({ tone: 'success', text: 'تم فصل ربط WAAPI وحذف المفاتيح.' });
     } catch (err) {
       showError(err, 'تعذر فصل الربط.');
@@ -204,6 +256,104 @@ export default function AdminWaapiPage() {
       setBusy(false);
       setDisconnectOpen(false);
     }
+  };
+
+  const toggleTeacher = (id: string) => {
+    setSelectedTeacherIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const selectAllTeachers = () => {
+    setSelectedTeacherIds(teachersWithPhone.map((t) => t.id));
+  };
+
+  const clearTeacherSelection = () => {
+    setSelectedTeacherIds([]);
+  };
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedMessage = messageText.trim();
+    const trimmedFile = fileUrl.trim();
+    if (!trimmedMessage && !trimmedFile) {
+      setNotice({ tone: 'danger', text: 'اكتب نص الرسالة أو أضف رابط ملف.' });
+      return;
+    }
+
+    const type: 'text' | 'media' = trimmedFile ? 'media' : 'text';
+
+    if (targetMode === 'direct') {
+      const phone = directPhone.trim();
+      if (!phone) {
+        setNotice({ tone: 'danger', text: 'أدخل رقم الهاتف أولاً.' });
+        return;
+      }
+
+      setBusy(true);
+      setNotice(null);
+      setSendSummary(null);
+      try {
+        await waapiApi.sendMessage({
+          to: phone,
+          type,
+          message: trimmedMessage || undefined,
+          file: trimmedFile || undefined,
+        });
+        setNotice({ tone: 'success', text: 'تم إرسال الرسالة بنجاح عبر WAAPI.' });
+        setMessageText('');
+        setFileUrl('');
+        void loadLogs();
+      } catch (err) {
+        showError(err, 'فشل إرسال الرسالة.');
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
+    const targets = teachersWithPhone.filter((t) => selectedTeacherIds.includes(t.id));
+    if (targets.length === 0) {
+      setNotice({ tone: 'danger', text: 'اختر معلماً واحداً على الأقل لديه رقم جوال.' });
+      return;
+    }
+
+    setBusy(true);
+    setNotice(null);
+    setSendSummary(null);
+
+    let sent = 0;
+    const failures: SendFailure[] = [];
+
+    for (const teacher of targets) {
+      const phone = teacher.user?.phone?.trim() ?? '';
+      const name = teacher.user?.name ?? phone;
+      try {
+        await waapiApi.sendMessage({
+          to: phone,
+          recipient_user_id: teacher.user?.id,
+          type,
+          message: trimmedMessage || undefined,
+          file: trimmedFile || undefined,
+        });
+        sent += 1;
+      } catch (err) {
+        const reason = err instanceof ApiError ? err.message : 'فشل الإرسال';
+        failures.push({ label: name, reason });
+      }
+    }
+
+    setSendSummary({ sent, total: targets.length, failures });
+    setNotice({
+      tone: failures.length === 0 ? 'success' : 'danger',
+      text: `تم إرسال الرسالة إلى ${sent} من ${targets.length} معلم`,
+    });
+    if (failures.length === 0) {
+      setMessageText('');
+      setFileUrl('');
+    }
+    void loadLogs();
+    setBusy(false);
   };
 
   const handleCreateDevice = async (e: React.FormEvent) => {
@@ -214,7 +364,7 @@ export default function AdminWaapiPage() {
     try {
       await waapiApi.createDevice(newDeviceName.trim());
       setNewDeviceName('');
-      setNotice({ tone: 'success', text: 'تم إنشاء الجهاز.' });
+      setNotice({ tone: 'success', text: 'تم إنشاء الجهاز بنجاح.' });
       await loadDevices();
     } catch (err) {
       showError(err, 'تعذر إنشاء الجهاز.');
@@ -225,9 +375,10 @@ export default function AdminWaapiPage() {
 
   const handleGetQr = async (uuid: string) => {
     setBusy(true);
+    setNotice(null);
     try {
       const raw = await waapiApi.getDeviceQr(uuid);
-      setQrPreview({ deviceId: uuid, qr: extractQrValue(raw), raw });
+      setQrPreview({ deviceId: uuid, qr: extractQrValue(raw) });
     } catch (err) {
       showError(err, 'تعذر جلب رمز QR.');
     } finally {
@@ -237,9 +388,10 @@ export default function AdminWaapiPage() {
 
   const handleDeviceStatus = async (uuid: string) => {
     setBusy(true);
+    setNotice(null);
     try {
       const raw = await waapiApi.getDeviceStatus(uuid);
-      setDeviceStatusPreview({ deviceId: uuid, raw });
+      setDeviceStatuses((prev) => ({ ...prev, [uuid]: extractDeviceStatusLabel(raw) }));
     } catch (err) {
       showError(err, 'تعذر فحص حالة الجهاز.');
     } finally {
@@ -249,9 +401,11 @@ export default function AdminWaapiPage() {
 
   const handleDeleteDevice = async (uuid: string) => {
     setBusy(true);
+    setNotice(null);
     try {
       await waapiApi.deleteDevice(uuid);
       setNotice({ tone: 'success', text: 'تم حذف الجهاز.' });
+      if (qrPreview?.deviceId === uuid) setQrPreview(null);
       await loadDevices();
     } catch (err) {
       showError(err, 'تعذر حذف الجهاز.');
@@ -260,128 +414,17 @@ export default function AdminWaapiPage() {
     }
   };
 
-  const handleCreateApp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newAppName.trim() || !newAppDeviceId.trim()) return;
-    setBusy(true);
-    try {
-      await waapiApi.createApp(newAppDeviceId.trim(), newAppName.trim());
-      setNewAppName('');
-      setNotice({ tone: 'success', text: 'تم إنشاء التطبيق.' });
-      await loadApps();
-    } catch (err) {
-      showError(err, 'تعذر إنشاء التطبيق.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleDeleteApp = async (uuid: string) => {
-    setBusy(true);
-    try {
-      await waapiApi.deleteApp(uuid);
-      setNotice({ tone: 'success', text: 'تم حذف التطبيق.' });
-      await loadApps();
-    } catch (err) {
-      showError(err, 'تعذر حذف التطبيق.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setNotice(null);
-    setSendResult(null);
-    try {
-      const res = await waapiApi.sendMessage({
-        mode: sendMode,
-        type: sendType,
-        to: sendMode === 'group' ? undefined : sendTo.trim(),
-        group_id: sendMode === 'group' ? sendGroupId.trim() : undefined,
-        device_id: sendDeviceId.trim() || undefined,
-        message: sendMessageText,
-        file: sendType === 'media' && sendFileUrl.trim() ? sendFileUrl.trim() : undefined,
-        template_id: sendType === 'template' && sendTemplateId.trim() ? sendTemplateId.trim() : undefined,
-      });
-      setSendResult(res);
-      setNotice({ tone: 'success', text: 'تم إرسال الرسالة عبر WAAPI.' });
-    } catch (err) {
-      showError(err, 'فشل إرسال الرسالة.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleLoadGroups = async () => {
-    if (!sendDeviceId.trim()) {
-      setNotice({ tone: 'danger', text: 'أدخل Device UUID أولاً لجلب المجموعات.' });
-      return;
-    }
-    setBusy(true);
-    try {
-      const res = await waapiApi.listGroups(sendDeviceId.trim());
-      setGroups(extractList(res));
-    } catch (err) {
-      showError(err, 'تعذر جلب المجموعات.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleCheckPresence = async () => {
-    if (!presencePhone.trim() || !sendDeviceId.trim()) return;
-    setBusy(true);
-    try {
-      setPresenceResult(await waapiApi.contactPresence(presencePhone.trim(), sendDeviceId.trim()));
-    } catch (err) {
-      showError(err, 'تعذر فحص حالة الرقم.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleSaveWebhook = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!webhookUrl.trim()) return;
-    setBusy(true);
-    try {
-      const res = await waapiApi.updateWebhookSettings(webhookUrl.trim());
-      setWebhookRaw(res);
-      setNotice({ tone: 'success', text: 'تم تحديث رابط Webhook بنجاح.' });
-    } catch (err) {
-      showError(err, 'تعذر تحديث Webhook.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleCheckMsgStatus = async () => {
-    if (!statusMessageId.trim()) return;
-    setBusy(true);
-    try {
-      setStatusCheckResult(await waapiApi.checkMessageStatus(statusMessageId.trim()));
-    } catch (err) {
-      showError(err, 'تعذر جلب حالة الرسالة.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
-    { key: 'settings', label: 'الإعدادات والمفاتيح', icon: <KeyRound size={16} /> },
-    { key: 'devices', label: 'الأجهزة و QR', icon: <Smartphone size={16} /> },
-    { key: 'apps', label: 'التطبيقات (Apps)', icon: <MessageSquare size={16} /> },
-    { key: 'send', label: 'الإرسال والمجموعات', icon: <Send size={16} /> },
-    { key: 'webhooks', label: 'Webhook والسجل', icon: <Webhook size={16} /> },
+    { key: 'settings', label: 'الإعدادات والربط', icon: <KeyRound size={16} /> },
+    { key: 'send', label: 'إرسال للمدرسين', icon: <Send size={16} /> },
+    { key: 'devices', label: 'الأجهزة وسجل الرسائل', icon: <Smartphone size={16} /> },
   ];
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="ربط واتساب (WAAPI)"
-        description="إدارة الربط مع بوابة WAAPI لإرسال التنبيهات والرسائل وإدارة الأجهزة ورمز QR والتطبيقات."
+        description="أدخل بيانات الربط لإرسال رسائل واتساب والتنبيهات مباشرة إلى المدرسين بدون الحاجة إلى Webhooks."
         breadcrumbs={[
           { label: 'لوحة المؤسسة', href: '/admin' },
           { label: 'التكاملات', href: '/admin/integrations' },
@@ -389,12 +432,27 @@ export default function AdminWaapiPage() {
         ]}
         actions={
           status && (
-            <Badge variant={status.enabled ? 'success' : status.configured ? 'warning' : 'neutral'} size="sm">
-              {status.enabled ? 'مفعّل' : status.configured ? 'مربوط (متوقف)' : 'غير مربوط'}
+            <Badge
+              variant={status.effective_enabled || status.enabled ? 'success' : status.configured ? 'warning' : 'neutral'}
+              size="sm"
+            >
+              {status.enabled
+                ? 'مفعّل'
+                : status.using_platform_account
+                  ? 'مفعّل (حساب المنصة)'
+                  : status.configured
+                    ? 'مربوط (متوقف)'
+                    : 'غير مربوط'}
             </Badge>
           )
         }
       />
+
+      {status?.using_platform_account && (
+        <div className="rounded-md border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-fg">
+          يتم الإرسال حالياً عبر حساب WAAPI المشترك للمنصة — يمكنك إضافة مفاتيحك الخاصة إذا أردت.
+        </div>
+      )}
 
       {notice && (
         <div
@@ -418,9 +476,11 @@ export default function AdminWaapiPage() {
             icon={t.icon}
             onClick={() => {
               setTab(t.key);
-              if (t.key === 'devices' && status?.configured) void loadDevices();
-              if (t.key === 'apps' && status?.configured) void loadApps();
-              if (t.key === 'webhooks') void loadWebhooksAndLogs();
+              if (t.key === 'send' && !teachersLoaded) void loadTeachers();
+              if (t.key === 'devices') {
+                void loadLogs();
+                if (status?.configured) void loadDevices();
+              }
             }}
           >
             {t.label}
@@ -436,30 +496,26 @@ export default function AdminWaapiPage() {
               label="Auth Key"
               type="password"
               value={authKey}
-              onChange={(e) => setAuthKey(e.target.value)}
-              placeholder={status?.auth_key_masked ? `محفوظ (${status.auth_key_masked})` : 'أدخل Auth Key من لوحة WAAPI'}
-              helperText="مفتاح التوثيق العام للحساب (مطلوب للتوزيع التلقائي وإدارة الأجهزة)."
+              onChange={(e) => handleAuthKeyChange(e.target.value)}
+              placeholder={status?.auth_key_masked ? `محفوظ (${status.auth_key_masked})` : 'أدخل Auth Key من حساب WAAPI'}
+              helperText="بمجرد حفظ المفتاح يتفعل الإرسال التلقائي عبر WAAPI مباشرة."
             />
             <Input
               label="App Key (اختياري)"
               type="password"
               value={appKey}
               onChange={(e) => setAppKey(e.target.value)}
-              placeholder={status?.app_key_masked ? `محفوظ (${status.app_key_masked})` : 'يُستخدم مع /create-message'}
-              helperText="اتركه فارغاً لاستخدام التوزيع التلقائي عبر /send-message."
+              placeholder={status?.app_key_masked ? `محفوظ (${status.app_key_masked})` : 'اتركه فارغاً للإرسال التلقائي'}
+              helperText="عند إضافته يتم الإرسال عبر تطبيقك المحدد تلقائياً."
             />
-            <Input
-              label="Device UUID الافتراضي (اختياري)"
-              value={defaultDeviceId}
-              onChange={(e) => setDefaultDeviceId(e.target.value)}
-              placeholder="مثال: 9f8c...-..."
-            />
-            <Input
-              label="Base URL"
-              value={baseUrl}
-              onChange={(e) => setBaseUrl(e.target.value)}
-              placeholder="https://waapi.octopusteam.net/api"
-            />
+            <div className="md:col-span-2">
+              <Input
+                label="Base URL"
+                value={baseUrl}
+                onChange={(e) => setBaseUrl(e.target.value)}
+                placeholder="https://waapi.octopusteam.net/api"
+              />
+            </div>
             <div className="md:col-span-2 flex items-center gap-3">
               <input
                 id="waapi-enabled"
@@ -474,16 +530,174 @@ export default function AdminWaapiPage() {
             </div>
             <div className="md:col-span-2 flex flex-wrap gap-2 pt-2">
               <Button type="submit" isLoading={busy} icon={<CheckCircle2 size={16} />}>
-                حفظ الإعدادات
+                حفظ وتفعيل
               </Button>
               {status?.configured && (
-                <Button variant="danger" onClick={() => setDisconnectOpen(true)} disabled={busy}>
-                  فصل وحذف المفاتيح
-                </Button>
+                <>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    isLoading={busy}
+                    icon={<PlugZap size={16} />}
+                    onClick={handleTestConnection}
+                  >
+                    اختبار الاتصال
+                  </Button>
+                  <Button type="button" variant="danger" onClick={() => setDisconnectOpen(true)} disabled={busy}>
+                    فصل وحذف المفاتيح
+                  </Button>
+                </>
               )}
             </div>
           </form>
         </Card>
+      )}
+
+      {tab === 'send' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant={targetMode === 'teachers' ? 'primary' : 'secondary'}
+              icon={<Users size={15} />}
+              onClick={() => setTargetMode('teachers')}
+            >
+              إرسال للمدرسين
+            </Button>
+            <Button
+              size="sm"
+              variant={targetMode === 'direct' ? 'primary' : 'secondary'}
+              icon={<Send size={15} />}
+              onClick={() => setTargetMode('direct')}
+            >
+              إرسال لرقم مباشر
+            </Button>
+          </div>
+
+          <Card className="space-y-4">
+            <form onSubmit={handleSend} className="space-y-4">
+              {targetMode === 'teachers' ? (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-fg">
+                      اختر المدرسين ({selectedTeacherIds.length} من {teachersWithPhone.length})
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="button" size="sm" variant="secondary" onClick={selectAllTeachers}>
+                        تحديد الكل
+                      </Button>
+                      <Button type="button" size="sm" variant="ghost" onClick={clearTeacherSelection}>
+                        إلغاء التحديد
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        icon={<RefreshCw size={14} />}
+                        onClick={() => void loadTeachers()}
+                      >
+                        تحديث القائمة
+                      </Button>
+                    </div>
+                  </div>
+
+                  {teachers.length === 0 ? (
+                    <p className="rounded-md border border-border-subtle bg-surface-muted p-4 text-xs text-fg-muted">
+                      لا يوجد مدرسون مسجلون في المؤسسة حالياً.
+                    </p>
+                  ) : (
+                    <div className="max-h-72 divide-y divide-border-subtle overflow-y-auto rounded-md border border-border-subtle">
+                      {teachers.map((teacher) => {
+                        const phone = teacher.user?.phone?.trim() ?? '';
+                        const hasPhone = phone.length > 0;
+                        const checked = selectedTeacherIds.includes(teacher.id);
+                        return (
+                          <label
+                            key={teacher.id}
+                            className={`flex items-center justify-between gap-3 px-4 py-3 text-sm ${
+                              hasPhone ? 'cursor-pointer hover:bg-surface-muted' : 'opacity-60'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                disabled={!hasPhone}
+                                onChange={() => toggleTeacher(teacher.id)}
+                                className="h-4 w-4 rounded border-border"
+                              />
+                              <div>
+                                <p className="font-semibold text-fg">{teacher.user?.name ?? 'معلم'}</p>
+                                {hasPhone && (
+                                  <p className="ltr-isolate font-mono text-xs text-fg-muted">{phone}</p>
+                                )}
+                              </div>
+                            </div>
+                            {!hasPhone && (
+                              <Badge variant="warning" size="sm">لا يوجد رقم جوال</Badge>
+                            )}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Input
+                  label="رقم الهاتف"
+                  value={directPhone}
+                  onChange={(e) => setDirectPhone(e.target.value)}
+                  placeholder="01012345678 أو 0501234567 أو رقم دولي"
+                  helperText="يتم تحويل الأرقام المصرية والسعودية تلقائياً إلى الصيغة الدولية."
+                />
+              )}
+
+              <div>
+                <label htmlFor="waapi-message" className="mb-1 block text-xs font-medium text-fg-muted">
+                  نص الرسالة
+                </label>
+                <textarea
+                  id="waapi-message"
+                  rows={4}
+                  value={messageText}
+                  onChange={(e) => setMessageText(e.target.value)}
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-fg"
+                  placeholder="اكتب الرسالة التي تريد إرسالها..."
+                />
+              </div>
+
+              <Input
+                label="رابط ملف أو صورة (اختياري)"
+                value={fileUrl}
+                onChange={(e) => setFileUrl(e.target.value)}
+                placeholder="https://example.com/file.pdf"
+              />
+
+              <div className="flex items-center gap-3">
+                <Button type="submit" isLoading={busy} icon={<Send size={15} />}>
+                  {targetMode === 'teachers' ? 'إرسال للمدرسين المحددين' : 'إرسال الآن'}
+                </Button>
+              </div>
+            </form>
+
+            {sendSummary && (
+              <div className="space-y-2 rounded-md border border-border-subtle bg-surface-muted p-4 text-sm">
+                <p className="font-bold text-fg">
+                  ملخص الإرسال: تم إرسال الرسالة إلى {sendSummary.sent} من {sendSummary.total} معلم
+                </p>
+                {sendSummary.failures.length > 0 && (
+                  <ul className="space-y-1 text-xs text-danger">
+                    {sendSummary.failures.map((f, idx) => (
+                      <li key={`${f.label}-${idx}`}>
+                        {f.label}: {f.reason}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </Card>
+        </div>
       )}
 
       {tab === 'devices' && (
@@ -501,8 +715,8 @@ export default function AdminWaapiPage() {
                 </div>
                 <Button type="submit" isLoading={busy}>إنشاء جهاز</Button>
               </form>
-              <Button variant="secondary" icon={<RefreshCw size={15} />} onClick={loadDevices} isLoading={busy}>
-                تحديث
+              <Button variant="secondary" icon={<RefreshCw size={15} />} onClick={() => void loadDevices()} isLoading={busy}>
+                تحديث الأجهزة
               </Button>
             </div>
           </Card>
@@ -510,59 +724,51 @@ export default function AdminWaapiPage() {
           {qrPreview && (
             <Card className="space-y-3 border-primary/40">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-fg">رمز QR للجهاز: {qrPreview.deviceId}</h3>
+                <h3 className="text-sm font-bold text-fg">رمز QR للجهاز</h3>
                 <Button size="sm" variant="ghost" onClick={() => setQrPreview(null)}>إغلاق</Button>
               </div>
-              {qrPreview.qr ? (
-                qrPreview.qr.startsWith('data:image') || qrPreview.qr.startsWith('http') ? (
-                  <img src={qrPreview.qr} alt="WAAPI QR Code" className="h-56 w-56 rounded border bg-white p-2" />
-                ) : (
-                  <pre className="overflow-x-auto rounded bg-surface-muted p-3 text-xs">{qrPreview.qr}</pre>
-                )
+              {qrPreview.qr && (qrPreview.qr.startsWith('data:image') || qrPreview.qr.startsWith('http')) ? (
+                <img src={qrPreview.qr} alt="WAAPI QR Code" className="h-56 w-56 rounded border border-border bg-surface-raised p-2" />
               ) : (
-                <pre className="overflow-x-auto rounded bg-surface-muted p-3 text-xs">
-                  {JSON.stringify(qrPreview.raw, null, 2)}
-                </pre>
+                <p className="text-xs text-fg-muted">
+                  لم يرجع رمز QR كصورة لهذا الجهاز. تأكد أن الجهاز غير متصل بالفعل ثم حاول مرة أخرى.
+                </p>
               )}
             </Card>
           )}
 
-          {deviceStatusPreview && (
-            <Card className="space-y-2">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-fg">حالة الجهاز: {deviceStatusPreview.deviceId}</h3>
-                <Button size="sm" variant="ghost" onClick={() => setDeviceStatusPreview(null)}>إغلاق</Button>
-              </div>
-              <pre className="overflow-x-auto rounded bg-surface-muted p-3 text-xs">
-                {JSON.stringify(deviceStatusPreview.raw, null, 2)}
-              </pre>
-            </Card>
-          )}
-
           <Card className="space-y-3">
-            <h3 className="text-sm font-bold text-fg">الأجهزة المسجلة ({devices.length})</h3>
+            <h3 className="text-sm font-bold text-fg">الأجهزة المرتبطة ({devices.length})</h3>
             {devices.length === 0 ? (
-              <p className="text-xs text-fg-muted">لا توجد أجهزة معروضة. تأكد من حفظ Auth Key ثم اضغط تحديث.</p>
+              <p className="text-xs text-fg-muted">لا توجد أجهزة معروضة. تأكد من حفظ Auth Key ثم اضغط تحديث الأجهزة.</p>
             ) : (
               <div className="divide-y divide-border-subtle">
                 {devices.map((d, idx) => {
                   const uuid = String(d.uuid ?? d.id ?? idx);
                   const name = String(d.name ?? d.phone ?? uuid);
-                  const st = String(d.status ?? 'unknown');
+                  const rawStatus = deviceStatuses[uuid] ?? String(d.status ?? 'غير معروف');
                   return (
                     <div key={uuid} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                      <div>
-                        <p className="text-sm font-semibold text-fg">{name}</p>
-                        <p className="ltr-isolate font-mono text-xs text-fg-muted">{uuid} · {st}</p>
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-semibold text-fg">{name}</p>
+                          <Badge
+                            variant={rawStatus === 'متصل' ? 'success' : rawStatus === 'غير متصل' ? 'danger' : 'neutral'}
+                            size="sm"
+                          >
+                            {rawStatus}
+                          </Badge>
+                        </div>
+                        <p className="ltr-isolate font-mono text-xs text-fg-muted">{uuid}</p>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        <Button size="sm" variant="secondary" icon={<QrCode size={14} />} onClick={() => handleGetQr(uuid)}>
+                        <Button size="sm" variant="secondary" icon={<QrCode size={14} />} onClick={() => void handleGetQr(uuid)}>
                           جلب QR
                         </Button>
-                        <Button size="sm" variant="secondary" onClick={() => handleDeviceStatus(uuid)}>
+                        <Button size="sm" variant="secondary" onClick={() => void handleDeviceStatus(uuid)}>
                           فحص الحالة
                         </Button>
-                        <Button size="sm" variant="danger" icon={<Trash2 size={14} />} onClick={() => handleDeleteDevice(uuid)}>
+                        <Button size="sm" variant="danger" icon={<Trash2 size={14} />} onClick={() => void handleDeleteDevice(uuid)}>
                           حذف
                         </Button>
                       </div>
@@ -572,270 +778,13 @@ export default function AdminWaapiPage() {
               </div>
             )}
           </Card>
-        </div>
-      )}
-
-      {tab === 'apps' && (
-        <div className="space-y-4">
-          <Card className="space-y-3">
-            <form onSubmit={handleCreateApp} className="grid gap-3 md:grid-cols-3 md:items-end">
-              <Input
-                label="Device UUID"
-                value={newAppDeviceId}
-                onChange={(e) => setNewAppDeviceId(e.target.value)}
-                placeholder="معرّف الجهاز المرتبط"
-              />
-              <Input
-                label="اسم التطبيق"
-                value={newAppName}
-                onChange={(e) => setNewAppName(e.target.value)}
-                placeholder="مثال: Sahaba LMS"
-              />
-              <div className="flex gap-2">
-                <Button type="submit" isLoading={busy}>إنشاء تطبيق</Button>
-                <Button variant="secondary" onClick={loadApps} isLoading={busy}>تحديث</Button>
-              </div>
-            </form>
-          </Card>
-
-          <Card className="space-y-3">
-            <h3 className="text-sm font-bold text-fg">التطبيقات ({apps.length})</h3>
-            {apps.length === 0 ? (
-              <p className="text-xs text-fg-muted">لا توجد تطبيقات. التوزيع التلقائي (/send-message) يعمل بدون App Key.</p>
-            ) : (
-              <div className="divide-y divide-border-subtle">
-                {apps.map((a, idx) => {
-                  const uuid = String(a.uuid ?? a.id ?? idx);
-                  const title = String(a.title ?? a.name ?? uuid);
-                  const key = String(a.key ?? a.appkey ?? '');
-                  return (
-                    <div key={uuid} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                      <div>
-                        <p className="text-sm font-semibold text-fg">{title}</p>
-                        <p className="ltr-isolate font-mono text-xs text-fg-muted">
-                          UUID: {uuid} {key ? `· Key: ${key}` : ''}
-                        </p>
-                      </div>
-                      <Button size="sm" variant="danger" icon={<Trash2 size={14} />} onClick={() => handleDeleteApp(uuid)}>
-                        حذف
-                      </Button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </Card>
-        </div>
-      )}
-
-      {tab === 'send' && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card className="space-y-4">
-            <h3 className="text-sm font-bold text-fg">إرسال رسالة عبر WAAPI</h3>
-            <form onSubmit={handleSendMessage} className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-fg-muted">طريقة الإرسال</label>
-                  <select
-                    value={sendMode}
-                    onChange={(e) => setSendMode(e.target.value as typeof sendMode)}
-                    className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-fg"
-                  >
-                    <option value="auto">توجيه تلقائي (/send-message)</option>
-                    <option value="app">تطبيق محدد (/create-message)</option>
-                    <option value="conversation">صندوق المحادثات (/conversations/send-message)</option>
-                    <option value="group">مجموعة (/groups/send-message)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-fg-muted">نوع الرسالة</label>
-                  <select
-                    value={sendType}
-                    onChange={(e) => setSendType(e.target.value as typeof sendType)}
-                    className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-fg"
-                    disabled={sendMode === 'group'}
-                  >
-                    <option value="text">نص (text)</option>
-                    <option value="media">ملف / صورة (media)</option>
-                    <option value="template">قالب (template)</option>
-                  </select>
-                </div>
-              </div>
-
-              {sendMode === 'group' ? (
-                <Input
-                  label="معرف المجموعة (group_id)"
-                  value={sendGroupId}
-                  onChange={(e) => setSendGroupId(e.target.value)}
-                  placeholder="120363XXXXXXXX@g.us"
-                />
-              ) : (
-                <Input
-                  label="رقم المستقبل (صيغة دولية بدون +)"
-                  value={sendTo}
-                  onChange={(e) => setSendTo(e.target.value)}
-                  placeholder="2010XXXXXXXX"
-                />
-              )}
-
-              {(sendMode === 'group' || sendMode === 'conversation') && (
-                <Input
-                  label="Device UUID"
-                  value={sendDeviceId}
-                  onChange={(e) => setSendDeviceId(e.target.value)}
-                  placeholder="معرف الجهاز"
-                />
-              )}
-
-              {sendType === 'media' && sendMode !== 'group' && (
-                <Input
-                  label="رابط الملف (File URL)"
-                  value={sendFileUrl}
-                  onChange={(e) => setSendFileUrl(e.target.value)}
-                  placeholder="https://example.com/file.pdf"
-                />
-              )}
-
-              {sendType === 'template' && sendMode !== 'group' && (
-                <Input
-                  label="معرف القالب (template_id)"
-                  value={sendTemplateId}
-                  onChange={(e) => setSendTemplateId(e.target.value)}
-                  placeholder="template_id"
-                />
-              )}
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-fg-muted">نص الرسالة</label>
-                <textarea
-                  rows={3}
-                  value={sendMessageText}
-                  onChange={(e) => setSendMessageText(e.target.value)}
-                  className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-fg"
-                  placeholder="اكتب نص الرسالة..."
-                />
-              </div>
-
-              <Button type="submit" isLoading={busy} icon={<Send size={15} />}>
-                إرسال الآن
-              </Button>
-            </form>
-
-            {sendResult !== null && (
-              <pre className="overflow-x-auto rounded bg-surface-muted p-3 text-xs">
-                {JSON.stringify(sendResult, null, 2)}
-              </pre>
-            )}
-          </Card>
-
-          <div className="space-y-4">
-            <Card className="space-y-3">
-              <h3 className="text-sm font-bold text-fg">جلب مجموعات الجهاز (/groups)</h3>
-              <div className="flex flex-wrap items-end gap-2">
-                <div className="flex-1">
-                  <Input
-                    label="Device UUID"
-                    value={sendDeviceId}
-                    onChange={(e) => setSendDeviceId(e.target.value)}
-                    placeholder="أدخل Device UUID"
-                  />
-                </div>
-                <Button variant="secondary" onClick={handleLoadGroups} isLoading={busy}>جلب المجموعات</Button>
-              </div>
-              {groups.length > 0 && (
-                <div className="max-h-48 divide-y divide-border-subtle overflow-y-auto text-xs">
-                  {groups.map((g, i) => {
-                    const gid = String(g.id ?? g.group_id ?? i);
-                    const gname = String(g.name ?? g.subject ?? gid);
-                    return (
-                      <div key={gid} className="flex items-center justify-between py-2">
-                        <span className="font-medium text-fg">{gname}</span>
-                        <button
-                          type="button"
-                          className="ltr-isolate font-mono text-primary underline"
-                          onClick={() => {
-                            setSendMode('group');
-                            setSendGroupId(gid);
-                          }}
-                        >
-                          {gid}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </Card>
-
-            <Card className="space-y-3">
-              <h3 className="text-sm font-bold text-fg">فحص حضور رقم (/contact-presence)</h3>
-              <div className="flex flex-wrap items-end gap-2">
-                <div className="flex-1">
-                  <Input
-                    label="رقم الهاتف"
-                    value={presencePhone}
-                    onChange={(e) => setPresencePhone(e.target.value)}
-                    placeholder="2010XXXXXXXX"
-                  />
-                </div>
-                <Button variant="secondary" onClick={handleCheckPresence} isLoading={busy}>فحص</Button>
-              </div>
-              {presenceResult !== null && (
-                <pre className="overflow-x-auto rounded bg-surface-muted p-3 text-xs">
-                  {JSON.stringify(presenceResult, null, 2)}
-                </pre>
-              )}
-            </Card>
-          </div>
-        </div>
-      )}
-
-      {tab === 'webhooks' && (
-        <div className="space-y-4">
-          <Card className="space-y-3">
-            <h3 className="text-sm font-bold text-fg">إعدادات Webhook في WAAPI (/webhook-settings)</h3>
-            <form onSubmit={handleSaveWebhook} className="flex flex-wrap items-end gap-2">
-              <div className="min-w-[260px] flex-1">
-                <Input
-                  label="Webhook URL"
-                  value={webhookUrl}
-                  onChange={(e) => setWebhookUrl(e.target.value)}
-                  placeholder="https://your-domain.com/api/v1/integrations/webhooks/waapi"
-                />
-              </div>
-              <Button type="submit" isLoading={busy}>تحديث Webhook</Button>
-            </form>
-            {webhookRaw !== null && (
-              <pre className="overflow-x-auto rounded bg-surface-muted p-3 text-xs">
-                {JSON.stringify(webhookRaw, null, 2)}
-              </pre>
-            )}
-          </Card>
-
-          <Card className="space-y-3">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <h3 className="text-sm font-bold text-fg">تتبع حالة رسالة (/messages/status)</h3>
-              <div className="flex items-end gap-2">
-                <Input
-                  label="Message ID"
-                  value={statusMessageId}
-                  onChange={(e) => setStatusMessageId(e.target.value)}
-                  placeholder="89"
-                />
-                <Button variant="secondary" onClick={handleCheckMsgStatus} isLoading={busy}>فحص الحالة</Button>
-              </div>
-            </div>
-            {statusCheckResult !== null && (
-              <pre className="overflow-x-auto rounded bg-surface-muted p-3 text-xs">
-                {JSON.stringify(statusCheckResult, null, 2)}
-              </pre>
-            )}
-          </Card>
 
           <Card className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-fg">سجل رسائل واتساب ({logs.length})</h3>
-              <Button size="sm" variant="secondary" onClick={loadWebhooksAndLogs} isLoading={busy}>تحديث</Button>
+              <h3 className="text-sm font-bold text-fg">سجل الرسائل ({logs.length})</h3>
+              <Button size="sm" variant="secondary" icon={<RefreshCw size={14} />} onClick={() => void loadLogs()}>
+                تحديث السجل
+              </Button>
             </div>
             {logs.length === 0 ? (
               <p className="text-xs text-fg-muted">لا توجد رسائل مسجلة بعد.</p>
@@ -845,9 +794,9 @@ export default function AdminWaapiPage() {
                   <thead className="border-b border-border-subtle text-fg-muted">
                     <tr>
                       <th className="py-2 pl-3">الرقم</th>
-                      <th className="py-2 pl-3">الحدث / القالب</th>
+                      <th className="py-2 pl-3">النوع</th>
+                      <th className="py-2 pl-3">الرسالة</th>
                       <th className="py-2 pl-3">الحالة</th>
-                      <th className="py-2 pl-3">معرف المزود</th>
                       <th className="py-2">التاريخ</th>
                     </tr>
                   </thead>
@@ -855,13 +804,20 @@ export default function AdminWaapiPage() {
                     {logs.map((log) => (
                       <tr key={log.id}>
                         <td className="ltr-isolate py-2 pl-3 font-mono">{log.recipient_phone}</td>
-                        <td className="py-2 pl-3">{log.event_key} · {log.template_name}</td>
+                        <td className="py-2 pl-3 text-fg-muted">{formatEventLabel(log.event_key)}</td>
+                        <td className="max-w-xs py-2 pl-3">
+                          <p className="truncate text-fg" title={extractLoggedMessage(log)}>
+                            {extractLoggedMessage(log)}
+                          </p>
+                          {log.error && (
+                            <p className="mt-0.5 text-danger">{log.error}</p>
+                          )}
+                        </td>
                         <td className="py-2 pl-3">
                           <Badge variant={log.status === 'sent' ? 'success' : log.status === 'failed' ? 'danger' : 'neutral'} size="sm">
-                            {log.status}
+                            {log.status === 'sent' ? 'تم الإرسال' : log.status === 'failed' ? 'فشل' : log.status}
                           </Badge>
                         </td>
-                        <td className="ltr-isolate py-2 pl-3 font-mono">{log.provider_message_id ?? '—'}</td>
                         <td className="py-2 text-fg-muted">{formatDate(log.created_at)}</td>
                       </tr>
                     ))}

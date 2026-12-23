@@ -187,8 +187,8 @@ class MediaController extends Controller
     private function allowedProviders(): array
     {
         return $this->simulatedProvidersAllowed()
-            ? ['google_drive', 'vimeo', 'mock']
-            : ['google_drive', 'vimeo'];
+            ? ['google_drive', 'vimeo', 'youtube', 'mock']
+            : ['google_drive', 'vimeo', 'youtube'];
     }
 
     private function simulatedProvidersAllowed(): bool

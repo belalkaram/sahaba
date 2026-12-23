@@ -17,6 +17,15 @@ class PlatformSetting extends Model
     /** The platform's main email: told when a student signs up with any academy. Empty = no mail. */
     public const NOTIFICATION_EMAIL = 'notification_email';
 
+    /** Shared platform WAAPI account used by Super Admin and as fallback for tenants. */
+    public const WAAPI_ENABLED = 'waapi_enabled';
+
+    public const WAAPI_BASE_URL = 'waapi_base_url';
+
+    public const WAAPI_AUTH_KEY = 'waapi_auth_key';
+
+    public const WAAPI_APP_KEY = 'waapi_app_key';
+
     protected $primaryKey = 'key';
 
     protected $keyType = 'string';

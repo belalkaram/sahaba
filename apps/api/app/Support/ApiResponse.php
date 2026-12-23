@@ -79,7 +79,7 @@ class ApiResponse
         return response()->json([
             'error' => [
                 'code' => $code,
-                'message' => $message,
+                'message' => Dialect::localize($message),
                 'details' => (object) $details,
             ],
             'meta' => $meta,
