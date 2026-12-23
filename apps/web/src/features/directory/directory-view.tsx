@@ -32,6 +32,8 @@ const SERVICES = [
 /**
  * Public directory list with search, filters and "load more". The first page is rendered on the
  * server, so the page has content before this component runs; changing a filter asks the API.
+ * `initial.pagination` is null when the server could not reach the API: the browser then loads page 1
+ * itself, so a failed server fetch is never shown as an empty directory.
  */
 export function DirectoryView<T extends DirectoryAcademy | DirectoryTeacher>({
   kind,
@@ -46,10 +48,11 @@ export function DirectoryView<T extends DirectoryAcademy | DirectoryTeacher>({
   const [city, setCity] = useState('');
   const [type, setType] = useState('');
   const [service, setService] = useState('');
-  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>(initial.pagination ? 'idle' : 'loading');
+  const [attempt, setAttempt] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
-  // Skips the fetch for the filters' own first render, since the server already sent page 1.
-  const untouched = useRef(true);
+  // Skips the fetch for the filters' own first render when the server already sent page 1.
+  const untouched = useRef(initial.pagination !== null);
 
   const fetchPage = useCallback(
     async (page: number): Promise<{ items: T[]; pagination: Pagination }> => {
@@ -90,7 +93,7 @@ export function DirectoryView<T extends DirectoryAcademy | DirectoryTeacher>({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [fetchPage]);
+  }, [fetchPage, attempt]);
 
   const loadMore = async () => {
     if (!pagination) return;
@@ -169,7 +172,13 @@ export function DirectoryView<T extends DirectoryAcademy | DirectoryTeacher>({
 
       <div aria-live="polite" aria-busy={status === 'loading'}>
         {status === 'error' ? (
-          <ErrorState title="تعذّر تحميل القائمة" description="تحقق من الاتصال ثم أعد المحاولة." onRetry={() => setSearch((s) => s)} />
+          <ErrorState title="تعذّر تحميل القائمة" description="تحقق من الاتصال ثم أعد المحاولة." onRetry={() => setAttempt((n) => n + 1)} />
+        ) : status === 'loading' && items.length === 0 ? (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-72 animate-pulse rounded-xl bg-surface-muted" />
+            ))}
+          </div>
         ) : items.length === 0 ? (
           <EmptyState
             icon={kind === 'academies' ? <Building2 size={22} aria-hidden /> : <Users size={22} aria-hidden />}

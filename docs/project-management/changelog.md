@@ -14,6 +14,11 @@ All notable changes to this project will be documented in this file.
 - `POST /auth/parent/login`: parent-only accounts, one refusal for every mismatch, limited tries, audited, closed with the `parents` module.
 - Linked from `/login` and the footer of the academy's public pages; signed-out visitors of `/parent/*` go to the portal.
 
+## [Public directories empty in production] - 2026-12-23
+
+- `/academies` and `/teachers` showed "nothing listed" although the API returned entries: the server render could not reach the API and the failure was displayed as an empty list. The browser now loads page 1 itself in that case, with a loading and an error state, and the retry button works (it did nothing before).
+- Open: why the production web server cannot fetch `https://api.sahabaplatform.com` (or save the refreshed page) needs its PM2 logs.
+
 ## [Landing, login and registration polish] - 2026-12-21
 
 - **Phones:** hero facts in one row with a centred eyebrow; problem, role and security cards two per row; online and in-person side by side; role screens, analytics features and pricing points three per row; icons beside their titles; menu rows with icon, arrow and current-page highlight; registration buttons side by side.
