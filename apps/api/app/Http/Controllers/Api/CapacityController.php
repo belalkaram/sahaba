@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Domain\Integrations\Google\Drive\TenantFileStorage;
 use App\Domain\Platform\Capacity\TenantCapacityService;
 use App\Http\Controllers\Controller;
 use App\Models\CapacityRequest;
@@ -24,6 +25,7 @@ class CapacityController extends Controller
     public function __construct(
         private readonly TenantCapacityService $capacity,
         private readonly TenantContext $context,
+        private readonly TenantFileStorage $files,
     ) {}
 
     /** GET /tenant/capacity */
@@ -70,23 +72,36 @@ class CapacityController extends Controller
 
         /** @var TenantUser $user */
         $user = $request->user();
+        $tenant = $this->context->getTenantOrFail();
         $file = $validated['proof'];
-        $path = $file->storeAs('capacity-proofs/'.$tenantId, Str::uuid7().'.'.$file->extension(), 'local');
+        $path = $this->files->uploadFile(
+            $file,
+            $tenant,
+            'capacity-proofs',
+            legacyDisk: 'local',
+            legacyDir: 'capacity-proofs/'.$tenant->id,
+            legacyFilename: Str::uuid7().'.'.$file->extension(),
+        );
         $summary = $this->capacity->summary();
 
-        $capacityRequest = CapacityRequest::create([
-            'tenant_id' => $tenantId,
-            'seats_requested' => (int) $validated['seats'],
-            'amount' => $validated['amount'],
-            'currency' => 'SAR',
-            'proof_path' => $path,
-            'note' => $validated['note'] ?? null,
-            'status' => 'pending',
-            'requested_by_user_id' => $user->id,
-            'requested_by_name' => $user->name,
-            'seats_used_at_request' => $summary['used'],
-            'quota_at_request' => $summary['quota'],
-        ]);
+        try {
+            $capacityRequest = CapacityRequest::create([
+                'tenant_id' => $tenantId,
+                'seats_requested' => (int) $validated['seats'],
+                'amount' => $validated['amount'],
+                'currency' => 'SAR',
+                'proof_path' => $path,
+                'note' => $validated['note'] ?? null,
+                'status' => 'pending',
+                'requested_by_user_id' => $user->id,
+                'requested_by_name' => $user->name,
+                'seats_used_at_request' => $summary['used'],
+                'quota_at_request' => $summary['quota'],
+            ]);
+        } catch (\Throwable $e) {
+            $this->files->delete($path, $tenant, 'local');
+            throw $e;
+        }
 
         AuditLogger::log(
             action: 'tenant.capacity.requested',

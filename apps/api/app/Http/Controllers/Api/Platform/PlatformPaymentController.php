@@ -6,6 +6,7 @@ use App\Domain\Billing\Services\PaymentReviewService;
 use App\Domain\Billing\Services\PlatformPaymentListingService;
 use App\Domain\Billing\Services\PlatformPaymentReportService;
 use App\Domain\Billing\ValueObjects\PlatformPaymentFilters;
+use App\Domain\Integrations\Google\Drive\TenantFileStorage;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentRequest;
 use App\Models\PlatformPaymentReview;
@@ -16,7 +17,6 @@ use App\Support\Audit\AuditLogger;
 use App\Tenancy\TenantRunner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 class PlatformPaymentController extends Controller
@@ -73,10 +73,16 @@ class PlatformPaymentController extends Controller
     {
         $tenant = $this->resolveTenant($tenantId);
 
-        return $this->runner->run($tenant, function () use ($paymentId) {
+        return $this->runner->run($tenant, function () use ($tenant, $paymentId) {
             $paymentRequest = PaymentRequest::findOrFail($paymentId);
 
-            if (! $paymentRequest->proof_path || ! Storage::disk('local')->exists($paymentRequest->proof_path)) {
+            $response = app(TenantFileStorage::class)->streamResponse(
+                $paymentRequest->proof_path,
+                $tenant,
+                legacyDisk: 'local',
+            );
+
+            if ($response === null) {
                 return ApiResponse::error(
                     'PROOF_NOT_FOUND',
                     'No proof document exists for this payment request.',
@@ -84,7 +90,7 @@ class PlatformPaymentController extends Controller
                 );
             }
 
-            return Storage::disk('local')->response($paymentRequest->proof_path);
+            return $response;
         });
     }
 

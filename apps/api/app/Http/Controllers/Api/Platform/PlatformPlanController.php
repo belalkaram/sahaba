@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Platform;
 
+use App\Domain\Integrations\Google\Drive\TenantFileStorage;
 use App\Domain\Platform\Billing\TenantPlanService;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformInvoice;
@@ -10,7 +11,6 @@ use App\Models\TenantPlan;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -100,11 +100,18 @@ class PlatformPlanController extends Controller
     public function proof(string $id)
     {
         $invoice = PlatformInvoice::findOrFail($id);
-        if (! $invoice->proof_path || ! Storage::disk('local')->exists($invoice->proof_path)) {
+        $tenant = Tenant::find($invoice->tenant_id);
+        $response = app(TenantFileStorage::class)->streamResponse(
+            $invoice->proof_path,
+            $tenant,
+            legacyDisk: 'local',
+        );
+
+        if ($response === null) {
             return ApiResponse::error('PROOF_NOT_FOUND', 'No proof document for this invoice.', Response::HTTP_NOT_FOUND);
         }
 
-        return Storage::disk('local')->response($invoice->proof_path);
+        return $response;
     }
 
     /** POST /platform/invoices/{id}/mark-paid {note?} */

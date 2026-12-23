@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Platform;
 
+use App\Domain\Integrations\Google\Drive\TenantFileStorage;
 use App\Domain\Platform\Capacity\TenantCapacityService;
 use App\Http\Controllers\Controller;
 use App\Models\CapacityRequest;
@@ -13,7 +14,6 @@ use App\Tenancy\TenantRunner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -45,11 +45,18 @@ class PlatformCapacityController extends Controller
     public function proof(string $id)
     {
         $capacityRequest = CapacityRequest::findOrFail($id);
-        if (! $capacityRequest->proof_path || ! Storage::disk('local')->exists($capacityRequest->proof_path)) {
+        $tenant = Tenant::find($capacityRequest->tenant_id);
+        $response = app(TenantFileStorage::class)->streamResponse(
+            $capacityRequest->proof_path,
+            $tenant,
+            legacyDisk: 'local',
+        );
+
+        if ($response === null) {
             return ApiResponse::error('PROOF_NOT_FOUND', 'No proof document for this request.', Response::HTTP_NOT_FOUND);
         }
 
-        return Storage::disk('local')->response($capacityRequest->proof_path);
+        return $response;
     }
 
     /** POST /platform/capacity/requests/{id}/approve {seats_granted?, note?} */

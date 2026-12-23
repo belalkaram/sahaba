@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Domain\Integrations\Google\Drive\TenantFileStorage;
 use App\Domain\Platform\Billing\TenantPlanService;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformInvoice;
@@ -23,6 +24,7 @@ class TenantPlanController extends Controller
     public function __construct(
         private readonly TenantContext $context,
         private readonly TenantPlanService $plans,
+        private readonly TenantFileStorage $files,
     ) {}
 
     /** GET /tenant/plan */
@@ -52,11 +54,31 @@ class TenantPlanController extends Controller
 
         /** @var TenantUser $user */
         $user = $request->user();
+        $tenant = $this->context->getTenantOrFail();
+        $previous = $invoice->proof_path;
         $file = $validated['proof'];
-        $path = $file->storeAs('platform-invoice-proofs/'.$tenantId, Str::uuid7().'.'.$file->extension(), 'local');
+        $path = $this->files->uploadFile(
+            $file,
+            $tenant,
+            'invoice-proofs',
+            legacyDisk: 'local',
+            legacyDir: 'platform-invoice-proofs/'.$tenant->id,
+            legacyFilename: Str::uuid7().'.'.$file->extension(),
+        );
+
+        try {
+            $updated = $this->plans->submitProof($invoice, $path, $validated['reference'] ?? null, $user->id);
+        } catch (\Throwable $e) {
+            $this->files->delete($path, $tenant, 'local');
+            throw $e;
+        }
+
+        if ($previous && $previous !== $path) {
+            $this->files->delete($previous, $tenant, 'local');
+        }
 
         return ApiResponse::success([
-            'invoice' => $this->plans->submitProof($invoice, $path, $validated['reference'] ?? null, $user->id),
+            'invoice' => $updated,
         ]);
     }
 }

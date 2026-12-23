@@ -22,6 +22,12 @@ class GoogleDriveClient
 
     public const FILE_FIELDS = 'id,name,mimeType,size,trashed,parents,videoMediaMetadata';
 
+    /** Multipart upload threshold (5 MiB); larger files use chunked resumable upload. */
+    public const MULTIPART_MAX_BYTES = 5 * 1024 * 1024;
+
+    /** Resumable chunk size (8 MiB — multiple of 256 KiB per Google Drive v3 spec). */
+    public const CHUNK_BYTES = 8 * 1024 * 1024;
+
     public function createFolder(DriveAccess $access, string $name, ?string $parentId = null): string
     {
         $body = ['name' => $name, 'mimeType' => 'application/vnd.google-apps.folder'];
@@ -126,6 +132,157 @@ class GoogleDriveClient
             self::API.'/files/'.rawurlencode($fileId).'/permissions?fields=id',
             ['type' => 'anyone', 'role' => 'reader', 'allowFileDiscovery' => false],
         ));
+    }
+
+    /**
+     * Multipart upload for in-memory payloads and files up to MULTIPART_MAX_BYTES (5 MiB).
+     * Files stay private (never shared publicly); the API streams them after authorization.
+     *
+     * @return array<string, mixed>
+     */
+    public function uploadContents(DriveAccess $access, string $folderId, string $name, string $mimeType, string $contents): array
+    {
+        $safeMime = trim((string) preg_replace('/[\r\n]+/', ' ', $mimeType)) ?: 'application/octet-stream';
+        $boundary = 'sahaba-'.bin2hex(random_bytes(16));
+        $metadata = json_encode(['name' => $name, 'parents' => [$folderId]], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+
+        $body = "--{$boundary}\r\n"
+            ."Content-Type: application/json; charset=UTF-8\r\n\r\n"
+            ."{$metadata}\r\n"
+            ."--{$boundary}\r\n"
+            ."Content-Type: {$safeMime}\r\n\r\n"
+            ."{$contents}\r\n"
+            ."--{$boundary}--\r\n";
+
+        try {
+            $response = Http::withToken($access->accessToken())
+                ->acceptJson()
+                ->timeout(60)
+                ->withBody($body, 'multipart/related; boundary='.$boundary)
+                ->post(self::UPLOAD_API.'?uploadType=multipart&fields='.self::FILE_FIELDS);
+        } catch (ConnectionException $e) {
+            throw new ProviderTimeoutException('Google Drive did not answer.', 'google_drive', 504, $e);
+        }
+
+        $this->assertOk($response);
+
+        $fileId = (string) ($response->json('id') ?? '');
+        if ($fileId === '') {
+            throw new ProviderException('Google Drive did not return a file ID.', 'google_drive');
+        }
+
+        return (array) $response->json();
+    }
+
+    /**
+     * Upload a local temp file to Drive: multipart for <= 5 MiB, chunked resumable stream for larger files.
+     * Files stay private (never shared publicly).
+     *
+     * @return array<string, mixed>
+     */
+    public function uploadFile(DriveAccess $access, string $folderId, string $name, string $mimeType, string $localFilePath, int $sizeBytes): array
+    {
+        $safeMime = trim((string) preg_replace('/[\r\n]+/', ' ', $mimeType)) ?: 'application/octet-stream';
+
+        if ($sizeBytes <= self::MULTIPART_MAX_BYTES) {
+            $contents = @file_get_contents($localFilePath);
+            if ($contents === false) {
+                throw new ProviderException('Unable to read uploaded file before sending to Google Drive.', 'google_drive');
+            }
+
+            return $this->uploadContents($access, $folderId, $name, $safeMime, $contents);
+        }
+
+        $sessionUrl = $this->startResumableUpload($access, $folderId, $name, $safeMime, $sizeBytes, null);
+        $handle = @fopen($localFilePath, 'rb');
+        if ($handle === false) {
+            throw new ProviderException('Unable to open uploaded file for Google Drive streaming.', 'google_drive');
+        }
+
+        try {
+            $offset = 0;
+            while (! feof($handle) && $offset < $sizeBytes) {
+                $chunk = fread($handle, self::CHUNK_BYTES);
+                if ($chunk === false) {
+                    throw new ProviderException('Failed reading uploaded file chunk.', 'google_drive');
+                }
+                $len = strlen($chunk);
+                if ($len === 0) {
+                    break;
+                }
+
+                $end = $offset + $len - 1;
+
+                try {
+                    $response = Http::withToken($access->accessToken())
+                        ->withHeaders([
+                            'Content-Range' => "bytes {$offset}-{$end}/{$sizeBytes}",
+                            'Content-Length' => (string) $len,
+                        ])
+                        ->timeout(120)
+                        ->withBody($chunk, $safeMime)
+                        ->put($sessionUrl);
+                } catch (ConnectionException $e) {
+                    throw new ProviderTimeoutException('Google Drive did not answer.', 'google_drive', 504, $e);
+                }
+
+                if (in_array($response->status(), [200, 201], true) && $response->json('id')) {
+                    return (array) $response->json();
+                }
+
+                if ($response->status() === 308) {
+                    $offset += $len;
+
+                    continue;
+                }
+
+                $this->assertOk($response);
+            }
+        } finally {
+            fclose($handle);
+        }
+
+        throw new ProviderException('Google Drive did not finalize the uploaded file.', 'google_drive');
+    }
+
+    /** Stream file content directly from Google Drive. Returns null on 403/404. */
+    public function download(DriveAccess $access, string $fileId): ?Response
+    {
+        try {
+            $response = Http::withToken($access->accessToken())
+                ->timeout(120)
+                ->withOptions(['stream' => true])
+                ->get(self::API.'/files/'.rawurlencode($fileId), ['alt' => 'media', 'supportsAllDrives' => 'true']);
+        } catch (ConnectionException $e) {
+            throw new ProviderTimeoutException('Google Drive did not answer.', 'google_drive', 504, $e);
+        }
+
+        if (in_array($response->status(), [403, 404], true)) {
+            return null;
+        }
+
+        $this->assertOk($response);
+
+        return $response;
+    }
+
+    /** Delete a file from Google Drive (404 treated as already deleted). */
+    public function deleteFile(DriveAccess $access, string $fileId): void
+    {
+        try {
+            $response = Http::withToken($access->accessToken())
+                ->acceptJson()
+                ->timeout(20)
+                ->delete(self::API.'/files/'.rawurlencode($fileId), ['supportsAllDrives' => 'true']);
+        } catch (ConnectionException $e) {
+            throw new ProviderTimeoutException('Google Drive did not answer.', 'google_drive', 504, $e);
+        }
+
+        if ($response->status() === 404) {
+            return;
+        }
+
+        $this->assertOk($response);
     }
 
     /**

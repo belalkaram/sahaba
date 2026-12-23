@@ -39,6 +39,10 @@ const CODE_MESSAGES: Record<string, string> = {
   METHOD_NOT_ALLOWED: 'هذا الإجراء غير مدعوم حالياً.',
   TOO_MANY_REQUESTS: 'أرسلت طلبات كثيرة خلال وقت قصير، انتظر شوي وجرّب مرة ثانية.',
   INTERNAL_SERVER_ERROR: 'صار خطأ في الخادم، جرّب مرة ثانية بعد شوي.',
+  GOOGLE_NOT_CONNECTED: 'لا يوجد تخزين Google Drive متصل حالياً. اربط حساب Google Drive للمنصة أو للمؤسسة لتفعيل رفع الملفات.',
+  STORAGE_FULL: 'لا توجد مساحة كافية في حسابات تخزين Google Drive لهذا الملف. تواصل مع إدارة المنصة.',
+  PROVIDER_TIMEOUT: 'انتهت مهلة الاتصال بخدمة Google Drive. حاول مرة ثانية بعد قليل.',
+  PROVIDER_ERROR: 'تعذّر حفظ أو قراءة الملف من Google Drive. حاول مرة ثانية.',
 };
 
 const TECHNICAL_NOISE_RE = /\b(SQLSTATE|PDOException|QueryException|Integrity constraint violation|Syntax error or access violation|Stack trace|ECONNREFUSED)\b/i;

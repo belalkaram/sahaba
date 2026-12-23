@@ -15,6 +15,8 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    'uploads_driver' => env('UPLOADS_DRIVER', 'google_drive'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
@@ -31,6 +33,14 @@ return [
     'disks' => [
 
         'local' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
+        'tenant_private' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
             'serve' => false,

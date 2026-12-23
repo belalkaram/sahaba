@@ -1,5 +1,9 @@
 <?php
 
+use App\Domain\Integrations\Exceptions\ProviderException;
+use App\Domain\Integrations\Exceptions\ProviderTimeoutException;
+use App\Domain\Integrations\Google\Drive\StorageFullException;
+use App\Domain\Integrations\Google\GoogleNotConnectedException;
 use App\Http\Middleware\EnsureCourseInScope;
 use App\Http\Middleware\IdentityAuthenticate;
 use App\Http\Middleware\IdentityEnabled;
@@ -75,6 +79,41 @@ return Application::configure(basePath: dirname(__DIR__))
                 code: 'TENANT_INACTIVE',
                 message: 'The tenant account is currently inactive.',
                 status: Response::HTTP_FORBIDDEN
+            );
+        });
+
+        // Ordered most-specific first because StorageFull, GoogleNotConnected, and ProviderTimeout extend ProviderException.
+        $exceptions->render(function (StorageFullException $e) {
+            return ApiResponse::error(
+                code: 'STORAGE_FULL',
+                message: 'لا توجد مساحة كافية في حسابات تخزين Google Drive لهذا الملف. تواصل مع إدارة المنصة.',
+                status: Response::HTTP_CONFLICT
+            );
+        });
+
+        $exceptions->render(function (GoogleNotConnectedException $e) {
+            return ApiResponse::error(
+                code: 'GOOGLE_NOT_CONNECTED',
+                message: 'لا يوجد تخزين Google Drive متصل حالياً. اربط حساب Google Drive للمنصة أو للمؤسسة لتفعيل رفع الملفات.',
+                status: Response::HTTP_CONFLICT
+            );
+        });
+
+        $exceptions->render(function (ProviderTimeoutException $e) {
+            return ApiResponse::error(
+                code: 'PROVIDER_TIMEOUT',
+                message: 'انتهت مهلة الاتصال بخدمة Google Drive. حاول مرة أخرى بعد قليل.',
+                status: Response::HTTP_GATEWAY_TIMEOUT
+            );
+        });
+
+        $exceptions->render(function (ProviderException $e) {
+            $isInvalid = $e->getCode() === Response::HTTP_UNPROCESSABLE_ENTITY;
+
+            return ApiResponse::error(
+                code: $isInvalid ? 'INVALID_UPLOAD' : 'PROVIDER_ERROR',
+                message: $e->getMessage() ?: 'تعذّر إتمام العملية مع مزوّد التخزين.',
+                status: $isInvalid ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_BAD_GATEWAY
             );
         });
 

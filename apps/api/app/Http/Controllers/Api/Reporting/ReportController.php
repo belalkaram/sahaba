@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Reporting;
 
+use App\Domain\Integrations\Google\Drive\TenantFileStorage;
 use App\Domain\Reporting\Services\ReportGenerationService;
 use App\Domain\Reporting\Services\ReportOverviewService;
 use App\Http\Controllers\Controller;
@@ -18,8 +19,8 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -156,18 +157,29 @@ class ReportController extends Controller
     }
 
     /**
-     * Stream the generated file. Same authorization as download; the file is on the private disk.
+     * Stream the generated file from Google Drive (or legacy disk). Same authorization as download.
      */
-    public function file(Request $request, string $id): StreamedResponse|JsonResponse
+    public function file(Request $request, string $id, TenantContext $context, TenantFileStorage $files): BinaryFileResponse|StreamedResponse|JsonResponse
     {
         $report = ReportInstance::findOrFail($id);
         $this->authorizeDownload($request->user(), $report);
 
-        if ($report->status !== 'completed' || ! $report->file_path || ! Storage::disk('local')->exists($report->file_path)) {
+        if ($report->status !== 'completed') {
             return ApiResponse::error('REPORT_FILE_NOT_FOUND', 'لا يوجد ملف لهذا التقرير.', Response::HTTP_NOT_FOUND);
         }
 
-        return Storage::disk('local')->download($report->file_path, "report-{$report->id}.{$report->format}");
+        $response = $files->streamResponse(
+            $report->file_path,
+            $context->getTenant(),
+            downloadFilename: "report-{$report->id}.{$report->format}",
+            legacyDisk: 'local',
+        );
+
+        if ($response === null) {
+            return ApiResponse::error('REPORT_FILE_NOT_FOUND', 'لا يوجد ملف لهذا التقرير.', Response::HTTP_NOT_FOUND);
+        }
+
+        return $response;
     }
 
     /**

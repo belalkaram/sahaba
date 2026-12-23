@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Assessment;
 
 use App\Domain\Assessment\Services\AssignmentAnswerService;
 use App\Domain\Communication\NotificationService;
+use App\Domain\Integrations\Google\Drive\TenantFileStorage;
 use App\Http\Controllers\Controller;
 use App\Models\Assignment;
 use App\Models\AssignmentSubmission;
@@ -12,12 +13,13 @@ use App\Models\Grade;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Authorization\ScopeResolver;
+use App\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AssignmentController extends Controller
 {
@@ -254,6 +256,8 @@ class AssignmentController extends Controller
         $fileName = null;
         $fileSize = null;
         $mimeType = null;
+        $tenant = app(TenantContext::class)->getTenantOrFail();
+        $files = app(TenantFileStorage::class);
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
@@ -274,27 +278,42 @@ class AssignmentController extends Controller
 
             $storageDir = 'assignments/'.$assignment->id;
             $safeName = Str::uuid().'.'.$ext;
-            $filePath = $file->storeAs($storageDir, $safeName, 'tenant_private');
+            $filePath = $files->uploadFile(
+                $file,
+                $tenant,
+                'assignments',
+                $safeName,
+                legacyDisk: 'tenant_private',
+                legacyDir: $storageDir,
+                legacyFilename: $safeName,
+            );
         }
 
         $attemptNumber = $existing ? ($existing->attempt_number + 1) : 1;
 
-        $submission = AssignmentSubmission::create([
-            'assignment_id' => $assignment->id,
-            'student_id' => $studentId,
-            'attempt_number' => $attemptNumber,
-            'content' => $validated['content'] ?? null,
-            'file_path' => $filePath,
-            'file_name' => $fileName,
-            'file_size' => $fileSize,
-            'mime_type' => $mimeType,
-            'submitted_at' => now(),
-            'is_late' => $isLate,
-            'status' => 'submitted',
-        ]);
+        try {
+            $submission = AssignmentSubmission::create([
+                'assignment_id' => $assignment->id,
+                'student_id' => $studentId,
+                'attempt_number' => $attemptNumber,
+                'content' => $validated['content'] ?? null,
+                'file_path' => $filePath,
+                'file_name' => $fileName,
+                'file_size' => $fileSize,
+                'mime_type' => $mimeType,
+                'submitted_at' => now(),
+                'is_late' => $isLate,
+                'status' => 'submitted',
+            ]);
 
-        if (! empty($validated['answers'])) {
-            app(AssignmentAnswerService::class)->record($submission, $assignment, $validated['answers']);
+            if (! empty($validated['answers'])) {
+                app(AssignmentAnswerService::class)->record($submission, $assignment, $validated['answers']);
+            }
+        } catch (\Throwable $e) {
+            if ($filePath !== null) {
+                $files->delete($filePath, $tenant, 'tenant_private');
+            }
+            throw $e;
         }
 
         return ApiResponse::success([
@@ -306,7 +325,7 @@ class AssignmentController extends Controller
     /**
      * Download or stream attached submission file (signed/scoped).
      */
-    public function downloadFile(Request $request, string $courseId, string $id, string $submissionId): BinaryFileResponse|JsonResponse
+    public function downloadFile(Request $request, string $courseId, string $id, string $submissionId): BinaryFileResponse|StreamedResponse|JsonResponse
     {
         $assignment = Assignment::where('course_id', $courseId)->findOrFail($id);
         $submission = AssignmentSubmission::where('assignment_id', $assignment->id)->findOrFail($submissionId);
@@ -319,13 +338,18 @@ class AssignmentController extends Controller
             return ApiResponse::error('FORBIDDEN', 'You do not have permission to view this submission file.', Response::HTTP_FORBIDDEN);
         }
 
-        if (empty($submission->file_path) || ! Storage::disk('tenant_private')->exists($submission->file_path)) {
+        $response = app(TenantFileStorage::class)->streamResponse(
+            $submission->file_path,
+            app(TenantContext::class)->getTenant(),
+            downloadFilename: $submission->file_name ?: 'submission-file',
+            legacyDisk: 'tenant_private',
+        );
+
+        if ($response === null) {
             return ApiResponse::error('FILE_NOT_FOUND', 'The requested file could not be found.', Response::HTTP_NOT_FOUND);
         }
 
-        $fullPath = Storage::disk('tenant_private')->path($submission->file_path);
-
-        return response()->download($fullPath, $submission->file_name ?: 'submission-file');
+        return $response;
     }
 
     /**

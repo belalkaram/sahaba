@@ -7,6 +7,7 @@ use App\Domain\Billing\Services\PaymentReviewScope;
 use App\Domain\Billing\Services\PaymentReviewService;
 use App\Domain\Communication\NotificationCatalog;
 use App\Domain\Communication\NotificationService;
+use App\Domain\Integrations\Google\Drive\TenantFileStorage;
 use App\Http\Controllers\Controller;
 use App\Models\Instalment;
 use App\Models\Package;
@@ -19,7 +20,6 @@ use App\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 class PaymentRequestController extends Controller
@@ -120,49 +120,84 @@ class PaymentRequestController extends Controller
 
         $studentId = $user->student->id;
 
-        // One open request per student, package and month: checked under a lock on the student row so two
-        // quick submits cannot both pass, and before the proof file is stored.
-        $paymentRequest = DB::connection('tenant')->transaction(function () use ($request, $validated, $tenant, $package, $amount, $currency, $periodMonth, $studentId, $instalment, $instalmentSequence) {
-            Student::whereKey($studentId)->lockForUpdate()->first();
+        // Fast non-locking pre-check so duplicate submits do not upload orphan proofs to Google Drive.
+        $alreadyPending = PaymentRequest::where('student_id', $studentId)
+            ->where('status', 'pending')
+            ->when(
+                $instalment,
+                fn ($q) => $q->where('instalment_id', $instalment->id),
+                fn ($q) => $q->where('package_id', $package->id)->where('period_month', $periodMonth)->whereNull('instalment_id'),
+            )
+            ->exists();
+        if ($alreadyPending) {
+            return ApiResponse::error(
+                'PAYMENT_ALREADY_PENDING',
+                'عندك طلب دفع لنفس الباقة ونفس الشهر قيد المراجعة.',
+                Response::HTTP_CONFLICT
+            );
+        }
 
-            // One open request per instalment part, otherwise per package and month.
-            $pending = PaymentRequest::where('student_id', $studentId)
-                ->where('status', 'pending')
-                ->when(
-                    $instalment,
-                    fn ($q) => $q->where('instalment_id', $instalment->id),
-                    fn ($q) => $q->where('package_id', $package->id)->where('period_month', $periodMonth)->whereNull('instalment_id'),
-                )
-                ->exists();
-            if ($pending) {
-                return null;
+        $files = app(TenantFileStorage::class);
+        $tenantModel = $tenantContext->getTenantOrFail();
+        $proofPath = null;
+        if ($request->hasFile('proof')) {
+            $proofPath = $files->uploadFile(
+                $request->file('proof'),
+                $tenantModel,
+                'proofs',
+                legacyDisk: 'local',
+                legacyDir: 'tenants/'.$tenantModel->slug.'/proofs',
+            );
+        }
+
+        // One open request per student, package and month: re-checked under a lock on the student row so two
+        // concurrent submits cannot both pass. The Drive upload happened outside this DB transaction.
+        try {
+            $paymentRequest = DB::connection('tenant')->transaction(function () use ($validated, $package, $amount, $currency, $periodMonth, $studentId, $instalment, $instalmentSequence, $proofPath) {
+                Student::whereKey($studentId)->lockForUpdate()->first();
+
+                // One open request per instalment part, otherwise per package and month.
+                $pending = PaymentRequest::where('student_id', $studentId)
+                    ->where('status', 'pending')
+                    ->when(
+                        $instalment,
+                        fn ($q) => $q->where('instalment_id', $instalment->id),
+                        fn ($q) => $q->where('package_id', $package->id)->where('period_month', $periodMonth)->whereNull('instalment_id'),
+                    )
+                    ->exists();
+                if ($pending) {
+                    return null;
+                }
+
+                return PaymentRequest::create([
+                    'student_id' => $studentId,
+                    'package_id' => $package->id,
+                    'period_month' => $periodMonth,
+                    'amount' => $amount,
+                    'currency' => $currency,
+                    'payment_method' => $validated['payment_method'],
+                    'sender_phone' => $validated['sender_phone'] ?? null,
+                    'reference_code' => $validated['reference_code'] ?? null,
+                    'proof_url' => $validated['proof_url'] ?? null,
+                    'proof_path' => $proofPath,
+                    'status' => 'pending',
+                    'submitted_at' => now(),
+                    'instalment_id' => $instalment?->id,
+                    'instalment_sequence' => $instalmentSequence,
+                ]);
+            });
+        } catch (\Throwable $e) {
+            if ($proofPath !== null) {
+                $files->delete($proofPath, $tenantModel, 'local');
             }
-
-            $proofPath = null;
-            if ($request->hasFile('proof')) {
-                $tenantSlug = $tenant ? $tenant->slug : 'default';
-                $proofPath = $request->file('proof')->store('tenants/'.$tenantSlug.'/proofs', 'local');
-            }
-
-            return PaymentRequest::create([
-                'student_id' => $studentId,
-                'package_id' => $package->id,
-                'period_month' => $periodMonth,
-                'amount' => $amount,
-                'currency' => $currency,
-                'payment_method' => $validated['payment_method'],
-                'sender_phone' => $validated['sender_phone'] ?? null,
-                'reference_code' => $validated['reference_code'] ?? null,
-                'proof_url' => $validated['proof_url'] ?? null,
-                'proof_path' => $proofPath,
-                'status' => 'pending',
-                'submitted_at' => now(),
-                'instalment_id' => $instalment?->id,
-                'instalment_sequence' => $instalmentSequence,
-            ]);
-        });
+            throw $e;
+        }
 
         if ($paymentRequest === null) {
+            if ($proofPath !== null) {
+                $files->delete($proofPath, $tenantModel, 'local');
+            }
+
             return ApiResponse::error(
                 'PAYMENT_ALREADY_PENDING',
                 'عندك طلب دفع لنفس الباقة ونفس الشهر قيد المراجعة.',
@@ -258,7 +293,13 @@ class PaymentRequestController extends Controller
             );
         }
 
-        if (! $paymentRequest->proof_path || ! Storage::disk('local')->exists($paymentRequest->proof_path)) {
+        $response = app(TenantFileStorage::class)->streamResponse(
+            $paymentRequest->proof_path,
+            app(TenantContext::class)->getTenant(),
+            legacyDisk: 'local',
+        );
+
+        if ($response === null) {
             return ApiResponse::error(
                 'PROOF_NOT_FOUND',
                 'No payment proof file was uploaded for this request.',
@@ -266,7 +307,7 @@ class PaymentRequestController extends Controller
             );
         }
 
-        return Storage::disk('local')->response($paymentRequest->proof_path);
+        return $response;
     }
 
     /**

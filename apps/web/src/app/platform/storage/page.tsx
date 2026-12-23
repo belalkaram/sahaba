@@ -129,9 +129,9 @@ export default function PlatformStoragePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="تخزين الفيديوهات"
-        description="حسابات Google Drive التي تُرفع عليها فيديوهات المؤسسات غير المرتبطة بحساب Google خاص بها."
-        breadcrumbs={[{ label: 'لوحة المنصة', href: '/platform/dashboard' }, { label: 'تخزين الفيديوهات' }]}
+        title="تخزين الملفات (Google Drive)"
+        description="حسابات Google Drive التي تُرفع عليها جميع ملفات المنصة (الفيديوهات، المرفقات، الصور، الواجبات، وإيصالات الدفع) دون أي تخزين على السيرفر."
+        breadcrumbs={[{ label: 'لوحة المنصة', href: '/platform/dashboard' }, { label: 'تخزين الملفات' }]}
         actions={
           <Button onClick={connect} isLoading={busyId === 'connect'} disabled={data?.configured === false} icon={<Plus size={16} aria-hidden />}>
             إضافة حساب Google Drive
@@ -160,7 +160,7 @@ export default function PlatformStoragePage() {
         <EmptyState
           icon={<HardDrive size={28} aria-hidden />}
           title="لا توجد حسابات تخزين بعد"
-          description="أضف حساب Google Drive (مثل Google One) ليستخدمه رفع الفيديوهات."
+          description="أضف حساب Google Drive (مثل Google One) ليُستخدم في رفع جميع ملفات وفيديوهات المنصة."
         />
       ) : (
         <>

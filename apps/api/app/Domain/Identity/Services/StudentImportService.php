@@ -2,26 +2,24 @@
 
 namespace App\Domain\Identity\Services;
 
+use App\Domain\Integrations\Google\Drive\TenantFileStorage;
 use App\Jobs\ImportStudentsCsv;
 use App\Models\StudentImport;
 use App\Models\TenantUser;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantProfile;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class StudentImportService
 {
     public function __construct(
-        protected UserManagementService $userService
+        protected UserManagementService $userService,
+        protected TenantFileStorage $files,
     ) {}
 
     /**
-     * Process an uploaded CSV file and import students.
-     */
-    /**
-     * Stores the upload on the private disk and queues the import (R8-3).
+     * Stores the uploaded CSV in Google Drive (or local test disk) and queues the import (R8-3).
      */
     public function importCsv(UploadedFile $file, TenantUser $creator): StudentImport
     {
@@ -32,8 +30,17 @@ class StudentImportService
             'created_by' => $creator->id,
         ]);
 
-        $tenantId = app(TenantContext::class)->getTenantOrFail()->id;
-        $path = $file->storeAs("imports/{$tenantId}", "{$import->id}.csv", 'local');
+        $tenant = app(TenantContext::class)->getTenantOrFail();
+        $tenantId = $tenant->id;
+        $path = $this->files->uploadFile(
+            $file,
+            $tenant,
+            'imports',
+            "{$import->id}.csv",
+            legacyDisk: 'local',
+            legacyDir: "imports/{$tenantId}",
+            legacyFilename: "{$import->id}.csv",
+        );
 
         ImportStudentsCsv::dispatch($tenantId, $import->id, $path);
 
@@ -47,15 +54,21 @@ class StudentImportService
     {
         $import->update(['status' => 'processing']);
         $creator = TenantUser::find($import->created_by);
+        $tenant = app(TenantContext::class)->getTenant();
 
         try {
-            return $this->processRows($import, (string) Storage::disk('local')->get($path), $creator);
+            $content = $this->files->getContents($path, $tenant, legacyDisk: 'local');
+            if ($content === null) {
+                throw new \RuntimeException('Import CSV file could not be read.');
+            }
+
+            return $this->processRows($import, $content, $creator);
         } catch (Throwable $e) {
             $import->update(['status' => 'failed', 'results' => [['status' => 'failed', 'error' => $e->getMessage()]]]);
 
             return $import;
         } finally {
-            Storage::disk('local')->delete($path); // contains personal data; not needed after import
+            $this->files->delete($path, $tenant, legacyDisk: 'local'); // contains personal data; not needed after import
         }
     }
 

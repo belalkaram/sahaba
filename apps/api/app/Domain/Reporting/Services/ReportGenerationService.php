@@ -2,6 +2,7 @@
 
 namespace App\Domain\Reporting\Services;
 
+use App\Domain\Integrations\Google\Drive\TenantFileStorage;
 use App\Models\AttendanceRecord;
 use App\Models\Course;
 use App\Models\Grade;
@@ -13,7 +14,6 @@ use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Tenancy\TenantContext;
 use DomainException;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
@@ -42,7 +42,10 @@ class ReportGenerationService
         self::TYPE_PAYMENTS,
     ];
 
-    public function __construct(private readonly TenantContext $context) {}
+    public function __construct(
+        private readonly TenantContext $context,
+        private readonly TenantFileStorage $files,
+    ) {}
 
     public function generate(ReportInstance $report): ReportInstance
     {
@@ -259,10 +262,18 @@ class ReportGenerationService
         $content = stream_get_contents($handle);
         fclose($handle);
 
-        $path = 'reports/'.($this->context->getTenantId() ?? 'unknown')."/{$report->id}.csv";
-        Storage::disk('local')->put($path, $content);
+        $tenant = $this->context->getTenantOrFail();
+        $legacyPath = 'reports/'.$tenant->id."/{$report->id}.csv";
 
-        return $path;
+        return $this->files->putContents(
+            $content,
+            $tenant,
+            'reports',
+            "{$report->id}.csv",
+            'text/csv; charset=UTF-8',
+            legacyDisk: 'local',
+            legacyPath: $legacyPath,
+        );
     }
 
     /**
