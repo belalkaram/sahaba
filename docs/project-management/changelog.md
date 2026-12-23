@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Academy picker on sign-in] - 2026-12-23
+
+- `/login`, `/parent-login` and `/forgot-password`: the account code is chosen from a list of academies, or typed (name or code) and completed. The chosen academy shows by name.
+- Only academies in the public directory are listed (OD-40); the code of any other academy still works when typed in full.
+- `GET /public/directory/academies?search=` also matches the account code and ignores letter case in names.
+
+## [Separate parent portal] - 2026-12-23
+
+- Parents sign in at `/parent-login` with their own mobile and one child's mobile or student code; no password and no code (owner decision OD-56, ADR-013 with the accepted risk). Then they see all their children in that academy.
+- `POST /auth/parent/login`: parent-only accounts, one refusal for every mismatch, limited tries, audited, closed with the `parents` module.
+- Linked from `/login` and the footer of the academy's public pages; signed-out visitors of `/parent/*` go to the portal.
+
+## [Public directories empty in production] - 2026-12-23
+
+- `/academies` and `/teachers` showed "nothing listed" although the API returned entries: the server render could not reach the API and the failure was displayed as an empty list. The browser now loads page 1 itself in that case, with a loading and an error state, and the retry button works (it did nothing before).
+- Open: why the production web server cannot fetch `https://api.sahabaplatform.com` (or save the refreshed page) needs its PM2 logs.
+
 ## [Landing, login and registration polish] - 2026-12-21
 
 - **Phones:** hero facts in one row with a centred eyebrow; problem, role and security cards two per row; online and in-person side by side; role screens, analytics features and pricing points three per row; icons beside their titles; menu rows with icon, arrow and current-page highlight; registration buttons side by side.

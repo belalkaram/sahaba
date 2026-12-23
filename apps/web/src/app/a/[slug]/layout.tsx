@@ -67,7 +67,12 @@ export default async function AcademyLayout({
   const profile = result.data;
   // Theme tokens, template header and the draft preview (?preview=) are resolved in LandingShell.
   return (
-    <LandingShell profile={{ ...profile, slug }} footer={<PoweredByFooter academyName={profile.name} />}>
+    <LandingShell profile={{ ...profile, slug }} footer={
+        <PoweredByFooter
+          academyName={profile.name}
+          parentLoginHref={profile.parent_portal ? `/parent-login?tenant=${encodeURIComponent(slug)}` : undefined}
+        />
+      }>
       {children}
     </LandingShell>
   );

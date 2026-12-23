@@ -27,7 +27,7 @@ function expectedPath(route: string): string {
   return route;
 }
 
-const PUBLIC = ['/', '/login', '/pricing', '/about', '/contact', '/privacy', '/terms', '/register-school', '/platform/login'];
+const PUBLIC = ['/', '/login', '/parent-login', '/pricing', '/about', '/contact', '/privacy', '/terms', '/register-school', '/platform/login'];
 
 const ROUTES: Record<string, { user: string | 'platform' | null; routes: string[] }> = {
   public: { user: null, routes: PUBLIC },

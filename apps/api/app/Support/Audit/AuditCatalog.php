@@ -31,6 +31,7 @@ final class AuditCatalog
         'student.registration.approved' => ['students', 'قبل طلب تسجيل طالب'],
         'student.registration.rejected' => ['students', 'رفض طلب تسجيل طالب'],
         'parent.created' => ['students', 'أضاف ولي أمر'],
+        'parent.portal_login' => ['students', 'دخل بوابة ولي الأمر'],
         'parent.child_linked' => ['students', 'ربط طالب بولي أمره'],
         'parent.child_unlinked' => ['students', 'فك ربط طالب من ولي أمره'],
 

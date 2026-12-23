@@ -16,7 +16,7 @@
  * `<academy>.<root domain>` at `/` is sent to `/a/<academy>` on the main domain (lib/tenant-host.ts).
  *
  * Public routes (no token required):
- *   /login, /register-school, /, /about, /pricing, /contact, /privacy, /terms
+ *   /login, /parent-login, /register-school, /, /about, /pricing, /contact, /privacy, /terms
  *
  * `/` (LANDING-V2 L0): a signed-in visitor is sent to their dashboard before the landing renders,
  * so the landing can stay a static page and never flashes for them.
@@ -82,7 +82,7 @@ export function proxy(request: NextRequest) {
   // The token lives in localStorage; token-store mirrors it to a cookie so this guard can see it.
   // If the cookie is absent, redirect to login.
   if (!tokenFromCookie) {
-    const loginUrl = new URL('/login', request.url);
+    const loginUrl = new URL(/^\/parent(\/|$)/.test(pathname) ? '/parent-login' : '/login', request.url);
     loginUrl.searchParams.set('redirect', pathname);
     return NextResponse.redirect(loginUrl);
   }

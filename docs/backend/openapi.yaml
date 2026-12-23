@@ -4343,6 +4343,32 @@ paths:
       responses:
         '200':
           description: Successful login
+  /auth/parent/login:
+    post:
+      summary: Parent portal sign-in
+      description: "ADR-013. Auth: public, no password or code. Accounts that are purely parents only. 401 INVALID_CREDENTIALS for any mismatch; 403 MODULE_DISABLED when the parents module is off; 429 when tried too often."
+      tags: [Auth]
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [parent_phone, child_identifier]
+              properties:
+                parent_phone:
+                  type: string
+                child_identifier:
+                  type: string
+                  description: Mobile or student code of any linked child
+      responses:
+        '200':
+          description: Successful login
+        '401':
+          description: No matching parent and child
   /auth/me:
     get:
       summary: Get Authenticated User Context & Target Access Model

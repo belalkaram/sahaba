@@ -135,6 +135,9 @@ class PublicShowcaseDirectoryTest extends TestCase
         $bySearch = $this->getJson('/api/v1/public/directory/academies?search='.urlencode('إنجليزية'))->assertOk();
         $this->assertSame(['dammam-school'], array_column($bySearch->json('data.academies'), 'slug'));
 
+        $byCode = $this->getJson('/api/v1/public/directory/academies?search=DAMMAM-sch')->assertOk();
+        $this->assertSame(['dammam-school'], array_column($byCode->json('data.academies'), 'slug'));
+
         $firstPage = $this->getJson('/api/v1/public/directory/academies?per_page=2')->assertOk();
         $this->assertCount(2, $firstPage->json('data.academies'));
         $this->assertSame(['total' => 3, 'page' => 1, 'per_page' => 2, 'last_page' => 2], $firstPage->json('meta.pagination'));

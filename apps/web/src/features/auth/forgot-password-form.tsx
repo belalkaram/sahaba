@@ -7,9 +7,10 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle2 } from 'lucide-react';
 import { apiClient, ApiError } from '../../lib/api-client';
-import { emailProblem } from '../../lib/validation';
+import { accountCodeProblem, emailProblem } from '../../lib/validation';
 import { passwordProblem } from '../../lib/saudi';
 import { normalizeDigits } from '../../lib/format';
+import { AcademyPicker } from './academy-picker';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
 import { buttonClasses } from '../../components/ui/button-styles';
@@ -46,7 +47,7 @@ export function ForgotPasswordForm() {
 
   const requestCode = (e: React.FormEvent) => {
     e.preventDefault();
-    const problem = !slug ? 'اكتب رمز الحساب.' : !email.trim() ? 'اكتب إيميل حسابك.' : emailProblem(email);
+    const problem = accountCodeProblem(slug) ?? (!email.trim() ? 'اكتب إيميل حسابك.' : emailProblem(email));
     if (problem) {
       setError(problem);
       return;
@@ -114,7 +115,7 @@ export function ForgotPasswordForm() {
 
   return (
     <form onSubmit={requestCode} className="space-y-4" noValidate>
-      <Input label="رمز الحساب" dir="ltr" autoCapitalize="none" spellCheck={false} required placeholder="مثال: almustaqbal" helperText="نفس الرمز اللي بتدخل بيه." value={tenant} onChange={(e) => setTenant(e.target.value)} />
+      <AcademyPicker value={tenant} onChange={setTenant} />
       <Input label="إيميل الحساب" type="email" dir="ltr" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       {alert}
       <Button type="submit" size="lg" fullWidth isLoading={busy}>

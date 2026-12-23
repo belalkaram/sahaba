@@ -29,9 +29,17 @@ export function identifierProblem(value: string): string | null {
   return phoneProblem(v);
 }
 
+/** Parent portal: a child's mobile, or the student code (letters, digits, dashes). */
+export function childIdentifierProblem(value: string): string | null {
+  const v = value.trim();
+  if (!v) return 'اكتب رقم جوال ابنك أو كود الطالب.';
+  if (/[a-z]/i.test(v)) return /^[a-z0-9-]+$/i.test(v) ? null : 'كود الطالب مو صحيح، مثال: STU-AB12CD';
+  return phoneProblem(v);
+}
+
 /** Account code (tenant slug). */
 export function accountCodeProblem(value: string): string | null {
   const v = value.trim().toLowerCase();
-  if (!v) return 'اكتب رمز الحساب.';
-  return /^[a-z0-9][a-z0-9-]*$/.test(v) ? null : 'رمز الحساب حروف إنجليزية وأرقام وشرطة فقط.';
+  if (!v) return 'اختار مؤسستك أو اكتب رمز الحساب.';
+  return /^[a-z0-9][a-z0-9-]*$/.test(v) ? null : 'اختار مؤسستك من القائمة، أو اكتب رمز الحساب بالإنجليزي مثل almustaqbal.';
 }

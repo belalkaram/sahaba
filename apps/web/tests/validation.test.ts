@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 // @ts-ignore - node --test needs the .ts extension
-import { accountCodeProblem, emailProblem, identifierProblem, phoneProblem } from '../src/lib/validation.ts';
+import { accountCodeProblem, childIdentifierProblem, emailProblem, identifierProblem, phoneProblem } from '../src/lib/validation.ts';
 
 test('email', () => {
   assert.equal(emailProblem('a@b.co'), null);
@@ -23,6 +23,14 @@ test('login identifier is an email or a mobile', () => {
   assert.equal(identifierProblem('0501234567'), null);
   assert.ok(identifierProblem(''));
   assert.ok(identifierProblem('omar'));
+});
+
+test('parent portal: a child is a mobile or a student code', () => {
+  assert.equal(childIdentifierProblem('٠٥٠١٢٣٤٥٦٧'), null);
+  assert.equal(childIdentifierProblem(' STU-AB12CD '), null);
+  assert.ok(childIdentifierProblem(''));
+  assert.ok(childIdentifierProblem('123'));
+  assert.ok(childIdentifierProblem('STU AB%'));
 });
 
 test('account code', () => {

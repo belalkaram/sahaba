@@ -81,7 +81,7 @@ export const ExperienceGuard: React.FC<ExperienceGuardProps> = ({ allow, childre
           className="min-h-screen"
           title="يلزم تسجيل الدخول"
           description="جلستك خلصت أو ما سجّلت دخولك للحين. سجّل دخولك وكمّل."
-          homeHref="/login"
+          homeHref={allow === 'parent' ? '/parent-login' : '/login'}
           homeLabel="تسجيل الدخول"
         />
       </div>

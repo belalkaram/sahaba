@@ -30,8 +30,9 @@ import type {
 } from '../types/auth';
 import { apiClient, ApiError } from '../lib/api-client';
 import { tokenStore } from '../lib/token-store';
-import { exchangeSupportCode, fetchAuthSession, login as apiLogin, loginWithCoupon, logout as apiLogout } from '../lib/auth-api';
+import { exchangeSupportCode, fetchAuthSession, login as apiLogin, loginAsParent, loginWithCoupon, logout as apiLogout } from '../lib/auth-api';
 import { getDeviceIdentity } from '../lib/device-identity';
+import { getErrorMessage } from '../lib/error-message';
 
 export type { UserRole };
 
@@ -65,6 +66,7 @@ export interface AuthContextType {
   login: (email: string, password: string, tenantSlug: string) => Promise<void>;
   supportLogin: (supportCode: string, tenantSlug: string) => Promise<void>;
   couponLogin: (couponCode: string, secret: string, tenantSlug: string) => Promise<void>;
+  parentLogin: (parentPhone: string, childIdentifier: string, tenantSlug: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
 }
@@ -94,6 +96,11 @@ export function homePathFor(experience: Experience | null | undefined): string {
     default:
       return '/student/dashboard';
   }
+}
+
+/** Where a signed-out visitor of this page signs in: parents have their own portal (ADR-013). */
+function signInPath(): string {
+  return /^\/parent(\/|$)/.test(window.location.pathname) ? '/parent-login' : '/login';
 }
 
 /** Paths each experience may be sent back to after signing in (the proxy adds `?redirect=` on a protected page). */
@@ -130,7 +137,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const handleUnauthenticated = useCallback(() => {
     tokenStore.clearAll();
     setSession(null);
-    router.push('/login');
+    router.push(signInPath());
   }, [router]);
 
   // Tell the proxy where this user's dashboard is, so `/` redirects there before the landing renders.
@@ -229,6 +236,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [router]);
 
+  // Parent portal (ADR-013): the parent's mobile + one child's mobile or code
+  const parentLogin = useCallback(async (parentPhone: string, childIdentifier: string, tenantSlug: string) => {
+    setError(null);
+    setIsLoading(true);
+    try {
+      const { token } = await loginAsParent(parentPhone, childIdentifier, tenantSlug);
+      const authSession = await fetchAuthSession(token, tenantSlug);
+      setSession(authSession);
+      router.push(postLoginPath(authSession.experience));
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'ما قدرنا ندخّلك، جرّب مرة ثانية.'));
+    } finally {
+      setIsLoading(false);
+    }
+  }, [router]);
+
   // ---------------------------------------------------------------------------
   // Support login (platform token issued via exchange code)
   // ---------------------------------------------------------------------------
@@ -270,11 +293,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = useCallback(async () => {
     setIsLoading(true);
+    const target = signInPath();
     await apiLogout();
     // Full navigation, replacing the history entry: the URL resets to /login right away (no
     // "sign in required" flash on the old dashboard URL), Back cannot return to the dashboard,
     // and no in-memory state of the signed-in user survives.
-    window.location.replace('/login');
+    window.location.replace(target);
   }, []);
 
   // ---------------------------------------------------------------------------
@@ -318,10 +342,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       login,
       supportLogin,
       couponLogin,
+      parentLogin,
       logout,
       refreshSession,
     }),
-    [session, user, isLoading, error, sessionUnavailable, retrySession, login, supportLogin, couponLogin, logout, refreshSession],
+    [session, user, isLoading, error, sessionUnavailable, retrySession, login, supportLogin, couponLogin, parentLogin, logout, refreshSession],
   );
 
   return (
