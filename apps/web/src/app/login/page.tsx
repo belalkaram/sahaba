@@ -16,6 +16,9 @@ import { Input } from '../../components/ui/input';
 import { ThemeSwitcher } from '../../components/layout/theme-switcher';
 import { IconBack } from '../../components/icons/directional';
 import { gsap, useGSAP, prefersReducedMotion } from '../../lib/motion';
+import { cn } from '../../lib/cn';
+import { AcademyPicker } from '../../features/auth/academy-picker';
+import { useAcademyName } from '../../features/auth/use-academy-name';
 import { AuthBrandPanel } from '../../features/auth/auth-brand-panel';
 
 function LoginForm() {
@@ -27,6 +30,7 @@ function LoginForm() {
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<'tenant' | 'email' | 'password' | 'code' | 'secret', string>>>({});
   const [editTenant, setEditTenant] = useState(false);
+  const academyName = useAcademyName(editTenant ? '' : tenantSlug);
   const exchangedCode = useRef<string | null>(null);
   const [mode, setMode] = useState<'password' | 'code'>('password');
   const [couponCode, setCouponCode] = useState('');
@@ -131,19 +135,7 @@ function LoginForm() {
             {/* Academy (tenant) — a technical code, collapsed once known */}
             <div data-enter>
               {editTenant ? (
-                <Input
-                  label="رمز الحساب"
-                  value={tenantSlug}
-                  error={fieldErrors.tenant}
-                  onChange={(e) => setTenantSlug(e.target.value)}
-                  placeholder="مثال: almustaqbal"
-                  helperText="تجده في رسالة الترحيب أو لدى إدارة أكاديميتك."
-                  autoComplete="organization"
-                  dir="ltr"
-                  required
-                  inputSize="lg"
-                  iconPrefix={<Building2 size={18} strokeWidth={1.75} aria-hidden />}
-                />
+                <AcademyPicker value={tenantSlug} onChange={setTenantSlug} error={fieldErrors.tenant} />
               ) : (
                 <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-sunken px-4 py-3">
                   <span className="flex min-w-0 items-center gap-3">
@@ -152,7 +144,7 @@ function LoginForm() {
                     </span>
                     <span className="min-w-0">
                       <span className="block text-xs text-fg-muted">الأكاديمية</span>
-                      <span className="ltr-isolate block truncate text-sm font-semibold text-fg">{tenantSlug}</span>
+                      <span className={cn('block truncate text-sm font-semibold text-fg', !academyName && 'ltr-isolate')}>{academyName ?? tenantSlug}</span>
                     </span>
                   </span>
                   <button type="button" onClick={() => setEditTenant(true)} className="text-sm font-semibold text-primary hover:underline">
@@ -261,6 +253,13 @@ function LoginForm() {
           </div>
 
           <p className="mt-6 text-center text-sm text-fg-muted" data-enter>
+            ولي أمر؟{' '}
+            <Link href={tenantSlug ? `/parent-login?tenant=${encodeURIComponent(tenantSlug)}` : '/parent-login'} className="font-semibold text-primary hover:underline">
+              ادخل من بوابة ولي الأمر
+            </Link>
+          </p>
+
+          <p className="mt-3 text-center text-sm text-fg-muted" data-enter>
             مؤسسة تعليمية جديدة؟{' '}
             <Link href="/register-school" className="font-semibold text-primary hover:underline">
               سجّل أكاديميتك

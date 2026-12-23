@@ -29,6 +29,7 @@ Required sections:
 | ADR-010 | `ADR-010-ui-select-and-date-picker-libraries.md` | Accepted |
 | ADR-011 | `ADR-011-postgresql-only.md` | Accepted |
 | ADR-012 | `ADR-012-content-creator-tenant-platform-plans-instalments.md` | Accepted |
+| ADR-013 | `ADR-013-parent-portal-sign-in.md` | Accepted |
 
 Two files carry the number ADR-002. They keep their file names because many reports link to them; cite them as
-**ADR-002a** (Postgres schema per tenant) and **ADR-002b** (tenant types). The next new ADR is **ADR-013**.
+**ADR-002a** (Postgres schema per tenant) and **ADR-002b** (tenant types). The next new ADR is **ADR-014**.

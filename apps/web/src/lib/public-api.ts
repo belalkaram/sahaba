@@ -206,6 +206,8 @@ export interface AcademyProfile {
   services: ('online' | 'offline')[];
   accepts_registrations: boolean;
   is_listed: boolean;
+  /** The parent portal is open; missing while an older API is deployed. */
+  parent_portal?: boolean;
   /** Platform-set hero labels; a null key means the page shows its default wording. */
   labels?: PublicHeroLabels | null;
   /** Published landing page settings — null when the academy has not published any yet. */

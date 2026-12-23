@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\LogoutController;
 use App\Http\Controllers\Api\Auth\MeController;
+use App\Http\Controllers\Api\Auth\ParentLoginController;
 use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Auth\SupportExchangeController;
 use App\Http\Controllers\Api\Authorization\RoleController;
@@ -283,6 +284,11 @@ Route::middleware(['tenant'])->group(function () {
     Route::post('/auth/login', LoginController::class)
         ->middleware('throttle:auth')
         ->name('api.auth.login');
+
+    // ADR-013: the separate parent portal (parent's mobile + a child's mobile or code).
+    Route::post('/auth/parent/login', ParentLoginController::class)
+        ->middleware('throttle:parent-portal')
+        ->name('api.auth.parent.login');
 
     // Forgot password: a mailed code, then a new password.
     Route::post('/auth/password/forgot', [PasswordResetController::class, 'forgot'])

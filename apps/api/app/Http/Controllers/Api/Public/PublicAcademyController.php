@@ -60,6 +60,8 @@ class PublicAcademyController extends Controller
             'services' => $tenant->services,
             'accepts_registrations' => (bool) $tenant->accepts_registrations,
             'is_listed' => (bool) $tenant->is_listed,
+            // ADR-013: whether to show the parent portal link.
+            'parent_portal' => $tenant->hasFeature('parents'),
             // Platform-set hero labels; a null key means the public page shows its default wording.
             'labels' => $tenant->publicLabels(),
             'landing' => $landing,

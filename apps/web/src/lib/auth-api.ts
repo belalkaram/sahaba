@@ -70,6 +70,23 @@ export async function loginWithCoupon(credentials: CouponCredentials): Promise<L
   return { token };
 }
 
+/** Parent portal sign-in (ADR-013). A refusal is shown on the form, so the global 401 redirect is skipped. */
+export async function loginAsParent(parentPhone: string, childIdentifier: string, tenantSlug: string): Promise<LoginResult> {
+  const response = await apiClient.post<{ token: string }>(
+    '/auth/parent/login',
+    { parent_phone: parentPhone, child_identifier: childIdentifier },
+    { tenant: tenantSlug, skipUnauthorizedHandler: true },
+  );
+
+  const { token } = response.data;
+  tokenStore.setToken(token);
+  tokenStore.setTenant(tenantSlug);
+  apiClient.setToken(token);
+  apiClient.setTenant(tenantSlug);
+
+  return { token };
+}
+
 /** Exchanges a one-time support code from the platform console for a tenant session. */
 export async function exchangeSupportCode(code: string, tenantSlug: string): Promise<LoginResult> {
   apiClient.setTenant(tenantSlug);

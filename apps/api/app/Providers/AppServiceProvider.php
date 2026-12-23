@@ -7,6 +7,7 @@ use App\Domain\Communication\Channels\MessagingManager;
 use App\Domain\Identity\Otp\HttpOtpSender;
 use App\Domain\Identity\Otp\LogOtpSender;
 use App\Domain\Identity\Otp\OtpSender;
+use App\Domain\Identity\Services\ParentPortalLogin;
 use App\Support\Database\SessionResettingPostgresConnector;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
@@ -101,6 +102,19 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(10)->by('email-code:'.$key),
                 Limit::perHour(30)->by('email-code-hour:'.$key),
                 Limit::perMinute((int) config('platform.auth_rate_limit.per_ip', 30))->by('email-code-ip:'.$request->ip()),
+            ];
+        });
+
+        // ADR-013: no password behind this sign-in, so guessing is capped from both sides, per academy, and per IP.
+        RateLimiter::for('parent-portal', function (Request $request) {
+            $academy = (string) app(TenantContext::class)->getTenant()?->id;
+            $key = fn (string $field) => $academy.':'.ParentPortalLogin::limiterKey(is_string($value = $request->input($field)) ? $value : '');
+
+            return [
+                Limit::perMinute(5)->by('parent-portal:'.$key('parent_phone')),
+                Limit::perHour(20)->by('parent-portal-hour:'.$key('parent_phone')),
+                Limit::perHour(20)->by('parent-portal-child:'.$key('child_identifier')),
+                Limit::perMinute((int) config('platform.auth_rate_limit.per_ip', 30))->by('parent-portal-ip:'.$request->ip()),
             ];
         });
 

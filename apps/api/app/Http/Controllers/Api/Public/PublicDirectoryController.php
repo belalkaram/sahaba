@@ -124,7 +124,9 @@ class PublicDirectoryController extends Controller
 
         if ($search = $this->trimmed($request, 'search')) {
             $query->where(function (Builder $q) use ($search) {
-                $q->where('tenants.name', 'like', "%{$search}%")
+                // The sign-in pages complete a name or an account code from here.
+                $q->where('tenants.name', 'ilike', "%{$search}%")
+                    ->orWhere('tenants.slug', 'ilike', "%{$search}%")
                     ->orWhere('tenants.city', 'like', "%{$search}%")
                     ->orWhere('tenants.brand_tagline', 'like', "%{$search}%");
             });

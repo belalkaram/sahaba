@@ -89,7 +89,7 @@
 | FR-ANALYTICS-001 | KPIs قياسية | snapshots؛ "لا توجد بيانات" بدل 100% (R8-4) | لوحات الأدوار | PARTIAL (API للمقرر/الفصل فقط) | T-FEAT-29, T-RBAC-06 |
 | FR-ANALYTICS-002/003 | KPIs مخصصة وتعريفات | API موجود | لا واجهة تعريف المقاييس | PARTIAL | T-FEAT-31 |
 | FR-ANALYTICS-004 | تاريخي | versions موجودة | — | PARTIAL | — |
-| FR-PARENT-001..005 | تجربة ولي الأمر | `/me/children` (R1-A8) + ربط إلزامي (P9) | `/parent/*` | PARTIAL (لا E2E؛ سجل الحضور بلا قائمة جلسات J-03) | T-RBAC-08, 09 |
+| FR-PARENT-001..005 | تجربة ولي الأمر | `/me/children` (R1-A8) + دخول البوابة `/auth/parent/login` (ADR-013) + ربط إلزامي (P9) | `/parent/*` | PARTIAL (لا E2E؛ سجل الحضور بلا قائمة جلسات J-03) | T-RBAC-08, 09 |
 | FR-REPORT-001..003 | التقارير | أرقام مباشرة للفترة (`/reports/overview`, 2026-12-21) + Jobs + CSV/طباعة (R8-5)؛ PDF غير منفذ | `/teacher/reports` | PARTIAL | T-FEAT-31, 32 |
 | FR-NOTIFY-001 | إشعارات داخلية | أحداث نطاق + توجيه طالب/ولي أمر (R8-1, P9) | الجرس + `/notifications` + تفضيلات (R8-2) | PARTIAL (لا E2E للجرس خارج سيناريو الدفع) | T-FEAT-28 |
 | FR-NOTIFY-002 | بريد / واتساب | `SendNotificationEmail`، `SendWhatsAppMessage` (adapter؛ بانتظار بيانات Meta و SMTP) | — | PARTIAL | T-FEAT-28 |

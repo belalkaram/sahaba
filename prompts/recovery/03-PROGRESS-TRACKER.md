@@ -267,6 +267,12 @@ Findings: `docs/audit/2026-12-10-performance/README.md`. One PR per task, branch
 - Status: VERIFIED (not deployed; email needs SMTP on the server and a running queue worker)
 - Evidence: `docs/recovery-reports/OPS-1221.md`, `AssistantFollowUpTest`, `AcademyOperationsTest`, `apps/web/tests/user-links.test.ts`
 
+## Parent portal (ADR-013, 2026-12-23)
+
+| Task | Scope | Status | Evidence |
+|---|---|---|---|
+| PARENT-PORTAL-1 | `/parent-login` + `POST /auth/parent/login` (OD-56) | VERIFIED (local) | `ParentPortalLoginTest` (10 PASS); browser check on the local demo tenant; ADR-013 |
+
 ## Segments program (ADR-012, 2026-12-10)
 
 Plan: `docs/plans/2026-12-10-all-segments-production-plan.md`.
