@@ -138,11 +138,11 @@ export function RegistrationDone({ results }: { results: RegistrationResult[] })
           </li>
         ))}
       </ul>
-      <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-        <Link href={loginHref} className={buttonClasses('primary', 'lg')}>
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-center">
+        <Link href={loginHref} className={buttonClasses('primary', 'lg', 'max-sm:px-2 max-sm:text-sm')}>
           روح لتسجيل الدخول
         </Link>
-        <Link href="/" className={buttonClasses('secondary', 'lg')}>
+        <Link href="/" className={buttonClasses('secondary', 'lg', 'max-sm:px-2 max-sm:text-sm')}>
           الرئيسية
         </Link>
       </div>

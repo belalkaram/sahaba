@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { cn } from '../../lib/cn';
 import { loadedMotion, usePreloadMotion } from '../../lib/motion/lazy';
 
@@ -17,10 +17,12 @@ export interface TabsProps {
   onChange: (tabId: string) => void;
   className?: string;
   variant?: 'pill' | 'underline';
+  /** Tabs share the full width of the container equally. */
+  fullWidth?: boolean;
 }
 
 /** Tabs with an indicator that slides to the active tab (RTL-aware: measured, not computed). */
-export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className = '', variant = 'pill' }) => {
+export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className = '', variant = 'pill', fullWidth = false }) => {
   const listRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const firstRun = useRef(true);
@@ -48,6 +50,29 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className
     firstRun.current = false;
   }, [activeTab, tabs.length]);
 
+  // The active tab also moves or grows when the list is resized (rotation, late fonts): follow it without a slide.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const observer = new ResizeObserver(() => {
+      const indicator = indicatorRef.current;
+      const active = list.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (!indicator || !active) return;
+      const x = active.offsetLeft;
+      const width = active.offsetWidth;
+      const motion = loadedMotion();
+      if (motion) {
+        motion.gsap.killTweensOf(indicator);
+        motion.gsap.set(indicator, { x, width });
+      } else {
+        indicator.style.transform = `translate(${x}px, 0px)`;
+        indicator.style.width = `${width}px`;
+      }
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     const idx = tabs.findIndex((t) => t.id === activeTab);
     // RTL: ArrowLeft moves to the next tab, ArrowRight to the previous one.
@@ -68,6 +93,7 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className
       className={cn(
         'relative flex max-w-full items-center overflow-x-auto',
         underline ? 'gap-6 border-b border-border' : 'glass-well inline-flex gap-1 rounded-full p-1',
+        fullWidth && 'w-full',
         className,
       )}
     >
@@ -92,7 +118,8 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className
             onClick={() => onChange(tab.id)}
             className={cn(
               'relative z-10 flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold transition-colors',
-              underline ? 'pb-3' : 'h-10 rounded-full px-4',
+              underline ? 'pb-3' : cn('h-10 rounded-full', fullWidth ? 'px-2' : 'px-4'),
+              fullWidth && 'min-w-0 flex-1 justify-center',
               isActive ? (underline ? 'text-primary' : 'text-fg') : 'text-fg-muted hover:text-fg',
             )}
           >

@@ -44,7 +44,7 @@ export async function getLandingAcademies(): Promise<DirectoryAcademy[] | null> 
   return res ? (res.data.academies ?? []) : null;
 }
 
-/** Real platform numbers; null keeps the trust strip on its labelled sample content. */
+/** Real platform numbers; null means the trust strip shows no numbers. */
 export async function getLandingStats(): Promise<PublicStats | null> {
   return (await getPublic<PublicStats>('/public/stats'))?.data ?? null;
 }

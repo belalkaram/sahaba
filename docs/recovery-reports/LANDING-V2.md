@@ -2,6 +2,26 @@
 
 Plan: `docs/design/LANDING-REDESIGN-PLAN.md`. Requested by the owner on 2026-11-12, outside the audit finding IDs.
 
+## L8 — Phone layout polish, sliders, moving testimonials
+
+**Date:** 2026-12-21 · **Status:** DONE (limits below) · Brief: `prompts/LANDING-MOBILE-POLISH.md` (16 items)
+
+### What was checked (Chromium, dev server)
+
+- `/`, `/login`, `/register`, `/academies`, `/teachers`, `/pricing` at 360, 375, 430, 768, 1024, 1440, light and dark: no horizontal overflow, no clipped text, no text under 11px. The only console errors were 429 responses caused by the test's own request rate.
+- Mobile-only items against "before" screenshots at 1440: hero, problem and role sections are pixel-identical; services differs by 2px (its icon no longer shrinks); security and analytics show only sub-pixel rounding.
+- Slider with 1, 2, 3 and 6 cards at 375, 768 and 1440: buttons reach both ends, controls hide when all cards fit, keyboard focus scrolls a card into view, card links work, the page does not jump.
+- Testimonials: right to left, no gap or seam, stop on button, hover, focus and touch; reduced motion shows one swipeable set.
+- Trust strip with 9 and 10 academies, null stats, and none. Cards with long names, missing logo, photo, city, tagline and counts (temporary mock page, removed).
+- Password sign-in; registration back and forward keeps the data; menu Escape and short-screen scrolling.
+
+### Not checked
+
+- Safari, Firefox and a real phone; Lighthouse and axe were not re-run.
+- Signing in with a real access code (the form was only seen to send the request).
+- A full registration submit; the final screen was rendered with mock data.
+- 640-1023px against a "before" image (viewed at 768 only).
+
 ## L3–L7 — The rest of the landing, the directories and the academy page
 
 **Date:** 2026-11-12 · **Status:** L3, L4, L6 DONE · L5, L7 PARTIAL (see "Not done")

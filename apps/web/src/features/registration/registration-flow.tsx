@@ -130,7 +130,7 @@ export function RegistrationFlow({ initialAcademy }: { initialAcademy?: string }
         </p>
       )}
 
-      <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-between">
+      <div className="grid grid-cols-2 gap-3 border-t border-border pt-5 sm:flex sm:justify-between">
         <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0 || submitting} className={cn(buttonClasses('secondary', 'lg'), 'sm:w-40')}>
           السابق
         </button>

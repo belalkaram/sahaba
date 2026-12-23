@@ -117,6 +117,7 @@ function LoginForm() {
 
           <div className="mb-5" data-enter>
             <Tabs
+              fullWidth
               tabs={[
                 { id: 'password', label: 'البريد وكلمة المرور' },
                 { id: 'code', label: 'كود الدخول' },
