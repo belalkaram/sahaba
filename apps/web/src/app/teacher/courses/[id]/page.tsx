@@ -32,8 +32,14 @@ import { AssistantsPanel } from '../../../../features/assistants/assistants-pane
 import { useConfirm } from '../../../../components/ui/confirm-dialog';
 import { useTenantKind } from '../../../../hooks/useTenantKind';
 
-/** Lesson materials: PDF and Microsoft Office files up to 100MB (owner decision 2026-12-01; the API enforces it too). */
-const MATERIAL_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
+/** Lesson materials: documents, images, archives, audio, and video up to 100MB (synced with LessonMaterialController). */
+const MATERIAL_EXTENSIONS = [
+  'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'rtf', 'odt', 'ods', 'odp',
+  'png', 'jpg', 'jpeg', 'webp', 'gif',
+  'zip', 'rar', '7z',
+  'mp3', 'wav', 'm4a', 'ogg', 'aac',
+  'mp4', 'webm', 'mov',
+];
 const MATERIAL_ACCEPT = MATERIAL_EXTENSIONS.map((ext) => `.${ext}`).join(',');
 const MATERIAL_MAX_BYTES = 100 * 1024 * 1024;
 interface PageProps {
@@ -220,7 +226,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
     if (materialKind === 'file' && materialFile) {
       const ext = materialFile.name.split('.').pop()?.toLowerCase() ?? '';
       if (!MATERIAL_EXTENSIONS.includes(ext)) {
-        setFeedback({ type: 'error', text: 'نقبل ملفات PDF و Word و Excel و PowerPoint بس.' });
+        setFeedback({ type: 'error', text: 'نوع الملف هذا غير مدعوم. ارفع مستند أو صورة أو ملف مضغوط أو صوت أو فيديو.' });
         return;
       }
       if (materialFile.size > MATERIAL_MAX_BYTES) {

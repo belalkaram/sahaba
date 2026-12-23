@@ -16,7 +16,7 @@ class VimeoVideoProvider implements VideoProviderInterface
 
     public function getEmbedUrl(string $externalVideoId, array $options = []): string
     {
-        return "https://player.vimeo.com/video/{$externalVideoId}";
+        return "https://player.vimeo.com/video/{$externalVideoId}?dnt=1&title=0&byline=0&portrait=0";
     }
 
     public function uploadVideo(VideoUploadRequest $request): VideoUploadResponse

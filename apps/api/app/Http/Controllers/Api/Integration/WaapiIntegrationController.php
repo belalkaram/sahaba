@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Integration;
 
 use App\Domain\Integrations\Exceptions\ProviderException;
+use App\Domain\Integrations\Waapi\WaapiClient;
 use App\Domain\Integrations\Waapi\WaapiSettingsService;
 use App\Http\Controllers\Controller;
 use App\Models\WhatsAppMessageLog;
@@ -158,22 +159,23 @@ class WaapiIntegrationController extends Controller
         $validated = $request->validate([
             'mode' => 'sometimes|in:auto,app,conversation,group',
             'to' => 'required_unless:mode,group|nullable|string|max:40',
+            'recipient_user_id' => 'nullable|uuid',
             'group_id' => 'required_if:mode,group|nullable|string|max:120',
             'device_id' => 'nullable|string|max:120',
             'type' => 'sometimes|in:text,media,template',
-            'message' => 'nullable|string|max:4096',
+            'message' => 'required_if:type,text|nullable|string|max:4096',
             'file' => 'nullable|url|max:1024',
             'template_id' => 'nullable|string|max:120',
             'variables' => 'nullable|array',
             'custom_data' => 'nullable|array',
         ]);
 
-        $mode = $validated['mode'] ?? 'auto';
+        $mode = $validated['mode'] ?? ($this->waapi->hasAppKey() ? 'app' : 'auto');
         $type = $validated['type'] ?? 'text';
         $client = $this->waapi->client();
         $tenantId = $context->getTenantOrFail()->id;
         $recipient = $mode === 'group' ? (string) ($validated['group_id'] ?? '') : (string) ($validated['to'] ?? '');
-        $sanitizedPhone = $mode === 'group' ? $recipient : (preg_replace('/[^\d]/', '', $recipient) ?? $recipient);
+        $sanitizedPhone = $mode === 'group' ? $recipient : WaapiClient::normalizePhone($recipient);
 
         try {
             $result = match ($mode) {
@@ -212,7 +214,7 @@ class WaapiIntegrationController extends Controller
             WhatsAppMessageLog::create([
                 'tenant_id' => $tenantId,
                 'recipient_phone' => $sanitizedPhone,
-                'recipient_user_id' => $request->user()?->id,
+                'recipient_user_id' => $validated['recipient_user_id'] ?? null,
                 'event_key' => 'admin.waapi.'.$mode,
                 'template_name' => $validated['template_id'] ?? $type,
                 'parameters' => ['message' => $validated['message'] ?? null],
@@ -225,7 +227,7 @@ class WaapiIntegrationController extends Controller
             WhatsAppMessageLog::create([
                 'tenant_id' => $tenantId,
                 'recipient_phone' => $sanitizedPhone,
-                'recipient_user_id' => $request->user()?->id,
+                'recipient_user_id' => $validated['recipient_user_id'] ?? null,
                 'event_key' => 'admin.waapi.'.$mode,
                 'template_name' => $validated['template_id'] ?? $type,
                 'parameters' => ['message' => $validated['message'] ?? null],
@@ -303,7 +305,7 @@ class WaapiIntegrationController extends Controller
         ]);
 
         try {
-            $phone = preg_replace('/[^\d]/', '', $validated['phone']) ?? $validated['phone'];
+            $phone = WaapiClient::normalizePhone($validated['phone']);
 
             return ApiResponse::success([
                 'result' => $this->waapi->client()->getContactPresence(

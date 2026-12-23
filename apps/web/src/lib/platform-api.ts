@@ -237,6 +237,48 @@ export interface ProvisionTenantPayload {
   };
 }
 
+export interface PlatformWaapiStatus {
+  configured: boolean;
+  enabled: boolean;
+  source: 'settings' | 'env' | 'none';
+  base_url: string;
+  has_auth_key: boolean;
+  auth_key_masked: string | null;
+  has_app_key: boolean;
+  app_key_masked: string | null;
+}
+
+export interface PlatformWaapiOrgRecipient {
+  id: string;
+  name: string;
+  slug: string;
+  type: string;
+  organization_kind?: string | null;
+  owner_name: string | null;
+  owner_phone: string | null;
+}
+
+export interface PlatformWaapiTeacherRecipient {
+  tenant_id: string;
+  tenant_name: string;
+  tenant_slug: string;
+  user_id: string;
+  name: string;
+  phone: string | null;
+}
+
+export interface PlatformWaapiSendResult {
+  sent: number;
+  failed: number;
+  results: Array<{
+    phone: string;
+    name: string;
+    status: 'sent' | 'failed';
+    message_id?: string | null;
+    error?: string;
+  }>;
+}
+
 export const platformApi = {
   /**
    * Fetch all tenants on the platform.
@@ -542,5 +584,70 @@ export const platformApi = {
       skipUnauthorizedHandler: true,
     });
     return res.data.pricing;
+  },
+
+  // Platform Shared WAAPI (Organizations & Teachers)
+  async getWaapiSettings(): Promise<PlatformWaapiStatus> {
+    const res = await apiClient.get<{ waapi: PlatformWaapiStatus }>('/platform/waapi/settings', {
+      headers: platformAuthHeader(),
+      skipUnauthorizedHandler: true,
+    });
+    return res.data.waapi;
+  },
+
+  async updateWaapiSettings(payload: {
+    enabled?: boolean;
+    base_url?: string;
+    auth_key?: string;
+    app_key?: string;
+  }): Promise<PlatformWaapiStatus> {
+    const res = await apiClient.put<{ waapi: PlatformWaapiStatus }>('/platform/waapi/settings', payload, {
+      headers: platformAuthHeader(),
+      skipUnauthorizedHandler: true,
+    });
+    return res.data.waapi;
+  },
+
+  async disconnectWaapi(): Promise<PlatformWaapiStatus> {
+    const res = await apiClient.delete<{ waapi: PlatformWaapiStatus }>('/platform/waapi/settings', {
+      headers: platformAuthHeader(),
+      skipUnauthorizedHandler: true,
+    });
+    return res.data.waapi;
+  },
+
+  async listWaapiDevices(): Promise<unknown> {
+    const res = await apiClient.get<{ result: unknown }>('/platform/waapi/devices', {
+      headers: platformAuthHeader(),
+      skipUnauthorizedHandler: true,
+    });
+    return res.data.result;
+  },
+
+  async getWaapiRecipients(): Promise<{
+    organizations: PlatformWaapiOrgRecipient[];
+    teachers: PlatformWaapiTeacherRecipient[];
+  }> {
+    const res = await apiClient.get<{
+      organizations: PlatformWaapiOrgRecipient[];
+      teachers: PlatformWaapiTeacherRecipient[];
+    }>('/platform/waapi/recipients', {
+      headers: platformAuthHeader(),
+      skipUnauthorizedHandler: true,
+    });
+    return res.data;
+  },
+
+  async sendWaapiMessages(payload: {
+    to?: string;
+    recipients?: Array<{ phone: string; name?: string; tenant_id?: string; user_id?: string }>;
+    message?: string;
+    file?: string;
+  }): Promise<PlatformWaapiSendResult> {
+    const res = await apiClient.post<PlatformWaapiSendResult>('/platform/waapi/messages/send', payload, {
+      headers: platformAuthHeader(),
+      skipUnauthorizedHandler: true,
+    });
+    return res.data;
   },
 };

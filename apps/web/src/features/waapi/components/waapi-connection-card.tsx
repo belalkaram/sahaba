@@ -37,7 +37,7 @@ export function WaapiConnectionCard() {
       </div>
       <h2 className="ltr-isolate text-base font-bold text-fg">بوابة واتساب (WAAPI)</h2>
       <p className="text-sm leading-relaxed text-fg-muted">
-        إرسال رسائل واتساب والتنبيهات وإدارة الأجهزة ورمز QR والتطبيقات والـ Webhooks عبر منصة WAAPI.
+        إرسال رسائل واتساب والتنبيهات للمدرسين وإدارة الأجهزة عبر منصة WAAPI.
       </p>
       {error ? (
         <p className="text-xs text-danger">{error}</p>

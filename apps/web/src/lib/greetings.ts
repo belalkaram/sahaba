@@ -1,6 +1,6 @@
 /**
- * Welcome lines in Saudi dialect, picked by who is signing in, how long since their last visit
- * on this device, and the time of day. Pure: the component supplies the facts.
+ * Welcome lines in Saudi dialect (adapted to Egyptian at runtime by DialectProvider when IP is EG),
+ * picked by who is signing in, how long since their last visit on this device, and the time of day.
  */
 export type GreetingAudience = 'student' | 'teacher' | 'parent' | 'admin';
 

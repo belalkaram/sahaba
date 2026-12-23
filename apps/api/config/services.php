@@ -55,6 +55,8 @@ return [
     'waapi' => [
         'base_url' => env('WAAPI_BASE_URL', 'https://waapi.octopusteam.net/api'),
         'timeout' => (int) env('WAAPI_TIMEOUT', 15),
+        'auth_key' => env('WAAPI_AUTH_KEY'),
+        'app_key' => env('WAAPI_APP_KEY'),
     ],
 
     'google' => [

@@ -19,7 +19,7 @@ export interface CreateMeetingPayload {
 
 export interface UploadMediaPayload {
   title: string;
-  provider?: 'google_drive' | 'vimeo' | 'mock';
+  provider?: 'google_drive' | 'vimeo' | 'youtube' | 'mock';
   external_id?: string;
   media_type?: 'video' | 'audio' | 'document';
   course_id?: string;

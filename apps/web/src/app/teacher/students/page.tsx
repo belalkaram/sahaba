@@ -18,6 +18,9 @@ import { usePagedList } from '../../../hooks/use-paged-list';
 import { ErrorState } from '../../../components/ui/error-state';
 import { Forbidden } from '../../../components/ui/forbidden';
 import { Select } from '../../../components/ui/select';
+import { Button } from '../../../components/ui/button';
+import { ApiError } from '../../../lib/api-client';
+import { waapiApi } from '../../../features/waapi/api';
 import { useTenantKind } from '../../../hooks/useTenantKind';
 interface StudentProfile extends Student {
   analytics?: StudentAnalyticsSnapshot;
@@ -32,6 +35,30 @@ export default function TeacherStudentsPage() {
   const [gradeFilter, setGradeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedStudent, setSelectedStudent] = useState<StudentProfile | null>(null);
+  const [waMessage, setWaMessage] = useState('');
+  const [waSending, setWaSending] = useState(false);
+  const [waFeedback, setWaFeedback] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
+
+  useEffect(() => {
+    setWaMessage('');
+    setWaFeedback(null);
+  }, [selectedStudent?.id]);
+
+  const handleSendStudentWhatsApp = async () => {
+    if (!selectedStudent || !waMessage.trim()) return;
+    setWaSending(true);
+    setWaFeedback(null);
+    try {
+      await waapiApi.sendStudentWhatsApp(selectedStudent.id, { message: waMessage.trim() });
+      setWaFeedback({ tone: 'success', text: 'تم إرسال الرسالة للطالب على واتساب بنجاح.' });
+      setWaMessage('');
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'تعذر إرسال الرسالة على واتساب.';
+      setWaFeedback({ tone: 'danger', text: msg });
+    } finally {
+      setWaSending(false);
+    }
+  };
 
   // Search runs on the server: wait for the typing to settle before asking.
   useEffect(() => {
@@ -296,6 +323,41 @@ export default function TeacherStudentsPage() {
                 <span className="text-fg-muted">رقم الجوال:</span>
                 <span className="text-fg font-mono" dir="ltr">{selectedStudent.user?.phone || 'مو متوفر'}</span>
               </div>
+            </div>
+
+            {/* Quick WhatsApp via WAAPI */}
+            <div className="p-4 rounded-md bg-surface-raised border border-border space-y-3">
+              <span className="text-xs font-bold text-fg block">إرسال رسالة واتساب للطالب:</span>
+              {selectedStudent.user?.phone ? (
+                <>
+                  <textarea
+                    rows={3}
+                    value={waMessage}
+                    onChange={(e) => setWaMessage(e.target.value)}
+                    placeholder="اكتب رسالتك للطالب..."
+                    className="w-full rounded-md border border-border bg-surface px-3 py-2 text-xs text-fg"
+                  />
+                  {waFeedback && (
+                    <p
+                      className={`text-xs font-medium ${
+                        waFeedback.tone === 'success' ? 'text-success' : 'text-danger'
+                      }`}
+                    >
+                      {waFeedback.text}
+                    </p>
+                  )}
+                  <Button
+                    size="sm"
+                    isLoading={waSending}
+                    disabled={!waMessage.trim()}
+                    onClick={() => void handleSendStudentWhatsApp()}
+                  >
+                    إرسال عبر واتساب
+                  </Button>
+                </>
+              ) : (
+                <p className="text-xs text-fg-muted">لا يوجد رقم جوال مسجل لهذا الطالب</p>
+              )}
             </div>
 
             {/* Action Shortcuts */}

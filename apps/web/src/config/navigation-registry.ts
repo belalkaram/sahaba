@@ -119,6 +119,7 @@ export const NAVIGATION_REGISTRY: NavItem[] = [
   { id: 'platform-plans', href: '/platform/plans', label: 'خطط وفواتير المنصة', iconName: 'receipts', experience: 'admin', group: 'platform', area: 'platform' },
   { id: 'platform-support-sessions', href: '/platform/support-sessions', label: 'جلسات الدعم الفني', iconName: 'support', experience: 'admin', group: 'platform', area: 'platform', primary: true },
   { id: 'platform-storage', href: '/platform/storage', label: 'تخزين الفيديوهات (Google Drive)', iconName: 'media', experience: 'admin', group: 'platform', area: 'platform', primary: true },
+  { id: 'platform-waapi', href: '/platform/waapi', label: 'رسائل واتساب (WAAPI)', iconName: 'integrations', experience: 'admin', group: 'platform', area: 'platform', primary: true },
   { id: 'platform-audit', href: '/platform/audit', label: 'سجل التدقيق العام', iconName: 'audit', experience: 'admin', group: 'platform', area: 'platform' },
   { id: 'platform-settings', href: '/platform/settings', label: 'إعدادات المنصة والرسائل', iconName: 'settings', experience: 'admin', group: 'platform', area: 'platform', primary: true },
 ];

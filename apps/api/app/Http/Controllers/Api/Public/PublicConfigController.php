@@ -6,6 +6,7 @@ use App\Domain\Identity\Services\EmailVerificationService;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformSetting;
 use App\Support\ApiResponse;
+use App\Support\Dialect;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -26,6 +27,8 @@ class PublicConfigController extends Controller
             'demo_login_enabled' => (bool) PlatformSetting::getValue(PlatformSetting::DEMO_LOGIN_ENABLED, false),
             // ADR-012 §1 (SEG-8): public content-creator sign-up is closed unless the super admin turns it on.
             'creator_signup_enabled' => (bool) PlatformSetting::getValue(PlatformSetting::CREATOR_SIGNUP_ENABLED, false),
+            // Geo-IP dialect: 'eg' for Egyptian IPs, 'sa' for all other IPs.
+            'dialect' => Dialect::current(),
         ]);
     }
 }

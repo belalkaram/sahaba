@@ -2,6 +2,7 @@
 
 namespace App\Domain\Communication\FanOut;
 
+use App\Domain\Integrations\Waapi\WaapiSettingsService;
 use App\Jobs\SendNotificationEmail;
 use App\Jobs\SendWhatsAppMessage;
 use App\Models\TenantSetting;
@@ -66,9 +67,12 @@ class ChannelDispatcher
      */
     private function dispatchWhatsApp(string $event, array $template, Collection $deliveries): void
     {
-        $whatsAppTemplate = $template['whatsapp_template'] ?? null;
+        $waapiEnabled = app(WaapiSettingsService::class)->isEnabled();
+        $whatsAppTemplate = $waapiEnabled
+            ? ($template['whatsapp_template'] ?? $event)
+            : ($template['whatsapp_template'] ?? null);
         $deliveries = $deliveries->filter(fn (Delivery $d) => ! empty($d->user->phone));
-        if (! $whatsAppTemplate || $deliveries->isEmpty() || ! $this->whatsAppAllowed($event)) {
+        if (! $whatsAppTemplate || $deliveries->isEmpty() || ! $this->whatsAppAllowed($event, $waapiEnabled)) {
             return;
         }
 
@@ -83,6 +87,8 @@ class ChannelDispatcher
                 continue;
             }
 
+            $renderedMessage = trim($d->title($template)."\n".$d->message($template));
+
             $this->guarded($event, $d, fn () => SendWhatsAppMessage::dispatch(
                 $tenantId,
                 (string) $user->phone,
@@ -90,19 +96,21 @@ class ChannelDispatcher
                 $d->params,
                 $user->id,
                 $event,
+                $renderedMessage,
             ));
         }
     }
 
-    /** Both WhatsApp switches, in one query. */
-    private function whatsAppAllowed(string $event): bool
+    /** Both WhatsApp switches, in one query (WAAPI credentials enable WhatsApp without Meta settings). */
+    private function whatsAppAllowed(string $event, bool $waapiEnabled): bool
     {
         $settings = TenantSetting::query()
             ->whereIn('key', [TenantSetting::WHATSAPP_ENABLED, TenantSetting::WHATSAPP_EVENTS])
             ->get()
             ->keyBy('key');
 
-        $enabled = (bool) ($settings->get(TenantSetting::WHATSAPP_ENABLED)?->value['v'] ?? config('services.whatsapp.enabled', false));
+        $metaEnabled = (bool) ($settings->get(TenantSetting::WHATSAPP_ENABLED)?->value['v'] ?? config('services.whatsapp.enabled', false));
+        $enabled = $waapiEnabled || $metaEnabled;
         $events = $settings->get(TenantSetting::WHATSAPP_EVENTS)?->value['v'] ?? null;
 
         return $enabled && (empty($events) || (is_array($events) && in_array($event, $events, true)));

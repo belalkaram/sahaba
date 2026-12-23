@@ -2665,6 +2665,58 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /platform/waapi/devices:
+    get:
+      summary: "platform.wadevices"
+      description: "Auth: platform.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/waapi/messages/send:
+    post:
+      summary: "platform.wamessages.send"
+      description: "Auth: platform.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/waapi/recipients:
+    get:
+      summary: "platform.warecipients"
+      description: "Auth: platform.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/waapi/settings:
+    get:
+      summary: "platform.wasettings"
+      description: "Auth: platform.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    put:
+      summary: "platform.wasettings.update"
+      description: "Auth: platform.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    delete:
+      summary: "platform.wasettings.destroy"
+      description: "Auth: platform.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /public/academy/courses:
     get:
       summary: "public.academy.courses"
@@ -3254,6 +3306,15 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /students/whatsapp/bulk:
+    post:
+      summary: "students.whatsapp.bulk"
+      description: "Auth: tenant.auth. Permission: students.view."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /students/{id}:
     get:
       summary: "students.show"
@@ -3409,6 +3470,17 @@ paths:
     get:
       summary: "students.subscriptions"
       description: "Auth: tenant.auth."
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /students/{studentId}/whatsapp:
+    post:
+      summary: "students.whatsapp.send"
+      description: "Auth: tenant.auth. Permission: students.view."
       parameters:
         - { name: studentId, in: path, required: true, schema: { type: string } }
       responses:

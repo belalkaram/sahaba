@@ -25,6 +25,9 @@ export interface IssueCredentialModalProps {
   isLoading: boolean;
   issuedResult: IssueCredentialResponse | null;
   onCopyCode: (code: string) => void;
+  onSendWhatsApp?: () => Promise<void>;
+  sendingWhatsApp?: boolean;
+  whatsAppStatus?: { tone: 'success' | 'danger'; text: string } | null;
 }
 
 export const IssueCredentialModal: React.FC<IssueCredentialModalProps> = ({
@@ -37,6 +40,9 @@ export const IssueCredentialModal: React.FC<IssueCredentialModalProps> = ({
   isLoading,
   issuedResult,
   onCopyCode,
+  onSendWhatsApp,
+  sendingWhatsApp = false,
+  whatsAppStatus = null,
 }) => {
   return (
     <Modal
@@ -73,13 +79,34 @@ export const IssueCredentialModal: React.FC<IssueCredentialModalProps> = ({
               <div className="font-mono text-2xl font-bold text-primary tracking-widest">
                 {issuedResult.credential.credential_code}
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onCopyCode(issuedResult.credential.credential_code)}
-              >
-                انسخ الكود
-              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onCopyCode(issuedResult.credential.credential_code)}
+                >
+                  انسخ الكود
+                </Button>
+                {onSendWhatsApp && student?.user?.phone && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    isLoading={sendingWhatsApp}
+                    onClick={() => void onSendWhatsApp()}
+                  >
+                    إرسال الكود للطالب على واتساب
+                  </Button>
+                )}
+              </div>
+              {whatsAppStatus && (
+                <p
+                  className={`text-xs font-medium ${
+                    whatsAppStatus.tone === 'success' ? 'text-success' : 'text-danger'
+                  }`}
+                >
+                  {whatsAppStatus.text}
+                </p>
+              )}
             </div>
 
             <Button variant="primary" className="w-full" onClick={onClose}>

@@ -94,6 +94,12 @@ class AssignmentController extends Controller
 
         /** @var TenantUser $user */
         $user = $request->user();
+        $scope = $user?->permissionScope('assignments.view');
+        $isStaff = $scope !== null && ! ScopeResolver::isLearnerScope($scope);
+
+        if (! $isStaff && $assignment->status !== 'published') {
+            return ApiResponse::error('NOT_FOUND', 'Assignment not found.', Response::HTTP_NOT_FOUND);
+        }
 
         $data = ['assignment' => $assignment];
 
@@ -102,6 +108,9 @@ class AssignmentController extends Controller
                 ->where('student_id', $user->student->id)
                 ->latest('attempt_number')
                 ->first();
+            if ($submission && ! $submission->is_grade_published) {
+                $submission->makeHidden(['score', 'feedback']);
+            }
             $data['student_submission'] = $submission;
         }
 
@@ -177,6 +186,14 @@ class AssignmentController extends Controller
                 'NOT_A_STUDENT',
                 'Only authenticated students can submit assignments.',
                 Response::HTTP_FORBIDDEN
+            );
+        }
+
+        if ($assignment->status !== 'published') {
+            return ApiResponse::error(
+                'ASSIGNMENT_NOT_PUBLISHED',
+                'This assignment is not open for submissions.',
+                Response::HTTP_UNPROCESSABLE_ENTITY
             );
         }
 

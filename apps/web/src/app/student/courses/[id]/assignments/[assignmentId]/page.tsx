@@ -223,7 +223,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
           </div>
 
           {/* Graded Score Display */}
-          {submission.status === 'graded' && submission.score !== undefined && (
+          {submission.status === 'graded' && submission.is_grade_published && submission.score !== undefined && (
             <div className="p-4 rounded-lg bg-background border border-border flex items-center justify-between">
               <div>
                 <span className="text-xs text-secondary font-bold">درجتك:</span>

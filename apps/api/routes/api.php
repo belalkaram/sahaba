@@ -37,6 +37,7 @@ use App\Http\Controllers\Api\Billing\PaymentSettingsController;
 use App\Http\Controllers\Api\Billing\SubscriptionController;
 use App\Http\Controllers\Api\CapacityController;
 use App\Http\Controllers\Api\Communication\AnnouncementController;
+use App\Http\Controllers\Api\Communication\StudentWhatsAppController;
 use App\Http\Controllers\Api\Credential\CredentialController;
 use App\Http\Controllers\Api\Dashboard\DashboardSummaryController;
 use App\Http\Controllers\Api\Education\CourseController;
@@ -79,6 +80,7 @@ use App\Http\Controllers\Api\Platform\PlatformPaymentController;
 use App\Http\Controllers\Api\Platform\PlatformPlanController;
 use App\Http\Controllers\Api\Platform\PlatformPricingController;
 use App\Http\Controllers\Api\Platform\PlatformSettingsController;
+use App\Http\Controllers\Api\Platform\PlatformWaapiController;
 use App\Http\Controllers\Api\Platform\SupportAccessController;
 use App\Http\Controllers\Api\Platform\TenantController;
 use App\Http\Controllers\Api\Public\ContactMessageController;
@@ -184,6 +186,12 @@ Route::middleware(['platform.auth'])->group(function () {
     Route::delete('/platform/drive-accounts/{id}', [PlatformDriveAccountController::class, 'destroy'])->whereUuid('id')->name('api.platform.drive_accounts.destroy');
     Route::get('/platform/settings', [PlatformSettingsController::class, 'show'])->name('api.platform.settings.show');
     Route::put('/platform/settings', [PlatformSettingsController::class, 'update'])->name('api.platform.settings.update');
+    Route::get('/platform/waapi/settings', [PlatformWaapiController::class, 'settings'])->name('api.platform.waapi.settings');
+    Route::put('/platform/waapi/settings', [PlatformWaapiController::class, 'updateSettings'])->name('api.platform.waapi.settings.update');
+    Route::delete('/platform/waapi/settings', [PlatformWaapiController::class, 'destroySettings'])->name('api.platform.waapi.settings.destroy');
+    Route::get('/platform/waapi/devices', [PlatformWaapiController::class, 'devices'])->name('api.platform.waapi.devices');
+    Route::get('/platform/waapi/recipients', [PlatformWaapiController::class, 'recipients'])->name('api.platform.waapi.recipients');
+    Route::post('/platform/waapi/messages/send', [PlatformWaapiController::class, 'sendMessage'])->middleware('throttle:30,1')->name('api.platform.waapi.messages.send');
     Route::get('/platform/contact-messages', [PlatformSettingsController::class, 'contactMessages'])->name('api.platform.contact_messages.index');
     Route::post('/platform/contact-messages/{id}/handled', [PlatformSettingsController::class, 'markHandled'])->whereNumber('id')->name('api.platform.contact_messages.handled');
 
@@ -503,6 +511,10 @@ Route::middleware(['tenant'])->group(function () {
         Route::put('/students/{id}', [StudentController::class, 'update'])->name('api.students.update');
         Route::post('/students/{id}/suspend', [StudentController::class, 'suspend'])->name('api.students.suspend');
         Route::post('/students/{id}/activate', [StudentController::class, 'activate'])->name('api.students.activate');
+        Route::post('/students/whatsapp/bulk', [StudentWhatsAppController::class, 'sendBulk'])
+            ->middleware(['tenant.can:students.view', 'throttle:15,1'])->name('api.students.whatsapp.bulk');
+        Route::post('/students/{studentId}/whatsapp', [StudentWhatsAppController::class, 'send'])
+            ->middleware(['tenant.can:students.view', 'throttle:30,1'])->name('api.students.whatsapp.send');
         Route::post('/students/import', [StudentImportController::class, 'store'])->name('api.students.import');
 
         // Student self-registration inbox (tenant-scope students.create)

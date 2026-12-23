@@ -14,7 +14,7 @@ class WaapiMessagingChannel implements MessagingChannel
 {
     public function __construct(
         private readonly WaapiClient $client,
-        private readonly ?string $appKey = null,
+        private readonly bool $useAppEndpoint = false,
     ) {}
 
     public function sendTemplate(
@@ -23,16 +23,16 @@ class WaapiMessagingChannel implements MessagingChannel
         array $parameters = [],
         array $context = []
     ): MessageSendResult {
-        $sanitizedPhone = preg_replace('/[^\d]/', '', $to) ?? $to;
-        $messageText = $this->formatFallbackText($templateName, $parameters);
+        $sanitizedPhone = WaapiClient::normalizePhone($to);
+        $rendered = trim((string) ($context['rendered_message'] ?? ''));
+        $messageText = $rendered !== '' ? $rendered : $this->formatFallbackText($templateName, $parameters);
+        $loggedParams = array_merge($parameters, ['message' => $messageText]);
 
         try {
-            if ($this->appKey !== null && $this->appKey !== '') {
+            if ($this->useAppEndpoint) {
                 $response = $this->client->createMessage([
                     'to' => $sanitizedPhone,
-                    'type' => 'template',
-                    'template_id' => $templateName,
-                    'variables' => array_values(array_map('strval', $parameters)),
+                    'type' => 'text',
                     'message' => $messageText,
                 ]);
             } else {
@@ -48,7 +48,7 @@ class WaapiMessagingChannel implements MessagingChannel
             }
 
             $providerId = (string) ($response['data']['id'] ?? $response['message_id'] ?? $response['id'] ?? '');
-            $this->persistLog($context, $sanitizedPhone, $templateName, $parameters, 'sent', $providerId ?: null, null);
+            $this->persistLog($context, $sanitizedPhone, $templateName, $loggedParams, 'sent', $providerId ?: null, null);
 
             return new MessageSendResult(
                 successful: true,
@@ -62,7 +62,7 @@ class WaapiMessagingChannel implements MessagingChannel
                 'error' => $e->getMessage(),
             ]);
 
-            $this->persistLog($context, $sanitizedPhone, $templateName, $parameters, 'failed', null, $e->getMessage());
+            $this->persistLog($context, $sanitizedPhone, $templateName, $loggedParams, 'failed', null, $e->getMessage());
 
             return new MessageSendResult(
                 successful: false,

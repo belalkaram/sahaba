@@ -3,6 +3,8 @@ import { apiClient } from '../../lib/api-client';
 export interface WaapiSettingsStatus {
   configured: boolean;
   enabled: boolean;
+  using_platform_account?: boolean;
+  effective_enabled?: boolean;
   base_url: string;
   has_auth_key: boolean;
   auth_key_masked: string | null;
@@ -20,8 +22,9 @@ export interface WaapiUpdateSettingsPayload {
 }
 
 export interface WaapiSendPayload {
-  mode: 'auto' | 'app' | 'conversation' | 'group';
+  mode?: 'auto' | 'app' | 'conversation' | 'group';
   to?: string;
+  recipient_user_id?: string;
   group_id?: string;
   device_id?: string;
   type?: 'text' | 'media' | 'template';
@@ -84,40 +87,8 @@ export const waapiApi = {
     return res.data.result;
   },
 
-  async listApps(): Promise<unknown> {
-    const res = await apiClient.get<{ result: unknown }>('/integrations/waapi/apps');
-    return res.data.result;
-  },
-
-  async createApp(deviceId: string, name: string): Promise<unknown> {
-    const res = await apiClient.post<{ result: unknown }>('/integrations/waapi/apps', {
-      device_id: deviceId,
-      name,
-    });
-    return res.data.result;
-  },
-
-  async deleteApp(uuid: string): Promise<unknown> {
-    const res = await apiClient.delete<{ result: unknown }>(`/integrations/waapi/apps/${encodeURIComponent(uuid)}`);
-    return res.data.result;
-  },
-
-  async listGroups(deviceId: string): Promise<unknown> {
-    const res = await apiClient.get<{ result: unknown }>(
-      `/integrations/waapi/groups?device_id=${encodeURIComponent(deviceId)}`
-    );
-    return res.data.result;
-  },
-
   async sendMessage(payload: WaapiSendPayload): Promise<unknown> {
     const res = await apiClient.post<{ result: unknown }>('/integrations/waapi/messages/send', payload);
-    return res.data.result;
-  },
-
-  async checkMessageStatus(messageId: string): Promise<unknown> {
-    const res = await apiClient.post<{ result: unknown }>('/integrations/waapi/messages/status', {
-      message_id: messageId,
-    });
     return res.data.result;
   },
 
@@ -126,22 +97,36 @@ export const waapiApi = {
     return res.data.logs;
   },
 
-  async getWebhookSettings(): Promise<unknown> {
-    const res = await apiClient.get<{ result: unknown }>('/integrations/waapi/webhook-settings');
-    return res.data.result;
-  },
-
-  async updateWebhookSettings(webhookUrl: string): Promise<unknown> {
-    const res = await apiClient.post<{ result: unknown }>('/integrations/waapi/webhook-settings', {
-      webhook_url: webhookUrl,
-    });
-    return res.data.result;
-  },
-
-  async contactPresence(phone: string, deviceId: string): Promise<unknown> {
-    const res = await apiClient.get<{ result: unknown }>(
-      `/integrations/waapi/contact-presence?phone=${encodeURIComponent(phone)}&device_id=${encodeURIComponent(deviceId)}`
+  async sendStudentWhatsApp(
+    studentId: string,
+    payload: {
+      message?: string;
+      credential_code?: string;
+      plain_text_secret?: string;
+      file?: string;
+    }
+  ): Promise<{ sent: boolean; message_id: string | null }> {
+    const res = await apiClient.post<{ sent: boolean; message_id: string | null }>(
+      `/students/${encodeURIComponent(studentId)}/whatsapp`,
+      payload
     );
-    return res.data.result;
+    return res.data;
+  },
+
+  async sendBulkStudentsWhatsApp(payload: {
+    student_ids: string[];
+    message: string;
+    file?: string;
+  }): Promise<{
+    sent: number;
+    failed: number;
+    results: Array<{ student_id: string; name: string; status: 'sent' | 'failed'; error?: string }>;
+  }> {
+    const res = await apiClient.post<{
+      sent: number;
+      failed: number;
+      results: Array<{ student_id: string; name: string; status: 'sent' | 'failed'; error?: string }>;
+    }>('/students/whatsapp/bulk', payload);
+    return res.data;
   },
 };

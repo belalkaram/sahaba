@@ -97,8 +97,15 @@ export function DriveVideoForm({ courses, onCreated, onCancel }: {
         if (!done.media_asset) throw new Error('UPLOAD_FINALIZING');
         onCreated(done.media_asset);
       } else {
+        const rawLink = link.trim();
+        const provider: 'youtube' | 'vimeo' | 'google_drive' =
+          /youtu\.be|youtube\.com/i.test(rawLink)
+            ? 'youtube'
+            : /vimeo\.com/i.test(rawLink)
+              ? 'vimeo'
+              : 'google_drive';
         onCreated(await integrationApi.uploadMedia({
-          title: title.trim(), provider: 'google_drive', external_id: link.trim(), media_type: 'video', ...target,
+          title: title.trim(), provider, external_id: rawLink, media_type: 'video', ...target,
         }));
       }
     } catch (err) {
@@ -112,7 +119,7 @@ export function DriveVideoForm({ courses, onCreated, onCancel }: {
   return (
     <Card className="space-y-4 p-6">
       <div className="flex gap-2" role="tablist" aria-label="طريقة الإضافة">
-        {([['upload', 'رفع ملف فيديو', Upload], ['link', 'رابط Drive موجود', LinkIcon]] as const).map(([value, label, Icon]) => (
+        {([['upload', 'رفع ملف فيديو', Upload], ['link', 'رابط فيديو (YouTube / Vimeo / Drive)', LinkIcon]] as const).map(([value, label, Icon]) => (
           <Button key={value} type="button" role="tab" aria-selected={mode === value} size="sm"
             variant={mode === value ? 'primary' : 'outline'} icon={<Icon size={16} aria-hidden />}
             onClick={() => { setMode(value); setError(null); }}>
@@ -158,11 +165,11 @@ export function DriveVideoForm({ courses, onCreated, onCancel }: {
           </label>
         ) : (
           <label className="block text-xs font-semibold text-fg-muted">
-            رابط مشاركة Google Drive أو معرّف الملف <span className="text-danger">*</span>
+            رابط فيديو YouTube أو Vimeo أو Google Drive <span className="text-danger">*</span>
             <input type="text" required dir="ltr" value={link} onChange={(e) => setLink(e.target.value)}
-              placeholder="https://drive.google.com/file/d/…/view" className={`mt-1 font-mono ${inputClass}`} />
+              placeholder="https://youtube.com/watch?v=... أو https://vimeo.com/... أو Drive" className={`mt-1 font-mono ${inputClass}`} />
             <span className="mt-1 block font-normal text-fg-subtle">
-              لو ما قدرت المنصة تشوف الملف بينحفظ &quot;غير مؤكد&quot;. لازم تخلي مشاركة الملف &quot;أي شخص لديه الرابط&quot; عشان يشتغل عند الطلاب.
+              بيتحدد نوع المنصة تلقائي من الرابط. فيديوهات الاشتراكات بتتعرض داخل مشغلنا المحمي بالعلامة المائية المتحركة بكود الطالب.
             </span>
           </label>
         )}

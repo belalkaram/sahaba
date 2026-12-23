@@ -21,6 +21,28 @@ class WaapiClient
         private readonly int $timeout = 15,
     ) {}
 
+    /**
+     * Normalize Egyptian, Saudi, and international phone numbers to digits-only international format.
+     */
+    public static function normalizePhone(string $phone): string
+    {
+        $digits = preg_replace('/[^\d]/', '', $phone) ?? '';
+
+        if (str_starts_with($digits, '00')) {
+            $digits = substr($digits, 2);
+        }
+
+        if (preg_match('/^05\d{8}$/', $digits) === 1) {
+            return '966'.substr($digits, 1);
+        }
+
+        if (preg_match('/^01[0125]\d{8}$/', $digits) === 1) {
+            return '20'.substr($digits, 1);
+        }
+
+        return $digits;
+    }
+
     public function listDevices(): array
     {
         return $this->request('get', '/devices');
