@@ -1,21 +1,22 @@
 'use client';
 
 import { Can } from '../../../../../components/guards/Can';
-import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
-import { attendanceApi, type SessionReportData } from '../../../../../lib/attendance-api';
-import type { AttendanceRecord, AttendanceScanResult, ClassSession, Student } from '../../../../../types';
+import { useParams } from 'next/navigation';
+import { attendanceApi } from '../../../../../lib/attendance-api';
+import { ApiError } from '../../../../../lib/api-client';
+import { SESSION_STATUS } from '../../../../../features/attendance/labels';
+import { useSessionReport } from '../../../../../features/attendance/use-session-report';
+import { AttendanceRoster } from '../../../../../features/attendance/components/attendance-roster';
 import { useQrScanner } from '../../../../../features/attendance/use-qr-scanner';
 import { Card } from '../../../../../components/ui/card';
 import { Button } from '../../../../../components/ui/button';
 import { Badge } from '../../../../../components/ui/badge';
 import { Modal } from '../../../../../components/ui/modal';
 import { useToast } from '../../../../../components/ui/toast';
-import { formatNumber, formatPercent, formatTime } from '../../../../../lib/format';
-import { partial } from '../../../../../lib/partial-failure';
+import { formatDateTime, formatNumber, formatTime } from '../../../../../lib/format';
 import {
-  QrCode,
   Flashlight,
   RefreshCw,
   ArrowRight,
@@ -23,15 +24,19 @@ import {
   CheckCircle2,
   AlertCircle,
   XCircle,
-  Clock,
-  UserCheck,
-  UserX,
-  Users,
   LogOut,
   Camera,
   CameraOff,
 } from 'lucide-react';
 import { apiMessage, apiErrorCode } from '../../../../../lib/api-message';
+
+/** A student of another class with the same subject: the missed session this attendance can make up for. */
+interface MakeupOffer {
+  code: string;
+  studentName: string;
+  className: string | null;
+  missed: { id: string; title: string; starts_at: string | null; class_name: string | null }[];
+}
 
 interface RecentScanItem {
   id: string;
@@ -46,16 +51,13 @@ interface RecentScanItem {
 export default function StaffAttendanceSessionScannerPage() {
   const toast = useToast();
   const params = useParams();
-  const router = useRouter();
   const sessionId = params?.sessionId as string;
 
-  // Session & live report state
-  const [session, setSession] = useState<ClassSession | null>(null);
-  const [report, setReport] = useState<SessionReportData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [sessionError, setSessionError] = useState<string | null>(null);
+  // One request with the session, its counters and its roster; attendance.scan alone is enough for it.
+  const { report, error: sessionError, reload } = useSessionReport(sessionId);
+  const session = report?.session ?? null;
 
-  // Active tab: 'recent' | 'unrecorded'
+  const [makeup, setMakeup] = useState<MakeupOffer | null>(null);
   const [activeTab, setActiveTab] = useState<'recent' | 'unrecorded'>('recent');
 
   // Scanner UI & feedback state
@@ -81,9 +83,6 @@ export default function StaffAttendanceSessionScannerPage() {
   // End session dialog
   const [isEndModalOpen, setIsEndModalOpen] = useState(false);
   const [isEnding, setIsEnding] = useState(false);
-
-  // Manual recording state
-  const [manualRecordingId, setManualRecordingId] = useState<string | null>(null);
 
   // Audio feedback via Web Audio API
   const playAudioFeedback = useCallback((type: 'success' | 'already' | 'error') => {
@@ -149,40 +148,20 @@ export default function StaffAttendanceSessionScannerPage() {
     return () => clearInterval(timer);
   }, [undoSecondsLeft]);
 
-  // Load session details and attendance report
-  const loadData = useCallback(async () => {
-    if (!sessionId) return;
-    try {
-      setLoading(true);
-      setSessionError(null);
-      const [sessData, repData] = await Promise.all([
-        attendanceApi.getSession(sessionId),
-        attendanceApi.getSessionReport(sessionId).catch(partial(null)),
-      ]);
-      setSession(sessData);
-      if (repData) setReport(repData);
-    } catch (err: unknown) {
-      setSessionError(err instanceof Error ? err.message : 'ما قدرنا نحمّل بيانات الحصة.');
-    } finally {
-      setLoading(false);
-    }
-  }, [sessionId]);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
-
   // Handle scanned raw QR token or barcode
   const handleProcessScan = useCallback(
-    async (decodedText: string) => {
+    async (decodedText: string, makeupFor?: string) => {
       if (isProcessing || !sessionId) return;
       setIsProcessing(true);
 
       const isDynamicToken = decodedText.includes('.');
-      const payload = isDynamicToken ? { token: decodedText } : { qr_data: decodedText };
+      const payload = {
+        ...(isDynamicToken ? { token: decodedText } : { qr_data: decodedText }),
+        ...(makeupFor ? { makeup: true, makeup_for_session_id: makeupFor } : {}),
+      };
 
       try {
-        const res: AttendanceScanResult = await attendanceApi.scanAttendance(sessionId, payload);
+        const res = await attendanceApi.scanAttendance(sessionId, payload);
 
         const isDuplicate = res.already_recorded;
         const resultType = isDuplicate ? 'already' : 'success';
@@ -209,7 +188,7 @@ export default function StaffAttendanceSessionScannerPage() {
         // Set undo timer for new scans
         if (!isDuplicate && res.record?.id) {
           setUndoRecordId(res.record.id);
-          setUndoSecondsLeft(30);
+          setUndoSecondsLeft(40);
         }
 
         // Add to recent scans list
@@ -227,7 +206,7 @@ export default function StaffAttendanceSessionScannerPage() {
         ]);
 
         // Refresh report stats
-        attendanceApi.getSessionReport(sessionId).then(setReport).catch(partial(undefined));
+        void reload();
       } catch (err: unknown) {
         playAudioFeedback('error');
         triggerHaptic('error');
@@ -239,9 +218,16 @@ export default function StaffAttendanceSessionScannerPage() {
         if (errCode === 'QR_TOKEN_EXPIRED' || errCode === 'QR_EXPIRED') {
           msg = 'كود الـ QR منتهي، خلّ الطالب يحدّث بطاقته.';
         } else if (errCode === 'STUDENT_NOT_IN_CLASS' || errCode === 'NOT_ENROLLED') {
-          msg = 'الطالب مو مسجّل في هذه المجموعة.';
-        } else if (errCode === 'SESSION_CLOSED') {
-          msg = 'الحصة خلصت أو انلغت، وما ينفع نسجّل فيها حضور.';
+          const details = err instanceof ApiError ? err.details : undefined;
+          msg = `${details?.student_name ?? 'الطالب'} مو من طلاب هذه الشعبة.`;
+          if (details?.makeup_allowed) {
+            setMakeup({
+              code: decodedText,
+              studentName: String(details.student_name ?? 'الطالب'),
+              className: typeof details.class_name === 'string' ? details.class_name : null,
+              missed: (details.missed_sessions as MakeupOffer['missed'] | undefined) ?? [],
+            });
+          }
         } else if (errCode === 'STUDENT_INACTIVE') {
           msg = 'حساب الطالب مو نشط أو معلّق.';
         } else if (!msg) {
@@ -259,7 +245,7 @@ export default function StaffAttendanceSessionScannerPage() {
         }, 800);
       }
     },
-    [sessionId, isProcessing, playAudioFeedback, triggerHaptic]
+    [sessionId, isProcessing, playAudioFeedback, triggerHaptic, reload]
   );
 
   // Setup universal camera scanner
@@ -277,15 +263,15 @@ export default function StaffAttendanceSessionScannerPage() {
     flipCamera,
   } = useQrScanner({
     onScan: handleProcessScan,
-    enabled: true,
+    enabled: session?.window.open ?? false,
   });
 
-  // Revert last scan (Undo within 30 seconds)
+  // Undo the last scan while the server still allows it (45 s; the button stops a little earlier)
   const handleUndoLastScan = async () => {
     if (!undoRecordId) return;
     setIsUndoing(true);
     try {
-      await attendanceApi.deleteAttendanceRecord(undoRecordId, 'تقدر تتراجع خلال ٣٠ ثانية');
+      await attendanceApi.deleteAttendanceRecord(undoRecordId, 'تراجع فوري عن المسح');
 
       // Remove from recent scans
       setRecentScans((prev) => prev.filter((s) => s.recordId !== undoRecordId));
@@ -294,37 +280,11 @@ export default function StaffAttendanceSessionScannerPage() {
       setUndoSecondsLeft(0);
 
       // Refresh report
-      if (sessionId) {
-        attendanceApi.getSessionReport(sessionId).then(setReport).catch(partial(undefined));
-      }
+      void reload();
     } catch (err: unknown) {
       toast.fromError(err, 'ما قدرنا نتراجع عن المسح');
     } finally {
       setIsUndoing(false);
-    }
-  };
-
-  // Record manual attendance for student in unrecorded list
-  const handleManualRecord = async (
-    studentId: string,
-    status: 'present' | 'late' | 'excused'
-  ) => {
-    if (!sessionId) return;
-    setManualRecordingId(studentId);
-    try {
-      await attendanceApi.recordAttendance(sessionId, {
-        student_id: studentId,
-        status,
-        notes: 'تسجيل يدوي',
-      });
-      playAudioFeedback('success');
-      triggerHaptic('success');
-      const rep = await attendanceApi.getSessionReport(sessionId);
-      setReport(rep);
-    } catch (err: unknown) {
-      toast.fromError(err, 'ما قدرنا نسجّل حضوره يدوي');
-    } finally {
-      setManualRecordingId(null);
     }
   };
 
@@ -336,21 +296,14 @@ export default function StaffAttendanceSessionScannerPage() {
       await attendanceApi.endSession(sessionId, true);
       setIsEndModalOpen(false);
       stopScanner();
-      router.push('/teacher/attendance');
+      toast.success('انتهت الحصة وانرصد الغياب');
+      void reload();
     } catch (err: unknown) {
       toast.fromError(err, 'ما قدرنا نقفل الحصة');
     } finally {
       setIsEnding(false);
     }
   };
-
-  // Compute unrecorded students from report
-  const unrecordedStudents = useMemo(() => {
-    if (!report?.session?.class) return [];
-    const recordedIds = new Set(report.records.map((r) => r.student_id));
-    // When session report doesn't include full roster, we check records vs class
-    return [];
-  }, [report]);
 
   return (
     <div className="space-y-4 max-w-2xl mx-auto text-start pb-12">
@@ -366,10 +319,8 @@ export default function StaffAttendanceSessionScannerPage() {
 
         {session && (
           <div className="flex items-center gap-2">
-            <Badge variant={session.status === 'in_progress' ? 'success' : 'neutral'}>
-              {session.status === 'in_progress' ? 'جارية' : 'مغلقة'}
-            </Badge>
-            <Can permission="sessions.update"><Button
+            <Badge variant={SESSION_STATUS[session.status].variant}>{SESSION_STATUS[session.status].label}</Badge>
+            {session.status === 'in_progress' && <Can permission="sessions.update"><Button
               variant="outline"
               size="sm"
               onClick={() => setIsEndModalOpen(true)}
@@ -377,7 +328,7 @@ export default function StaffAttendanceSessionScannerPage() {
             >
               <LogOut size={14} />
               <span>اقفل الحصة</span>
-            </Button></Can>
+            </Button></Can>}
           </div>
         )}
       </div>
@@ -394,9 +345,12 @@ export default function StaffAttendanceSessionScannerPage() {
           <div>
             <h1 className="text-lg font-bold text-fg">{session.title}</h1>
             <p className="text-xs text-fg-muted">
-              {session.schoolClass?.name || 'فصل غير محدد'}
+              {session.class?.name || 'شعبة غير محددة'}
               {session.classroom?.name ? ` • ${session.classroom.name}` : ''}
             </p>
+            {!session.window.open && session.window.message && (
+              <p role="status" className="mt-2 rounded-md bg-warning-subtle p-3 text-sm text-warning-subtle-fg">{session.window.message}</p>
+            )}
           </div>
 
           {/* Quick Metrics Bar */}
@@ -421,15 +375,9 @@ export default function StaffAttendanceSessionScannerPage() {
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-danger/10 border border-danger/20">
-                <div className="text-xs text-danger">غايب / باقي</div>
+                <div className="text-xs text-danger">ما انسجّل</div>
                 <div className="text-base font-bold text-danger font-mono">
-                  {formatNumber(
-                    Math.max(
-                      0,
-                      report.summary.total_enrolled -
-                        (report.summary.present + report.summary.late + report.summary.excused)
-                    )
-                  )}
+                  {formatNumber(report.summary.unrecorded)}
                 </div>
               </div>
             </div>
@@ -579,7 +527,7 @@ export default function StaffAttendanceSessionScannerPage() {
                 : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
-            آخر الحاضرين ({recentScans.length})
+            آخر الحاضرين ({formatNumber(recentScans.length)})
           </button>
           <button
             type="button"
@@ -590,7 +538,7 @@ export default function StaffAttendanceSessionScannerPage() {
                 : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
-            سجل الحصة كامل ({report?.records?.length || 0})
+            ما انسجّل ({formatNumber(report?.summary.unrecorded ?? 0)})
           </button>
         </div>
 
@@ -639,58 +587,44 @@ export default function StaffAttendanceSessionScannerPage() {
             </div>
           )
         ) : (
-          /* Full Session Roster */
-          <div className="space-y-2">
-            {report?.records?.length === 0 ? (
-              <div className="p-6 text-center text-fg-muted text-xs bg-surface-sunken rounded-xl">
-                للحين ما انسجّل أي حضور في هذه الحصة.
-              </div>
-            ) : (
-              report?.records?.map((rec) => (
-                <div
-                  key={rec.id}
-                  className="p-3 rounded-lg bg-surface border border-border flex items-center justify-between text-xs"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-7 h-7 rounded-full bg-surface-sunken flex items-center justify-center font-bold text-fg">
-                      {rec.student?.user?.name?.slice(0, 1) || 'ط'}
-                    </span>
-                    <div>
-                      <div className="font-bold text-fg">{rec.student?.user?.name || 'طالب'}</div>
-                      <div className="text-xs text-fg-muted font-mono">
-                        {rec.student?.student_code || ''}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Badge
-                      variant={
-                        rec.status === 'present'
-                          ? 'success'
-                          : rec.status === 'late'
-                          ? 'warning'
-                          : 'danger'
-                      }
-                    >
-                      {rec.status === 'present'
-                        ? 'حاضر'
-                        : rec.status === 'late'
-                        ? 'متأخر'
-                        : rec.status === 'absent'
-                        ? 'غائب'
-                        : 'معذور'}
-                    </Badge>
-                    <span className="text-xs font-mono text-fg-muted">
-                      {formatTime(rec.recorded_at)}
-                    </span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+          report && (
+            <AttendanceRoster
+              key={report.session.id}
+              sessionId={report.session.id}
+              roster={report.roster}
+              window={report.session.window}
+              initial="unrecorded"
+              onChanged={() => void reload()}
+            />
+          )
         )}
       </div>
+
+      {/* Make-up: same subject, another class */}
+      <Modal isOpen={makeup !== null} onClose={() => setMakeup(null)} title="حضور تعويضي" subtitle={makeup?.studentName} size="sm">
+        <p className="text-sm text-fg-muted">
+          الطالب من {makeup?.className ? `شعبة «${makeup.className}»` : 'شعبة ثانية'} لنفس المادة. اختار الحصة اللي يعوّضها:
+        </p>
+        <ul className="space-y-2">
+          {makeup?.missed.map((m) => (
+            <li key={m.id}>
+              <Button
+                variant="secondary"
+                fullWidth
+                disabled={isProcessing}
+                className="h-auto justify-between gap-3 whitespace-normal py-2 text-start"
+                onClick={() => {
+                  setMakeup(null);
+                  void handleProcessScan(makeup.code, m.id);
+                }}
+              >
+                <span>{m.title}</span>
+                <span className="text-xs text-fg-muted">{formatDateTime(m.starts_at)}</span>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </Modal>
 
       {/* End Session Confirmation Modal */}
       <Modal

@@ -4,7 +4,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Eye, HelpCircle } from 'lucide-react';
-import { filterNavItems, NAV_GROUP_LABELS } from '../../../config/navigation-registry';
+import { navSections, sectionLabel, userMenuItems, type NavContext } from '../../../config/navigation-registry';
 import { useAuth } from '../../../context/auth-context';
 import { useCan } from '../../../hooks/useCan';
 import { ACCESS_PAGES } from '../../../config/access-registry.generated';
@@ -80,7 +80,9 @@ export function UserAccessPanel({ userId, reloadKey }: { userId: string; reloadK
   const permissions = Object.fromEntries(Object.entries(value.permissions).filter(([n, s]) => s !== '' && !access.ceiling.includes(n)));
   const ctx: AccessContext = { modules: tenant?.modules ?? [], permissions, access: { ...access.access, hidden: access.user.is_owner ? [] : [...byRole, ...value.hidden] } };
   const isAdmin = access.user.is_owner || Object.entries(permissions).some(([n, s]) => s === 'tenant' && ADMIN_PREFIXES.some((p) => n.startsWith(p)));
-  const nav = filterNavItems({ ...ctx, experience: isAdmin ? 'admin' : 'staff', learnerProfile: tenant?.profile?.learner_profile });
+  const navContext: NavContext = { ...ctx, experience: isAdmin ? 'admin' : 'staff', learnerProfile: tenant?.profile?.learner_profile, staffProfile: access.user.type === 'staff' };
+  const sections = navSections(navContext);
+  const nav = [...sections.flatMap((s) => s.items), ...userMenuItems(navContext)];
   const labelOf = (name: string) => `«${catalog.find((p) => p.name === name)?.label ?? name}»`;
 
   const save = async (next: Draft) => {
@@ -176,7 +178,7 @@ export function UserAccessPanel({ userId, reloadKey }: { userId: string; reloadK
           {nav.map((item) => (
             <li key={item.id} className="flex items-center justify-between rounded-md border border-border-subtle px-3 py-2 text-sm text-fg">
               {item.label}
-              <span className="text-xs text-fg-muted">{NAV_GROUP_LABELS[item.group]}</span>
+              <span className="text-xs text-fg-muted">{sectionLabel(item.section, sections)}</span>
             </li>
           ))}
         </ul>

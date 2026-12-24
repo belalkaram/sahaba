@@ -98,11 +98,18 @@ test('QR attendance: the student token is scanned and the parent is told about a
   const scan = await request.post(`${API}/sessions/${f.ids.session}/attendance/scan`, { headers: auth(assistant), data: { token, qr_token: token } });
   expect(scan.ok(), `scan: ${await scan.text()}`).toBeTruthy();
 
-  const absent = await request.post(`${API}/sessions/${f.ids.session}/attendance`, {
+  // A second record never replaces the first one; the change is a correction with a reason.
+  const again = await request.post(`${API}/sessions/${f.ids.session}/attendance`, {
     headers: auth(assistant),
     data: { student_id: f.ids.student, status: 'absent' },
   });
-  expect(absent.ok(), 'manual absence').toBeTruthy();
+  expect(again.status(), 'second record refused').toBe(409);
+  const recordId = (await scan.json()).data.record.id;
+  const absent = await request.put(`${API}/attendance-records/${recordId}`, {
+    headers: auth(assistant),
+    data: { status: 'absent', reason: 'خطأ في الرصد' },
+  });
+  expect(absent.ok(), `correction: ${await absent.text()}`).toBeTruthy();
 
   await signIn(page, f.users.parent);
   await page.goto('/notifications');
@@ -195,6 +202,16 @@ test('provisioning: a registered independent teacher can sign in to their new wo
   await expect(page).toHaveURL(/\/admin$/);
   await settled(page);
   await expect(page.getByText('حدث خطأ أثناء تحميل الصفحة')).toHaveCount(0);
+
+  // The first visit announces the public page; closing the window is remembered, the card with the link stays.
+  const link = new RegExp(`/a/${f.provisioned_slug}$`);
+  const dialog = page.getByRole('dialog', { name: 'صفحتك العامة جاهزة' });
+  await expect(dialog.getByText(link)).toBeVisible();
+  await dialog.getByRole('button', { name: 'فهمت' }).click();
+  await page.reload();
+  await settled(page);
+  await expect(page.getByText(link)).toBeVisible();
+  await expect(dialog).toHaveCount(0);
 });
 
 test('course build, watch, resume: progress saved on the server survives a new session', async ({ page, request }) => {

@@ -68,10 +68,10 @@ export function HeroMeta({ academy, className, chipClassName }: { academy: Acade
  * reading "0 courses" in the hero learns nothing and the page looks abandoned (null = still loading).
  */
 export function statItems(stats: HeroStats, academy?: AcademyProfile): Array<{ label: string; value: number | null }> {
-  const items: Array<{ label: string; value: number | null }> = [{ label: 'مقرر منشور', value: stats.courses }];
+  const items: Array<{ label: string; value: number | null }> = [{ label: 'مادة منشورة', value: stats.courses }];
   // An independent teacher is the only teacher: a teacher count says nothing.
   if (!tenantWording(academy).isTeacher && !tenantWording(academy).isCreator) items.push({ label: 'معلم', value: stats.teachers });
-  if (stats.free !== null && stats.free > 0) items.push({ label: 'مقرر مجاني', value: stats.free });
+  if (stats.free !== null && stats.free > 0) items.push({ label: 'مادة مجانية', value: stats.free });
   return items.filter((s) => s.value !== 0);
 }
 

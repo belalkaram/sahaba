@@ -52,7 +52,7 @@ test.describe('SEG-13 — SEG-8/9/10/14 screens across roles', () => {
 
     await page.goto('/staff/schedule', { waitUntil: 'domcontentloaded' });
     await assertCleanScreen(page);
-    await expect(page.getByRole('heading', { name: 'الجدول الأسبوعي والمواعيد المتكررة' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'الجدول الأسبوعي' })).toBeVisible();
   });
 
   test('Student: instalments, labeled payments (PAY-UX-1), and assessments redirect (REV-8)', async ({ page }) => {

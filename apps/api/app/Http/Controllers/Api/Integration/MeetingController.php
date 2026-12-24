@@ -100,7 +100,7 @@ class MeetingController extends Controller
         $user = $request->user();
 
         if (! empty($validated['course_id'])) {
-            ScopeResolver::authorize($user, 'meetings.create', Course::findOrFail($validated['course_id']), 'لا يمكنك إنشاء حصة مباشرة لمقرر مدرس آخر.');
+            ScopeResolver::authorize($user, 'meetings.create', Course::findOrFail($validated['course_id']), 'لا يمكنك إنشاء حصة مباشرة لمادة مدرس آخر.');
         }
         if (! empty($validated['session_id'])) {
             ScopeResolver::authorize($user, 'meetings.create', ClassSession::findOrFail($validated['session_id']), 'لا يمكنك إنشاء حصة مباشرة لفصل مدرس آخر.');
@@ -181,7 +181,8 @@ class MeetingController extends Controller
             'host_url' => $response->hostUrl,
             'passcode' => $response->passcode,
             'idempotency_key' => $validated['idempotency_key'] ?? null,
-            'start_time' => $meetingRequest->startTime,
+            // No time means "now": the join window must always have a start.
+            'start_time' => $meetingRequest->startTime ?? now(),
             'duration_minutes' => $meetingRequest->durationMinutes,
             'status' => 'scheduled',
             'course_id' => $validated['course_id'] ?? null,
@@ -216,7 +217,7 @@ class MeetingController extends Controller
             $visible = Meeting::whereKey($meeting->id);
             $this->limitToOwnMeetings($visible, $user);
             if (! $visible->exists()) {
-                throw new AuthorizationException('هذه الحصة المباشرة ليست ضمن مقرراتك.');
+                throw new AuthorizationException('هذه الحصة المباشرة ليست ضمن موادك.');
             }
             $meeting->makeHidden(self::PRIVATE_FIELDS);
         }
@@ -237,6 +238,10 @@ class MeetingController extends Controller
 
         if ($meeting->status === 'cancelled') {
             return ApiResponse::error('MEETING_CANCELLED', 'تم إلغاء هذه الحصة.', Response::HTTP_CONFLICT);
+        }
+
+        if ($meeting->ended_at) {
+            return ApiResponse::error('MEETING_ENDED', 'انتهت هذه الحصة المباشرة.', Response::HTTP_CONFLICT);
         }
 
         $decision = $policy->canJoinMeeting($user, $meeting);
@@ -275,6 +280,9 @@ class MeetingController extends Controller
     {
         $meeting = Meeting::findOrFail($id);
         ScopeResolver::authorize($request->user(), 'meetings.manage', $meeting, 'لا يمكنك إلغاء حصة مباشرة لمدرس آخر.');
+        if ($meeting->ended_at) {
+            return ApiResponse::error('MEETING_ENDED', 'انتهت هذه الحصة المباشرة ولا يمكن إلغاؤها.', Response::HTTP_CONFLICT);
+        }
 
         $providerCancelled = true;
         try {
@@ -294,6 +302,29 @@ class MeetingController extends Controller
             'provider_cancelled' => $providerCancelled,
             'message' => 'Meeting cancelled successfully.',
         ]);
+    }
+
+    /**
+     * End a live now: nobody can take the link any more. What was attended stays.
+     */
+    public function end(Request $request, string $id): JsonResponse
+    {
+        $meeting = Meeting::findOrFail($id);
+        ScopeResolver::authorize($request->user(), 'meetings.manage', $meeting, 'لا يمكنك إنهاء حصة مباشرة لمدرس آخر.');
+
+        if ($meeting->status === 'cancelled') {
+            return ApiResponse::error('MEETING_CANCELLED', 'تم إلغاء هذه الحصة.', Response::HTTP_CONFLICT);
+        }
+        if (Carbon::parse($meeting->start_time ?? $meeting->created_at)->isFuture()) {
+            return ApiResponse::error('MEETING_NOT_STARTED', 'لم تبدأ الحصة المباشرة بعد. يمكنك إلغاؤها.', Response::HTTP_CONFLICT);
+        }
+        // The filter makes a second press keep the first end time.
+        $ended = Meeting::whereKey($meeting->id)->whereNull('ended_at')->update(['ended_at' => now(), 'status' => 'ended']);
+        if ($ended) {
+            AuditLogger::log(action: 'meeting.ended', entityType: 'Meeting', entityId: $meeting->id);
+        }
+
+        return ApiResponse::success(['meeting' => $meeting->refresh()]);
     }
 
     /**
@@ -339,11 +370,8 @@ class MeetingController extends Controller
 
     private function withinJoinWindow(Meeting $meeting): bool
     {
-        if (! $meeting->start_time) {
-            return true;
-        }
-
-        $start = Carbon::parse($meeting->start_time);
+        // Lives saved without a time (before 2026-12-24) started when they were made.
+        $start = Carbon::parse($meeting->start_time ?? $meeting->created_at);
         $grace = (int) config('services.meetings.join_window_minutes', 15);
 
         return now()->between(

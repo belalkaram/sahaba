@@ -17,7 +17,7 @@ export function BankImportModal({ state }: { state: BankImportState }) {
 
         {banks.length === 0 ? (
           <div className="p-8 text-center text-secondary space-y-3">
-            <p>للحين ما فيه بنوك أسئلة لهذا المقرر.</p>
+            <p>للحين ما فيه بنوك أسئلة لهذي المادة.</p>
             <button onClick={close} className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold">
               إغلاق
             </button>

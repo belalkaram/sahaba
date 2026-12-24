@@ -93,7 +93,7 @@ export default function RegisterSchoolPage() {
     try {
       const effectiveServices = formData.institutionType === 'content_creator' ? ['online'] : formData.services;
       if (effectiveServices.length === 0) {
-        setError('اختار خدمة وحدة على الأقل (أونلاين أو حضوري)');
+        setError('اختار خدمة وحدة على الأقل (أونلاين أو أوفلاين)');
         return;
       }
 
@@ -257,7 +257,7 @@ export default function RegisterSchoolPage() {
                       />
                       <div>
                         <span className="font-bold text-fg block">أونلاين</span>
-                        <span className="text-secondary text-[0.6875rem] block">مقررات وفيديوهات وحصص مباشرة واختبارات</span>
+                        <span className="text-secondary text-[0.6875rem] block">مواد وفيديوهات وحصص مباشرة واختبارات</span>
                       </div>
                     </label>
 
@@ -274,7 +274,7 @@ export default function RegisterSchoolPage() {
                         className="mt-0.5 rounded border-border text-primary focus:ring-primary"
                       />
                       <div>
-                        <span className="font-bold text-fg block">حضوري</span>
+                        <span className="font-bold text-fg block">أوفلاين</span>
                         <span className="text-secondary text-[0.6875rem] block">تحضير بالـQR، فصول وحصص، قاعات وفروع، ومساعدين</span>
                       </div>
                     </label>

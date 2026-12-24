@@ -108,7 +108,7 @@ export default function TeacherAssignmentsPage() {
       )}
 
       {isCreating && !list.loading && courses.length === 0 && (
-        <DataState state="empty" message="للحين ما عندك مقرر، والواجب لازم يكون تابع لمقرر. سوّ مقرر أول من صفحة المقررات." />
+        <DataState state="empty" message="للحين ما عندك مادة، والواجب لازم يكون تابع لمادة. سوّ مادة أول من صفحة المواد." />
       )}
       {isCreating && courses.length > 0 && (
         <CreateAssignmentForm
@@ -139,7 +139,7 @@ export default function TeacherAssignmentsPage() {
         needsOptions={NEEDS_OPTIONS}
         sortOptions={SORT_OPTIONS}
         dateHint="آخر موعد أو تاريخ الإنشاء"
-        searchPlaceholder="دوّر باسم الواجب أو المقرر..."
+        searchPlaceholder="دوّر باسم الواجب أو المادة..."
       />
 
       {list.error === 'forbidden' ? (

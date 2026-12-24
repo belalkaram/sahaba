@@ -17,7 +17,7 @@ const VERBS: Record<string, Verb> = { view: 'view', create: 'create', upload: 'c
 
 /** First part of a permission's name -> its row label and page. */
 const RESOURCES: Record<string, [label: string, page: string]> = {
-  courses: ['المقررات', 'staff.courses'],
+  courses: ['المواد', 'staff.courses'],
   lessons: ['الدروس', 'staff.courses'],
   materials: ['مرفقات الدروس', 'staff.courses'],
   exams: ['الاختبارات', 'staff.exams'],
@@ -27,8 +27,10 @@ const RESOURCES: Record<string, [label: string, page: string]> = {
   meetings: ['الحصص المباشرة', 'staff.meetings'],
   media: ['الوسائط', 'staff.media'],
   students: ['الطلاب', 'staff.students'],
-  enrollments: ['تسجيل الطلاب في المقررات', 'staff.students'],
-  classes: ['الشُّعب', 'staff.classes'],
+  enrollments: ['تسجيل الطلاب في المواد', 'staff.students'],
+  registrations: ['طلبات التسجيل', 'staff.registrations'],
+  teachers: ['المدرسون', 'admin.teachers'],
+  classes: ['الشعب', 'staff.classes'],
   sessions: ['الحصص', 'staff.sessions'],
   homework_checks: ['متابعة الواجب في الحصة', 'staff.sessions'],
   offline_assessments: ['اختبارات الحصة', 'staff.sessions'],

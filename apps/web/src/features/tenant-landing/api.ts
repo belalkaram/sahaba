@@ -55,7 +55,10 @@ export interface LandingStateResponse {
   published: LandingDraft | null;
   draft: LandingDraft | null;
   draft_updated_at: string | null;
+  /** 0 = never published: visitors see the default design. */
   version: number;
+  /** Whether visitors can open the page now; only the super admin closes it. */
+  public_page: { open: boolean; message: string | null; until: string | null };
   templates: Array<{
     id: TemplateId;
     name_ar: string;

@@ -13,7 +13,7 @@ export interface ClassScheduleItem {
   title: string | null;
   attendance_mode: 'manual' | 'qr' | 'both' | string;
   is_active: boolean;
-  school_class?: { id: string; name: string; teacher?: { user?: { name: string } } };
+  school_class?: { id: string; name: string; course?: { id: string; title: string } | null; teacher?: { user?: { name: string } } };
   classroom?: { id: string; name: string; capacity?: number; branch?: { id: string; name: string } };
 }
 
@@ -32,12 +32,12 @@ export interface WeeklyScheduleResponse {
 }
 
 export const scheduleApi = {
-  async listSchedules(params?: { class_id?: string; classroom_id?: string; day_of_week?: number }): Promise<ClassScheduleItem[]> {
+  async listSchedules(params?: { class_id?: string; classroom_id?: string; day_of_week?: number; course_id?: string; teacher_staff_id?: string }): Promise<ClassScheduleItem[]> {
     return (await apiClient.get<{ schedules: ClassScheduleItem[] }>('/schedules', { params })).data.schedules ?? [];
   },
 
-  async weekly(weekStart?: string): Promise<WeeklyScheduleResponse> {
-    return (await apiClient.get<WeeklyScheduleResponse>('/schedule/weekly', { params: weekStart ? { week_start: weekStart } : undefined })).data;
+  async weekly(params?: { week_start?: string; course_id?: string }): Promise<WeeklyScheduleResponse> {
+    return (await apiClient.get<WeeklyScheduleResponse>('/schedule/weekly', { params })).data;
   },
 
   async createSchedule(
@@ -60,6 +60,14 @@ export const scheduleApi = {
         payload,
       )
     ).data;
+  },
+
+  /** Moves the weekly slot and its coming sessions that nobody touched; sessions moved by hand stay. */
+  async updateSchedule(
+    id: string,
+    payload: { day_of_week?: number; start_time?: string; end_time?: string; classroom_id?: string | null },
+  ): Promise<{ schedule: ClassScheduleItem; moved_count: number; kept_count: number }> {
+    return (await apiClient.put<{ schedule: ClassScheduleItem; moved_count: number; kept_count: number }>(`/schedules/${id}`, payload)).data;
   },
 
   async deleteSchedule(id: string): Promise<void> {

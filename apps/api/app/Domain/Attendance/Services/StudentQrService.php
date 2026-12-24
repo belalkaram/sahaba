@@ -3,7 +3,7 @@
 namespace App\Domain\Attendance\Services;
 
 use App\Domain\Attendance\Exceptions\AttendanceScanException;
-use App\Models\DeviceCredential;
+use App\Models\AccessCredential;
 use App\Models\Student;
 use App\Models\Tenant;
 use Illuminate\Support\Carbon;
@@ -116,8 +116,8 @@ class StudentQrService
 
         // 6. If Credential Bound (e.g. coupon mode), check not revoked
         if (! empty($payload['cid'])) {
-            $credential = DeviceCredential::find($payload['cid']);
-            if ($credential && $credential->status === 'revoked') {
+            $credential = AccessCredential::where('student_id', $student->id)->find($payload['cid']);
+            if (! $credential || $credential->isRevoked() || $credential->isExpired()) {
                 throw new AttendanceScanException('CREDENTIAL_REVOKED', 'تصريح الدخول أو البطاقة ملغاة.');
             }
         }

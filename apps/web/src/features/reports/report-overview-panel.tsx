@@ -82,7 +82,7 @@ export function ReportOverviewPanel() {
 }
 
 function OverviewBody({ data, learners }: { data: ReportOverview; learners: string }) {
-  const { students, attendance, grades, payments, courses, classes } = data;
+  const { students, attendance, live, grades, payments, courses, classes } = data;
   const count = (n: number) => formatNumber(n);
 
   return (
@@ -97,6 +97,9 @@ function OverviewBody({ data, learners }: { data: ReportOverview; learners: stri
             tone="success"
             hint={attendance.recorded ? `حضر ${count(attendance.present)} · تأخر ${count(attendance.late)} · غاب ${count(attendance.absent)} · بعذر ${count(attendance.excused)}` : 'ما انسجّل حضور في الفترة'}
           />
+        )}
+        {live && (
+          <KpiCard label="البث المباشر (أونلاين)" value={live.meetings} tone="info" hint={`${count(live.joins)} دخول من الطلاب · ما يدخل في نسبة الحضور`} />
         )}
         {grades && (
           <KpiCard
@@ -120,10 +123,10 @@ function OverviewBody({ data, learners }: { data: ReportOverview; learners: stri
       <div className="grid gap-4 xl:grid-cols-2">
         {courses && (
           <OverviewTable
-            title="المقررات"
+            title="المواد"
             description="متوسط الاختبارات محسوب من درجات الفترة."
-            empty="ما فيه مقررات."
-            head={['المقرر', learners, 'الدروس', 'الاختبارات', 'متوسط الاختبارات']}
+            empty="ما فيه مواد."
+            head={['المادة', learners, 'الدروس', 'الاختبارات', 'متوسط الاختبارات']}
             rows={courses.map((c) => ({ id: c.id, cells: [<Named key="n" name={c.title} sub={c.teacher} />, count(c.students), count(c.lessons), count(c.exams), formatPercent(c.exam_average, 1)] }))}
           />
         )}

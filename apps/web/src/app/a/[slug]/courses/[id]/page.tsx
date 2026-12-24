@@ -28,14 +28,14 @@ export default async function AcademyCoursePage({ params }: Params) {
 
   if (state.status === 'not_found') notFound();
   if (academyState.status === 'not_found') notFound();
-  if (state.status === 'error' || academyState.status === 'error') return <div className="py-16"><PublicErrorState title="ما قدرنا نحمّل المقرر" /></div>;
+  if (state.status === 'error' || academyState.status === 'error') return <div className="py-16"><PublicErrorState title="ما قدرنا نحمّل المادة" /></div>;
 
   const c = state.data;
   const academy = academyState.data;
   return (
     <div className="mx-auto max-w-[var(--content-max)] px-4 py-10 sm:px-6">
       <Link href={`/a/${slug}/courses`} className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-        <IconBack size={14} /> كل المقررات
+        <IconBack size={14} /> كل المواد
       </Link>
       <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
         <div className="min-w-0 space-y-6">
@@ -58,7 +58,7 @@ export default async function AcademyCoursePage({ params }: Params) {
           {c.modules && c.modules.length > 0 && (
             <div className="rounded-xl border border-border bg-surface p-5">
               <h2 className="mb-3 flex items-center gap-2 font-bold text-fg">
-                <ListChecks size={18} aria-hidden /> محتوى المقرر
+                <ListChecks size={18} aria-hidden /> محتوى المادة
               </h2>
               <ol className="space-y-2">
                 {c.modules.map((m, i) => (

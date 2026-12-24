@@ -32,7 +32,7 @@ export default function StudentExamsPage() {
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="الاختبارات الإلكترونية"
+        title="اختباراتي"
         subtitle="كل اختبار يفتح في صفحة مستقلة ومحمية، بوقت محدد وضوابط صارمة."
         actions={<Badge variant="success">إجمالي الاختبارات: {formatNumber(total)}</Badge>}
       />
@@ -55,7 +55,7 @@ export default function StudentExamsPage() {
         <EmptyState
           icon={<GraduationCap size={20} strokeWidth={1.75} aria-hidden />}
           title="ما فيه اختبارات مجدولة"
-          description="ما عندك اختبارات إلكترونية مجدولة في مقرراتك حالياً."
+          description="ما عندك اختبارات إلكترونية مجدولة في موادك حالياً."
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -68,7 +68,7 @@ export default function StudentExamsPage() {
                 <Badge variant="info">اختبار إلكتروني</Badge>
               </div>
               <h3 className="mt-3 break-words text-base font-bold text-fg">{item.title}</h3>
-              <p className="mt-1 break-words text-xs text-fg-muted">المقرر: {course.title}</p>
+              <p className="mt-1 break-words text-xs text-fg-muted">المادة: {course.title}</p>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-muted">
                 <span className="flex items-center gap-1">
                   <ClockIcon size={14} /> المدة: {formatNumber(item.duration_minutes || 60)} دقيقة

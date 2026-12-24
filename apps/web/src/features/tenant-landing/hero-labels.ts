@@ -5,7 +5,7 @@
  */
 
 export const DEFAULT_ONLINE_LABEL = 'أونلاين';
-export const DEFAULT_OFFLINE_LABEL = 'حضوري';
+export const DEFAULT_OFFLINE_LABEL = 'أوفلاين';
 
 /** Platform-set labels as the public profile returns them; null or blank = use the default. */
 export interface PublicLabelsInput {

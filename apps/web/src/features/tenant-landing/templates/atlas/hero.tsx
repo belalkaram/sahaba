@@ -28,7 +28,7 @@ export function AtlasHero({ academy, stats, showStats }: HeroProps) {
           {academy.brand_tagline && <p className="max-w-xl text-lg text-white/80">{academy.brand_tagline}</p>}
           <div className="flex flex-wrap gap-3 pt-2">
             <Link href={links.courses} className="inline-flex h-11 items-center gap-2 rounded-sm bg-white px-6 font-semibold text-primary transition-colors hover:bg-white/90">
-              تصفّح المقررات
+              تصفّح المواد
               <IconNext size={18} />
             </Link>
             <Link href={links.join.href} className="inline-flex h-11 items-center rounded-sm border border-white/50 px-6 font-semibold text-white transition-colors hover:bg-white/10">

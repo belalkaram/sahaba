@@ -20,12 +20,14 @@ class Course extends TenantModel
         'status',
         'is_free',
         'is_public',
+        'units_in_order',
         'published_at',
     ];
 
     protected $casts = [
         'is_free' => 'boolean',
         'is_public' => 'boolean',
+        'units_in_order' => 'boolean',
         'published_at' => 'datetime',
     ];
 

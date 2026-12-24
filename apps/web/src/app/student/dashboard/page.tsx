@@ -6,7 +6,10 @@
  */
 
 import React, { useEffect, useState, useMemo } from 'react';
+import { CalendarCheck, CreditCard, GraduationCap, QrCode } from 'lucide-react';
+import { ShortcutsCard, type Shortcut } from '../../../features/home/shortcuts-card';
 import { useAuth } from '../../../context/auth-context';
+import { useOpenPage } from '../../../hooks/use-page-access';
 import { useTenant } from '../../../context/tenant-context';
 import { educationApi } from '../../../lib/education-api';
 import { integrationApi } from '../../../lib/integration-api';
@@ -38,9 +41,20 @@ import { MY_ASSESSMENTS_PAGE_SIZE, myAssessmentsApi, type MyAssignment } from '.
 import { formatRelative } from '../../../lib/format';
 import { partial } from '../../../lib/partial-failure';
 
+/** One tap away on a phone, where the bottom bar has only four places. */
+const SHORTCUTS: Shortcut[] = [
+  { id: 'card', page: 'student.card', href: '/student/card', title: 'بطاقتي الرقمية', hint: 'كود حضورك', icon: <QrCode size={20} aria-hidden /> },
+  { id: 'attendance', page: 'student.attendance', href: '/student/attendance', title: 'سجل الحضور', hint: 'حضورك وغيابك', icon: <CalendarCheck size={20} aria-hidden /> },
+  { id: 'payments', page: 'student.payments', href: '/student/payments', title: 'مدفوعاتي', hint: 'الإيصالات وحالتها', icon: <CreditCard size={20} aria-hidden /> },
+  { id: 'grades', page: 'student.grades', href: '/student/grades', title: 'درجاتي وشهاداتي', hint: 'نتايجك كلها', icon: <GraduationCap size={20} aria-hidden /> },
+];
+
 export default function StudentDashboardPage() {
   const { user } = useAuth();
   const { setTenantSlug } = useTenant();
+  const isOpen = useOpenPage();
+  // Everything about lessons follows the subjects page: an offline-only academy has none.
+  const hasCourses = isOpen('student.courses');
   const [courses, setCourses] = useState<Course[]>([]);
   const [progressList, setProgressList] = useState<Array<LessonProgressData & { lesson?: Lesson }>>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
@@ -159,6 +173,8 @@ export default function StudentDashboardPage() {
         meetings={meetings}
       />
 
+      <ShortcutsCard title="اختصارات" items={SHORTCUTS} />
+
       <LinkedAcademiesWidget
         academies={linkedAcademies}
         onSelectTenant={(slug) => setTenantSlug(slug)}
@@ -168,27 +184,33 @@ export default function StudentDashboardPage() {
       <StudentKpiGrid snapshot={snapshot} />
 
       {/* Primary Academic Progress Section */}
-      <StudentProgressWidget
-        snapshot={snapshot}
-        courses={courses}
-        progressList={progressList}
-      />
+      {hasCourses && (
+        <StudentProgressWidget
+          snapshot={snapshot}
+          courses={courses}
+          progressList={progressList}
+        />
+      )}
 
       {/* Quick Resume Card */}
-      <ContinueLearningCard data={continueLearningData} />
+      {hasCourses && <ContinueLearningCard data={continueLearningData} />}
 
       {/* Enrolled Courses (All, Current/In-Progress, Completed) with Real Data */}
-      <StudentCoursesSection
-        userId={user?.id}
-        courses={courses}
-        progressList={progressList}
-      />
+      {hasCourses && (
+        <StudentCoursesSection
+          userId={user?.id}
+          courses={courses}
+          progressList={progressList}
+        />
+      )}
 
       {/* Saved Videos with Bookmark Capability */}
-      <SavedVideosWidget
-        userId={user?.id}
-        courses={courses}
-      />
+      {hasCourses && (
+        <SavedVideosWidget
+          userId={user?.id}
+          courses={courses}
+        />
+      )}
 
       {/* Learning Activity & Upcoming Deadlines Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -198,7 +220,7 @@ export default function StudentDashboardPage() {
           meetings={meetings}
           progressList={progressList}
         />
-        <UpcomingDeadlinesWidget deadlines={upcomingDeadlines} />
+        {isOpen('student.assignments') && <UpcomingDeadlinesWidget deadlines={upcomingDeadlines} />}
       </div>
     </div>
   );

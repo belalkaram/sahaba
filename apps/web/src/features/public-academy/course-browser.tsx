@@ -34,7 +34,7 @@ export function CourseBrowser({ courses, slug }: { courses: PublicResult<PublicC
   return (
     <>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="دوّر باسم المقرر…" aria-label="بحث في المقررات" className="sm:max-w-sm" />
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="دوّر باسم المادة…" aria-label="بحث في المواد" className="sm:max-w-sm" />
         <div className="flex flex-wrap gap-2" role="group" aria-label="تصفية حسب المستوى">
           {LEVELS.map((l) => (
             <button

@@ -70,6 +70,12 @@ export const integrationApi = {
     return res.data.success ?? true;
   },
 
+  /** Ends a live meeting now: nobody can join after this. */
+  async endMeeting(id: string): Promise<Meeting> {
+    const res = await apiClient.post<{ meeting: Meeting }>(`/meetings/${id}/end`, {});
+    return res.data.meeting;
+  },
+
   /**
    * Fetch media assets (videos, files) with optional filters.
    */

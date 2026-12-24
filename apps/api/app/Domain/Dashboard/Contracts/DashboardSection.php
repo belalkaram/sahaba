@@ -27,6 +27,6 @@ interface DashboardSection
      */
     public function permissions(): array;
 
-    /** @return array<string, mixed> */
+    /** @return array<string, mixed> `[]` = not for this caller after all: the section is left out */
     public function compute(TenantUser $user): array;
 }

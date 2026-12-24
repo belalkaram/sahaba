@@ -5,7 +5,7 @@ import { AccessConsole } from '../../../features/platform/access/access-console'
 export default function PlatformAccessPage() {
   return (
     <div className="space-y-6">
-      <PageHeader title="التحكم في الصفحات والصلاحيات" description="افتح واقفل أي صفحة أو خدمة، على المنصة كلها أو نوع حساب أو مؤسسة وحدة. بتشوف التأثير قبل ما تطبّق." />
+      <PageHeader title="الصفحات والصلاحيات" description="افتح واقفل أي صفحة أو خدمة، على المنصة كلها أو نوع حساب أو مؤسسة وحدة. بتشوف التأثير قبل ما تطبّق." />
       <AccessConsole />
     </div>
   );

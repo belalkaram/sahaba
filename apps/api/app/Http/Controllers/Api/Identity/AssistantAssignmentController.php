@@ -101,7 +101,7 @@ class AssistantAssignmentController extends Controller
     private function course(Request $request, string $id): Course
     {
         $course = Course::findOrFail($id);
-        ScopeResolver::authorize($request->user(), 'courses.update', $course, 'تقدر تدير مساعدين مقرراتك بس.');
+        ScopeResolver::authorize($request->user(), 'courses.update', $course, 'تقدر تدير مساعدين موادك بس.');
 
         return $course;
     }

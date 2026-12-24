@@ -162,10 +162,10 @@ export default function PlatformTenantsPage() {
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="إدارة المؤسسات التعليمية (Tenants)"
+        title="المؤسسات التعليمية"
         description="لوحة تحكم المنصة المركزية لتهيئة وإدارة المستأجرين، الصلاحيات، ومتابعة الاستهلاك."
         breadcrumbs={[
-          { label: 'لوحة المنصة', href: '/platform/dashboard' },
+          { label: 'نظرة عامة', href: '/platform/dashboard' },
           { label: 'المؤسسات التعليمية' },
         ]}
         actions={

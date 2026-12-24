@@ -20,7 +20,7 @@ export const TONE_COPY: Record<AnnouncementTone, string> = {
 
 export const TARGET_COPY: Record<AnnouncementTarget, string> = {
   all: 'كل الطلاب',
-  courses: 'طلاب مقررات محددة',
+  courses: 'طلاب مواد محددة',
   classes: 'طلاب شُعب محددة',
   grades: 'صفوف دراسية محددة',
   students: 'طلاب بالاسم',

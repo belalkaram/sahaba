@@ -21,6 +21,9 @@ export interface CreateCoursePayload {
   is_free?: boolean;
   /** Opt-in: list this (published) course on the academy's public landing pages. */
   is_public?: boolean;
+  units_in_order?: boolean;
+  /** Management only: the teacher the subject belongs to. */
+  teacher_staff_id?: string;
 }
 
 export type UpdateCoursePayload = Partial<CreateCoursePayload>;
@@ -42,6 +45,8 @@ export interface CreateLessonPayload {
   sort_order?: number;
   status?: 'draft' | 'published';
   is_free_preview?: boolean;
+  available_from?: string | null;
+  available_until?: string | null;
 }
 
 export type UpdateLessonPayload = Partial<CreateLessonPayload>;
@@ -243,6 +248,7 @@ export const educationApi = {
     gradeLevel?: string;
     status?: string;
     withAnalytics?: boolean;
+    teacherId?: string;
   }): Promise<{ items: Student[]; total: number; lastPage: number }> {
     const res = await apiClient.get<{ students: Student[] }>('/students', {
       params: {
@@ -251,6 +257,7 @@ export const educationApi = {
         search: params.search || undefined,
         grade_level: params.gradeLevel || undefined,
         status: params.status || undefined,
+        teacher_id: params.teacherId || undefined,
         include: params.withAnalytics ? 'analytics' : undefined,
       },
     });

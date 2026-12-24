@@ -4,14 +4,19 @@ import { Can } from '../../../../components/guards/Can';
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { attendanceApi } from '../../../../lib/attendance-api';
-import { educationApi } from '../../../../lib/education-api';
+import { attendanceApi, type StudyMode } from '../../../../lib/attendance-api';
 import { adminApi } from '../../../../lib/admin-api';
-import type { Classroom, SchoolClass, Student } from '../../../../types';
-import { BuildingIcon, CalendarIcon, ClockIcon, PlusIcon, QrCodeIcon, SearchIcon, TrashIcon, UsersIcon, IconBack } from '../../../../components/icons';
+import type { Classroom, SchoolClass } from '../../../../types';
+import { BuildingIcon, CalendarIcon, ClockIcon, PlusIcon, QrCodeIcon, TrashIcon, UsersIcon, IconBack } from '../../../../components/icons';
 
 import { X } from 'lucide-react';
-import { formatDateTime } from '../../../../lib/format';
+import { Badge } from '../../../../components/ui/badge';
+import { Button } from '../../../../components/ui/button';
+import { AddStudentModal } from '../../../../features/classes/add-student-modal';
+import { ClassFormModal } from '../../../../features/classes/class-form-modal';
+import { SESSION_STATUS, STUDY_MODES } from '../../../../features/attendance/labels';
+import { useCan } from '../../../../hooks/useCan';
+import { formatDateTime, formatNumber } from '../../../../lib/format';
 import { partial } from '../../../../lib/partial-failure';
 import { Select } from '../../../../components/ui/select';
 import { DatePicker } from '../../../../components/ui/date-picker';
@@ -28,7 +33,9 @@ export default function TeacherClassDetailPage() {
 
   const [classData, setClassData] = useState<SchoolClass | null>(null);
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
-  const [allStudents, setAllStudents] = useState<Student[]>([]);
+  const canManageStudents = useCan('classes.manage_students');
+  const [editing, setEditing] = useState(false);
+  const [modeSavingId, setModeSavingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,9 +44,6 @@ export default function TeacherClassDetailPage() {
 
   // Add Student Modal
   const [isAddingStudent, setIsAddingStudent] = useState(false);
-  const [studentSearch, setStudentSearch] = useState('');
-  const [studentsError, setStudentsError] = useState<string | null>(null);
-  const [enrollingStudentId, setEnrollingStudentId] = useState<string | null>(null);
 
   // Schedule Session Modal
   const [isSchedulingSession, setIsSchedulingSession] = useState(false);
@@ -76,30 +80,33 @@ export default function TeacherClassDetailPage() {
     loadData();
   }, [loadData]);
 
-  // Load all students when opening Add Student modal
-  const handleOpenAddStudent = async () => {
-    setIsAddingStudent(true);
-    setStudentsError(null);
+  const handleModeChange = async (studentId: string, mode: StudyMode) => {
+    setModeSavingId(studentId);
     try {
-      const res = await educationApi.getStudents();
-      setAllStudents(res);
+      await attendanceApi.setStudentMode(classId, studentId, mode);
+      setClassData((prev) => prev && { ...prev, students: prev.students?.map((s) => (s.id === studentId ? { ...s, pivot: { ...s.pivot, mode } } : s)) });
+      toast.success('تغيّرت طريقة الدراسة');
     } catch (err: unknown) {
-      const e = err as { message?: string };
-      setStudentsError(e.message || 'ما قدرنا نحمّل الطلاب.');
+      toast.fromError(err, 'ما قدرنا نغيّر طريقة الدراسة');
+    } finally {
+      setModeSavingId(null);
     }
   };
 
-  const handleEnrollStudent = async (studentId: string) => {
+  const handleDeleteClass = async () => {
+    const ok = await confirm({
+      title: 'حذف الشعبة',
+      description: 'لو للشعبة حصص أو اختبارات تتأرشف وتبقى سجلاتها، ولو ما لها تنحذف نهائي. متأكد؟',
+      confirmText: 'احذف',
+    });
+    if (!ok) return;
     try {
-      setEnrollingStudentId(studentId);
-      await attendanceApi.enrollStudent(classId, studentId);
-      await loadData();
-      setIsAddingStudent(false);
-      toast.success('تم إضافة الطالب للمجموعة');
+      const { archived } = await attendanceApi.deleteClass(classId);
+      toast.success(archived ? 'تأرشفت الشعبة وسجلاتها محفوظة' : 'انحذفت الشعبة');
+      if (archived) await loadData();
+      else router.push('/teacher/classes');
     } catch (err: unknown) {
-      toast.fromError(err, 'ما قدرنا نضيف الطالب للمجموعة');
-    } finally {
-      setEnrollingStudentId(null);
+      toast.fromError(err, 'ما قدرنا نحذف الشعبة');
     }
   };
 
@@ -128,7 +135,8 @@ export default function TeacherClassDetailPage() {
       await attendanceApi.createSession(classId, {
         title: sessionTitle.trim(),
         classroom_id: sessionClassroomId || undefined,
-        starts_at: sessionStartsAt ? new Date(sessionStartsAt).toISOString() : new Date().toISOString(),
+        // A time without a zone is read as Riyadh time by the API.
+        starts_at: sessionStartsAt || undefined,
         attendance_mode: sessionMode,
         timing_mode: sessionTimingMode,
         status: 'scheduled',
@@ -172,16 +180,6 @@ export default function TeacherClassDetailPage() {
     );
   }
 
-  const enrolledStudentIds = new Set((classData.students || []).map((s) => s.id));
-  const availableStudents = allStudents.filter((s) => !enrolledStudentIds.has(s.id));
-  const filteredAvailableStudents = availableStudents.filter((s) => {
-    const q = studentSearch.toLowerCase();
-    return (
-      s.user?.name.toLowerCase().includes(q) ||
-      s.student_code.toLowerCase().includes(q)
-    );
-  });
-
   return (
     <div className="space-y-6">
       {/* Breadcrumb & Navigation */}
@@ -208,7 +206,7 @@ export default function TeacherClassDetailPage() {
               </span>
             )}
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary-subtle-fg border border-primary/20">
-              نشطة
+              {classData.status === 'archived' ? 'مؤرشفة' : 'نشطة'}
             </span>
           </div>
 
@@ -219,12 +217,19 @@ export default function TeacherClassDetailPage() {
               المعلم المسؤول: <strong className="text-foreground">{classData.teacher.user.name}</strong>
             </p>
           )}
+          <p className="text-xs text-secondary">
+            المادة: <strong className="text-foreground">{classData.course?.title ?? 'غير محددة'}</strong>
+            {classData.capacity ? ` · السعة ${formatNumber(classData.capacity)} طالب` : ''}
+          </p>
         </div>
 
         {/* Quick Header Actions */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Can permission="classes.update"><Button variant="ghost" size="sm" onClick={() => setEditing(true)}>عدّل</Button></Can>
+          <Can permission="classes.delete"><Button variant="ghost" size="sm" onClick={() => void handleDeleteClass()}>احذف</Button></Can>
+          {classData.status !== 'archived' && <>
           <Can permission="classes.manage_students"><button
-            onClick={handleOpenAddStudent}
+            onClick={() => setIsAddingStudent(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-background transition-colors"
           >
             <PlusIcon size={14} />
@@ -237,6 +242,7 @@ export default function TeacherClassDetailPage() {
             <CalendarIcon size={14} />
             جدول حصة
           </button></Can>
+          </>}
         </div>
       </div>
 
@@ -281,7 +287,7 @@ export default function TeacherClassDetailPage() {
                 ضيف الطلاب للمجموعة عشان ترصد حضورهم بكود QR أو يدوي.
               </p>
               <Can permission="classes.manage_students"><button
-                onClick={handleOpenAddStudent}
+                onClick={() => setIsAddingStudent(true)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90"
               >
                 <PlusIcon size={14} />
@@ -314,10 +320,24 @@ export default function TeacherClassDetailPage() {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
+                      {canManageStudents ? (
+                        <Select
+                          controlSize="sm"
+                          className="w-36"
+                          aria-label={`طريقة دراسة ${st.user?.name ?? st.student_code}`}
+                          options={STUDY_MODES}
+                          disabled={modeSavingId === st.id}
+                          value={st.pivot?.mode ?? 'offline'}
+                          onValueChange={(mode) => void handleModeChange(st.id, mode as StudyMode)}
+                        />
+                      ) : (
+                        <Badge size="sm" variant="neutral">{STUDY_MODES.find((m) => m.value === (st.pivot?.mode ?? 'offline'))?.label}</Badge>
+                      )}
                       <Can permission="classes.manage_students"><button
                         onClick={() => handleRemoveStudent(st.id, st.user?.name || st.student_code)}
                         className="text-secondary hover:text-danger p-2 rounded-sm transition-colors"
                         title="شيله من المجموعة"
+                        aria-label={`شيل ${st.user?.name ?? st.student_code} من الشعبة`}
                       >
                         <TrashIcon size={14} />
                       </button></Can>
@@ -357,17 +377,7 @@ export default function TeacherClassDetailPage() {
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span
-                        className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                          sess.status === 'in_progress'
-                            ? 'bg-primary/10 text-primary-subtle-fg border border-primary/20'
-                            : sess.status === 'completed'
-                            ? 'bg-surface-muted/10 text-fg-muted border border-border-strong/20'
-                            : 'bg-primary/10 text-primary-subtle-fg border border-primary/20'
-                        }`}
-                      >
-                        {sess.status === 'in_progress' ? 'شغّالة الحين' : sess.status === 'completed' ? 'منتهية' : 'مجدولة'}
-                      </span>
+                      <Badge size="sm" variant={SESSION_STATUS[sess.status].variant}>{SESSION_STATUS[sess.status].label}</Badge>
 
                       {sess.classroom && (
                         <span className="text-xs text-secondary font-medium">
@@ -410,74 +420,25 @@ export default function TeacherClassDetailPage() {
         </div>
       )}
 
-      {/* Add Student Modal */}
-      {isAddingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl bg-card border border-border p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                <UsersIcon size={18} className="text-primary" />
-                ضيف طالب للمجموعة
-              </h2>
-              <button
-                onClick={() => setIsAddingStudent(false)}
-                className="text-secondary hover:text-foreground text-sm font-semibold p-1"
-               aria-label="إغلاق">
-                
- <X size={16} strokeWidth={1.75} aria-hidden />
- </button>
-            </div>
-
-            <div className="relative">
-              <SearchIcon size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-              <input
-                type="text"
-                placeholder="دوّر بالاسم أو الكود..."
-                value={studentSearch}
-                onChange={(e) => setStudentSearch(e.target.value)}
-                className="w-full bg-background border border-border rounded-lg ps-9 pe-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-              />
-            </div>
-
-            <div className="max-h-60 overflow-y-auto divide-y divide-border/60">
-              {studentsError ? (
-                <div role="alert" className="p-6 text-center text-xs text-danger">
-                  {studentsError}
-                </div>
-              ) : filteredAvailableStudents.length === 0 ? (
-                <div className="p-6 text-center text-xs text-secondary">
-                  ما لقينا طلاب متاحين.
-                </div>
-              ) : (
-                filteredAvailableStudents.map((st) => (
-                  <div key={st.id} className="p-3 flex items-center justify-between gap-2">
-                    <div>
-                      <span className="text-xs font-bold text-foreground block">{st.user?.name}</span>
-                      <span className="text-xs font-mono text-secondary">[{st.student_code}]</span>
-                    </div>
-                    <button
-                      onClick={() => handleEnrollStudent(st.id)}
-                      disabled={enrollingStudentId === st.id}
-                      className="px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 disabled:opacity-50"
-                    >
-                      {enrollingStudentId === st.id ? 'نضيفه...' : 'ضيف الطالب'}
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-
-            <div className="pt-2 border-t border-border flex justify-end">
-              <button
-                onClick={() => setIsAddingStudent(false)}
-                className="px-4 py-2 rounded-md border border-border text-xs text-secondary hover:text-foreground"
-              >
-                إغلاق
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AddStudentModal
+        isOpen={isAddingStudent}
+        classId={classId}
+        enrolled={classData.students ?? []}
+        onClose={() => setIsAddingStudent(false)}
+        onAdded={() => {
+          setIsAddingStudent(false);
+          void loadData();
+        }}
+      />
+      <ClassFormModal
+        isOpen={editing}
+        item={classData}
+        onClose={() => setEditing(false)}
+        onSaved={() => {
+          setEditing(false);
+          void loadData();
+        }}
+      />
 
       {/* Schedule Session Modal */}
       {isSchedulingSession && (
@@ -556,7 +517,7 @@ export default function TeacherClassDetailPage() {
                     onChange={(e) => setSessionTimingMode(e.target.value as 'scheduled' | 'open')}
                   >
                     <option className="bg-surface text-fg py-1.5" value="scheduled">حسب الموعد (سماح ٣٠ دقيقة)</option>
-                    <option className="bg-surface text-fg py-1.5" value="open">مفتوح (أي وقت)</option>
+                    <option className="bg-surface text-fg py-1.5" value="open">مفتوح (لين تنتهي الحصة)</option>
                   </Select>
                 </div>
               </div>

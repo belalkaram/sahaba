@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Jobs\SendNotificationEmail;
+use App\Models\AccessPolicy;
 use App\Models\Role;
 use App\Models\Student;
 use App\Models\StudentRegistrationRequest;
@@ -129,6 +130,64 @@ class StudentRegistrationTest extends TestCase
         $this->assertContains($open['slug'], $names->all());
         $this->assertCount(1, $names);
         $this->getJson('/api/v1/public/registration/options')->assertOk()->assertJsonCount(13, 'data.regions')->assertJsonCount(3, 'data.stages');
+    }
+
+    /** A direct POST must not get past a page closed by the super admin, whatever the closure is for. */
+    public function test_a_closed_registration_page_refuses_direct_requests(): void
+    {
+        $a = $this->tenant('مركز النور', true);
+        $b = $this->tenant('أستاذ خالد', true, 'individual_teacher');
+        $rule = fn (string $page = 'public.register') => ['pages' => [$page => ['state' => 'closed']]];
+        $statuses = fn (string $phone, string $id) => collect($this->postJson('/api/v1/public/registration', $this->payload([$a['slug'], $b['slug']], ['student_phone' => $phone, 'national_id' => $id]))
+            ->assertCreated()->json('data.results'))->pluck('status', 'slug')->all();
+        $listed = fn () => collect($this->getJson('/api/v1/public/registration/academies')->assertOk()->json('data.academies'))->pluck('slug')->sort()->values()->all();
+        $count = fn (array $env) => count($this->as($env, 'adminToken')->getJson('/api/v1/registration-requests')->assertOk()->json('data'));
+
+        // One academy.
+        $policy = AccessPolicy::create(['scope' => 'tenant', 'scope_key' => $a['tenant']->id, 'rules' => $rule(), 'version' => 1]);
+        $this->assertSame([$b['slug']], $listed());
+        $this->assertSame([$a['slug'] => 'unavailable', $b['slug'] => 'submitted'], $statuses('0512345678', '1000000008'));
+        $this->getJson('/api/v1/public/registration/status?tenant='.$a['slug'].'&reference=REG-X&phone=0512345678')->assertForbidden()->assertJsonPath('error.code', 'PAGE_CLOSED');
+        $this->getJson('/api/v1/public/academy/profile', ['X-Tenant-Slug' => $a['slug']])->assertOk()->assertJsonPath('data.accepts_registrations', false);
+        $this->getJson('/api/v1/public/academy/profile', ['X-Tenant-Slug' => $b['slug']])->assertOk()->assertJsonPath('data.accepts_registrations', true);
+        $policy->delete();
+
+        // One account type.
+        $policy = AccessPolicy::create(['scope' => 'type', 'scope_key' => 'individual_teacher', 'rules' => $rule(), 'version' => 1]);
+        $this->assertSame([$a['slug']], $listed());
+        $this->assertSame([$a['slug'] => 'submitted', $b['slug'] => 'unavailable'], $statuses('0512345679', '2000000006'));
+        $policy->delete();
+
+        // The inbox is closed: nobody could answer the request.
+        $policy = AccessPolicy::create(['scope' => 'tenant', 'scope_key' => $a['tenant']->id, 'rules' => $rule('staff.registrations'), 'version' => 1]);
+        $this->assertSame([$b['slug']], $listed());
+        $policy->delete();
+
+        // The whole platform.
+        $policy = AccessPolicy::create(['scope' => 'platform', 'scope_key' => '*', 'rules' => $rule(), 'version' => 1]);
+        app(TenantContext::class)->clear(); // left by the tenant requests above; a real request starts without one
+        $this->postJson('/api/v1/public/registration', $this->payload([$a['slug']], ['student_phone' => '0512345670']))->assertForbidden()->assertJsonPath('error.code', 'PAGE_CLOSED');
+        $policy->delete();
+
+        $this->assertSame([1, 1], [$count($a), $count($b)]);
+        $this->assertEqualsCanonicalizing([$a['slug'], $b['slug']], $listed());
+    }
+
+    /** The rules of every listed academy come in one query. */
+    public function test_the_directory_reads_the_rules_once(): void
+    {
+        foreach (range(1, 3) as $i) {
+            Tenant::create(['name' => "مركز {$i}", 'slug' => "reg-q-{$i}", 'status' => 'active', 'type' => 'organization', 'accepts_registrations' => true]);
+        }
+        AccessPolicy::create(['scope' => 'type', 'scope_key' => 'organization', 'rules' => ['pages' => ['staff.announcements' => ['state' => 'closed']]], 'version' => 1]);
+
+        $rules = $features = 0;
+        DB::listen(function ($query) use (&$rules, &$features) {
+            $rules += (int) str_contains($query->sql, 'access_policies');
+            $features += (int) str_contains($query->sql, 'tenant_features');
+        });
+        $this->getJson('/api/v1/public/registration/academies')->assertOk()->assertJsonCount(3, 'data.academies');
+        $this->assertSame([1, 1], [$rules, $features]);
     }
 
     public function test_submit_creates_one_request_per_chosen_tenant_and_protects_the_national_id(): void

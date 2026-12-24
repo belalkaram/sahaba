@@ -41,7 +41,7 @@ const KIND: Record<string, string> = {
   institute: 'معهد',
   content_creator: 'صانع محتوى',
 };
-const SERVICE: Record<string, string> = { online: 'أونلاين', offline: 'حضوري' };
+const SERVICE: Record<string, string> = { online: 'أونلاين', offline: 'أوفلاين' };
 
 type Decision = { kind: 'approve' | 'reject'; item: OrganizationApplication } | null;
 
@@ -125,7 +125,7 @@ export default function PlatformApplicationsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="طلبات التسجيل (المؤسسات وصنّاع المحتوى)"
+        title="طلبات تسجيل المؤسسات"
         description="المؤسسات وصنّاع المحتوى يمرّون بالمراجعة قبل إنشاء المساحة (OD-26، ADR-012). الموافقة تُنشئ المساحة وحساب المالك تلقائياً."
       />
 

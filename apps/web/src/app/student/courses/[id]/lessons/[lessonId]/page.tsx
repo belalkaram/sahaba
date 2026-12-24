@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { educationApi, VideoPlaybackEvent } from '../../../../../../lib/education-api';
 import { integrationApi } from '../../../../../../lib/integration-api';
-import type { Course, Lesson, MediaAsset, LessonProgressData } from '../../../../../../types';
+import type { Course, Lesson, LessonProgressData } from '../../../../../../types';
 import { useAuth } from '../../../../../../context/auth-context';
 import {
   BookOpenIcon,
@@ -19,12 +19,17 @@ import {
   IconBack,
 } from '../../../../../../components/icons'
 
-import { formatNumber, formatPercent } from '../../../../../../lib/format';
+import { formatDateTime, formatNumber, formatPercent } from '../../../../../../lib/format';
 import { BookmarkIcon, BookmarkCheckIcon } from '../../../../../../components/icons';
 import { useSavedVideos } from '../../../../../../features/student-dashboard';
 import { useToast } from '../../../../../../components/ui/toast';
 import { ProtectedFileLink } from '../../../../../../components/ui/protected-file-link';
 import { apiMessage } from '../../../../../../lib/api-message';
+import { partial } from '../../../../../../lib/partial-failure';
+import { LessonVideo } from '../../../../../../features/lessons/lesson-video';
+import { QuestionCard } from '../../../../../../features/lessons/question-card';
+import { lessonLock, withLooseLessons } from '../../../../../../features/lessons/lesson-rules';
+import { lessonQuestionsApi, type StudentLessonQuestion } from '../../../../../../features/lessons/lesson-questions-api';
 
 export default function StudentLessonPlayerPage() {
   const toast = useToast();
@@ -39,17 +44,18 @@ export default function StudentLessonPlayerPage() {
   // State
   const [course, setCourse] = useState<Course | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
-  const [mediaAsset, setMediaAsset] = useState<MediaAsset | null>(null);
   const [embedUrl, setEmbedUrl] = useState<string | null>(null);
+  const [embedFailed, setEmbedFailed] = useState(false);
   const [progress, setProgress] = useState<LessonProgressData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [needsPackage, setNeedsPackage] = useState(true);
   const [isCompleted, setIsCompleted] = useState(false);
   const [completing, setCompleting] = useState(false);
 
   // Layout state
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [activeTab, setActiveTab] = useState<'video' | 'materials'>('video');
+  const [activeTab, setActiveTab] = useState<'video' | 'questions' | 'materials'>('video');
 
   // Anti-abuse watermark position & capture deterrence (paid/subscription lessons only)
   const [watermarkPos, setWatermarkPos] = useState({ top: '15%', left: '20%' });
@@ -57,7 +63,10 @@ export default function StudentLessonPlayerPage() {
   const [shareCopied, setShareCopied] = useState(false);
 
   // Video player ref & tracking state
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [questions, setQuestions] = useState<StudentLessonQuestion[]>([]);
+  const [trackable, setTrackable] = useState(true);
+  /** Where the video ended, so finishing the last required question can finish the lesson. */
+  const endedAtRef = useRef<number | null>(null);
   const pendingEventsRef = useRef<VideoPlaybackEvent[]>([]);
 
   // Paid / subscription content gets watermark + copy/capture deterrents; free content stays shareable.
@@ -77,7 +86,8 @@ export default function StudentLessonPlayerPage() {
     }, 6000);
 
     const onVisibility = () => setWindowHidden(document.hidden);
-    const onBlur = () => setWindowHidden(true);
+    // A click inside the player's frame takes the focus from the page too; that is watching, not leaving.
+    const onBlur = () => window.setTimeout(() => setWindowHidden(document.hidden || !(document.activeElement instanceof HTMLIFrameElement)), 0);
     const onFocus = () => setWindowHidden(false);
     const onKeyDown = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
@@ -131,14 +141,6 @@ export default function StudentLessonPlayerPage() {
   // Periodic flush every 15 seconds
   useEffect(() => {
     const timer = setInterval(() => {
-      if (videoRef.current && !videoRef.current.paused) {
-        const currentPos = Math.floor(videoRef.current.currentTime);
-        pendingEventsRef.current.push({
-          type: 'heartbeat',
-          position_seconds: currentPos,
-          client_ts: Date.now(),
-        });
-      }
       flushEvents();
     }, 15000);
 
@@ -158,9 +160,11 @@ export default function StudentLessonPlayerPage() {
       try {
         setLoading(true);
         setError(null);
+        setEmbedUrl(null);
+        setEmbedFailed(false);
 
         // Fetch course outline
-        const outline = await educationApi.getCourseOutline(courseId);
+        const outline = withLooseLessons(await educationApi.getCourseOutline(courseId));
         if (!mounted) return;
         setCourse(outline);
 
@@ -187,10 +191,17 @@ export default function StudentLessonPlayerPage() {
         // Check if access allowed
         const isAllowed = foundLesson.access?.allowed ?? (foundLesson.is_free_preview || outline.is_free);
         if (!isAllowed) {
-          setError('هذا الدرس يبي له باقة اشتراك سارية. اشترك عشان تقدر تدخله.');
+          const lock = lessonLock(foundLesson.access, foundLesson);
+          setError(lock.message);
+          setNeedsPackage(lock.needsPackage);
           setLoading(false);
           return;
         }
+
+        const lessonQuestions = await lessonQuestionsApi.forStudent(lessonId).catch(partial<StudentLessonQuestion[]>([]));
+        if (!mounted) return;
+        setQuestions(lessonQuestions);
+        endedAtRef.current = null;
 
         // Set progress
         if (foundLesson.progress) {
@@ -207,7 +218,6 @@ export default function StudentLessonPlayerPage() {
           const full = await educationApi.getLesson(courseId, lessonId);
           media = firstMedia(full);
         }
-        setMediaAsset(media);
 
         // Fetch secure embed if media exists
         if (media?.id) {
@@ -215,7 +225,7 @@ export default function StudentLessonPlayerPage() {
             const embed = await integrationApi.getMediaEmbed(media.id);
             if (mounted) setEmbedUrl(embed);
           } catch {
-            // Embed fetch fallback
+            if (mounted) setEmbedFailed(true);
           }
         }
       } catch (err: unknown) {
@@ -234,57 +244,20 @@ export default function StudentLessonPlayerPage() {
     };
   }, [courseId, lessonId]);
 
-  // Restore playback position once video is loaded
-  const handleLoadedMetadata = () => {
-    if (videoRef.current && progress?.last_position_seconds) {
-      if (progress.last_position_seconds > 5 && !isCompleted) {
-        videoRef.current.currentTime = progress.last_position_seconds;
-      }
-    }
-  };
+  const handlePlayback = useCallback(
+    (type: VideoPlaybackEvent['type'], position: number) => {
+      pendingEventsRef.current.push({ type, position_seconds: position, client_ts: Date.now() });
+      if (type === 'end') endedAtRef.current = position;
+      if (type === 'end' || type === 'pause') void flushEvents();
+    },
+    [flushEvents],
+  );
 
-  // Video event handlers
-  const handlePlay = () => {
-    if (!videoRef.current) return;
-    const pos = Math.floor(videoRef.current.currentTime);
-    pendingEventsRef.current.push({
-      type: 'start',
-      position_seconds: pos,
-      client_ts: Date.now(),
-    });
-  };
-
-  const handlePause = () => {
-    if (!videoRef.current) return;
-    const pos = Math.floor(videoRef.current.currentTime);
-    pendingEventsRef.current.push({
-      type: 'pause',
-      position_seconds: pos,
-      client_ts: Date.now(),
-    });
-    flushEvents();
-  };
-
-  const handleSeeked = () => {
-    if (!videoRef.current) return;
-    const pos = Math.floor(videoRef.current.currentTime);
-    pendingEventsRef.current.push({
-      type: 'seek',
-      position_seconds: pos,
-      client_ts: Date.now(),
-    });
-  };
-
-  const handleEnded = async () => {
-    if (!videoRef.current) return;
-    const pos = Math.floor(videoRef.current.currentTime);
-    pendingEventsRef.current.push({
-      type: 'end',
-      position_seconds: pos,
-      client_ts: Date.now(),
-    });
-    await flushEvents();
-    setIsCompleted(true);
+  const handleAnswered = (answered: StudentLessonQuestion) => {
+    const next = questions.map((q) => (q.id === answered.id ? answered : q));
+    setQuestions(next);
+    // The video had ended and only the questions were missing: tell the server again.
+    if (endedAtRef.current !== null && !isCompleted && next.every((q) => q.answer || !q.is_required)) handlePlayback('end', endedAtRef.current);
   };
 
   // Manual completion for document / text lessons
@@ -350,14 +323,16 @@ export default function StudentLessonPlayerPage() {
             href={`/student/courses/${courseId}`}
             className="px-4 py-2 rounded-md border border-border text-xs text-fg-muted hover:text-fg hover:bg-surface-raised transition-colors"
           >
-            نظرة على المقرر
+            نظرة على المادة
           </Link>
-          <Link
-            href="/student/plans"
-            className="px-5 py-2 rounded-md bg-primary text-primary-fg font-semibold text-xs hover:bg-primary-hover transition-colors shadow-xs"
-          >
-            شوف الباقات
-          </Link>
+          {needsPackage && (
+            <Link
+              href="/student/plans"
+              className="px-5 py-2 rounded-md bg-primary text-primary-fg font-semibold text-xs hover:bg-primary-hover transition-colors shadow-xs"
+            >
+              شوف الباقات
+            </Link>
+          )}
         </div>
       </div>
     );
@@ -365,7 +340,10 @@ export default function StudentLessonPlayerPage() {
 
   // Determine video source
   const directVideoUrl = lesson.video_url;
-  const effectiveEmbed = embedUrl || mediaAsset?.embed_url;
+  const hasVideo = Boolean(directVideoUrl || embedUrl);
+  const canFinishByHand = !isCompleted && (lesson.type !== 'video' || (hasVideo && !trackable));
+  // The list under the lesson: all of them where there is no video time to follow, else what was answered or put off.
+  const listed = lesson.type !== 'video' || !trackable ? questions : questions.filter((q) => q.answer || q.at_seconds <= (progress?.last_position_seconds ?? 0));
 
   return (
     <div className="space-y-4 text-start">
@@ -377,7 +355,7 @@ export default function StudentLessonPlayerPage() {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-muted hover:text-primary transition-colors shrink-0"
           >
             <IconBack size={14} />
-            {course?.title || 'المقرر'}
+            {course?.title || 'المادة'}
           </Link>
           <span className="text-border">/</span>
           <h1 className="text-sm font-bold text-fg truncate">{lesson.title}</h1>
@@ -392,7 +370,7 @@ export default function StudentLessonPlayerPage() {
                 lessonId: lesson.id,
                 lessonTitle: lesson.title,
                 courseId: courseId,
-                courseTitle: course?.title || 'مقرر دراسي',
+                courseTitle: course?.title || 'مادة دراسية',
                 courseCode: course?.code,
                 durationMinutes: lesson.duration_minutes || (lesson.duration_seconds ? Math.round(lesson.duration_seconds / 60) : 45),
                 savedAt: new Date().toISOString(),
@@ -450,37 +428,24 @@ export default function StudentLessonPlayerPage() {
                   isProtectedVideo ? 'select-none print:hidden' : ''
                 }`}
               >
-                {directVideoUrl ? (
-                  <video
-                    ref={videoRef}
-                    src={directVideoUrl}
-                    controls
-                    controlsList={isProtectedVideo ? 'nodownload noplaybackrate' : undefined}
-                    disablePictureInPicture={isProtectedVideo}
-                    onContextMenu={isProtectedVideo ? (e) => e.preventDefault() : undefined}
-                    className={`w-full h-full object-contain transition-all duration-150 ${
-                      isProtectedVideo && windowHidden ? 'blur-2xl opacity-15' : ''
-                    }`}
-                    onLoadedMetadata={handleLoadedMetadata}
-                    onPlay={handlePlay}
-                    onPause={handlePause}
-                    onSeeked={handleSeeked}
-                    onEnded={handleEnded}
-                  />
-                ) : effectiveEmbed ? (
-                  <iframe
-                    src={effectiveEmbed}
+                {hasVideo ? (
+                  <LessonVideo
+                    key={lesson.id}
                     title={lesson.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className={`w-full h-full border-0 transition-all duration-150 ${
-                      isProtectedVideo && windowHidden ? 'blur-2xl opacity-15' : ''
-                    }`}
+                    directUrl={directVideoUrl}
+                    embedUrl={embedUrl}
+                    isProtected={isProtectedVideo}
+                    blurred={windowHidden}
+                    resumeAt={isCompleted ? 0 : (progress?.last_position_seconds ?? 0)}
+                    questions={questions}
+                    onAnswered={handleAnswered}
+                    onPlayback={handlePlayback}
+                    onTrackable={setTrackable}
                   />
                 ) : (
-                  <div className="text-center p-8 text-fg-muted text-xs space-y-2">
-                    <VideoIcon size={36} className="mx-auto text-fg-muted/40" />
-                    <p>للحين ما انرفع فيديو لهذا الدرس.</p>
+                  <div className="text-center p-8 text-white/80 text-sm space-y-2">
+                    <VideoIcon size={36} className="mx-auto text-white/50" />
+                    <p>{embedFailed ? 'ما قدرنا نفتح الفيديو. حدّث الصفحة وجرّب مرة ثانية.' : 'للحين ما انرفع فيديو لهذا الدرس.'}</p>
                   </div>
                 )}
 
@@ -503,7 +468,7 @@ export default function StudentLessonPlayerPage() {
                 )}
 
                 {/* Share action for free/outside-subscription videos */}
-                {!isProtectedVideo && (directVideoUrl || effectiveEmbed) && (
+                {!isProtectedVideo && hasVideo && (
                   <button
                     type="button"
                     onClick={() => {
@@ -532,16 +497,6 @@ export default function StudentLessonPlayerPage() {
                     </span>
                     <h2 className="text-xl font-bold text-fg mt-1">{lesson.title}</h2>
                   </div>
-                  {!isCompleted && (
-                    <button
-                      onClick={handleCompleteManual}
-                      disabled={completing}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary text-primary-fg font-semibold text-xs hover:bg-primary-hover shadow-xs disabled:opacity-50 transition-colors"
-                    >
-                      <CheckCircleIcon size={14} />
-                      {completing ? 'نحفظ...' : 'خلّصته'}
-                    </button>
-                  )}
                 </div>
 
                 {lesson.content ? (
@@ -568,6 +523,16 @@ export default function StudentLessonPlayerPage() {
                 >
                   تفاصيل الدرس
                 </button>
+                {questions.length > 0 && (
+                  <button
+                    onClick={() => setActiveTab('questions')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                      activeTab === 'questions' ? 'bg-primary text-primary-fg shadow-xs' : 'text-fg-muted hover:text-fg hover:bg-surface-raised'
+                    }`}
+                  >
+                    أسئلة الدرس ({questions.filter((q) => q.answer).length}/{questions.length})
+                  </button>
+                )}
                 <button
                   onClick={() => setActiveTab('materials')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
@@ -581,16 +546,37 @@ export default function StudentLessonPlayerPage() {
                 </button>
               </div>
 
-              {activeTab === 'video' ? (
+              {activeTab === 'questions' ? (
+                <div className="space-y-4">
+                  {listed.length < questions.length && <p className="text-xs text-fg-muted">باقي الأسئلة تطلع لك وأنت تتفرج على الفيديو.</p>}
+                  {listed.map((q) => (
+                    <div key={q.id} className="rounded-md border border-border bg-surface p-4">
+                      <QuestionCard question={q} onAnswered={handleAnswered} />
+                    </div>
+                  ))}
+                </div>
+              ) : activeTab === 'video' ? (
                 <div className="space-y-3">
                   <h3 className="text-sm font-bold text-fg">{lesson.title}</h3>
                   <p className="text-xs text-fg-muted leading-relaxed">
                     {lesson.description || 'كمّل الشرح، واستفد من الملفات المرفقة عشان تطلع بأكبر فايدة.'}
                   </p>
+                  {lesson.available_until && <p className="text-xs font-semibold text-warning">متاح لك لين {formatDateTime(lesson.available_until)}</p>}
+                  {canFinishByHand && (
+                    <button
+                      type="button"
+                      onClick={handleCompleteManual}
+                      disabled={completing}
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-semibold text-primary-fg shadow-xs transition-colors hover:bg-primary-hover disabled:opacity-50"
+                    >
+                      <CheckCircleIcon size={14} />
+                      {completing ? 'نحفظ...' : 'خلّصت الدرس'}
+                    </button>
+                  )}
                   {lesson.duration_seconds && (
                     <div className="flex items-center gap-1.5 text-xs text-fg-muted">
                       <ClockIcon size={14} />
-                      <span>مدة الدرس: {Math.round(lesson.duration_seconds / 60)} دقيقة</span>
+                      <span>مدة الدرس: {Math.max(1, Math.round(lesson.duration_seconds / 60))} دقيقة</span>
                     </div>
                   )}
                 </div>
@@ -658,7 +644,7 @@ export default function StudentLessonPlayerPage() {
                 الدرس السابق: {prevLesson.title}
               </Link>
             ) : (
-              <span className="text-xs text-fg-subtle">بداية المقرر</span>
+              <span className="text-xs text-fg-subtle">بداية المادة</span>
             )}
 
             {nextLesson ? (
@@ -674,7 +660,7 @@ export default function StudentLessonPlayerPage() {
                 href={`/student/courses/${courseId}`}
                 className="px-4 py-2 rounded-md bg-success text-success-fg font-semibold text-xs hover:bg-success-hover shadow-xs transition-colors"
               >
-                خلّصت المقرر، ارجع
+                خلّصت المادة، ارجع
               </Link>
             )}
           </div>
@@ -687,7 +673,7 @@ export default function StudentLessonPlayerPage() {
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <h3 className="text-xs font-bold text-fg flex items-center gap-1.5">
                   <BookOpenIcon size={14} className="text-primary" />
-                  منهج المقرر
+                  منهج المادة
                 </h3>
                 <span className="text-xs text-fg-muted font-mono">
                   {currentIndex + 1} / {formatNumber(flatLessons.length)}

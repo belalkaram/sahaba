@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { PageLink } from '../../../components/guards/PageLink';
 import { useAuth } from '../../../context/auth-context';
 import { isBelowMinimum, useAttendanceMinimum } from '../../../lib/attendance-rule';
 import { educationApi } from '../../../lib/education-api';
@@ -89,13 +89,13 @@ export default function ParentDashboardPage() {
         description="تابع عيالك أول بأول: حضورهم، ودرجاتهم في الاختبارات والواجبات."
         actions={
           activeChild && (
-            <Link
+            <PageLink page="parent.children.detail"
               href={`/parent/children/${activeChild.id}`}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors shadow-xs"
             >
               <UserIcon size={14} />
               <span>ملف الطالب كامل</span>
-            </Link>
+            </PageLink>
           )
         }
       />
@@ -170,13 +170,13 @@ export default function ParentDashboardPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Link
+                  <PageLink page="parent.children.detail"
                     href={`/parent/children/${activeChild.id}`}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-raised transition-colors"
                   >
                     <span>كشف الدرجات والتقارير</span>
                     <IconNext size={12}  />
-                  </Link>
+                  </PageLink>
                 </div>
               </div>
             </Card>
@@ -241,12 +241,12 @@ export default function ParentDashboardPage() {
                     </p>
                   </div>
                   {activeChild && (
-                    <Link
+                    <PageLink page="parent.children.detail"
                       href={`/parent/children/${activeChild.id}?tab=grades`}
                       className="text-xs text-primary font-semibold hover:underline"
                     >
                       شوف السجل كامل
-                    </Link>
+                    </PageLink>
                   )}
                 </div>
 
@@ -319,24 +319,24 @@ export default function ParentDashboardPage() {
 
                   <div className="p-3 rounded-md bg-surface-sunken border border-border space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-fg-muted">المقررات المسجّل فيها:</span>
-                      <strong className="font-mono text-fg">{snapshot?.total_courses ?? 0} مقررات</strong>
+                      <span className="text-fg-muted">المواد المسجّل فيها:</span>
+                      <strong className="font-mono text-fg">{snapshot?.total_courses ?? 0} مواد</strong>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-fg-muted">المقررات المكتملة:</span>
-                      <strong className="font-mono text-fg">{snapshot?.completed_courses ?? 0} مقررات</strong>
+                      <span className="text-fg-muted">المواد المكتملة:</span>
+                      <strong className="font-mono text-fg">{snapshot?.completed_courses ?? 0} مواد</strong>
                     </div>
                   </div>
 
                   {activeChild && (
                     <div className="pt-2">
-                      <Link
+                      <PageLink page="parent.children.detail"
                         href={`/parent/children/${activeChild.id}`}
                         className="w-full flex items-center justify-center gap-2 py-2.5 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors shadow-xs"
                       >
                         <span>افتح التقرير المفصّل</span>
                         <IconNext size={13}  />
-                      </Link>
+                      </PageLink>
                     </div>
                   )}
                 </div>

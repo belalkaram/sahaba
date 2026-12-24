@@ -10,7 +10,11 @@ return [
         'individual_teacher' => [
             'label' => 'معلم مستقل',
             // Page names for this type; the super admin may change them per type or tenant (labels in access rules).
-            'page_labels' => ['admin.branches' => 'أماكن التدريس والقاعات'],
+            'page_labels' => [
+                'admin.dashboard' => 'لوحة المدرس',
+                'admin.branches' => 'أماكن التدريس والقاعات',
+                'admin.settings' => 'إعداداتي',
+            ],
             'requires_organization_kind' => false,
             'roles' => ['owner', 'assistant', 'student', 'parent'],
             // G-2: the owner *is* the teacher here (OD-36), and the teacher reviews package payments
@@ -19,6 +23,7 @@ return [
                 'owner' => [
                     'payments.approve' => 'tenant',
                     'payments.reject' => 'tenant',
+                    'teachers.view' => null, // null takes a permission away: there is one teacher, the owner
                 ],
             ],
             'labels' => [
@@ -76,6 +81,7 @@ return [
                 'owner' => [
                     'payments.approve' => 'tenant',
                     'payments.reject' => 'tenant',
+                    'teachers.view' => null,
                 ],
                 // OD-52 is about teaching assistants. A creator has no attendance to follow, so the creator's
                 // assistant keeps helping with the content assigned to them.
@@ -87,6 +93,7 @@ return [
                     'assignments.publish' => 'assigned',
                     'exams.view' => 'assigned',
                     'exams.grade' => 'assigned',
+                    'registrations.review' => null,
                 ],
             ],
             'labels' => [
@@ -117,12 +124,12 @@ return [
     'services' => [
         'online' => [
             'label' => 'التعليم الأونلاين',
-            'description' => 'المقررات، الفيديوهات، الحصص المباشرة، التقييمات والاختبارات الرقمية',
+            'description' => 'المواد، الفيديوهات، الحصص المباشرة، التقييمات والاختبارات الرقمية',
             'modules' => ['online', 'assessment'],
         ],
         'offline' => [
-            'label' => 'التعليم الحضوري (الأوفلاين)',
-            'description' => 'الفصول، الحصص، رصد الحضور بالـQR، القاعات والمقرات، المساعدين',
+            'label' => 'التعليم الأوفلاين',
+            'description' => 'الشعب، الحصص، رصد الحضور بالـQR، القاعات والمقرات، المساعدين',
             'modules' => ['offline'],
         ],
         'core' => [

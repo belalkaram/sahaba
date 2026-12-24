@@ -12,6 +12,7 @@ import { Skeleton } from '../../components/ui/skeleton';
 import { Tabs } from '../../components/ui/tabs';
 import { useAuth } from '../../context/auth-context';
 import { useCan } from '../../hooks/useCan';
+import { useOpenPage } from '../../hooks/use-page-access';
 import { formatNumber } from '../../lib/format';
 import { followUpApi, type FollowUpSummary } from '../../lib/follow-up-api';
 import { ContactTab } from './contact-tab';
@@ -27,6 +28,7 @@ type Tab = 'contact' | 'grades' | 'dues';
 export function AssistantWorkspace() {
   const { user, tenant } = useAuth();
   const canScan = useCan('attendance.scan');
+  const isOpen = useOpenPage();
   const [tab, setTab] = useState<Tab>('contact');
   const [summary, setSummary] = useState<FollowUpSummary | null>(null);
   const [failed, setFailed] = useState(false);
@@ -47,13 +49,13 @@ export function AssistantWorkspace() {
         subtitle="تابع حضور طلابك ودرجاتهم، وكلّم أهل اللي مستواه نازل، وراجع المدفوعات والمستحقات."
         actions={
           <div className="flex flex-wrap gap-2">
-            {offline && canScan && (
+            {isOpen('staff.attendance') && canScan && (
               <Link href="/teacher/attendance" className={buttonClasses('primary')}>
                 <QrCode size={16} aria-hidden />
                 سجّل الحضور
               </Link>
             )}
-            {billing && summary?.can_review_payments && (
+            {isOpen('staff.payments') && summary?.can_review_payments && (
               <Link href="/teacher/payments" className={buttonClasses('secondary')}>
                 <CreditCard size={16} aria-hidden />
                 راجع المدفوعات ({formatNumber(summary.pending_payments)})
@@ -83,7 +85,7 @@ export function AssistantWorkspace() {
           )}
           {summary.students === 0 && (
             <Card variant="muted" padding="sm">
-              <p className="text-sm text-fg">للحين ما فيه طلاب مسندين لك. اطلب من المعلم يضيفك مساعد في شعبته أو مقرره.</p>
+              <p className="text-sm text-fg">للحين ما فيه طلاب مسندين لك. اطلب من المعلم يضيفك مساعد في شعبته أو مادته.</p>
             </Card>
           )}
         </>

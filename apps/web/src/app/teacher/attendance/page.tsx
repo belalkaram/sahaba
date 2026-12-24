@@ -1,194 +1,177 @@
 'use client';
 
-/**
- * R7A — Teacher Attendance Management Page
- * Modularized into features/attendance/components (< 180 lines).
- */
+/** Attendance of one session: the class roster with everyone's current status, by hand or by scanning. */
 
 import React, { useEffect, useState } from 'react';
-import { attendanceApi } from '../../../lib/attendance-api';
-import { educationApi } from '../../../lib/education-api';
-import type { SchoolClass, ClassSession, Student } from '../../../types';
+import Link from 'next/link';
+import { CalendarDays, QrCode, ScanBarcode } from 'lucide-react';
+import { Can } from '../../../components/guards/Can';
+import { Button, buttonClasses } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
-import { Button } from '../../../components/ui/button';
+import { EmptyState } from '../../../components/ui/empty-state';
+import { ErrorState } from '../../../components/ui/error-state';
 import { PageHeader } from '../../../components/ui/page-header';
 import { Select } from '../../../components/ui/select';
-import { QrCodeIcon } from '../../../components/icons';
-import { AttendanceRoster } from '../../../features/attendance/components/attendance-roster';
-import {
-  LiveQrScannerModal,
-  CheckedInStudent,
-} from '../../../features/attendance/components/live-qr-scanner-modal';
-
-import { formatDate, formatTime } from '../../../lib/format';
-import { partial } from '../../../lib/partial-failure';
+import { Skeleton } from '../../../components/ui/skeleton';
 import { useToast } from '../../../components/ui/toast';
+import { AttendanceRoster } from '../../../features/attendance/components/attendance-roster';
+import { AttendanceSummary } from '../../../features/attendance/components/attendance-summary';
+import { LiveQrScannerModal, type CheckedInStudent } from '../../../features/attendance/components/live-qr-scanner-modal';
+import { SESSION_STATUS } from '../../../features/attendance/labels';
+import { useSessionReport } from '../../../features/attendance/use-session-report';
+import { attendanceApi } from '../../../lib/attendance-api';
+import { formatDateTime, formatTime } from '../../../lib/format';
+import { partial } from '../../../lib/partial-failure';
+import type { ClassSession, SchoolClass } from '../../../types';
+
+/** The running session first, then the latest one that has started. */
+function defaultSession(sessions: ClassSession[]): string {
+  const live = sessions.find((s) => s.status === 'in_progress');
+  const started = sessions.find((s) => s.status !== 'cancelled' && s.starts_at && new Date(s.starts_at).getTime() <= Date.now());
+  return (live ?? started ?? sessions[sessions.length - 1])?.id ?? '';
+}
+
 export default function TeacherAttendancePage() {
   const toast = useToast();
-  const [classes, setClasses] = useState<SchoolClass[]>([]);
-  const [sessions, setSessions] = useState<ClassSession[]>([]);
-  const [students, setStudents] = useState<Student[]>([]);
-  const [selectedClassId, setSelectedClassId] = useState<string>('');
-  const [selectedSessionId, setSelectedSessionId] = useState<string>('');
-  const [loading, setLoading] = useState(true);
-  const [recordSuccess, setRecordSuccess] = useState<string | null>(null);
+  const [classes, setClasses] = useState<SchoolClass[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [classId, setClassId] = useState('');
+  const [sessions, setSessions] = useState<{ classId: string; items: ClassSession[] } | null>(null);
+  const [sessionId, setSessionId] = useState('');
+  const { report, error, reload } = useSessionReport(sessionId);
 
-  const [activeQrSession, setActiveQrSession] = useState<ClassSession | null>(null);
-  const [liveAttendees, setLiveAttendees] = useState<CheckedInStudent[]>([]);
-  const [scannedCode, setScannedCode] = useState('');
-  const [isScanning, setIsScanning] = useState(false);
+  const [readerOpen, setReaderOpen] = useState(false);
+  const [code, setCode] = useState('');
+  const [scanning, setScanning] = useState(false);
+  const [attendees, setAttendees] = useState<CheckedInStudent[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        setLoading(true);
-        const [cList, stList] = await Promise.all([
-          attendanceApi.getClasses().catch(partial([])),
-          educationApi.getStudents().catch(partial([])),
-        ]);
-        setClasses(cList);
-        setStudents(stList);
-
-        if (cList.length > 0) {
-          setSelectedClassId(cList[0].id);
-          const sList = await attendanceApi.getSessions(cList[0].id).catch(partial([]));
-          setSessions(sList);
-          if (sList.length > 0) setSelectedSessionId(sList[0].id);
-        }
-      } finally {
-        setLoading(false);
-      }
+    let stale = false;
+    attendanceApi
+      .getClasses()
+      .then((list) => {
+        if (stale) return;
+        setClasses(list);
+        setFailed(false);
+        setClassId((id) => id || (list.find((c) => c.status !== 'archived') ?? list[0])?.id || '');
+      })
+      .catch(() => !stale && setFailed(true));
+    return () => {
+      stale = true;
     };
-    loadData();
-  }, []);
+  }, [attempt]);
 
-  const handleClassChange = async (classId: string) => {
-    setSelectedClassId(classId);
-    try {
-      const sList = await attendanceApi.getSessions(classId);
-      setSessions(sList);
-      if (sList.length > 0) setSelectedSessionId(sList[0].id);
-      else setSelectedSessionId('');
-    } catch {
-      setSessions([]);
-      setSelectedSessionId('');
-    }
-  };
-
-  const handleRecord = async (
-    sessionId: string,
-    studentId: string,
-    status: 'present' | 'absent' | 'late' | 'excused'
-  ) => {
-    try {
-      await attendanceApi.recordAttendance(sessionId, {
-        student_id: studentId,
-        status,
-        attendance_mode: 'manual',
+  useEffect(() => {
+    if (!classId) return;
+    let stale = false;
+    void attendanceApi
+      .getSessions(classId)
+      .catch(partial([] as ClassSession[]))
+      .then((items) => {
+        if (stale) return;
+        setSessions({ classId, items });
+        setSessionId(defaultSession(items));
       });
-      setRecordSuccess(
-        `تغيّرت حالة الحضور إلى: ${
-          status === 'present' ? 'حاضر' : status === 'late' ? 'متأخر' : 'غائب'
-        }`
-      );
-      setTimeout(() => setRecordSuccess(null), 3000);
-    } catch (err: unknown) {
-      toast.fromError(err, 'صار خطأ وإحنا نرصد الحضور');
-    }
-  };
+    return () => {
+      stale = true;
+    };
+  }, [classId]);
 
-  const handleRealScanSubmit = async (e: React.FormEvent) => {
+  const submitCode = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!scannedCode.trim() || !activeQrSession) return;
-
-    setIsScanning(true);
+    if (!code.trim() || !sessionId) return;
+    setScanning(true);
     try {
-      const res = await attendanceApi.scanQr(activeQrSession.id, scannedCode.trim());
-      const newStudent: CheckedInStudent = {
-        name: res.student?.name || (res.student as any)?.user?.name || 'طالب مو معروف',
-        code: res.student?.student_code || scannedCode.trim(),
-        time: formatTime(new Date()),
-        mode: 'مسح إلكتروني QR',
-      };
-      setLiveAttendees((prev) => [newStudent, ...prev]);
-      setRecordSuccess(`انسجّل حضور ${newStudent.name} بنجاح!`);
-      setScannedCode('');
-      setTimeout(() => setRecordSuccess(null), 3000);
-    } catch (err: unknown) {
-      toast.fromError(err, 'ما قدرنا نسجّل كود الحضور');
+      const { student, message } = await attendanceApi.scanQr(sessionId, code.trim());
+      setAttendees((prev) => [{ name: student.name, code: student.student_code, time: formatTime(new Date()), mode: 'QR' }, ...prev]);
+      setNotice(`${student.name}: ${message}`);
+      setCode('');
+      void reload();
+    } catch (err) {
+      setNotice(null);
+      toast.fromError(err, 'ما قدرنا نسجّل الحضور بهذا الكود');
     } finally {
-      setIsScanning(false);
+      setScanning(false);
     }
   };
 
-  const selectedSession = sessions.find((s) => s.id === selectedSessionId) || null;
+  const items = sessions?.classId === classId ? sessions.items : null;
+  const session = items?.find((s) => s.id === sessionId) ?? null;
+  const canScan = report?.session.window.open && report.session.attendance_mode !== 'manual';
 
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="حضور الطلاب"
+        title="الحضور"
         description="سجّل الحضور يدوي أو بالكود، وكل غياب ينربط بحصته."
-        breadcrumbs={[
-          { label: 'لوحة التحكم', href: '/teacher/dashboard' },
-          { label: 'الحصص والحضور' },
-        ]}
+        breadcrumbs={[{ label: 'الرئيسية', href: '/teacher/dashboard' }, { label: 'الحضور' }]}
         actions={
-          selectedSession && (
-            <Button
-              variant="primary"
-              onClick={() => setActiveQrSession(selectedSession)}
-              className="flex items-center gap-2"
-            >
-              <QrCodeIcon size={16} />
-              <span>افتح مسح QR</span>
-            </Button>
+          canScan && (
+            <Can permission={['attendance.scan', 'attendance.record']}>
+              <Button variant="secondary" icon={<ScanBarcode size={16} aria-hidden />} onClick={() => { setAttendees([]); setNotice(null); setReaderOpen(true); }}>
+                قارئ الباركود
+              </Button>
+              <Link href={`/staff/attendance/scan/${sessionId}`} className={buttonClasses()}>
+                <QrCode size={16} aria-hidden /> امسح بالكاميرا
+              </Link>
+            </Can>
           )
         }
       />
 
-      {recordSuccess && (
-        <div className="p-3 rounded-sm text-xs font-semibold bg-success-subtle text-success-subtle-fg border border-success/30">
-          {recordSuccess}
-        </div>
+      {failed ? (
+        <ErrorState onRetry={() => setAttempt((n) => n + 1)} />
+      ) : (
+        <Card padding="sm" className="space-y-5">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Select
+              label="الشعبة"
+              value={classId}
+              onValueChange={(id) => { setSessionId(''); setClassId(id); }}
+              options={(classes ?? []).map((c) => ({ value: c.id, label: `${c.name}${c.course ? ` · ${c.course.title}` : ''}${c.status === 'archived' ? ' (مؤرشفة)' : ''}` }))}
+            />
+            <Select
+              label="الحصة"
+              value={sessionId}
+              onValueChange={setSessionId}
+              disabled={!items || items.length === 0}
+              placeholder={items?.length === 0 ? 'ما فيه حصص' : 'اختار الحصة'}
+              options={(items ?? []).map((s) => ({ value: s.id, label: `${formatDateTime(s.starts_at)} · ${s.title} · ${SESSION_STATUS[s.status].label}` }))}
+            />
+          </div>
+
+          {report ? (
+            <>
+              <AttendanceSummary summary={report.summary} />
+              <AttendanceRoster key={report.session.id} sessionId={report.session.id} roster={report.roster} window={report.session.window} onChanged={() => void reload()} />
+            </>
+          ) : error ? (
+            <ErrorState description={error} onRetry={() => void reload()} />
+          ) : classes && (classes.length === 0 || items?.length === 0) ? (
+            <EmptyState
+              compact
+              icon={<CalendarDays size={24} aria-hidden />}
+              title={classes.length === 0 ? 'ما فيه شعب عندك' : 'ما فيه حصص لهذه الشعبة'}
+              description="جدول حصة للشعبة عشان ترصد حضورها."
+            />
+          ) : (
+            <Skeleton className="h-64 w-full" />
+          )}
+        </Card>
       )}
 
-      <Card className="p-4 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Select
-            label="اختار الفصل أو المجموعة"
-            value={selectedClassId}
-            onChange={(e) => handleClassChange(e.target.value)}
-            options={classes.map((c) => ({ value: c.id, label: c.name }))}
-          />
-          <Select
-            label="اختار الحصة"
-            value={selectedSessionId}
-            onChange={(e) => setSelectedSessionId(e.target.value)}
-            options={sessions.map((s) => ({
-              value: s.id,
-              label: `${formatDate(s.session_date || s.starts_at)} — ${s.status}`,
-            }))}
-            disabled={sessions.length === 0}
-          />
-        </div>
-
-        <AttendanceRoster
-          students={students}
-          session={selectedSession}
-          onRecord={handleRecord}
-        />
-      </Card>
-
       <LiveQrScannerModal
-        session={activeQrSession}
-        isOpen={Boolean(activeQrSession)}
-        onClose={() => setActiveQrSession(null)}
-        scannedCode={scannedCode}
-        onScannedCodeChange={setScannedCode}
-        onScanSubmit={handleRealScanSubmit}
-        isScanning={isScanning}
-        liveAttendees={liveAttendees}
-        recordSuccess={recordSuccess}
+        session={session}
+        isOpen={readerOpen}
+        onClose={() => setReaderOpen(false)}
+        scannedCode={code}
+        onScannedCodeChange={setCode}
+        onScanSubmit={submitCode}
+        isScanning={scanning}
+        liveAttendees={attendees}
+        recordSuccess={notice}
       />
     </div>
   );

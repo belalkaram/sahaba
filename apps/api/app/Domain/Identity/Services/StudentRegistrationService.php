@@ -2,6 +2,8 @@
 
 namespace App\Domain\Identity\Services;
 
+use App\Domain\Access\AccessResolver;
+use App\Domain\Access\AccessRuleSet;
 use App\Models\Student;
 use App\Models\StudentRegistrationRequest;
 use App\Models\Tenant;
@@ -39,7 +41,19 @@ class StudentRegistrationService
             $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('city', 'like', $term));
         }
 
-        return $query->orderBy('name')->limit(100)->get();
+        $tenants = $query->with('features')->orderBy('name')->limit(100)->get();
+        AccessRuleSet::preload($tenants);
+
+        return $tenants->filter(fn (Tenant $tenant) => self::pageOpen($tenant))->values();
+    }
+
+    /**
+     * The public form names its academies in the body, so `access.gate` only knows the platform's rules there.
+     * A closure for one academy or one account type is applied here, for every way into this service.
+     */
+    public static function pageOpen(Tenant $tenant, string $page = 'public.register'): bool
+    {
+        return AccessResolver::for($tenant)->isOpen($page);
     }
 
     /**
@@ -56,7 +70,7 @@ class StudentRegistrationService
                 ->where('slug', $slug)->where('status', 'active')->where('accepts_registrations', true)
                 ->first();
 
-            if (! $tenant) {
+            if (! $tenant || ! self::pageOpen($tenant)) {
                 $results[] = ['slug' => $slug, 'name' => null, 'status' => 'unavailable', 'reference_code' => null];
 
                 continue;

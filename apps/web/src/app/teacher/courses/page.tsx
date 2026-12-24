@@ -14,6 +14,7 @@ import { useTenantKind } from '../../../hooks/useTenantKind';
 import { apiMessage } from '../../../lib/api-message';
 import { useCan } from '../../../hooks/useCan';
 import { CourseCard } from '../../../features/courses/course-card';
+import { TeacherPicker } from '../../../features/teachers/teacher-picker';
 
 export default function TeacherCoursesPage() {
   const kind = useTenantKind();
@@ -36,6 +37,7 @@ export default function TeacherCoursesPage() {
   const [newDesc, setNewDesc] = useState('');
   const [newLevel, setNewLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate');
   const [newIsFree, setNewIsFree] = useState(false);
+  const [newTeacher, setNewTeacher] = useState('');
 
   const loadCourses = async () => {
     try {
@@ -45,7 +47,7 @@ export default function TeacherCoursesPage() {
       setCourses(data);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setError(apiMessage(e, 'ما قدرنا نحمّل المقررات.'));
+      setError(apiMessage(e, 'ما قدرنا نحمّل المواد.'));
     } finally {
       setLoading(false);
     }
@@ -67,16 +69,18 @@ export default function TeacherCoursesPage() {
         description: newDesc.trim() || undefined,
         level: newLevel,
         is_free: newIsFree,
+        teacher_staff_id: newTeacher || undefined,
         status: 'draft',
       });
       setNewTitle('');
       setNewCode('');
       setNewDesc('');
+      setNewTeacher('');
       setIsCreating(false);
       await loadCourses();
-      toast.success('تم إنشاء المقرر بنجاح');
+      toast.success('تم إنشاء المادة بنجاح');
     } catch (err: unknown) {
-      toast.fromError(err, 'صار خطأ وإحنا نسوّي المقرر');
+      toast.fromError(err, 'صار خطأ وإحنا نسوّي المادة');
     } finally {
       setSubmitting(false);
     }
@@ -86,8 +90,8 @@ export default function TeacherCoursesPage() {
     const isCurrentlyPublished = course.status === 'published';
     const actionName = isCurrentlyPublished ? 'إلغاء نشر' : 'نشر';
     const ok = await confirm({
-      title: `${actionName} المقرر`,
-      description: `هل أنت متأكد من ${actionName} مقرر "${course.title}"؟`,
+      title: `${actionName} المادة`,
+      description: `هل أنت متأكد من ${actionName} مادة "${course.title}"؟`,
       confirmText: actionName,
       isDestructive: isCurrentlyPublished,
     });
@@ -100,9 +104,9 @@ export default function TeacherCoursesPage() {
         await educationApi.publishCourse(course.id);
       }
       await loadCourses();
-      toast.success(isCurrentlyPublished ? 'تم إلغاء نشر المقرر' : 'تم نشر المقرر بنجاح');
+      toast.success(isCurrentlyPublished ? 'تم إلغاء نشر المادة' : 'تم نشر المادة بنجاح');
     } catch (err: unknown) {
-      toast.fromError(err, `تعذر ${actionName} المقرر`);
+      toast.fromError(err, `تعذر ${actionName} المادة`);
     }
   };
 
@@ -130,10 +134,10 @@ export default function TeacherCoursesPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight flex items-center gap-2">
             <BookOpenIcon size={24} className="text-primary" />
-            مقرراتي
+            المواد
           </h1>
           <p className="text-sm text-secondary mt-1">
-            {kind.t('سوّ مقرراتك، رتّب دروسها ووحداتها، وتابع وين وصل طلابك.')}
+            {kind.t('سوّ موادك، رتّب دروسها ووحداتها، وتابع وين وصل طلابك.')}
           </p>
         </div>
         <Can permission="courses.create"><button
@@ -141,7 +145,7 @@ export default function TeacherCoursesPage() {
           className="inline-flex items-center gap-2 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-4 py-2.5 rounded-lg text-xs transition-opacity shadow-md shadow-primary/20 shrink-0"
         >
           <PlusIcon size={16} />
-          مقرر جديد
+          مادة جديدة
         </button></Can>
       </div>
 
@@ -193,7 +197,7 @@ export default function TeacherCoursesPage() {
       {loading && (
         <div className="py-20 text-center text-secondary text-sm">
           <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-          <p>نجيب المقررات...</p>
+          <p>نجيب المواد...</p>
         </div>
       )}
 
@@ -201,11 +205,11 @@ export default function TeacherCoursesPage() {
       {!loading && !error && filteredCourses.length === 0 && (
         <div className="p-12 text-center rounded-2xl bg-card border border-border">
           <BookOpenIcon size={40} className="mx-auto text-secondary/40 mb-3" />
-          <h3 className="text-base font-bold text-foreground">ما فيه مقررات</h3>
+          <h3 className="text-base font-bold text-foreground">ما فيه مواد</h3>
           <p className="text-xs text-secondary mt-1">
             {searchQuery || statusFilter !== 'all'
               ? 'ما فيه نتايج تطابق بحثك.'
-              : 'ابدأ الحين وسوّ أول مقرر لك، وضيف وحداته ودروسه.'}
+              : 'ابدأ الحين وسوّ أول مادة لك، وضيف وحداتها ودروسها.'}
           </p>
           {(!searchQuery && statusFilter === 'all') && (
             <Can permission="courses.create"><button
@@ -213,7 +217,7 @@ export default function TeacherCoursesPage() {
               className="mt-4 inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-4 py-2 rounded-lg text-xs hover:opacity-90"
             >
               <PlusIcon size={14} />
-              ضيف مقرر
+              ضيف مادة
             </button></Can>
           )}
         </div>
@@ -235,7 +239,7 @@ export default function TeacherCoursesPage() {
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 <BookOpenIcon size={18} className="text-primary" />
-                مقرر جديد
+                مادة جديدة
               </h2>
               <button
                 onClick={() => setIsCreating(false)}
@@ -249,7 +253,7 @@ export default function TeacherCoursesPage() {
             <form onSubmit={handleCreateCourse} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-secondary mb-1">
-                  اسم المقرر <span className="text-danger">*</span>
+                  اسم المادة <span className="text-danger">*</span>
                 </label>
                 <input
                   type="text"
@@ -263,8 +267,8 @@ export default function TeacherCoursesPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-secondary mb-1">كود المقرر</label>
-                  <input aria-label="كود المقرر"
+                  <label className="block text-xs font-semibold text-secondary mb-1">كود المادة</label>
+                  <input aria-label="كود المادة"
                     type="text"
                     placeholder="مثلاً: PHYS-101"
                     value={newCode}
@@ -286,19 +290,21 @@ export default function TeacherCoursesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-secondary mb-1">وصف المقرر</label>
-                <textarea aria-label="وصف المقرر"
+                <label className="block text-xs font-semibold text-secondary mb-1">وصف المادة</label>
+                <textarea aria-label="وصف المادة"
                   rows={3}
-                  placeholder={kind.t('باختصار: وش يتعلّم الطالب في هذا المقرر...')}
+                  placeholder={kind.t('باختصار: وش يتعلّم الطالب في هذي المادة...')}
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-3.5 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
 
+              <TeacherPicker value={newTeacher} onChange={setNewTeacher} required />
+
               <div className="p-3 rounded-lg bg-background border border-border flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold text-foreground block">مقرر مجاني (للكل)</span>
+                  <span className="text-xs font-bold text-foreground block">مادة مجانية (للكل)</span>
                   <span className="text-xs text-secondary">
                     {kind.t('إذا فعّلته، أي طالب مسجّل يقدر يدخل المحتوى بدون باقة.')}
                   </span>

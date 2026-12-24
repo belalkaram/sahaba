@@ -7,6 +7,7 @@ use App\Domain\Communication\NotificationCatalog;
 use App\Domain\Communication\NotificationService;
 use App\Jobs\SendNotificationEmail;
 use App\Models\Assignment;
+use App\Models\AttendanceRecord;
 use App\Models\ClassSession;
 use App\Models\Course;
 use App\Models\Enrollment;
@@ -240,6 +241,7 @@ class NotificationEventsTest extends TestCase
         $this->assertNotContains(NotificationCatalog::ATTENDANCE_ABSENT, $this->events($this->studentUser));
 
         $this->parentUser->notifications()->delete();
+        AttendanceRecord::query()->delete(); // a second record of the same student would not be new
         TenantSetting::setValue(TenantSetting::NOTIFY_PARENTS_ON_ABSENCE, false);
 
         $this->postJson("/api/v1/sessions/{$session->id}/attendance", ['student_id' => $this->student->id, 'status' => 'absent'], $headers)->assertSuccessful();

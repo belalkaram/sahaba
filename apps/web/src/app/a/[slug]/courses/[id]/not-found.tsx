@@ -10,10 +10,10 @@ export default function CourseNotFound() {
   const academy = useAcademy();
   return (
     <div className="mx-auto max-w-md space-y-4 px-4 py-20 text-center">
-      <h1 className="text-2xl font-bold text-fg">المقرر مو متاح</h1>
-      <p className="text-fg-muted">يمكن المقرر ما انتشر للحين أو مو معروض للزوار.</p>
+      <h1 className="text-2xl font-bold text-fg">المادة مو متاحة</h1>
+      <p className="text-fg-muted">يمكن المادة ما انتشرت للحين أو مو معروضة للزوار.</p>
       <Link href={`/a/${academy.slug}/courses`} className={buttonClasses('primary', 'md')}>
-        كل المقررات
+        كل المواد
       </Link>
     </div>
   );

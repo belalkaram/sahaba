@@ -54,7 +54,7 @@ export function isContentCreator(tenant: TenantKindSource | null | undefined): b
 
 /**
  * Rewrites school nouns for a content creator: «الطلاب» → «المشتركين», «للطالب» → «للمشترك»,
- * «المقررات» → «المحتوى», «الحصة المباشرة» → «البث المباشر», «المعلم» → «مقدّم المحتوى».
+ * «المواد» → «المحتوى», «الحصة المباشرة» → «البث المباشر», «المعلم» → «مقدّم المحتوى».
  * The stem changes; prefixes (ال، لل، و) and suffixes (ك، هم) stay. Order matters: longer phrases first.
  */
 const CREATOR_RULES: [RegExp, string][] = [
@@ -67,6 +67,9 @@ const CREATOR_RULES: [RegExp, string][] = [
   [/مقرراتي/g, 'محتواي'],
   [/مقررات/g, 'محتوى'],
   [/مقرر/g, 'محتوى'],
+  [/موادك|مادتك/g, 'محتواك'],
+  [/موادي/g, 'محتواي'],
+  [/مواد|مادة/g, 'محتوى'],
   [/المعلم المشرف|معلمك/g, 'مقدّم المحتوى'],
   [/معلم/g, 'مقدّم المحتوى'],
   [/طلاب/g, 'مشتركين'],

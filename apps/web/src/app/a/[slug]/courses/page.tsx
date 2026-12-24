@@ -10,7 +10,7 @@ export default async function AcademyCoursesPage({ params }: { params: Promise<{
 
   return (
     <div className="mx-auto max-w-[var(--content-max)] px-4 py-12 sm:px-6">
-      <SectionTitle title="المقررات" subtitle="اختار المقرر اللي يناسبك، وتعرّف على محتواه ومعلمه." />
+      <SectionTitle title="المواد" subtitle="اختار المادة اللي تناسبك، وتعرّف على محتواها ومعلمها." />
       <CourseBrowser courses={courses} slug={slug} />
     </div>
   );

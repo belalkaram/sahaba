@@ -99,7 +99,7 @@ export default function TeacherAnalyticsPage() {
     <div className="space-y-6 text-start">
       {/* Header */}
       <PageHeader
-        title="تحليلات الأداء"
+        title="التحليلات"
         subtitle={creator ? 'مؤشرات تقدّم كل مشترك في محتواك.' : 'مؤشرات نجاح كل طالب، ومين معرّض للتعثر.'}
         actions={
           selectedStudentId ? (

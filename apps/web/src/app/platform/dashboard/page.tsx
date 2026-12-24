@@ -7,7 +7,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { PageLink } from '../../../components/guards/PageLink';
 import { CheckCircleIcon, ShieldIcon, UsersIcon, BookOpenIcon } from '../../../components/icons';
 import { platformApi, PlatformMetricsResponse } from '../../../lib/platform-api';
 import { apiClient } from '../../../lib/api-client';
@@ -88,12 +88,12 @@ export default function PlatformDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Link href="/platform/tenants">
+            <PageLink page="platform.tenants" href="/platform/tenants">
               <button className="flex items-center justify-center gap-2 rounded-lg bg-accent text-accent-foreground px-5 py-2.5 font-bold text-sm hover:opacity-90 transition-opacity shadow-lg shadow-accent/30">
                 <ShieldIcon size={16} />
                 إدارة المؤسسات والمدارس
               </button>
-            </Link>
+            </PageLink>
           </div>
         </div>
       </div>
@@ -178,9 +178,9 @@ export default function PlatformDashboardPage() {
 
         <div className="rounded-xl bg-[color-mix(in_srgb,var(--acc)_5%,transparent)] border border-accent/20 p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs text-secondary">إجمالي المعلمين والمقررات</p>
+            <p className="text-xs text-secondary">إجمالي المعلمين والمواد</p>
             <h3 className="text-xl font-bold text-accent mt-1 uppercase">
-              {summary?.total_staff == null ? 'لم يُحسب بعد' : `${formatNumber(summary.total_staff)} كادر / ${formatNumber(summary.total_courses)} مقرر`}
+              {summary?.total_staff == null ? 'لم يُحسب بعد' : `${formatNumber(summary.total_staff)} كادر / ${formatNumber(summary.total_courses)} مادة`}
             </h3>
             <span className="text-xs text-accent/80 mt-1 block font-semibold">
               قيد التشغيل السحابي
@@ -199,10 +199,10 @@ export default function PlatformDashboardPage() {
             <h2 className="text-lg font-bold text-foreground">المؤسسات التعليمية المسجلة</h2>
             <p className="text-xs text-secondary">إحصائيات مباشرة من قواعد البيانات المعزولة</p>
           </div>
-          <Link href="/platform/tenants" className="text-xs text-primary font-bold hover:underline">
+          <PageLink page="platform.tenants" href="/platform/tenants" className="text-xs text-primary font-bold hover:underline">
             
  عرض وإدارة المؤسسات <IconNext size={16} />
- </Link>
+ </PageLink>
         </div>
 
         <div tabIndex={0} className="overflow-x-auto">
@@ -214,7 +214,7 @@ export default function PlatformDashboardPage() {
                 <th className="py-3 px-4">الحالة</th>
                 <th className="py-3 px-4">الطلاب</th>
                 <th className="py-3 px-4">المعلمين</th>
-                <th className="py-3 px-4">المقررات</th>
+                <th className="py-3 px-4">المواد</th>
                 <th className="py-3 px-4">حجم البيانات</th>
               </tr>
             </thead>

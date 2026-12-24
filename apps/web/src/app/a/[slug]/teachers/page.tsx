@@ -17,9 +17,9 @@ export default async function AcademyTeachersPage({ params }: { params: Promise<
       {isCreator ? (
         <SectionTitle title="عن المقدّم" subtitle="تعرّف على مقدّم المحتوى ومحتواه." />
       ) : isTeacher ? (
-        <SectionTitle title="عن المعلم" subtitle="تعرّف على معلمك ومقرراته." />
+        <SectionTitle title="عن المعلم" subtitle="تعرّف على معلمك ومواده." />
       ) : (
-        <SectionTitle title="المعلمين" subtitle="تعرّف على فريق التدريس ومقرراتهم." />
+        <SectionTitle title="المعلمين" subtitle="تعرّف على فريق التدريس وموادهم." />
       )}
       <TeacherList state={teachers} slug={slug} />
     </div>

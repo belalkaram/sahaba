@@ -34,7 +34,7 @@ export function HorizonHero({ academy, stats, showStats }: HeroProps) {
 
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <Link href={links.courses} className="inline-flex items-center gap-2 border-b-2 border-primary pb-1 font-semibold text-primary">
-            تصفّح المقررات
+            تصفّح المواد
             <IconNext size={16} />
           </Link>
           <Link href={links.join.href} className="text-fg-muted underline-offset-4 hover:text-fg hover:underline">

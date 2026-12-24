@@ -48,6 +48,12 @@ export function useQrScanner({
   const lastCodeRef = useRef<string | null>(null);
   const lastTimeRef = useRef<number>(0);
 
+  // The caller's handler changes on every scan; reading the latest from a ref keeps the camera from restarting.
+  const onScanRef = useRef(onScan);
+  useEffect(() => {
+    onScanRef.current = onScan;
+  }, [onScan]);
+
   // Debounced scan handler (ignores exact duplicate within duplicateCooldownMs)
   const handleRawCode = useCallback(
     (code: string) => {
@@ -61,9 +67,9 @@ export function useQrScanner({
 
       lastCodeRef.current = trimmed;
       lastTimeRef.current = now;
-      onScan(trimmed);
+      onScanRef.current(trimmed);
     },
-    [duplicateCooldownMs, onScan]
+    [duplicateCooldownMs]
   );
 
   // Stop camera stream & detectors

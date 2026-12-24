@@ -31,7 +31,7 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 const SECTION_LABELS: Record<keyof LandingSections, string> = {
   stats:    'الأرقام والإحصاءات',
-  courses:  'المقررات',
+  courses:  'المواد',
   teachers: 'المدرسون',
   about:    'عن الأكاديمية',
   contact:  'معلومات التواصل',
@@ -225,7 +225,7 @@ export function LandingEditor() {
         {/* ── Control column ─────────────────────────────────────────────── */}
         <aside className="w-full shrink-0 border-b border-border lg:w-[22rem] lg:border-b-0 lg:border-s">
           {/* Tabs */}
-          <div className="flex border-b border-border">
+          <div role="tablist" aria-label="أقسام المحرر" className="flex border-b border-border">
             {TABS.map((t) => (
               <button
                 key={t.id}

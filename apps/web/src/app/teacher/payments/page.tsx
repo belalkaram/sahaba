@@ -16,10 +16,11 @@ import { PaymentStats } from '../../../features/payments/components/payment-stat
 import { PaymentTable } from '../../../features/payments/components/payment-table';
 import { PaymentInspectionDrawer } from '../../../features/payments/components/payment-inspection-drawer';
 import { PaymentApprovalModal, PaymentRejectionModal } from '../../../features/payments/components/payment-action-modals';
-import { PaymentReviewersPanel } from '../../../features/payments/payment-reviewers-panel';
+import { ReviewersPanel } from '../../../features/payments/payment-reviewers-panel';
 import { useAuth } from '../../../context/auth-context';
 import { useCan } from '../../../hooks/useCan';
 import { ShieldCheck, X } from 'lucide-react';
+import { CashPaymentButton } from '../../../features/offline/cash-payment-button';
 import { useTenantKind } from '../../../hooks/useTenantKind';
 
 export default function TeacherPaymentsPage() {
@@ -112,12 +113,13 @@ export default function TeacherPaymentsPage() {
   return (
     <div className="space-y-6 text-start pb-12">
       <PageHeader
-        title={kind.t('مدفوعات طلابك')}
+        title="مراجعة المدفوعات"
         description={canApprove ? kind.t('راجع تحويلات طلابك، واعتمدها أو ارفضها.') : kind.t('تابع تحويلات طلابك ودفعهم (للاطلاع بس).')}
         breadcrumbs={[
-          { label: 'لوحة التحكم', href: '/teacher/dashboard' },
-          { label: 'الاشتراكات والمدفوعات' },
+          { label: 'الرئيسية', href: '/teacher/dashboard' },
+          { label: 'مراجعة المدفوعات' },
         ]}
+        actions={<CashPaymentButton onRecorded={() => void loadPayments()} />}
       />
 
       {/* PAY-REV-2: who reviews package payments */}
@@ -127,13 +129,14 @@ export default function TeacherPaymentsPage() {
           <div className="font-bold text-fg">مين يعتمد الدفعات؟</div>
           <p className="text-fg-muted leading-relaxed">
             {canApprove
-              ? kind.t('تقدر تعتمد أو ترفض دفعات الباقات اللي تخص مقرراتك. أول ما تعتمد، اشتراك الطالب يتفعّل على طول.')
+              ? kind.t('تقدر تعتمد أو ترفض دفعات الباقات اللي تخص موادك. أول ما تعتمد، اشتراك الطالب يتفعّل على طول.')
               : 'المعلم هو اللي يعتمد دفعات باقاته، أو المساعد اللي يسمح له. هنا تتابع حالتها للاطلاع بس.'}
           </p>
         </div>
       </div>
 
-      {isTeacher && <PaymentReviewersPanel />}
+      {isTeacher && <ReviewersPanel job="payments" />}
+      {isTeacher && <ReviewersPanel job="registrations" />}
 
       {feedback && (
         <div

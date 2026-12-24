@@ -133,14 +133,14 @@ export const PackageFormModal: React.FC<PackageFormModalProps> = ({
                     : 'border-border text-fg-muted hover:text-fg'
                 }`}
               >
-                all_courses (الوصول لجميع المقررات)
+                all_courses (الوصول لجميع المواد)
               </button>
             </div>
 
             {courses.length > 0 && (
               <div className="pt-2 border-t border-border">
                 <span className="text-fg-muted text-xs block mb-1.5">
-                  أو اختر مقررات دراسية محددة لربطها بالباقة:
+                  أو اختر مواد دراسية محددة لربطها بالباقة:
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-36 overflow-y-auto">
                   {courses.map((c) => {

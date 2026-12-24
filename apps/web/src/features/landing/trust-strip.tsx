@@ -32,7 +32,7 @@ function visibleStats(stats: PublicStats | null): Stat[] {
   return [
     { key: 'academies', label: 'مركز وأكاديمية', value: stats.academies_count, icon: Building2 },
     { key: 'teachers', label: 'معلم ومعلمة', value: stats.teachers_count, icon: GraduationCap },
-    { key: 'courses', label: 'مقرر منشور', value: stats.courses_count ?? 0, icon: Library },
+    { key: 'courses', label: 'مادة منشورة', value: stats.courses_count ?? 0, icon: Library },
     { key: 'cities', label: 'مدينة', value: stats.cities_count, icon: MapPin },
   ].filter((s) => s.value > 0);
 }

@@ -58,6 +58,32 @@ final class AccessRuleSet
         return new self(self::queryFor($type, null));
     }
 
+    /**
+     * Loads the rules of many tenants with one query, for lists that check a page per tenant.
+     *
+     * @param  iterable<Tenant>  $tenants
+     */
+    public static function preload(iterable $tenants): void
+    {
+        $tenants = collect($tenants);
+        if ($tenants->isEmpty()) {
+            return;
+        }
+        $rows = AccessPolicy::query()
+            ->whereIn('scope', [AccessPolicy::PLATFORM, AccessPolicy::TYPE])
+            ->orWhere(fn ($q) => $q->where('scope', AccessPolicy::TENANT)->whereIn('scope_key', $tenants->map(fn (Tenant $t) => (string) $t->id)->all()))
+            ->get()
+            ->map(fn (AccessPolicy $p) => ['scope' => $p->scope, 'key' => (string) $p->scope_key, 'rules' => $p->getRawOriginal('rules'), 'version' => $p->version]);
+
+        foreach ($tenants as $tenant) {
+            $tenant->setAccessRules(new self($rows->filter(fn (array $row) => match ($row['scope']) {
+                AccessPolicy::TYPE => $row['key'] === (string) $tenant->type,
+                AccessPolicy::TENANT => $row['key'] === (string) $tenant->id,
+                default => true,
+            })->all()));
+        }
+    }
+
     private static function queryFor(string $type, ?string $tenantId): array
     {
         return AccessPolicy::query()

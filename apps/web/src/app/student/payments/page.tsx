@@ -278,7 +278,7 @@ export default function StudentPaymentsPage() {
               <div className="p-4 rounded-md border border-success/30 bg-success-subtle text-success space-y-1">
                 <div className="font-bold">انعتمد الدفع وتفعّلت باقتك!</div>
                 <div>
-                  {kind.t('يمكنك الآن الوصول لكافة المقررات والدروس المشمولة في باقة')} {selectedPayment.package?.name}.
+                  {kind.t('يمكنك الآن الوصول لكافة المواد والدروس المشمولة في باقة')} {selectedPayment.package?.name}.
                 </div>
                 <div className="mt-3">
                   <Link href="/student/courses">

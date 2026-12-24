@@ -78,7 +78,7 @@ sequenceDiagram
   actor S as طالب (أو ولي أمره)
   participant R as /register
   participant API as API
-  actor ST as كادر عنده students.create
+  actor ST as كادر عنده registrations.review
   S->>R: يختار الأكاديمية (GET /public/registration/academies) — بس اللي accepts_registrations
   R->>API: POST /public/registration (بياناته + ولي الأمر + باسورد)
   API-->>S: رقم متابعة → /register/status
@@ -94,7 +94,7 @@ sequenceDiagram
 ### (ج) استيراد CSV — `/admin/students/import`
 `POST /students/import` → سجل الاستيراد في `GET /imports`.
 
-بعد ما الطالب يتعمل، الوصول للمحتوى **مش** تلقائي: لازم (W4) دفع باقة، أو استحقاق يدوي من `/admin/users/[id]`، أو المقرر مجاني (`is_free`)، أو تسكينه في شعبة حضورية.
+بعد ما الطالب يتعمل، الوصول للمحتوى **مش** تلقائي: لازم (W4) دفع باقة، أو استحقاق يدوي من `/admin/users/[id]`، أو المقرر مجاني (`is_free`)، أو تسكينه في شعبة أوفلاين.
 
 ## W4. الفلوس: باقة ← دفع ← اشتراك ← استحقاق ← وصول للمحتوى
 
@@ -180,7 +180,7 @@ flowchart LR
 - الفيديو بيترفع على Drive المؤسسة (ADR-008) أو حوض التخزين بتاع المنصة (ADR-009، `/platform/storage`).
 - المساعدين يتسندوا لمقرر من تبويب المساعدين: `POST /courses/{id}/assistants`.
 
-## W6. الحضوري: شعبة ← حصة ← حضور QR ← واجب ودرجات ورقية
+## W6. الأوفلاين: شعبة ← حصة ← حضور QR ← واجب ودرجات ورقية
 
 ```mermaid
 sequenceDiagram
@@ -198,7 +198,7 @@ sequenceDiagram
   AS->>API: /staff/attendance/scan/[sessionId] — POST /sessions/{id}/attendance/scan
   AS->>API: يدوي: POST /sessions/{id}/attendance — تصحيح: PUT /attendance-records/{id}
   AS->>API: POST /sessions/{id}/end
-  AS->>API: /staff/sessions/[id] — واجب حضوري POST /sessions/{id}/homework-checks/bulk
+  AS->>API: /staff/sessions/[id] — واجب أوفلاين POST /sessions/{id}/homework-checks/bulk
   AS->>API: امتحان ورقي POST /classes/{id}/offline-assessments → POST /offline-assessments/{id}/scores
   S->>S: /student/attendance + /student/grades
 ```

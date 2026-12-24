@@ -57,7 +57,7 @@ export function TeacherCard({ teacher, slug }: { teacher: PublicTeacher; slug: s
         {teacher.headline && <p className="line-clamp-2 break-words text-sm text-fg-muted">{teacher.headline}</p>}
       </div>
       <span className="tl-chip mt-auto inline-flex items-center gap-1.5 rounded-full bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-subtle-fg">
-        <BookOpen size={13} aria-hidden /> {teacher.courses_count} مقرر
+        <BookOpen size={13} aria-hidden /> {teacher.courses_count} مادة
       </span>
     </Link>
   );

@@ -51,7 +51,7 @@ test('the super admin closes a page with a message, everyone sees it closed, the
   test.setTimeout(150_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   const teacherToken = await login(request, f.tenant, f.users.teacher);
-  const teacher = await open(browser, f.tenant, teacherToken, '/teacher/profile');
+  const teacher = await open(browser, f.tenant, teacherToken, '/teacher/announcements');
   await expect(teacher.locator('a[href="/teacher/announcements"]').first()).toBeVisible();
 
   await signInPlatform(page);
@@ -75,7 +75,7 @@ test('the super admin closes a page with a message, everyone sees it closed, the
   await teacher.goto('/teacher/announcements', { waitUntil: 'domcontentloaded' });
   await expect(teacher.locator('[data-page-closed]')).toContainText('راجعين الليلة');
   await expect(teacher.locator('a[href="/teacher/announcements"]')).toHaveCount(0);
-  await expect(teacher.locator('a[href="/teacher/profile"]').first()).toBeVisible();
+  await expect(teacher.locator('a[href="/teacher/dashboard"]').first()).toBeVisible();
   await noSeriousIssues(teacher);
   await teacher.screenshot({ path: 'e2e/.results/access-closed.png' });
 

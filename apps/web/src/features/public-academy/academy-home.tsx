@@ -72,8 +72,8 @@ export function AcademyHome({ courses, teachers }: { courses: PublicResult<Publi
           'courses',
           <section>
             <SectionTitle
-              title={w.isCreator ? 'المحتوى' : 'المقررات'}
-              subtitle={w.isCreator ? 'كل المحتوى اللي نشره المقدّم للزوار.' : w.isTeacher ? 'كل المقررات اللي نشرها المعلم للزوار.' : `المقررات اللي ${w.g('نشرتها', 'نشرها')} ${w.the} للزوار.`}
+              title={w.isCreator ? 'المحتوى' : 'المواد'}
+              subtitle={w.isCreator ? 'كل المحتوى اللي نشره المقدّم للزوار.' : w.isTeacher ? 'كل المواد اللي نشرها المعلم للزوار.' : `المواد اللي ${w.g('نشرتها', 'نشرها')} ${w.the} للزوار.`}
               action={
                 coursesEmpty ? undefined : (
                   <Link href={`/a/${academy.slug}/courses`} className="shrink-0 text-sm font-semibold text-primary hover:underline">

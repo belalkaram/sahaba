@@ -35,7 +35,7 @@ export const TenantStats: React.FC<TenantStatsProps> = ({ tenants, metrics }) =>
         icon={<Users size={20} strokeWidth={1.75} aria-hidden />}
       />
       <StatCard
-        title="إجمالي المقررات"
+        title="إجمالي المواد"
         value={metrics?.summary?.total_courses ?? 0}
         subtitle="مناهج وفصول دراسية نشطة"
         icon={<BookOpen size={20} strokeWidth={1.75} aria-hidden />}

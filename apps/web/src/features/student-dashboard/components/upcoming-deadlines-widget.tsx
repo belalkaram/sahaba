@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import { PageLink } from '../../../components/guards/PageLink';
 import { Card } from '../../../components/ui/card';
 import { ClockIcon, AlertCircleIcon } from '../../../components/icons';
 
@@ -27,9 +27,9 @@ export const UpcomingDeadlinesWidget: React.FC<UpcomingDeadlinesWidgetProps> = (
           <ClockIcon size={18} className="text-warning" />
           <h3 className="text-sm font-bold text-fg">واجبات قرب موعدها</h3>
         </div>
-        <Link href="/student/assignments" className="text-xs text-primary hover:underline font-semibold">
+        <PageLink page="student.assignments" href="/student/assignments" className="text-xs text-primary hover:underline font-semibold">
           شوف الكل
-        </Link>
+        </PageLink>
       </div>
 
       {deadlines.length === 0 ? (
@@ -40,7 +40,9 @@ export const UpcomingDeadlinesWidget: React.FC<UpcomingDeadlinesWidgetProps> = (
       ) : (
         <div className="space-y-2.5">
           {deadlines.map((item) => (
-            <Link
+            <PageLink
+              page="student.assignments"
+              keepText
               key={item.id}
               href={item.link}
               className="flex items-center justify-between p-3 rounded-md border border-border bg-surface-sunken hover:bg-surface-raised transition-colors"
@@ -53,7 +55,7 @@ export const UpcomingDeadlinesWidget: React.FC<UpcomingDeadlinesWidgetProps> = (
                 <AlertCircleIcon size={12} />
                 <span>{item.dueText}</span>
               </div>
-            </Link>
+            </PageLink>
           ))}
         </div>
       )}

@@ -110,7 +110,7 @@ class StudentFollowUpService
         $averages = $this->gradeQuery($user)->toBase()
             ->selectRaw('student_id, avg(percentage) as average, count(*) as total')
             ->groupBy('student_id')->get()->keyBy('student_id');
-        $attendance = ScopeResolver::scopeAttendanceRecords(AttendanceRecord::query(), $user, 'attendance.view')->toBase()
+        $attendance = ScopeResolver::scopeAttendanceRecords(AttendanceRecord::query(), $user, 'attendance.view')->notMadeUp()->toBase()
             ->selectRaw("student_id, count(*) as total, sum(case when status in ('present', 'late') then 1 else 0 end) as attended, sum(case when status = 'absent' then 1 else 0 end) as absent")
             ->groupBy('student_id')->get()->keyBy('student_id');
 

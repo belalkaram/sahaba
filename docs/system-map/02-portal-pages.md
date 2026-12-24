@@ -23,7 +23,7 @@
 
 | الصفحة | بيظهر إيه / بيعمل إيه | API (lib) | بيودّي على |
 |---|---|---|---|
-| `/admin` | لوحة المؤسسة: طلاب، مقررات، حصص، مدفوعات معلّقة، آخر التدقيق، باقات | admin, education, attendance, billing | الصفحات المرتبطة بكل كارت |
+| `/admin` | حسب نوع الحساب: الأكاديمية (إجماليات وجدول المدرسين واللي ينتظر وآخر التدقيق)، المدرس المنفرد (يومه وإضافة سريعة وطلابه)، صانع المحتوى. ومعاها كارت رابط الصفحة العامة | admin, education, attendance, billing | الصفحات المرتبطة بكل كارت |
 | `/admin/users` | كل المستخدمين؛ تفعيل طالب، ربط ولي أمر بابن، طلاب بدون ولي أمر، إعادة باسورد | admin: `/users`، `/parents`، `/students` | `/admin/users/[id]`، `/new` |
 | `/admin/users/new` | إضافة طالب (مع ولي أمر)، كادر (بدور وفرع)، ولي أمر | `POST /students|/staff|/parents` | |
 | `/admin/users/[id]` | أدوار المستخدم وصلاحياته الفعلية؛ للطالب: اشتراكاته واستحقاقاته + منح/سحب يدوي | `/users/{id}/roles`، `/effective-permissions`، `/students/{id}/entitlements` | |
@@ -46,7 +46,7 @@
 
 | الصفحة | بيظهر إيه / بيعمل إيه | API (lib) | بيودّي على |
 |---|---|---|---|
-| `/teacher/dashboard` | KPIs، حصص النهارده، مهام معلّقة (تصحيح، مدفوعات)، إجراءات سريعة | education, attendance, assessment, billing | الحصص، التصحيح، المدفوعات |
+| `/teacher/dashboard` | حصص النهارده والمباشرة، اللي ينتظره (تصحيح، مدفوعات، طلبات تسجيل)، إضافة سريعة، طلابه بالأرقام | education, attendance, assessment, billing | الحصص، التصحيح، المدفوعات |
 | `/teacher/courses` | مقرراتي + إنشاء + نشر | `/courses` | `/teacher/courses/[id]` |
 | `/teacher/courses/[id]` | Course Builder: وحدات، دروس، مرفقات، غلاف، تقدّم الطلاب، المساعدين | `/courses/{id}/outline|modules|lessons|progress|assistants`، `/lessons/*`، `/materials/*` | بناء امتحان/واجب |
 | `/teacher/courses/[id]/exams/[examId]/builder` | بناء الامتحان، بنك الأسئلة، نشر، نماذج الإجابة | assessment `/courses/{id}/exams/*`، `/question-banks` | |
@@ -57,8 +57,8 @@
 | `/teacher/students/[id]` | ملف الطالب: بياناته، أكواده، داشبورده | `/students/{id}`، credentials، `/students/{id}/dashboard` | |
 | `/teacher/classes` | الشُّعب + إنشاء | `/classes`، `/branches` | `/teacher/classes/[id]` |
 | `/teacher/classes/[id]` | طلاب الشعبة، تسكين، جدولة حصص، المساعدين | `/classes/{id}`، `/classes/{id}/students|sessions|assistants` | |
-| `/teacher/sessions` | كل الحصص بفلاتر | `/sessions` | `/staff/sessions/[id]` |
-| `/teacher/attendance` | اختيار شعبة وحصة، كشف الحضور، مسح QR مباشر | `/classes`، `/sessions`، `/sessions/{id}/attendance(/scan)` | `/staff/attendance/scan/[id]` |
+| `/teacher/sessions` | كل الحصص بفلاتر (الحالة والمادة)، بدء وإنهاء ونقل وإلغاء وإعادة فتح | `/sessions` | `/staff/sessions/[id]` |
+| `/teacher/attendance` | اختيار شعبة وحصة، كشف طلاب الشعبة بحالتهم، تسجيل الباقي مرة واحدة، تصحيح بسبب، قارئ باركود | `/classes`، `/sessions`، `/sessions/{id}/attendance(/scan)` | `/staff/attendance/scan/[id]` |
 | `/teacher/credentials` | أكواد الطلاب: إصدار، إلغاء، استبدال جهاز | `/students/{id}/credentials`، `/credentials/*` | |
 | `/teacher/payments` | مراجعة طلبات الدفع، الإيصال، موافقة/رفض، تفويض المساعدين | `/payment-requests/*`، `/me/payment-reviewers` | |
 | `/teacher/meetings` | جدولة حصص Meet، إلغاء، حضورها | `/meetings/*` | |
@@ -67,11 +67,14 @@
 | `/teacher/reports` | التقارير (نفس مكوّن الأدمن) | `/reports` | |
 | `/teacher/announcements` | إعلانات (W11) | `/announcements/*` | |
 | `/teacher/registrations` | طلبات تسجيل الطلاب: موافقة/رفض | `/registration-requests/*` | |
+| `/admin/teachers` | كل مدرس بمواده وشعبه وطلابه (للمؤسسات فقط) | `GET /teachers`، `GET /students?teacher_id=` | |
 | `/teacher/assistant` | "مهامي كمساعد": حصص النهارده، عدد التصحيح المعلّق | sessions، `/grading/pending` | المسح، التصحيح |
 | `/teacher/profile` | ملفي العام (صورة، نبذة، يظهر في الدليل) | `/staff/{id}/public-profile|photo` | `/teachers` |
-| `/staff/attendance/scan` | حصص النهارده للمسح | `/me/sessions` | `/staff/attendance/scan/[id]` |
-| `/staff/attendance/scan/[sessionId]` | شاشة المسح بالكاميرا، تراجع، إنهاء الحصة | `/sessions/{id}`، `/attendance/scan`، `/attendance/report` | |
-| `/staff/sessions/[id]` | تفاصيل الحصة: حضور يدوي، واجب حضوري، امتحانات ورقية ودرجاتها | attendance + offline | |
+| `/staff/attendance/scan` | حصص النهارده للمسح | `/offline/today` | `/staff/attendance/scan/[id]` |
+| `/staff/attendance/scan/[sessionId]` | شاشة المسح بالكاميرا، تراجع، مين ما انسجّل، حضور تعويضي، إنهاء الحصة | `/attendance/scan`، `/attendance/report` | |
+| `/staff/offline` | «حصص اليوم»: مسح وتسجيل وإنهاء، مين باقي، دفع كاش | `/offline/today`، `/sessions/*`، `/cash-payments` | `/staff/attendance/scan/[id]`، `/staff/offline/assessments` |
+| `/staff/offline/assessments` | الواجبات والاختبارات الورقية: كتبه / ناقص / ما كتبه بملاحظة، ودرجات الاختبار الورقي | `/sessions/{id}/homework-checks`، `/classes/{id}/offline-assessments`، `/offline-assessments/{id}/scores` | |
+| `/staff/sessions/[id]` | تفاصيل الحصة: حضور يدوي، واجب أوفلاين، امتحانات ورقية ودرجاتها | attendance + offline | |
 
 تحويلات قديمة: `/staff` → `/teacher/dashboard`، `/teacher/assessments` → `/teacher/exams`، `/teacher/sessions/[id]` → `/staff/sessions/[id]`، `/teacher/attendance/scan/[id]` → `/staff/attendance/scan/[id]`.
 
@@ -89,7 +92,7 @@
 | `/student/assessments` | واجبات + امتحانات في تبويبات (مش في القائمة) | assessment | |
 | `/student/model-answers/[kind]/[courseId]/[id]` | نموذج الإجابة بعد ما يتنشر | `.../model-answers` | |
 | `/student/meetings` | الحصص المباشرة + زرار الدخول في وقتها | `/meetings`، `/meetings/{id}/join` | Google Meet |
-| `/student/attendance` | سجل حضوري | `/me/attendance` | |
+| `/student/attendance` | سجل الحضور | `/me/attendance` | |
 | `/student/card` | بطاقتي: QR بيتجدد كل شوية + طباعة | `/me/attendance-qr` | |
 | `/student/grades` | درجاتي + ملخص الأداء | `/students/{id}/grades`، `/dashboard` | |
 | `/student/plans` → `/student/plans/[id]/pay` | الباقات → صفحة الدفع وإرفاق الإيصال | `/packages`، `/billing/payment-settings`، `POST /payment-requests` | `/student/payments` |

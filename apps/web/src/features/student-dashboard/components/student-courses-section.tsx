@@ -283,7 +283,7 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
                           savedAt: new Date().toISOString(),
                         })
                       }
-                      title={isSaved(firstLesson.id) ? 'شيله من المحفوظات' : 'احفظ درس من هذا المقرر'}
+                      title={isSaved(firstLesson.id) ? 'شيله من المحفوظات' : 'احفظ درس من هذي المادة'}
                       className={`p-2 rounded-md border transition-colors ${
                         isSaved(firstLesson.id)
                           ? 'border-warning/30 bg-warning-subtle text-warning'
@@ -312,12 +312,12 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
               ? 'للحين ما خلّصت أي كورس'
               : activeTab === 'in_progress'
               ? 'ما فيه كورسات شغّال عليها'
-              : 'للحين ما اشتركت في أي مقرر'}
+              : 'للحين ما اشتركت في أي مادة'}
           </h3>
           <p className="text-xs text-fg-muted mt-1 max-w-sm mx-auto">
             {activeTab === 'completed'
-              ? 'كمّل دروسك واختباراتك، والمقررات اللي تخلّصها بتطلع هنا مع شهاداتها.'
-              : 'تصفّح المقررات المتاحة واشترك في الجديد.'}
+              ? 'كمّل دروسك واختباراتك، والمواد اللي تخلّصها بتطلع هنا مع شهاداتها.'
+              : 'تصفّح المواد المتاحة واشترك في الجديد.'}
           </p>
           <div className="mt-4">
             <Link href="/student/courses">
@@ -326,7 +326,7 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors"
               >
                 <BookOpenIcon size={14} />
-                <span>تصفّح المقررات</span>
+                <span>تصفّح المواد</span>
               </button>
             </Link>
           </div>

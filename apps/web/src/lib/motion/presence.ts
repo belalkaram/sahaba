@@ -57,8 +57,17 @@ export function usePresence(
   return { rendered, backdropRef, panelRef };
 }
 
+/** Open dialogs, the newest last: Escape closes only the one on top. */
+const openDialogs: object[] = [];
+
 /** Moves focus into the panel on open and restores it on close; closes on Escape. */
 export function useDialogFocus(isOpen: boolean, panel: React.RefObject<HTMLElement | null>, onClose: () => void) {
+  // Callers pass inline handlers: a new one on each keystroke must not run the focus logic again.
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+
   useEffect(() => {
     if (!isOpen) return;
     const previous = document.activeElement as HTMLElement | null;
@@ -68,19 +77,22 @@ export function useDialogFocus(isOpen: boolean, panel: React.RefObject<HTMLEleme
     );
     (focusable ?? el)?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && openDialogs[openDialogs.length - 1] === dialog) close.current();
     };
+    const dialog = {};
+    openDialogs.push(dialog);
     window.addEventListener('keydown', onKey);
     // Lock the app shell's own scroller when there is one, else the body.
     const scroller = appScroller();
     const overflow = scroller.style.overflow;
     scroller.style.overflow = 'hidden';
     return () => {
+      openDialogs.splice(openDialogs.indexOf(dialog), 1);
       window.removeEventListener('keydown', onKey);
       scroller.style.overflow = overflow;
       previous?.focus?.({ preventScroll: true });
     };
-  }, [isOpen, panel, onClose]);
+  }, [isOpen, panel]);
 }
 
 /** The app shell's own scroller when it actually scrolls (mouse devices), else the body. */

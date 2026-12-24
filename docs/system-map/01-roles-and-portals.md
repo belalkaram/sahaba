@@ -73,7 +73,7 @@ flowchart TD
 | Module | بيقفل في الـ API | بيخفي من القائمة |
 |---|---|---|
 | `online` | المقررات، الدروس، المواد، التسجيل في مقرر، الحصص المباشرة (Meet)، الوسائط والرفع | المقررات، الحصص المباشرة، مكتبة الوسائط، "موادي" للطالب |
-| `offline` | الفروع، القاعات، الشُّعب، الحصص الحضورية، الحضور، الواجب الحضوري، الامتحانات الورقية | الحصص والحضور، الشُّعب، الحصص، الفروع، "حضوري" و"بطاقتي" للطالب |
+| `offline` | الفروع، القاعات، الشُّعب، حصص الأوفلاين، الحضور، الواجب الأوفلاين، الامتحانات الورقية | الحصص والحضور، الشُّعب، الحصص، الفروع، "سجل الحضور" و"بطاقتي" للطالب |
 | `assessment` | الواجبات، الامتحانات، بنوك الأسئلة، التصحيح، الدرجات، نماذج الإجابة | الاختبارات، الواجبات، التصحيح، "واجباتي/اختباراتي" للطالب |
 | `billing` | الباقات، طلبات الدفع، إعدادات الدفع، الاشتراكات، الاستحقاقات | مراجعة المدفوعات، الباقات، وسائل الدفع، "باقات/اشتراكاتي/مدفوعاتي" للطالب |
 | `credentials` | الأكواد، تفعيلها، الأجهزة | أكواد الدخول والأجهزة |
@@ -106,9 +106,9 @@ flowchart TD
 | الحصص المباشرة | T | T | — | O | — | — | عرض S | — |
 | الفروع `branches.manage` | T | — | — | — | — | — | — | — |
 | القاعات `classrooms.manage` | T | T | B | — | — | — | — | — |
-| الشُّعب والحصص الحضورية | T | T | B | O (إنشاء شعبة T) | عرض + تعديل حصة A | — | عرض S | عرض L |
+| الشُّعب وحصص الأوفلاين | T | T | B | O (إنشاء شعبة T) | عرض + تعديل حصة A | — | عرض S | عرض L |
 | الحضور رصد/مسح/تصحيح | T | T | B | O | A | — | عرض S | عرض L |
-| واجب حضوري ودرجات ورقية | T | T | B | O | A | — | — | — |
+| واجب أوفلاين ودرجات ورقية | T | T | B | O | A | — | — | — |
 | الواجبات والامتحانات (إنشاء) | T | T | عرض B | O | عرض A | — | عرض S | عرض L (واجبات) |
 | التصحيح | T | T | — | O | A | — | — | — |
 | الدرجات عرض | T | T | B | O | A | — | S | L |
@@ -129,45 +129,51 @@ flowchart TD
 
 العنصر بيظهر لو: الـ experience مطابق **و** الموديول شغّال **و** عندك صلاحية واحدة على الأقل من المطلوب.
 
+**الأقسام (2026-12-24):** القائمة الجانبية فيها أقسام بس، وصفحات القسم المفتوح بتظهر تبويبات فوق الصفحة بشكل زرار التبديل في صفحة الدخول. القسم مالوش قفل ولا صلاحية ولا رابط لوحده: لو مفيش صفحة مفتوحة جواه بيختفي، ولو صفحة واحدة بيبقى رابط مباشر باسمها. المصدر: `apps/web/src/config/navigation-registry.ts` (`NAV_SECTIONS`). الأسماء تحت هي أسماء سجل الصفحات (`config/access_registry.php`)، والسوبر أدمن يقدر يغيّرها هي وترتيبها.
+
 ### بوابة المؤسسة `/admin` (owner، center_admin، المدرس المنفرد)
 
-| المجموعة | العنصر | المسار | يحتاج |
+| القسم | التبويب | المسار | يحتاج |
 |---|---|---|---|
-| الرئيسية | لوحة المؤسسة | `/admin` | — |
-| التعليم والمتابعة | المقررات والدروس | `/teacher/courses` | online + courses.view/create |
-| | الطلاب | `/teacher/students` | students.view |
-| | الحصص والحضور | `/teacher/attendance` | offline + attendance.view/scan |
-| | الشُّعب الدراسية | `/teacher/classes` | offline + classes.view |
-| | الحصص | `/teacher/sessions` | offline + sessions.view |
-| | الاختبارات / الواجبات / التصحيح | `/teacher/exams`، `/assignments`، `/grading` | assessment + الصلاحية |
-| | الحصص المباشرة / مكتبة الوسائط | `/teacher/meetings`، `/media` | online |
-| | التحليلات | `/teacher/analytics` | analytics + analytics.view |
-| | مهامي كمساعد | `/teacher/assistant` | attendance.scan أو grade |
-| | الإعلانات | `/teacher/announcements` | notifications.send |
-| | طلبات التسجيل | `/teacher/registrations` | students.create |
-| المالية | مراجعة المدفوعات | `/teacher/payments` | billing + payments.* |
-| | الباقات والأسعار | `/teacher/packages` | billing + packages.* |
-| إدارة المؤسسة | السعة: الطلاب والأكواد | `/admin/capacity` | tenant.settings أو students.view |
+| الرئيسية | لوحة المؤسسة (المدرس المنفرد: لوحة المدرس) | `/admin` | — |
+| المدرسون | المدرسون | `/admin/teachers` | teachers.view (الأكاديميات بس) |
+| الطلاب | الطلاب | `/teacher/students` | students.view |
+| | طلبات التسجيل | `/teacher/registrations` | registrations.review (المساعد: بعد سماح المدرس، OD-62) |
 | | أكواد الدخول والأجهزة | `/teacher/credentials` | credentials + credentials.view |
-| | المستخدمون | `/admin/users` | users.view / students.view / staff.manage |
-| | الأدوار والصلاحيات | `/admin/roles` | roles.view (مش للمدرس المنفرد) |
-| | الفروع والقاعات | `/admin/branches` | offline + branches.manage |
-| | التقارير | `/admin/reports` | analytics + reports.* |
-| | الإعدادات الأكاديمية | `/admin/academic-settings` | tenant.settings |
-| | وسائل الدفع | `/admin/payment-settings` | billing + tenant.settings |
-| | سجل التدقيق | `/admin/audit` | audit.view |
-| | التكاملات (Google) | `/admin/integrations` | tenant.settings أو roles.view |
+| | السعة | `/admin/capacity` | capacity.request أو students.view |
+| المواد والمحتوى | المواد | `/teacher/courses` | online + courses.view/create |
+| | الحصص المباشرة / مكتبة الوسائط | `/teacher/meetings`، `/teacher/media` | online |
+| الواجبات والاختبارات | الواجبات / الاختبارات / التصحيح والنتائج | `/teacher/assignments`، `/teacher/exams`، `/teacher/grading` | assessment + الصلاحية |
+| الأوفلاين | حصص اليوم | `/staff/offline` | offline + sessions.view أو attendance.scan |
+| | الحضور | `/teacher/attendance` | offline + attendance.view/scan |
+| | الحصص / الجدول الأسبوعي | `/teacher/sessions`، `/staff/schedule` | offline + sessions.view |
+| | الشعب | `/teacher/classes` | offline + classes.view |
+| | الواجبات والاختبارات الورقية | `/staff/offline/assessments` | offline + الصلاحية |
+| | الفروع والقاعات | `/admin/branches` | offline + branches.view أو classrooms.view |
+| المالية | مراجعة المدفوعات | `/teacher/payments` | billing + payments.* |
+| | الباقات | `/teacher/packages` | billing + packages.* |
+| | وسائل الدفع | `/admin/payment-settings` | billing + settings.payment_methods |
+| المتابعة والتواصل | التحليلات / التقارير | `/teacher/analytics`، `/admin/reports` | analytics + الصلاحية |
+| | الإعلانات | `/teacher/announcements` | announcements.view |
+| الإعدادات: الفريق | المستخدمون | `/admin/users` | users.view / students.view / staff.view |
+| | الأدوار والصلاحيات | `/admin/roles` | roles.view |
+| الإعدادات | إعدادات المؤسسة (المدرس المنفرد: إعداداتي) | `/admin/settings` | settings.identity / tenant.branding / roles.view |
+| | الإعدادات الأكاديمية | `/admin/academic-settings` | settings.academic |
 | | صفحتي العامة | `/admin/landing` | tenant.branding |
-| | إعدادات المؤسسة | `/admin/settings` | tenant.settings / branding / roles.view |
+| | التكاملات / ربط واتساب | `/admin/integrations`، `/admin/waapi` | integrations.* أو roles.view |
+| | سجل التدقيق | `/admin/audit` | audit.view |
+| | خطة المنصة والفواتير | `/admin/plan` | platform_plan.view |
+
+**الصفحة الرئيسية مختلفة حسب نوع الحساب:** المدرس المنفرد بيشوف يومه (حصص اليوم والمباشرة، اللي ينتظره، إضافة سريعة، طلابه بالأرقام). الأكاديمية بتشوف الإجماليات وجدول المدرسين. صانع المحتوى له صفحته. كل اختصار بيختفي لو صفحته مقفولة. واللي يقدر يفتح `/admin/landing` بيلاقي كارت «صفحتك العامة جاهزة» بالرابط.
 
 ### بوابة الكادر `/teacher` (teacher، assistant، finance)
 
-نفس عناصر "التعليم والمتابعة" و"مراجعة المدفوعات" و"أكواد الدخول" فوق (حسب الصلاحية)، بالإضافة لـ:
+نفس الأقسام فوق حسب الصلاحية، بالإضافة لـ:
 - لوحة التحكم `/teacher/dashboard`
 - التقارير `/teacher/reports` (بدل `/admin/reports`)
-- ملفي العام `/teacher/profile` (صورته ونبذته في دليل المدرسين)
+- ملفي العام `/teacher/profile` من قائمة الحساب فوق (صورته ونبذته في دليل المدرسين)
 
-اللي **مش** بيظهر للكادر: أي حاجة تحت `/admin/*` (الباقات، السعة، المستخدمين، الأدوار، الفروع، الإعدادات…).
+اللي **مش** بيظهر للكادر: أي حاجة تحت `/admin/*` (السعة، المستخدمين، الأدوار، الفروع، الإعدادات…).
 
 عمليًا:
 - **المدرس** بيشوف: مقرراته، طلابه، شُعبه وحصصه وحضورها، امتحاناته وواجباته وتصحيحها، الحصص المباشرة، الوسائط، التحليلات، الإعلانات لطلابه، مدفوعات باقاته (ويوافق عليها)، ملفه العام.
@@ -176,17 +182,15 @@ flowchart TD
 
 ### بوابة الطالب `/student`
 
-| المجموعة | العنصر | المسار | شرط |
+| القسم | التبويب | المسار | شرط |
 |---|---|---|---|
 | الرئيسية | الرئيسية | `/student/dashboard` | — |
-| التعلّم | موادي | `/student/courses` | online + الطالب مش offline |
-| | واجباتي / اختباراتي | `/student/assignments`، `/exams` | assessment + مش offline |
-| | الحصص المباشرة | `/student/meetings` | online + مش offline |
-| | حضوري | `/student/attendance` | offline |
-| | درجاتي وشهاداتي | `/student/grades` | — |
-| المالية | باقات الاشتراك / اشتراكاتي / مدفوعاتي | `/student/plans`، `/subscriptions`، `/payments` | billing |
-| حسابي | بطاقتي الرقمية (QR) | `/student/card` | offline |
-| | ملفي وجهازي | `/student/profile` | — |
+| موادي | موادي / الحصص المباشرة | `/student/courses`، `/student/meetings` | online + الطالب مش offline |
+| الواجبات والاختبارات | واجباتي / اختباراتي | `/student/assignments`، `/student/exams` | assessment + مش offline |
+| | درجاتي وشهاداتي | `/student/grades` | assessment أو offline |
+| الحضور والبطاقة | سجل الحضور / بطاقتي الرقمية (QR) | `/student/attendance`، `/student/card` | offline |
+| اشتراكاتي ومدفوعاتي | باقات الاشتراك / اشتراكاتي / مدفوعاتي / أقساطي | `/student/plans`، `/subscriptions`، `/payments`، `/instalments` | billing |
+| قائمة الحساب | ملفي وجهازي | `/student/profile` | — |
 
 ### بوابة ولي الأمر `/parent`
 
@@ -200,4 +204,4 @@ flowchart TD
 
 ### كونسول المنصة `/platform` (سوبر أدمن)
 
-نظرة عامة، المؤسسات التعليمية، مراجعة المدفوعات، السعة وطلبات الزيادة، جلسات الدعم الفني، تخزين الفيديوهات (Google Drive)، سجل التدقيق العام، إعدادات المنصة والرسائل.
+نظرة عامة، المؤسسات (المؤسسات التعليمية، طلبات تسجيل المؤسسات، السعة وطلبات الزيادة)، الصفحات والصلاحيات، المالية (خطط وفواتير المنصة، مراجعة المدفوعات)، الدعم والسجل (جلسات الدعم الفني، سجل التدقيق العام)، الإعدادات (إعدادات المنصة والرسائل، تخزين الفيديوهات، رسائل واتساب).

@@ -9,12 +9,17 @@ use App\Domain\Integrations\Exceptions\ProviderTimeoutException;
 use App\Domain\Integrations\Media\InvalidDriveLinkException;
 use App\Domain\Integrations\Media\VideoProviderManager;
 use App\Http\Controllers\Controller;
+use App\Models\Course;
+use App\Models\Lesson;
 use App\Models\MediaAsset;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Support\Authorization\ScopeResolver;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 class MediaController extends Controller
@@ -24,7 +29,7 @@ class MediaController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $query = MediaAsset::query()->with(['course', 'lesson']);
+        $query = $this->inScope($request, MediaAsset::query()->with(['course', 'lesson']));
 
         if ($request->has('course_id')) {
             $query->where('course_id', $request->query('course_id'));
@@ -39,7 +44,7 @@ class MediaController extends Controller
         }
 
         $assets = $query->orderBy('created_at', 'desc')->get();
-        $assets->each(fn (MediaAsset $asset) => $this->hidePlaybackLinks($request, $asset));
+        $assets->each(fn (MediaAsset $asset) => $this->showAddress($request, $asset));
 
         return ApiResponse::success(['media_assets' => $assets]);
     }
@@ -59,6 +64,8 @@ class MediaController extends Controller
             'metadata' => 'nullable|array',
             'enable_failover' => 'nullable|boolean',
         ]);
+
+        self::authorizeTarget($request->user(), $validated);
 
         $uploadRequest = VideoUploadRequest::fromArray($validated);
         $providerName = $validated['provider'] ?? 'google_drive';
@@ -106,6 +113,8 @@ class MediaController extends Controller
             'metadata' => $response->rawPayload,
         ]);
 
+        $this->showAddress($request, $media);
+
         return ApiResponse::success(['media_asset' => $media], Response::HTTP_CREATED);
     }
 
@@ -114,8 +123,8 @@ class MediaController extends Controller
      */
     public function show(Request $request, string $id): JsonResponse
     {
-        $media = MediaAsset::with(['course', 'lesson'])->findOrFail($id);
-        $this->hidePlaybackLinks($request, $media);
+        $media = $this->inScope($request, MediaAsset::with(['course', 'lesson']))->findOrFail($id);
+        $this->showAddress($request, $media);
 
         return ApiResponse::success(['media_asset' => $media]);
     }
@@ -139,8 +148,8 @@ class MediaController extends Controller
             $decision = $policy->canAccessLesson($user, $media->lesson);
             if (! $decision->isAllowed()) {
                 return ApiResponse::error(
-                    'ACCESS_REQUIRES_SUBSCRIPTION',
-                    'Access to stream this media requires an active subscription.',
+                    $decision->errorCode(),
+                    $decision->message(),
                     Response::HTTP_FORBIDDEN,
                     ['reason' => $decision->reason, 'required_package_ids' => $decision->requiredPackageIds]
                 );
@@ -149,12 +158,16 @@ class MediaController extends Controller
             $decision = $policy->canAccessCourse($user, $media->course);
             if (! $decision->isAllowed()) {
                 return ApiResponse::error(
-                    'ACCESS_REQUIRES_SUBSCRIPTION',
-                    'Access to stream this media requires an active subscription.',
+                    $decision->errorCode(),
+                    $decision->message(),
                     Response::HTTP_FORBIDDEN,
                     ['reason' => $decision->reason, 'required_package_ids' => $decision->requiredPackageIds]
                 );
             }
+        }
+
+        if (! $media->lesson && ! $media->course && ! $user->staff) {
+            return ApiResponse::error('FORBIDDEN', 'هذا الفيديو غير مرتبط بدرس.', Response::HTTP_FORBIDDEN);
         }
 
         $provider = $providerManager->provider($media->provider);
@@ -171,13 +184,40 @@ class MediaController extends Controller
 
     /**
      * ADR-008: Drive files are shared by link, so the link is issued only by `embedUrl()` after the access policy.
+     * The model hides it; who manages the library sees it.
      */
-    private function hidePlaybackLinks(Request $request, MediaAsset $asset): void
+    private function showAddress(Request $request, MediaAsset $asset): void
     {
         /** @var TenantUser|null $user */
         $user = $request->user();
-        if (! $user || ! $user->hasPermissionTo('media.upload')) {
-            $asset->makeHidden(['embed_url', 'playback_url']);
+        if ($user?->staff && $user->hasPermissionTo('media.upload')) {
+            $asset->makeVisible(MediaAsset::ADDRESS);
+        }
+    }
+
+    /** The library of a teacher: videos of the subjects in scope, and those not linked to any subject yet. */
+    private function inScope(Request $request, Builder $query): Builder
+    {
+        $scope = $request->user()->permissionScope('media.view');
+        if (in_array($scope, ['tenant', 'branch'], true)) {
+            return $query;
+        }
+        $courses = ScopeResolver::scopeCourses(Course::query(), $request->user(), 'media.view')->select('id');
+
+        return $query->where(fn ($q) => $q->whereIn('course_id', $courses)
+            ->orWhereHas('lesson', fn ($l) => $l->whereIn('course_id', $courses))
+            ->orWhere(fn ($n) => $n->whereNull('course_id')->whereNull('lesson_id')));
+    }
+
+    /** @param array<string, mixed> $data A video goes only into a subject the person may change. */
+    public static function authorizeTarget(TenantUser $user, array $data): void
+    {
+        $lesson = empty($data['lesson_id']) ? null : Lesson::findOrFail($data['lesson_id']);
+        foreach (array_unique(array_filter([$data['course_id'] ?? null, $lesson?->course_id])) as $courseId) {
+            ScopeResolver::authorize($user, 'media.upload', Course::findOrFail($courseId), 'هذه المادة خارج نطاقك.');
+        }
+        if ($lesson && ! empty($data['course_id']) && $lesson->course_id !== $data['course_id']) {
+            throw ValidationException::withMessages(['lesson_id' => ['هذا الدرس ليس من هذه المادة.']]);
         }
     }
 

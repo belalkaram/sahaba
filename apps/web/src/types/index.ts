@@ -61,6 +61,7 @@ export interface StudentEnrollment {
   course_id?: string;
   course?: { id: string; title: string; code?: string };
   status: string;
+  mode?: 'online' | 'offline' | 'both';
   enrolled_at?: string;
   created_at?: string;
 }
@@ -81,6 +82,8 @@ export interface Student {
   grade_level?: string;
   status: string;
   mode?: 'online' | 'offline' | 'both';
+  /** Set on the students of a class. */
+  pivot?: { mode?: 'online' | 'offline' | 'both'; status?: string };
   created_at?: string;
   user?: TenantUser;
   enrollments?: StudentEnrollment[];
@@ -119,7 +122,7 @@ export interface Permission {
 
 export interface ContentAccessDecision {
   allowed: boolean;
-  reason: 'ok' | 'draft' | 'not_enrolled' | 'no_entitlement' | 'expired';
+  reason: 'ok' | 'draft' | 'not_enrolled' | 'no_entitlement' | 'expired' | 'not_open_yet' | 'closed' | 'previous_unit';
   required_package_ids?: string[];
 }
 
@@ -166,6 +169,8 @@ export interface Course {
   status: 'draft' | 'published' | 'active' | 'archived';
   is_free?: boolean;
   is_public?: boolean;
+  /** ORG-5: a unit opens only after the one before it is finished (the teacher's choice). */
+  units_in_order?: boolean;
   published_at?: string;
   access?: ContentAccessDecision;
   teacher_id?: string;
@@ -199,6 +204,9 @@ export interface Lesson {
   ref_id?: string | null;
   status?: 'draft' | 'published';
   is_free_preview?: boolean;
+  /** ORG-5: students open the lesson between these two moments; null means no limit. */
+  available_from?: string | null;
+  available_until?: string | null;
   published_at?: string | null;
   access?: ContentAccessDecision;
   materials?: LessonMaterial[];
@@ -244,6 +252,9 @@ export interface AttendanceRecord {
   attendance_mode: 'manual' | 'qr';
   notes?: string;
   recorded_at: string;
+  is_makeup?: boolean;
+  /** The missed session of the student's own class that this attendance makes up for. */
+  makeup_for?: { id: string; title: string; starts_at?: string } | null;
   student?: Student;
   recorded_by?: TenantUser;
   session?: ClassSession;
@@ -283,6 +294,8 @@ export interface SchoolClass {
   sessions?: ClassSession[];
   students_count?: number;
   sessions_count?: number;
+  /** Null = no limit. */
+  capacity?: number | null;
 }
 
 export interface StudentQrTokenData {
@@ -324,8 +337,18 @@ export interface StudentAttendanceSummary {
     absent: number;
     late: number;
     excused: number;
-    attendance_rate: number;
+    /** Present + late. */
+    attended: number;
+    /** Null until something is recorded. */
+    attendance_rate: number | null;
   };
+  /** Live online sessions, counted apart from the class attendance. */
+  live?: {
+    expected: number;
+    attended: number;
+    rate: number | null;
+    meetings: Array<{ id: string; title: string; course_title: string | null; start_time: string | null; attended: boolean; first_joined_at: string | null }>;
+  } | null;
   classes: Array<{
     class_id: string;
     class_name: string;
@@ -334,7 +357,7 @@ export interface StudentAttendanceSummary {
     present: number;
     absent: number;
     late: number;
-    attendance_rate: number;
+    attendance_rate: number | null;
   }>;
   records: AttendanceRecord[];
 }
@@ -584,7 +607,8 @@ export interface Meeting {
   passcode?: string;
   start_time?: string;
   duration_minutes: number;
-  status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
+  status: 'scheduled' | 'in_progress' | 'completed' | 'ended' | 'cancelled';
+  ended_at?: string | null;
   course_id?: string;
   session_id?: string;
   course?: Course;

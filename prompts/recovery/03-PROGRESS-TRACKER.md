@@ -313,6 +313,19 @@ Plan: `docs/plans/2026-12-24-dynamic-access-control-plan.md`.
 | DAC-8 | Page guard on every portal, name-based rules removed | VERIFIED locally | `docs/recovery-reports/DAC.md` |
 | DAC-9 | Full verification and gradual rollout | PARTIAL: verified locally; rollout needs the owner | `docs/recovery-reports/DAC.md` |
 
+## Organization and offline (2026-12-24)
+
+Plan: `docs/plans/2026-12-24-organization-simplification-plan.md`.
+
+| Task | Title | Status | Evidence |
+|---|---|---|---|
+| ORG-1 | Lesson times, units in order, questions inside the lesson `[migration]` | VERIFIED locally | `docs/recovery-reports/ORG.md` |
+| ORG-2 | Teachers page, subject made for a teacher, academic assistant | VERIFIED locally | `docs/recovery-reports/ORG.md` |
+| ORG-3 | Menu sections, homes per account type, public page link | VERIFIED locally | `docs/recovery-reports/ORG.md` |
+| ORG-4 | Attendance rules, session states, times, classes `[migration]` | VERIFIED locally | `docs/recovery-reports/ORG.md` |
+| ORG-5 | Offline section, paper homework and tests, cash, make-up | VERIFIED locally | `docs/recovery-reports/ORG.md` |
+| ORG-6 | Live attendance and reports | VERIFIED locally | `docs/recovery-reports/ORG.md` |
+
 ## External prerequisites (owner action)
 
 | Needed for | What the owner must provide |

@@ -10,6 +10,8 @@ use App\Models\VideoEvent;
 
 class ProgressAggregator
 {
+    public function __construct(private readonly LessonQuestionService $questions) {}
+
     /**
      * Process a batch of video events for a student and update progress.
      *
@@ -37,6 +39,7 @@ class ProgressAggregator
         $maxPosition = (float) $progress->last_position_seconds;
         $totalWatchIncrement = 0;
         $lastPos = $maxPosition;
+        $ended = false;
 
         foreach ($events as $event) {
             $type = $event['type'] ?? 'heartbeat';
@@ -73,18 +76,21 @@ class ProgressAggregator
                 $totalWatchIncrement += 15; // standard 15s interval
             }
 
+            // The player reached the end: the length the teacher typed may be longer than the video.
+            $ended = $ended || $type === 'end';
+
             if ($pos > $maxPosition) {
                 $maxPosition = $pos;
             }
             $lastPos = $pos;
         }
 
-        $calculatedPercent = (int) min(100, round(($maxPosition / max(1, $duration)) * 100));
+        $calculatedPercent = $ended ? 100 : (int) min(100, round(($maxPosition / max(1, $duration)) * 100));
         $newPercent = max($progress->percent, $calculatedPercent);
 
         $isCompleted = $newPercent >= 90;
         $completedAt = $progress->completed_at;
-        if ($isCompleted && ! $completedAt) {
+        if ($isCompleted && ! $completedAt && ! $this->questions->hasUnansweredRequired($lesson, $student)) {
             $completedAt = $now;
         }
 

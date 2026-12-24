@@ -49,8 +49,8 @@ export const offlineApi = {
   async bulkRecordHomeworkChecks(
     sessionId: string,
     checks: RecordHomeworkPayload[]
-  ): Promise<{ count: number; checks: OfflineHomeworkCheck[] }> {
-    const res = await apiClient.post<{ count: number; checks: OfflineHomeworkCheck[] }>(
+  ): Promise<{ count: number; checks: OfflineHomeworkCheck[]; skipped: string[] }> {
+    const res = await apiClient.post<{ count: number; checks: OfflineHomeworkCheck[]; skipped: string[] }>(
       `/sessions/${sessionId}/homework-checks/bulk`,
       { checks }
     );
@@ -86,8 +86,8 @@ export const offlineApi = {
   async recordOfflineScores(
     id: string,
     scores: RecordOfflineScorePayload[]
-  ): Promise<{ count: number; scores: OfflineAssessmentScore[] }> {
-    const res = await apiClient.post<{ count: number; scores: OfflineAssessmentScore[] }>(
+  ): Promise<{ count: number; scores: OfflineAssessmentScore[]; skipped: string[] }> {
+    const res = await apiClient.post<{ count: number; scores: OfflineAssessmentScore[]; skipped: string[] }>(
       `/offline-assessments/${id}/scores`,
       { scores }
     );

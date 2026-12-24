@@ -3,19 +3,21 @@
 namespace App\Http\Controllers\Api\Me;
 
 use App\Domain\Attendance\Exceptions\AttendanceScanException;
+use App\Domain\Attendance\Services\LiveAttendance;
 use App\Domain\Attendance\Services\StudentQrService;
 use App\Http\Controllers\Controller;
+use App\Models\AttendanceRecord;
 use App\Models\ClassSession;
 use App\Models\Course;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\TenantUser;
+use App\Support\AcademyTime;
 use App\Support\ApiResponse;
 use App\Support\Authorization\ScopeResolver;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -126,14 +128,14 @@ class MyResourceController extends Controller
     {
         /** @var TenantUser $user */
         $user = $request->user();
-        $query = ClassSession::query()->with(['schoolClass', 'classroom']);
+        $query = ClassSession::query()->with(['schoolClass.course:id,title', 'classroom']);
 
         $query = ScopeResolver::scopeSessions($query, $user, 'classes.view');
 
         if ($request->query('date') === 'today') {
-            $query->whereDate('starts_at', today());
+            $query->whereBetween('starts_at', AcademyTime::dayRange());
         } elseif ($request->filled('date')) {
-            $query->whereDate('starts_at', $request->query('date'));
+            $query->whereBetween('starts_at', AcademyTime::dayRange($request->validate(['date' => 'date'])['date']));
         }
 
         // Validated + parsed: Postgres rejects malformed timestamps, so bad input must be a 422, not a 500.
@@ -143,11 +145,11 @@ class MyResourceController extends Controller
         ]);
 
         if (! empty($filters['from'])) {
-            $query->where('starts_at', '>=', Carbon::parse($filters['from']));
+            $query->where('starts_at', '>=', AcademyTime::bound($filters['from']));
         }
 
         if (! empty($filters['to'])) {
-            $query->where('starts_at', '<=', Carbon::parse($filters['to']));
+            $query->where('starts_at', '<=', AcademyTime::bound($filters['to'], end: true));
         }
 
         $sessions = $query->orderBy('starts_at', 'asc')->get();
@@ -230,7 +232,7 @@ class MyResourceController extends Controller
         // Check if tenant uses coupon/credential mode
         $credentialId = null;
         if ($tenant->auth_mode === 'coupon') {
-            $cred = $student->deviceCredentials()->where('status', 'active')->first();
+            $cred = $student->accessCredentials()->where('status', 'active')->get()->first(fn ($credential) => $credential->isUsable());
             if (! $cred) {
                 return ApiResponse::error(
                     'CREDENTIAL_REQUIRED',
@@ -245,7 +247,7 @@ class MyResourceController extends Controller
             $tokenData = $qrService->generateToken($student, $tenant, $credentialId);
         } catch (AttendanceScanException $e) {
             return ApiResponse::error(
-                $e->errorCode,
+                $e->getErrorCode(),
                 $e->getMessage(),
                 Response::HTTP_UNPROCESSABLE_ENTITY
             );
@@ -287,7 +289,7 @@ class MyResourceController extends Controller
      * GET /me/attendance (R5-7)
      * Return attendance history and per-class stats for authenticated student.
      */
-    public function attendance(Request $request): JsonResponse
+    public function attendance(Request $request, LiveAttendance $live): JsonResponse
     {
         /** @var TenantUser $user */
         $user = $request->user();
@@ -307,9 +309,14 @@ class MyResourceController extends Controller
 
         // Attendance records
         $records = $student->attendanceRecords()
-            ->with(['session.schoolClass', 'session.classroom', 'recordedBy'])
+            ->with(['session.schoolClass.course:id,title', 'session.classroom', 'makeupFor:id,title,starts_at'])
             ->orderBy('recorded_at', 'desc')
             ->get();
+
+        // Present and late both attended; an absence made up in another class is not counted against the student.
+        $madeUp = $records->pluck('makeup_for_session_id')->filter();
+        $counted = $records->reject(fn (AttendanceRecord $r) => $r->status === 'absent' && $madeUp->contains($r->session_id));
+        $rate = fn ($rows) => $rows->isEmpty() ? null : (int) round($rows->filter(fn (AttendanceRecord $r) => $r->wasAttended())->count() / $rows->count() * 100);
 
         $totalRecords = $records->count();
         $presentCount = $records->where('status', 'present')->count();
@@ -317,16 +324,11 @@ class MyResourceController extends Controller
         $lateCount = $records->where('status', 'late')->count();
         $excusedCount = $records->where('status', 'excused')->count();
 
-        $overallRate = $totalRecords > 0
-            ? (int) round(($presentCount / $totalRecords) * 100)
-            : 100;
-
         // Group stats per class
-        $classStats = $classes->map(function ($cls) use ($records) {
+        $classStats = $classes->map(function ($cls) use ($records, $counted, $rate) {
             $classRecords = $records->filter(fn ($r) => $r->session?->class_id === $cls->id);
             $cTotal = $classRecords->count();
             $cPresent = $classRecords->where('status', 'present')->count();
-            $cRate = $cTotal > 0 ? (int) round(($cPresent / $cTotal) * 100) : 100;
 
             return [
                 'class_id' => $cls->id,
@@ -336,7 +338,7 @@ class MyResourceController extends Controller
                 'present' => $cPresent,
                 'absent' => $classRecords->where('status', 'absent')->count(),
                 'late' => $classRecords->where('status', 'late')->count(),
-                'attendance_rate' => $cRate,
+                'attendance_rate' => $rate($counted->filter(fn ($r) => $r->session?->class_id === $cls->id)),
             ];
         });
 
@@ -347,8 +349,10 @@ class MyResourceController extends Controller
                 'absent' => $absentCount,
                 'late' => $lateCount,
                 'excused' => $excusedCount,
-                'attendance_rate' => $overallRate,
+                'attended' => $presentCount + $lateCount,
+                'attendance_rate' => $rate($counted),
             ],
+            'live' => $live->summary($student) + ['meetings' => $live->rows($student)],
             'classes' => $classStats,
             'records' => $records,
         ]);

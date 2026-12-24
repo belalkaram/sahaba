@@ -20,9 +20,10 @@ import {
 } from '../../../../components/icons'
 
 import { BookOpen, PartyPopper } from 'lucide-react';
-import { formatNumber, formatPercent } from '../../../../lib/format';
+import { formatDateTime, formatNumber, formatPercent } from '../../../../lib/format';
 import { useTenantKind } from '../../../../hooks/useTenantKind';
 import { apiMessage } from '../../../../lib/api-message';
+import { lessonLock, withLooseLessons } from '../../../../features/lessons/lesson-rules';
 export default function StudentCourseDetailPage() {
   const kind = useTenantKind();
   const params = useParams();
@@ -39,10 +40,10 @@ export default function StudentCourseDetailPage() {
       setLoading(true);
       setError(null);
       const data = await educationApi.getCourseOutline(courseId);
-      setCourse(data);
+      setCourse(withLooseLessons(data));
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string; error_code?: string } } };
-      setError(apiMessage(e, kind.t('ما قدرنا نحمّل بيانات المقرر.')));
+      setError(apiMessage(e, kind.t('ما قدرنا نحمّل بيانات المادة.')));
     } finally {
       setLoading(false);
     }
@@ -117,7 +118,7 @@ export default function StudentCourseDetailPage() {
     return (
       <div className="py-24 text-center text-fg-muted text-sm">
         <div className="inline-block animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mb-3" />
-        <p>{kind.t('نجيب تفاصيل المقرر...')}</p>
+        <p>{kind.t('نجيب تفاصيل المادة...')}</p>
       </div>
     );
   }
@@ -128,14 +129,14 @@ export default function StudentCourseDetailPage() {
         <div className="w-12 h-12 rounded-full bg-danger/10 text-danger flex items-center justify-center mx-auto mb-4 font-bold text-lg">
           !
         </div>
-        <h3 className="text-base font-bold text-fg">{kind.t('ما قدرنا نفتح المقرر')}</h3>
-        <p className="text-xs text-fg-muted mt-1.5">{error || kind.t('المقرر هذا مو موجود.')}</p>
+        <h3 className="text-base font-bold text-fg">{kind.t('ما قدرنا نفتح المادة')}</h3>
+        <p className="text-xs text-fg-muted mt-1.5">{error || kind.t('هذي المادة مو موجودة.')}</p>
         <Link
           href="/student/courses"
           className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors"
         >
           <IconBack size={14} />
-          {kind.t('ارجع للمقررات')}
+          {kind.t('ارجع للمواد')}
         </Link>
       </div>
     );
@@ -144,7 +145,7 @@ export default function StudentCourseDetailPage() {
   const isCourseAllowed = course.access?.allowed ?? (course.is_free || false);
 
   const breadcrumbs = [
-    { label: kind.t('المقررات الدراسية'), href: '/student/courses' },
+    { label: kind.t('المواد الدراسية'), href: '/student/courses' },
     { label: course.title },
   ];
 
@@ -160,7 +161,7 @@ export default function StudentCourseDetailPage() {
       )}
       {course.is_free ? (
         <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-success-subtle text-success border border-success/20">
-          {kind.t('مقرر مجاني')}
+          {kind.t('مادة مجانية')}
         </span>
       ) : (
         <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-warning-subtle text-warning border border-warning/20">
@@ -205,7 +206,7 @@ export default function StudentCourseDetailPage() {
         ) : (
           <div className="text-center text-xs font-semibold text-success bg-success-subtle py-2.5 rounded-md border border-success/20">
             
- <PartyPopper size={16} strokeWidth={1.75} aria-hidden /> {kind.t('لقد أتممت جميع دروس هذا المقرر بنجاح!')}
+ <PartyPopper size={16} strokeWidth={1.75} aria-hidden /> {kind.t('لقد أتممت جميع دروس هذي المادة بنجاح!')}
  </div>
         )}
       </div>
@@ -228,7 +229,7 @@ export default function StudentCourseDetailPage() {
     <DetailLayout
       breadcrumbs={breadcrumbs}
       title={course.title}
-      subtitle={course.description || kind.t('لا يوجد وصف تفصيلي مضاف لهذا المقرر.')}
+      subtitle={course.description || kind.t('لا يوجد وصف تفصيلي مضاف لهذي المادة.')}
       statusBadge={statusBadge}
       sideSummary={sideSummary}
     >
@@ -248,7 +249,7 @@ export default function StudentCourseDetailPage() {
           <EmptyState
             icon={<BookOpen size={20} strokeWidth={1.75} aria-hidden />}
             title="لا توجد وحدات بعد"
-            description={kind.t('لم يتم رفع دروس أو وحدات لهذا المقرر بعد. سيقوم المعلم بنشر المحتوى قريباً.')}
+            description={kind.t('لم يتم رفع دروس أو وحدات لهذي المادة بعد. سيقوم المعلم بنشر المحتوى قريباً.')}
           />
         ) : (
           <div className="space-y-4">
@@ -330,6 +331,8 @@ export default function StudentCourseDetailPage() {
                                       {formatDuration(lesson.duration_seconds)}
                                     </span>
                                   )}
+                                  {!isUnlocked && lesson.access?.reason === 'not_open_yet' && lesson.available_from && <span>يفتح {formatDateTime(lesson.available_from)}</span>}
+                                  {isUnlocked && lesson.available_until && <span className="text-warning">متاح لين {formatDateTime(lesson.available_until)}</span>}
                                   {lesson.materials && lesson.materials.length > 0 && (
                                     <span>{formatNumber(lesson.materials.length)} ملحقات ومذكرات</span>
                                   )}
@@ -362,7 +365,7 @@ export default function StudentCourseDetailPage() {
                               ) : (
                                 <div className="flex items-center gap-1 text-xs font-semibold text-warning bg-warning-subtle px-2.5 py-1 rounded-full border border-warning/20">
                                   <LockIcon size={12} />
-                                  يبي باقة
+                                  {lessonLock(lesson.access, lesson).label}
                                 </div>
                               )}
                             </div>

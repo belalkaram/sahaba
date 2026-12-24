@@ -1,6 +1,6 @@
 import { apiClient } from '../../lib/api-client';
 
-/** PAY-REV-2: the assistants a teacher allows to review the teacher's package payments. */
+/** The assistants a teacher allows to do one of the teacher's jobs: package payments (PAY-REV-2) or registrations (OD-62). */
 export interface PaymentReviewer {
   staff_id: string;
   name: string;
@@ -11,19 +11,19 @@ export interface PaymentReviewers {
   candidates: PaymentReviewer[];
 }
 
-export const paymentReviewersApi = {
-  async list(): Promise<PaymentReviewers> {
-    const res = await apiClient.get<PaymentReviewers>('/me/payment-reviewers');
-    return res.data;
-  },
+function reviewersApi(path: string) {
+  return {
+    async list(): Promise<PaymentReviewers> {
+      return (await apiClient.get<PaymentReviewers>(path)).data;
+    },
+    async allow(staffId: string): Promise<PaymentReviewers> {
+      return (await apiClient.post<PaymentReviewers>(path, { staff_id: staffId })).data;
+    },
+    async revoke(staffId: string): Promise<PaymentReviewers> {
+      return (await apiClient.delete<PaymentReviewers>(`${path}/${staffId}`)).data;
+    },
+  };
+}
 
-  async allow(staffId: string): Promise<PaymentReviewers> {
-    const res = await apiClient.post<PaymentReviewers>('/me/payment-reviewers', { staff_id: staffId });
-    return res.data;
-  },
-
-  async revoke(staffId: string): Promise<PaymentReviewers> {
-    const res = await apiClient.delete<PaymentReviewers>(`/me/payment-reviewers/${staffId}`);
-    return res.data;
-  },
-};
+export const paymentReviewersApi = reviewersApi('/me/payment-reviewers');
+export const registrationReviewersApi = reviewersApi('/me/registration-reviewers');

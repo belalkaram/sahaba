@@ -91,7 +91,7 @@ export default function TeacherStudentsPage() {
     <div className="space-y-6 text-start">
       {/* Header */}
       <PageHeader
-        title={creator ? 'المشتركين' : 'طلابي'}
+        title={creator ? 'المشتركين' : 'الطلاب'}
         subtitle={creator ? 'كل المشتركين في محتواك: بيانات تواصلهم، واشتراكاتهم، وأجهزتهم.' : 'كل طلابك: حضورهم، وبيانات تواصلهم، وأجهزتهم.'}
         actions={
           <div className="flex items-center gap-2">
@@ -199,7 +199,7 @@ export default function TeacherStudentsPage() {
                       <>
                     <td className="py-4 px-3 text-fg-muted">{student.grade_level || '—'}</td>
                     <td className="py-4 px-3 font-semibold font-mono">
-                      <span className={(student.analytics?.attendance_rate ?? 0) >= 85 ? 'text-success' : 'text-danger'}>
+                      <span className={student.analytics?.attendance_rate == null ? 'text-fg-muted' : student.analytics.attendance_rate >= 85 ? 'text-success' : 'text-danger'}>
                         {formatPercent(student.analytics?.attendance_rate)}
                       </span>
                     </td>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { navCounts } from '../../../lib/nav-counts';
 import { dashboardApi, type DashboardSectionKey, type DashboardSections } from '../api/dashboard-api';
 
 export type DashboardSummaryState =
@@ -19,12 +20,16 @@ export function useDashboardSummary(sections: readonly DashboardSectionKey[]) {
 
   useEffect(() => {
     let cancelled = false;
+    const wanted = key.split(',') as DashboardSectionKey[];
+    navCounts.asked(wanted);
     dashboardApi
-      .getSummary(key.split(',') as DashboardSectionKey[])
+      .getSummary(wanted)
       .then((result) => {
+        navCounts.received(result);
         if (!cancelled) setState({ status: 'ready', sections: result });
       })
       .catch((error: unknown) => {
+        navCounts.failed();
         if (!cancelled) setState({ status: 'error', error });
       });
     return () => {

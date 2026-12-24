@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\Billing;
 
-use App\Domain\Billing\Services\PaymentReviewScope;
+use App\Domain\Authorization\Services\AssistantDelegation;
 use App\Http\Controllers\Controller;
 use App\Models\Staff;
 use App\Models\TenantUser;
@@ -17,7 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class PaymentReviewerController extends Controller
 {
-    public function __construct(private readonly PaymentReviewScope $scope) {}
+    protected const JOB = AssistantDelegation::PAYMENTS;
+
+    public function __construct(private readonly AssistantDelegation $delegation) {}
 
     /** GET /me/payment-reviewers */
     public function index(Request $request): JsonResponse
@@ -27,7 +29,7 @@ class PaymentReviewerController extends Controller
             return $this->notTeacher();
         }
 
-        return ApiResponse::success($this->scope->delegates($teacher));
+        return ApiResponse::success($this->delegation->delegates(static::JOB, $teacher));
     }
 
     /** POST /me/payment-reviewers {staff_id} */
@@ -39,9 +41,9 @@ class PaymentReviewerController extends Controller
         }
         $validated = $request->validate(['staff_id' => 'required|uuid']);
 
-        $created = $this->scope->allow($teacher, $validated['staff_id'], $request->user());
+        $created = $this->delegation->allow(static::JOB, $teacher, $validated['staff_id'], $request->user());
 
-        return ApiResponse::success($this->scope->delegates($teacher), $created ? Response::HTTP_CREATED : Response::HTTP_OK);
+        return ApiResponse::success($this->delegation->delegates(static::JOB, $teacher), $created ? Response::HTTP_CREATED : Response::HTTP_OK);
     }
 
     /** DELETE /me/payment-reviewers/{staffId} */
@@ -51,11 +53,11 @@ class PaymentReviewerController extends Controller
         if (! $teacher) {
             return $this->notTeacher();
         }
-        if (! $this->scope->revoke($teacher, $staffId, $request->user())) {
-            return ApiResponse::error('RESOURCE_NOT_FOUND', 'This assistant does not review your payments.', Response::HTTP_NOT_FOUND);
+        if (! $this->delegation->revoke(static::JOB, $teacher, $staffId, $request->user())) {
+            return ApiResponse::error('RESOURCE_NOT_FOUND', 'هذا المساعد مو مضاف عندك.', Response::HTTP_NOT_FOUND);
         }
 
-        return ApiResponse::success($this->scope->delegates($teacher));
+        return ApiResponse::success($this->delegation->delegates(static::JOB, $teacher));
     }
 
     private function teacher(Request $request): ?Staff
@@ -69,6 +71,6 @@ class PaymentReviewerController extends Controller
 
     private function notTeacher(): JsonResponse
     {
-        return ApiResponse::error('FORBIDDEN', 'Only a teacher chooses who reviews their payments.', Response::HTTP_FORBIDDEN);
+        return ApiResponse::error('FORBIDDEN', 'المدرس بس يختار مين يساعده في هذي المهمة.', Response::HTTP_FORBIDDEN);
     }
 }

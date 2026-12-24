@@ -42,6 +42,7 @@ class StudentController extends Controller
             'grade_level' => 'nullable|string|max:50',
             'status' => 'nullable|string|in:active,suspended,graduated,inactive',
             'without_parent' => 'nullable|boolean',
+            'teacher_id' => 'nullable|uuid',
             'search' => 'nullable|string|max:120',
             'page' => 'nullable|integer|min:1',
             'per_page' => 'nullable|integer|min:1',
@@ -61,6 +62,12 @@ class StudentController extends Controller
 
         if (! empty($validated['status'])) {
             $query->where('status', $validated['status']);
+        }
+
+        if (! empty($validated['teacher_id'])) {
+            $teacher = $validated['teacher_id'];
+            $query->where(fn ($q) => $q->whereHas('classes', fn ($c) => $c->where('teacher_staff_id', $teacher))
+                ->orWhereHas('enrollments.course', fn ($c) => $c->where('teacher_staff_id', $teacher)));
         }
 
         if ($request->boolean('without_parent')) {

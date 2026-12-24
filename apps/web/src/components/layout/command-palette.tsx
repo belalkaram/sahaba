@@ -2,8 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CornerDownLeft, Search } from 'lucide-react';
-import type { NavItem } from '../../config/navigation-registry';
-import { NAV_GROUP_LABELS } from '../../config/navigation-registry';
+import { sectionLabel, type NavItem, type OpenSection } from '../../config/navigation-registry';
 import { navIcon } from '../../config/nav-icons';
 import { cn } from '../../lib/cn';
 import { usePresence } from '../../lib/motion/presence';
@@ -22,12 +21,15 @@ function normalizeArabic(text: string) {
 export function CommandPalette({
   open,
   onClose,
-  items,
+  sections,
+  extra,
   onSelect,
 }: {
   open: boolean;
   onClose: () => void;
-  items: NavItem[];
+  sections: OpenSection[];
+  /** Pages outside the sections (own profile). */
+  extra: NavItem[];
   onSelect: (href: string) => void;
 }) {
   const [query, setQuery] = useState('');
@@ -36,10 +38,10 @@ export function CommandPalette({
   const { rendered, backdropRef, panelRef } = usePresence(open, { panelFrom: { y: -8, scale: 0.98 } });
 
   const results = useMemo(() => {
+    const pages = [...sections.flatMap((s) => s.items), ...extra].map((item) => ({ ...item, place: sectionLabel(item.section, sections) }));
     const q = normalizeArabic(query.trim());
-    if (!q) return items;
-    return items.filter((i) => normalizeArabic(`${i.label} ${NAV_GROUP_LABELS[i.group]}`).includes(q));
-  }, [items, query]);
+    return q ? pages.filter((p) => normalizeArabic(`${p.label} ${p.place}`).includes(q)) : pages;
+  }, [sections, extra, query]);
 
   useEffect(() => {
     if (open) {
@@ -105,7 +107,7 @@ export function CommandPalette({
                 >
                   <Icon size={18} strokeWidth={1.75} aria-hidden />
                   <span className="flex-1">{item.label}</span>
-                  <span className="text-xs text-fg-subtle">{NAV_GROUP_LABELS[item.group]}</span>
+                  {item.place !== item.label && <span className="text-xs text-fg-subtle">{item.place}</span>}
                   {i === index && <CornerDownLeft size={14} className="text-fg-subtle" aria-hidden />}
                 </button>
               </li>

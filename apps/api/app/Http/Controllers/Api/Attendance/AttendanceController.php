@@ -2,444 +2,186 @@
 
 namespace App\Http\Controllers\Api\Attendance;
 
-use App\Domain\Attendance\Exceptions\AttendanceScanException;
-use App\Domain\Attendance\Services\StudentQrService;
-use App\Domain\Communication\NotificationCatalog;
-use App\Domain\Communication\NotificationService;
+use App\Domain\Attendance\Exceptions\AttendanceRefused;
+use App\Domain\Attendance\Services\AttendanceRecorder;
+use App\Domain\Attendance\Services\ScannedStudentResolver;
+use App\Domain\Attendance\Services\SessionAttendanceWindow;
+use App\Domain\Attendance\Services\SessionRoster;
 use App\Http\Controllers\Controller;
-use App\Jobs\ComputeStudentAnalytics;
-use App\Models\AccessCredential;
 use App\Models\AttendanceRecord;
-use App\Models\AttendanceRecordChange;
 use App\Models\ClassSession;
 use App\Models\Student;
-use App\Models\TenantSetting;
+use App\Models\Tenant;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
-use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\ScopeResolver;
 use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\Response;
 
 class AttendanceController extends Controller
 {
+    private const STATUS = 'required|string|in:present,absent,late,excused';
+
+    public function __construct(
+        private readonly AttendanceRecorder $recorder,
+        private readonly SessionAttendanceWindow $window,
+        private readonly SessionRoster $roster,
+    ) {}
+
     /**
-     * Record manual attendance for a student in a session (R5-4).
+     * Record one student by hand (R5-4). Never replaces a record: the same status again is the same answer, another status
+     * is 409 with the existing record, and the change goes through correct().
      */
     public function record(Request $request, string $sessionId): JsonResponse
     {
-        $session = ClassSession::with('schoolClass')->findOrFail($sessionId);
-
-        /** @var TenantUser $user */
-        $user = $request->user();
-
-        // 1. Scanner / Recorder Authorization Scope
-        if (! $user->hasPermissionTo('attendance.record')) {
-            throw new AuthorizationException('You do not have permission to record attendance.');
-        }
-
-        ScopeResolver::authorize($user, 'attendance.record', $session, 'لا يمكنك رصد الحضور في فصل خارج نطاقك.');
-
-        // 2. Session Status Check
-        if (in_array($session->status, ['completed', 'cancelled'], true)) {
-            return ApiResponse::error(
-                'SESSION_CLOSED',
-                'الجلسة منتهية أو ملغاة ولا يمكن تسجيل الحضور بها.',
-                Response::HTTP_UNPROCESSABLE_ENTITY
-            );
-        }
-
-        // 3. Attendance Mode Check
-        if ($session->attendance_mode === 'qr') {
-            return ApiResponse::error(
-                'MANUAL_ATTENDANCE_DISABLED',
-                'التسجيل اليدوي غير مفعل لهذه الجلسة (وضع الـ QR فقط).',
-                Response::HTTP_UNPROCESSABLE_ENTITY
-            );
-        }
-
+        $session = $this->manualSession($request->user(), $sessionId);
         $validated = $request->validate([
             'student_id' => 'required|uuid|exists:tenant.students,id',
-            'status' => 'required|string|in:present,absent,late,excused',
+            'status' => self::STATUS,
+            'notes' => 'nullable|string|max:500',
+            'makeup' => 'nullable|boolean',
+            'makeup_for_session_id' => 'nullable|uuid',
+        ]);
+
+        $result = $this->recorder->record(
+            $session,
+            Student::with('user')->findOrFail($validated['student_id']),
+            $validated['status'],
+            $request->user(),
+            'manual',
+            $validated['notes'] ?? null,
+            (bool) ($validated['makeup'] ?? false),
+            $validated['makeup_for_session_id'] ?? null,
+        );
+        $record = $result['record']->load(['student.user', 'recordedBy']);
+
+        if (! $result['created'] && $record->status !== $validated['status']) {
+            throw AttendanceRefused::conflict('ATTENDANCE_EXISTS', 'حضور هذا الطالب مسجّل من قبل. لتغييره استخدم «تصحيح الحضور».', ['record' => $record]);
+        }
+
+        return ApiResponse::success(['record' => $record, 'already_recorded' => ! $result['created']]);
+    }
+
+    /** One status for everyone not recorded yet, or for the students named. Existing records are left alone. */
+    public function bulk(Request $request, string $sessionId): JsonResponse
+    {
+        $session = $this->manualSession($request->user(), $sessionId);
+        $validated = $request->validate([
+            'status' => self::STATUS,
+            'student_ids' => 'nullable|array|min:1|max:1000',
+            'student_ids.*' => 'uuid',
             'notes' => 'nullable|string|max:500',
         ]);
 
-        // 4. Verify Student Enrolled in Class
-        $isEnrolled = $session->schoolClass->students()
-            ->where('students.id', $validated['student_id'])
-            ->exists();
-
-        if (! $isEnrolled) {
-            return ApiResponse::error(
-                'STUDENT_NOT_IN_CLASS',
-                'الطالب غير مسجل في هذه المجموعة/الفصل الدراسي.',
-                Response::HTTP_UNPROCESSABLE_ENTITY
-            );
-        }
-
-        $record = AttendanceRecord::updateOrCreate(
-            [
-                'session_id' => $session->id,
-                'student_id' => $validated['student_id'],
-            ],
-            [
-                'recorded_by_user_id' => $user->id,
-                'status' => $validated['status'],
-                'attendance_mode' => 'manual',
-                'notes' => $validated['notes'] ?? null,
-                'recorded_at' => now(),
-            ]
-        );
-
-        AuditLogger::log(
-            action: 'attendance.recorded',
-            entityType: 'AttendanceRecord',
-            entityId: $record->id,
-            payload: [
-                'session_id' => $session->id,
-                'student_id' => $validated['student_id'],
-                'status' => $validated['status'],
-                'mode' => 'manual',
-            ]
-        );
-
-        $this->afterManualRecord($session, $record);
-
-        return ApiResponse::success([
-            'record' => $record->load(['student.user', 'recordedBy']),
-        ], Response::HTTP_OK);
+        return ApiResponse::success($this->recorder->recordRemaining(
+            $session,
+            $validated['status'],
+            $request->user(),
+            $validated['student_ids'] ?? null,
+            $validated['notes'] ?? null,
+        ));
     }
 
     /**
-     * Record attendance via QR code scan with full validation (R5-2).
+     * Record by scanning a card or the student's live QR (R5-2).
      */
-    public function qrScan(
-        Request $request,
-        string $sessionId,
-        TenantContext $context,
-        StudentQrService $qrService
-    ): JsonResponse {
-        $session = ClassSession::with(['schoolClass.students.user'])->findOrFail($sessionId);
-
+    public function qrScan(Request $request, string $sessionId, TenantContext $context, ScannedStudentResolver $scanned): JsonResponse
+    {
+        $session = ClassSession::with('schoolClass')->findOrFail($sessionId);
         /** @var TenantUser $user */
         $user = $request->user();
-
-        // 1. Scanner Authorization Check
-        if (! $user->hasPermissionTo('attendance.scan') && ! $user->hasPermissionTo('attendance.record')) {
-            throw new AuthorizationException('You do not have permission to scan attendance.');
+        if (! ScopeResolver::canAccess($user, 'attendance.scan', $session) && ! ScopeResolver::canAccess($user, 'attendance.record', $session)) {
+            throw new AuthorizationException('لا يمكنك مسح الحضور في فصل خارج نطاقك.');
         }
+        $request->validate([
+            'token' => 'nullable|string|max:2000',
+            'qr_data' => 'nullable|string|max:2000',
+            'makeup' => 'nullable|boolean',
+            'makeup_for_session_id' => 'nullable|uuid',
+        ]);
 
-        $this->authorizeAny($user, ['attendance.scan', 'attendance.record'], $session, 'لا يمكنك مسح الحضور في فصل خارج نطاقك.');
-
-        // 2. Session Status Check
-        if (in_array($session->status, ['completed', 'cancelled'], true)) {
-            return ApiResponse::error(
-                'SESSION_CLOSED',
-                'الجلسة منتهية أو ملغاة ولا يمكن تسجيل الحضور بها.',
-                Response::HTTP_UNPROCESSABLE_ENTITY
-            );
-        }
-
-        // 3. Attendance Mode Check
+        $this->window->assertOpen($session);
         if ($session->attendance_mode === 'manual') {
-            return ApiResponse::error(
-                'QR_SCAN_DISABLED',
-                'مسح الـ QR غير متاح لهذه الجلسة (وضع التسجيل اليدوي فقط).',
-                Response::HTTP_UNPROCESSABLE_ENTITY
-            );
+            throw new AttendanceRefused('QR_SCAN_DISABLED', 'مسح الـ QR غير متاح لهذه الجلسة (وضع التسجيل اليدوي فقط).');
         }
 
-        // 4. Timing Mode & Window Check (scheduled mode)
         $tenant = $context->getTenantOrFail();
-        $timingMode = $session->timing_mode ?? 'scheduled';
-
-        if ($timingMode === 'scheduled' && $session->starts_at) {
-            $grace = $session->grace_period_minutes ?? (int) ($tenant->brand_settings['attendance_grace_minutes'] ?? 30);
-            $windowStart = $session->starts_at->clone()->subMinutes($grace);
-            $windowEnd = $session->ends_at
-                ? $session->ends_at->clone()->addMinutes($grace)
-                : $session->starts_at->clone()->addHours(4);
-
-            $now = now();
-            if ($now->lt($windowStart) || $now->gt($windowEnd)) {
-                return ApiResponse::error(
-                    'SESSION_OUTSIDE_WINDOW',
-                    'الوقت الحالي خارج نافذة تسجيل حضور هذه الجلسة.',
-                    Response::HTTP_UNPROCESSABLE_ENTITY,
-                    [
-                        'window_start' => $windowStart->toIso8601String(),
-                        'window_end' => $windowEnd->toIso8601String(),
-                    ]
-                );
-            }
-        }
-
-        // 5. Resolve Student from Static AccessCredential (OD-32), Dynamic Token, or Legacy qr_data
-        $student = null;
-        $rawScan = trim((string) ($request->input('token') ?? $request->input('qr_data')));
-
-        // Check if raw scan matches a printed card AccessCredential (OD-32)
-        if ($rawScan !== '') {
-            $credential = AccessCredential::where('credential_code', $rawScan)->first();
-            if ($credential) {
-                if ($credential->status === 'revoked') {
-                    return ApiResponse::error(
-                        'CREDENTIAL_REVOKED',
-                        'بطاقة الدخول ملغاة وغير صالحة للاستخدام.',
-                        Response::HTTP_UNPROCESSABLE_ENTITY
-                    );
-                }
-                if ($credential->expires_at && $credential->expires_at->isPast()) {
-                    return ApiResponse::error(
-                        'CREDENTIAL_EXPIRED',
-                        'بطاقة الدخول منتهية الصلاحية.',
-                        Response::HTTP_UNPROCESSABLE_ENTITY
-                    );
-                }
-                if ($credential->status !== 'active') {
-                    return ApiResponse::error(
-                        'CREDENTIAL_INACTIVE',
-                        'بطاقة الدخول غير مفعلة.',
-                        Response::HTTP_UNPROCESSABLE_ENTITY
-                    );
-                }
-                $student = $credential->student()->with('user')->first();
-            }
-        }
-
-        if (! $student && $request->filled('token')) {
-            try {
-                $verified = $qrService->verifyToken((string) $request->input('token'), $tenant);
-                $student = $verified['student'];
-            } catch (AttendanceScanException $e) {
-                return ApiResponse::error(
-                    $e->getErrorCode(),
-                    $e->getMessage(),
-                    Response::HTTP_UNPROCESSABLE_ENTITY,
-                    $e->getExtra()
-                );
-            }
-        } elseif (! $student && $request->filled('qr_data')) {
-            // Legacy / barcode card scan path
-            $allowStatic = (bool) ($tenant->brand_settings['allow_static_student_code_scan'] ?? false);
-            if (! $allowStatic) {
-                return ApiResponse::error(
-                    'STATIC_SCAN_NOT_ALLOWED',
-                    'مسح كود الطالب الثابت غير مسموح به في هذه المؤسسة. يرجى مسح رمز الـ QR الديناميكي للبطاقة.',
-                    Response::HTTP_UNPROCESSABLE_ENTITY
-                );
-            }
-
-            $qrData = trim((string) $request->input('qr_data'));
-            if (Str::isUuid($qrData)) {
-                $student = Student::with('user')->find($qrData);
-            }
-            if (! $student) {
-                $student = Student::with('user')->where('student_code', $qrData)->first();
-            }
-
-            if (! $student) {
-                return ApiResponse::error(
-                    'INVALID_QR_CREDENTIAL',
-                    'لم يتم العثور على طالب مطابق لكود البطاقة الممسوح.',
-                    Response::HTTP_UNPROCESSABLE_ENTITY
-                );
-            }
-        } elseif (! $student) {
-            return ApiResponse::error(
-                'MISSING_SCAN_DATA',
-                'يرجى إرسال رمز الـ QR (token).',
-                Response::HTTP_UNPROCESSABLE_ENTITY
-            );
-        }
-
-        // 6. Verify Student Active
-        if ($student->status !== 'active') {
-            return ApiResponse::error(
-                'STUDENT_INACTIVE',
-                'حساب الطالب غير نشط أو معلق.',
-                Response::HTTP_UNPROCESSABLE_ENTITY
-            );
-        }
-
-        // 7. Verify Student Enrolled in Class
-        $isEnrolled = $session->schoolClass->students()
-            ->where('students.id', $student->id)
-            ->exists();
-
-        if (! $isEnrolled) {
-            return ApiResponse::error(
-                'STUDENT_NOT_IN_CLASS',
-                'الطالب غير مسجل في هذه المجموعة/الفصل الدراسي.',
-                Response::HTTP_UNPROCESSABLE_ENTITY,
-                [
-                    'student_name' => $student->user?->name,
-                    'student_code' => $student->student_code,
-                    'class_name' => $session->schoolClass->name,
-                ]
-            );
-        }
-
-        // 8. Deterministic Duplicates (Second scan returns 200 with already_recorded: true)
-        $existingRecord = AttendanceRecord::where('session_id', $session->id)
-            ->where('student_id', $student->id)
-            ->first();
-
-        $studentPayload = [
-            'id' => $student->id,
-            'name' => $student->user?->name,
-            'student_code' => $student->student_code,
-            'photo_initial' => mb_substr($student->user?->name ?? 'ط', 0, 1),
-        ];
+        $student = $scanned->resolve($request->input('token'), $request->input('qr_data'), $tenant);
+        $status = $this->scanStatus($session, $tenant);
+        $result = $this->recorder->record(
+            $session,
+            $student,
+            $status,
+            $user,
+            'qr',
+            null,
+            $request->boolean('makeup'),
+            $request->input('makeup_for_session_id'),
+        );
+        $record = $result['record'];
+        $message = ! $result['created'] ? 'مسجل مسبقاً في هذه الجلسة' : ($status === 'late' ? 'تم تسجيل حضور الطالب (متأخر)' : 'تم تسجيل الحضور بنجاح');
+        $already = ! $result['created'];
 
         // A student marked absent who then arrives and scans is recorded as late (owner decision 2026-12-01).
-        if ($existingRecord && $existingRecord->status === 'absent') {
-            return $this->convertAbsentToLate($existingRecord, $user, $studentPayload);
+        if ($already && $record->status === 'absent') {
+            $record = $this->recorder->correct($record, 'late', 'وصل الطالب بعد رصده غائباً وسُجّل حضوره بمسح QR.', $user, 'qr');
+            $message = 'كان مسجلاً غائباً، وتم تحويله إلى متأخر';
+            $already = false;
         }
-
-        if ($existingRecord) {
-            return $this->alreadyRecorded($existingRecord, $studentPayload);
-        }
-
-        // 9. Check Late Status (OD-29 / P6: late_after_minutes setting, default 15 min)
-        $lateThreshold = (int) ($tenant->brand_settings['late_after_minutes'] ?? 15);
-        $isLate = false;
-        if ($session->starts_at && now()->gt($session->starts_at->clone()->addMinutes($lateThreshold))) {
-            $isLate = true;
-        }
-        $status = $isLate ? 'late' : 'present';
-
-        // 10. Record New Attendance
-        // Two scanners hitting the same student at once: the unique (session, student) index decides the winner,
-        // and the loser gets the same "already recorded" answer as a sequential second scan.
-        try {
-            $record = AttendanceRecord::create([
-                'session_id' => $session->id,
-                'student_id' => $student->id,
-                'recorded_by_user_id' => $user->id,
-                'status' => $status,
-                'attendance_mode' => 'qr',
-                'notes' => $isLate ? 'Recorded as late via dynamic QR scan.' : 'Recorded via secure dynamic QR scan.',
-                'recorded_at' => now(),
-            ]);
-        } catch (UniqueConstraintViolationException) {
-            $winner = AttendanceRecord::where('session_id', $session->id)->where('student_id', $student->id)->firstOrFail();
-
-            return $this->alreadyRecorded($winner, $studentPayload);
-        }
-
-        AuditLogger::log(
-            action: 'attendance.scanned',
-            entityType: 'AttendanceRecord',
-            entityId: $record->id,
-            payload: [
-                'session_id' => $session->id,
-                'student_id' => $student->id,
-                'status' => $status,
-                'mode' => 'qr',
-            ]
-        );
 
         return ApiResponse::success([
-            'already_recorded' => false,
+            'already_recorded' => $already,
             'record' => $record->load(['student.user', 'recordedBy']),
-            'student' => array_merge($studentPayload, ['status' => $status]),
-            'message' => $isLate ? 'تم تسجيل حضور الطالب (متأخر)' : 'تم تسجيل الحضور بنجاح',
-        ], Response::HTTP_OK);
+            'student' => [
+                'id' => $student->id,
+                'name' => $student->user?->name,
+                'student_code' => $student->student_code,
+                'photo_initial' => mb_substr($student->user?->name ?? 'ط', 0, 1),
+                'status' => $record->status,
+            ],
+            'message' => $message,
+        ]);
     }
 
     /**
-     * Correct an attendance record with mandatory reason & audit history (R5-4).
+     * Correct an attendance record with mandatory reason & audit history (R5-4). Allowed after the session ended.
      */
     public function correct(Request $request, string $id): JsonResponse
     {
         $record = AttendanceRecord::with(['session.schoolClass'])->findOrFail($id);
-
-        /** @var TenantUser $user */
-        $user = $request->user();
-
-        ScopeResolver::authorize($user, 'attendance.correct', $record, 'لا يمكنك تعديل حضور فصل خارج نطاقك.');
+        ScopeResolver::authorize($request->user(), 'attendance.correct', $record, 'لا يمكنك تعديل حضور فصل خارج نطاقك.');
 
         $validated = $request->validate([
-            'status' => 'required|string|in:present,absent,late,excused',
+            'status' => self::STATUS,
             'reason' => 'required|string|min:3|max:500',
         ]);
-
-        $oldStatus = $record->status;
-        $newStatus = $validated['status'];
-        $reason = trim($validated['reason']);
-
-        // Record history change
-        AttendanceRecordChange::create([
-            'attendance_record_id' => $record->id,
-            'changed_by_user_id' => $user->id,
-            'old_status' => $oldStatus,
-            'new_status' => $newStatus,
-            'reason' => $reason,
-            'created_at' => now(),
-        ]);
-
-        $record->update([
-            'status' => $newStatus,
-            'notes' => $reason,
-        ]);
-
-        AuditLogger::log(
-            action: 'attendance.corrected',
-            entityType: 'AttendanceRecord',
-            entityId: $record->id,
-            payload: [
-                'old_status' => $oldStatus,
-                'new_status' => $newStatus,
-                'reason' => $reason,
-            ]
-        );
+        $record = $this->recorder->correct($record, $validated['status'], trim($validated['reason']), $request->user());
 
         return ApiResponse::success([
             'message' => 'تم تعديل حالة الحضور بنجاح.',
-            'record' => $record->fresh()->load(['student.user', 'recordedBy', 'changes.changedBy']),
+            'record' => $record->load(['student.user', 'recordedBy', 'changes.changedBy']),
         ]);
     }
 
     /**
-     * Delete an attendance record (e.g. quick undo of scan error within 30 seconds) (P6.6).
+     * Undo a record made by mistake a moment ago (P6.6). See AttendanceRecorder::undo() for the limits.
      */
     public function destroy(Request $request, string $id): JsonResponse
     {
         $record = AttendanceRecord::with(['session.schoolClass'])->findOrFail($id);
+        ScopeResolver::authorize($request->user(), 'attendance.delete', $record, 'لا يمكنك حذف حضور فصل خارج نطاقك.');
+        $validated = $request->validate(['reason' => 'nullable|string|max:500']);
 
-        /** @var TenantUser $user */
-        $user = $request->user();
+        $this->recorder->undo($record, $request->user(), $validated['reason'] ?? 'تراجع فوري عن المسح');
 
-        $this->authorizeAny($user, ['attendance.delete'], $record, 'لا يمكنك حذف حضور فصل خارج نطاقك.');
-
-        AuditLogger::log(
-            action: 'attendance.deleted',
-            entityType: 'AttendanceRecord',
-            entityId: $record->id,
-            payload: [
-                'session_id' => $record->session_id,
-                'student_id' => $record->student_id,
-                'status' => $record->status,
-                'reason' => $request->input('reason', 'تراجع فوري عن المسح'),
-            ]
-        );
-
-        $record->delete();
-
-        return ApiResponse::success([
-            'message' => 'تم التراجع عن تسجيل الحضور بنجاح.',
-        ]);
+        return ApiResponse::success(['message' => 'تم التراجع عن تسجيل الحضور بنجاح.']);
     }
 
     /**
-     * Generate attendance report for a session.
+     * The session's attendance: summary, records, and the class roster with who is still missing. Open to anyone who may
+     * record or scan here, because they need the list to do it.
      */
     public function report(Request $request, string $sessionId): JsonResponse
     {
@@ -448,140 +190,40 @@ class AttendanceController extends Controller
         if (ScopeResolver::isLearnerScope($user->permissionScope('attendance.view'))) {
             throw new AuthorizationException('تقرير حضور الحصة متاح للمدرسين فقط.');
         }
-        ScopeResolver::authorize($user, 'attendance.view', ClassSession::findOrFail($sessionId), 'لا يمكنك عرض حضور حصة خارج نطاقك.');
 
-        $session = ClassSession::with([
-            'schoolClass.students.user',
-            'attendanceRecords.student.user',
-            'attendanceRecords.recordedBy',
-            'attendanceRecords.changes.changedBy',
-        ])->findOrFail($sessionId);
-
-        $enrolledStudents = $session->schoolClass ? $session->schoolClass->students : collect();
-        $totalEnrolled = $enrolledStudents->count();
-
-        $records = $session->attendanceRecords;
-        $presentCount = $records->where('status', 'present')->count();
-        $absentCount = $records->where('status', 'absent')->count();
-        $lateCount = $records->where('status', 'late')->count();
-        $excusedCount = $records->where('status', 'excused')->count();
-
-        $attendanceRate = $totalEnrolled > 0
-            ? round(($presentCount / $totalEnrolled) * 100, 2)
-            : 0;
+        $session = ClassSession::with([...SessionRoster::RELATIONS, 'attendanceRecords.recordedBy', 'attendanceRecords.changes.changedBy'])->findOrFail($sessionId);
+        $allowed = collect(['attendance.view', 'attendance.record', 'attendance.scan', 'sessions.view'])
+            ->contains(fn (string $permission) => ! ScopeResolver::isLearnerScope($user->permissionScope($permission)) && ScopeResolver::canAccess($user, $permission, $session));
+        if (! $allowed) {
+            throw new AuthorizationException('لا يمكنك عرض حضور حصة خارج نطاقك.');
+        }
 
         return ApiResponse::success([
-            'session' => [
-                'id' => $session->id,
-                'title' => $session->title,
-                'starts_at' => $session->starts_at,
-                'ends_at' => $session->ends_at,
-                'status' => $session->status,
-                'attendance_mode' => $session->attendance_mode,
-                'timing_mode' => $session->timing_mode,
-                'class' => $session->schoolClass ? [
-                    'id' => $session->schoolClass->id,
-                    'name' => $session->schoolClass->name,
-                ] : null,
-            ],
-            'summary' => [
-                'total_enrolled' => $totalEnrolled,
-                'present' => $presentCount,
-                'absent' => $absentCount,
-                'late' => $lateCount,
-                'excused' => $excusedCount,
-                'attendance_rate_percentage' => $attendanceRate,
-            ],
-            'records' => $records,
+            'session' => $this->roster->describe($session),
+            'summary' => $this->roster->summary($session),
+            'records' => $session->attendanceRecords,
+            'roster' => $this->roster->rows($session),
+            'unrecorded' => $this->roster->unrecorded($session),
         ]);
     }
 
-    /**
-     * Parents hear about absences (tenant setting, on by default); analytics refresh (debounced).
-     */
-    private function afterManualRecord(ClassSession $session, AttendanceRecord $record): void
+    private function manualSession(TenantUser $user, string $sessionId): ClassSession
     {
-        $tenantId = app(TenantContext::class)->getTenantId();
-        if ($tenantId) {
-            ComputeStudentAnalytics::dispatch($tenantId, $record->student_id);
+        $session = ClassSession::with('schoolClass')->findOrFail($sessionId);
+        ScopeResolver::authorize($user, 'attendance.record', $session, 'لا يمكنك رصد الحضور في فصل خارج نطاقك.');
+        $this->window->assertOpen($session);
+        if ($session->attendance_mode === 'qr') {
+            throw new AttendanceRefused('MANUAL_ATTENDANCE_DISABLED', 'التسجيل اليدوي غير مفعل لهذه الجلسة (وضع الـ QR فقط).');
         }
 
-        if (! in_array($record->status, ['absent', 'late'], true) || ! TenantSetting::getValue(TenantSetting::NOTIFY_PARENTS_ON_ABSENCE, true)) {
-            return;
-        }
-
-        $student = Student::with('user', 'parents.user')->find($record->student_id);
-        if ($student) {
-            $event = $record->status === 'late' ? NotificationCatalog::ATTENDANCE_LATE : NotificationCatalog::ATTENDANCE_ABSENT;
-            $notifier = app(NotificationService::class);
-            $notifier->send(
-                $event,
-                $notifier->parentUsers($student),
-                ['student' => $student->user?->name, 'title' => $session->title],
-                '/parent/dashboard'
-            );
-        }
+        return $session;
     }
 
-    /**
-     * Pass when any of the user's permissions covers the resource in scope.
-     *
-     * @param  list<string>  $permissions
-     */
-    private function authorizeAny(TenantUser $user, array $permissions, Model $resource, string $message): void
+    /** OD-29 / P6: late after `late_after_minutes` (15 by default). */
+    private function scanStatus(ClassSession $session, Tenant $tenant): string
     {
-        foreach ($permissions as $permission) {
-            if (ScopeResolver::canAccess($user, $permission, $resource)) {
-                return;
-            }
-        }
+        $lateAfter = (int) ($tenant->brand_settings['late_after_minutes'] ?? 15);
 
-        throw new AuthorizationException($message);
-    }
-
-    /**
-     * @param  array<string, mixed>  $studentPayload
-     */
-    private function alreadyRecorded(AttendanceRecord $record, array $studentPayload): JsonResponse
-    {
-        return ApiResponse::success([
-            'already_recorded' => true,
-            'record' => $record->load(['student.user', 'recordedBy']),
-            'student' => array_merge($studentPayload, ['status' => $record->status]),
-            'message' => 'مسجل مسبقاً في هذه الجلسة',
-        ], Response::HTTP_OK);
-    }
-
-    /**
-     * @param  array<string, mixed>  $studentPayload
-     */
-    private function convertAbsentToLate(AttendanceRecord $record, TenantUser $user, array $studentPayload): JsonResponse
-    {
-        $reason = 'وصل الطالب بعد رصده غائباً وسُجّل حضوره بمسح QR.';
-
-        AttendanceRecordChange::create([
-            'attendance_record_id' => $record->id,
-            'changed_by_user_id' => $user->id,
-            'old_status' => 'absent',
-            'new_status' => 'late',
-            'reason' => $reason,
-            'created_at' => now(),
-        ]);
-
-        $record->update(['status' => 'late', 'notes' => $reason]);
-
-        AuditLogger::log(
-            action: 'attendance.corrected',
-            entityType: 'AttendanceRecord',
-            entityId: $record->id,
-            payload: ['old_status' => 'absent', 'new_status' => 'late', 'reason' => $reason, 'mode' => 'qr']
-        );
-
-        return ApiResponse::success([
-            'already_recorded' => false,
-            'record' => $record->fresh()->load(['student.user', 'recordedBy']),
-            'student' => array_merge($studentPayload, ['status' => 'late']),
-            'message' => 'كان مسجلاً غائباً، وتم تحويله إلى متأخر',
-        ], Response::HTTP_OK);
+        return $session->starts_at && now()->gt($session->starts_at->clone()->addMinutes($lateAfter)) ? 'late' : 'present';
     }
 }

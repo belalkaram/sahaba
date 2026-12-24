@@ -100,7 +100,7 @@ export default function StudentAssignmentsPage() {
         <EmptyState
           icon={<NotebookPen size={20} strokeWidth={1.75} aria-hidden />}
           title="ما عندك واجبات حالياً"
-          description="مرتاح! ما فيه واجبات مطلوبة منك في مقرراتك الحين."
+          description="مرتاح! ما فيه واجبات مطلوبة منك في موادك الحين."
         />
       ) : (
         <div className="space-y-4">
@@ -121,7 +121,7 @@ export default function StudentAssignmentsPage() {
                       </span>
                       <h3 className="text-base font-bold text-fg">{item.title}</h3>
                     </div>
-                    <p className="text-xs text-fg-muted mt-1">المقرر: {course.title}</p>
+                    <p className="text-xs text-fg-muted mt-1">المادة: {course.title}</p>
                   </div>
                 </div>
 

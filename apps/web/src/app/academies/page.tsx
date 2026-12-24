@@ -22,7 +22,7 @@ export default async function AcademiesPage() {
         <header className="mb-10 max-w-2xl">
           <h1 className="heading-accent font-display text-3xl sm:text-4xl">الأكاديميات على سحابة</h1>
           <p className="mt-3 text-base leading-relaxed text-fg-muted">
-            مراكز وأكاديميات ومدرسين مستقلين اختاروا يطلعون في الدليل. افتح صفحة أي واحد منهم وشوف مقرراته ومعلمينه وكيف تسجّل عنده.
+            مراكز وأكاديميات ومدرسين مستقلين اختاروا يطلعون في الدليل. افتح صفحة أي واحد منهم وشوف مواده ومعلمينه وكيف تسجّل عنده.
           </p>
         </header>
         <DirectoryView kind="academies" initial={initial} />

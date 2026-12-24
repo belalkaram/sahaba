@@ -62,7 +62,7 @@ export default function AdminPackagesPage() {
       setPackages(pkgs);
       setCourses(crs);
     } catch {
-      setFeedback({ type: 'error', text: 'ما قدرنا نحمّل الباقات أو المقررات.' });
+      setFeedback({ type: 'error', text: 'ما قدرنا نحمّل الباقات أو المواد.' });
     } finally {
       setLoading(false);
     }
@@ -162,11 +162,11 @@ export default function AdminPackagesPage() {
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="الباقات والاشتراكات"
+        title="الباقات"
         description="سوّ باقاتك، وحدد مدة كل باقة بالشهور والأيام اللي تناسبك، ووش يدخل فيها."
         breadcrumbs={[
-          { label: 'لوحة التحكم', href: '/admin' },
-          { label: 'الباقات والأسعار' },
+          { label: 'الرئيسية', href: '/admin' },
+          { label: 'الباقات' },
         ]}
         actions={
           <Can permission="packages.create"><Button variant="primary" onClick={openCreateModal}>

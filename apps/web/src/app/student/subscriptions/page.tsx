@@ -49,11 +49,11 @@ export default function StudentSubscriptionsPage() {
 
   const getEntitlementDescription = (key: string) => {
     if (key === 'all_courses' || key === 'ONLINE_ACCESS') {
-      return kind.t('تدخل كل المقررات والمحاضرات على المنصة');
+      return kind.t('تدخل كل المواد والمحاضرات على المنصة');
     }
     if (key.startsWith('course:')) {
       const courseId = key.replace('course:', '');
-      return kind.t(`تدخل محتوى المقرر (#${courseId.slice(0, 8)})`);
+      return kind.t(`تدخل محتوى المادة (#${courseId.slice(0, 8)})`);
     }
     return `صلاحية نظام: ${key}`;
   };
@@ -228,7 +228,7 @@ export default function StudentSubscriptionsPage() {
                           <Link href="/student/courses">
                             <Button variant="secondary" size="sm">
                               <BookOpenIcon size={12} className="me-1" />
-                              {kind.t('المقررات')}
+                              {kind.t('المواد')}
                             </Button>
                           </Link>
                         </td>

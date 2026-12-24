@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
+use App\Models\AccessPolicy;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -164,8 +165,21 @@ class TenantLandingSettingsTest extends TestCase
             ->assertJsonPath('data.published.template', 'oasis')
             ->assertJsonPath('data.draft', null)
             ->assertJsonPath('data.version', 0)
+            ->assertJsonPath('data.public_page', ['open' => true, 'message' => null, 'until' => null])
             ->assertJsonCount(5, 'data.templates')
             ->assertJsonCount(6, 'data.presets');
+    }
+
+    /** The home card must not offer a link that visitors find closed. */
+    public function test_state_says_when_the_super_admin_closed_the_public_page(): void
+    {
+        $env = $this->createTenantEnv('tl_closed');
+        AccessPolicy::create(['scope' => 'platform', 'scope_key' => '*', 'version' => 1, 'rules' => ['pages' => ['public.academy' => ['state' => 'closed', 'message' => 'صيانة']]]]);
+
+        $this->getJson('/api/v1/tenant/landing', $this->headers('tl_closed', $env['ownerToken']))
+            ->assertOk()
+            ->assertJsonPath('data.public_page.open', false)
+            ->assertJsonPath('data.public_page.message', 'صيانة');
     }
 
     /** 2. Owner saves a valid draft. */

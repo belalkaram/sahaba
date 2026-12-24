@@ -6,8 +6,10 @@ use App\Models\Classroom;
 use App\Models\ClassSchedule;
 use App\Models\ClassSession;
 use App\Models\SchoolClass;
+use App\Models\TenantUser;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Auth\Access\AuthorizationException;
 
 /**
  * SEG-10 (P5 / OD-30): detects hall, teacher, and class time overlaps (blocking conflicts)
@@ -16,6 +18,20 @@ use Carbon\CarbonInterface;
 class ScheduleConflictService
 {
     private const DEFAULT_DURATION_MINUTES = 60;
+
+    /**
+     * A branch-scoped manager can only book halls of their own branches; everyone else may use any hall of the academy.
+     */
+    public function assertClassroomInReach(TenantUser $user, ?string $classroomId): void
+    {
+        if ($classroomId === null || $user->permissionScope('classes.view') !== 'branch') {
+            return;
+        }
+        $branchId = Classroom::whereKey($classroomId)->value('branch_id');
+        if ($branchId !== null && ! $user->staff?->branches()->where('branches.id', $branchId)->exists()) {
+            throw new AuthorizationException('لا يمكنك حجز قاعة في فرع خارج نطاقك.');
+        }
+    }
 
     /**
      * Detect blocking conflicts and capacity warnings for a concrete session slot.
@@ -160,7 +176,7 @@ class ScheduleConflictService
         if (! $classroom || ! $classroom->capacity) {
             return [];
         }
-        $studentCount = $class->students()->wherePivot('status', 'active')->count();
+        $studentCount = $class->activeStudents()->wherePivot('mode', '!=', 'online')->count();
         if ($studentCount > (int) $classroom->capacity) {
             return [[
                 'type' => 'capacity_warning',

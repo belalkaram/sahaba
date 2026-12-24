@@ -52,7 +52,6 @@ export function TemplatePicker({ value, onChange }: Props) {
                   : 'border-border bg-surface hover:border-primary/40 hover:bg-surface-muted',
               )}
               aria-pressed={active}
-              aria-label={`اختر قالب ${m.nameAr}`}
             >
               {active && (
                 <span className="absolute end-3 top-3 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-fg">

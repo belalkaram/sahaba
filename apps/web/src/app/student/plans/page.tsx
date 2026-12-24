@@ -48,7 +48,7 @@ export default function StudentPlansPage() {
     }
     if (key.startsWith('course:')) {
       const courseId = key.replace('course:', '');
-      return kind.t(`تدخل محتوى المقرر كامل (#${courseId.slice(0, 8)})`);
+      return kind.t(`تدخل محتوى المادة كامل (#${courseId.slice(0, 8)})`);
     }
     return `صلاحية: ${key}`;
   };
@@ -199,7 +199,7 @@ export default function StudentPlansPage() {
                         <span className="p-0.5 rounded-full bg-primary-subtle text-primary shrink-0">
                           <CheckIcon size={12} />
                         </span>
-                        <span>{kind.t('تدخل المقررات والدروس الأساسية')}</span>
+                        <span>{kind.t('تدخل المواد والدروس الأساسية')}</span>
                       </div>
                     )}
                   </div>

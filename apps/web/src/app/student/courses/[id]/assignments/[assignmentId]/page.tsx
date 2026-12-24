@@ -122,7 +122,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
           href={`/student/courses/${courseId}`}
           className="inline-block px-5 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors"
         >
-          ارجع للمقرر
+          ارجع للمادة
         </Link>
       </div>
     );
@@ -138,7 +138,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
         <div>
           <div className="flex items-center gap-2 text-xs text-secondary mb-1">
             <Link href={`/student/courses/${courseId}`} className="hover:text-primary">
-              المقرر
+              المادة
             </Link>
             <span>/</span>
             <span className="text-foreground font-semibold">تفاصيل الواجب</span>
@@ -150,7 +150,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
           href={`/student/courses/${courseId}`}
           className="px-4 py-2 rounded-md border border-border text-xs font-bold hover:bg-background"
         >
-          ارجع للمقرر
+          ارجع للمادة
         </Link>
       </div>
 

@@ -132,7 +132,7 @@ export default function SecureExamPage({ params }: { params: Promise<{ courseId:
               كمّل الحين
             </button>
             <Link href={`/student/courses/${courseId}`} className={buttonClasses('secondary', 'md')}>
-              ارجع للمقرر
+              ارجع للمادة
             </Link>
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function SecureExamPage({ params }: { params: Promise<{ courseId:
             شوف حالة الاختبار
           </button>
           <Link href={`/student/courses/${courseId}`} className={buttonClasses('secondary', 'md')}>
-            ارجع للمقرر
+            ارجع للمادة
           </Link>
         </div>
       </div>

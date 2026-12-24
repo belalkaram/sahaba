@@ -44,7 +44,7 @@ export default async function AcademyTeacherPage({ params }: Params) {
       </section>
 
       <section className="mt-12">
-        <SectionTitle title="مقررات المعلم" />
+        <SectionTitle title="مواد المعلم" />
         {t.courses && t.courses.length > 0 ? (
           <CardGrid>
             {t.courses.map((c) => (
@@ -52,7 +52,7 @@ export default async function AcademyTeacherPage({ params }: Params) {
             ))}
           </CardGrid>
         ) : (
-          <p className="rounded-lg border border-dashed border-border p-8 text-center text-fg-muted">ما فيه مقررات معروضة لهذا المعلم حالياً.</p>
+          <p className="rounded-lg border border-dashed border-border p-8 text-center text-fg-muted">ما فيه مواد معروضة لهذا المعلم حالياً.</p>
         )}
       </section>
     </div>

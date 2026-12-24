@@ -105,7 +105,7 @@ export default function TeacherExamsPage() {
       )}
 
       {isCreating && !list.loading && courses.length === 0 && (
-        <DataState state="empty" message="للحين ما عندك مقرر، والاختبار لازم يكون تابع لمقرر. سوّ مقرر أول من صفحة المقررات." />
+        <DataState state="empty" message="للحين ما عندك مادة، والاختبار لازم يكون تابع لمادة. سوّ مادة أول من صفحة المواد." />
       )}
       {isCreating && courses.length > 0 && <CreateExamForm courses={courses} defaultCourseId={filters.course_id || courses[0].id} onCancel={() => setIsCreating(false)} />}
 
@@ -126,7 +126,7 @@ export default function TeacherExamsPage() {
         needsOptions={NEEDS_OPTIONS}
         sortOptions={SORT_OPTIONS}
         dateHint="موعد الفتح أو تاريخ الإنشاء"
-        searchPlaceholder="دوّر باسم الاختبار أو المقرر..."
+        searchPlaceholder="دوّر باسم الاختبار أو المادة..."
       />
 
       {list.error === 'forbidden' ? (

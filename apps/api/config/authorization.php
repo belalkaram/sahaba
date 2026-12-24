@@ -22,13 +22,13 @@ return [
         'online' => [
             'name' => 'online',
             'label' => 'التعليم الإلكتروني والمحتوى',
-            'description' => 'المقررات الدراسية، الدروس، مكتبة الفيديو، والتكامل مع Google Drive و Meet',
+            'description' => 'المواد الدراسية، الدروس، مكتبة الفيديو، والتكامل مع Google Drive و Meet',
             'is_default' => true,
         ],
         'offline' => [
             'name' => 'offline',
-            'label' => 'التعليم الحضوري والمراكز',
-            'description' => 'إدارة الفروع، القاعات، الفصول الدراسية، ورصد الحضور والغياب ورمز QR',
+            'label' => 'التعليم الأوفلاين والمراكز',
+            'description' => 'إدارة الفروع، القاعات، الشعب، ورصد الحضور والغياب ورمز QR',
             'is_default' => true,
         ],
         'assessment' => [
@@ -194,6 +194,16 @@ return [
             'label' => 'تسجيل وإضافة طلاب جدد',
             'scopes' => ['branch', 'tenant'],
         ],
+        'registrations.review' => [
+            'module' => 'core',
+            'label' => 'مراجعة طلبات تسجيل الطلاب (قبول أو رفض)',
+            'scopes' => ['assigned', 'tenant'],
+        ],
+        'teachers.view' => [
+            'module' => 'core',
+            'label' => 'عرض المدرسين بموادهم وشعبهم وطلابهم',
+            'scopes' => ['tenant'],
+        ],
         'students.update' => [
             'module' => 'core',
             'label' => 'تحديث ملف الطالب',
@@ -231,44 +241,44 @@ return [
         ],
         'enrollments.view' => [
             'module' => 'core',
-            'label' => 'عرض التسجيلات في المقررات',
+            'label' => 'عرض التسجيلات في المواد',
             'scopes' => ['self', 'linked', 'own', 'assigned', 'branch', 'tenant'],
         ],
         'enrollments.create' => [
             'module' => 'core',
-            'label' => 'تسجيل طالب في مقرر',
+            'label' => 'تسجيل طالب في مادة',
             'scopes' => ['self', 'own', 'branch', 'tenant'],
         ],
 
         // ── Online Learning ────────────────────────────────────────────────
         'courses.view' => [
             'module' => 'online',
-            'label' => 'عرض المقررات والمناهج',
+            'label' => 'عرض المواد والمناهج',
             'scopes' => ['self', 'linked', 'own', 'assigned', 'branch', 'tenant'],
         ],
         'courses.create' => [
             'module' => 'online',
-            'label' => 'إنشاء مقرر تعليمي جديد',
+            'label' => 'إنشاء مادة جديدة',
             'scopes' => ['branch', 'tenant'],
         ],
         'courses.update' => [
             'module' => 'online',
-            'label' => 'تعديل بيانات ومحتوى المقرر',
+            'label' => 'تعديل بيانات ومحتوى المادة',
             'scopes' => ['own', 'branch', 'tenant'],
         ],
         'courses.delete' => [
             'module' => 'online',
-            'label' => 'حذف المقرر الدراسي',
+            'label' => 'حذف المادة',
             'scopes' => ['own', 'branch', 'tenant'],
         ],
         'courses.publish' => [
             'module' => 'online',
-            'label' => 'نشر أو أرشفة المقرر',
+            'label' => 'نشر أو أرشفة المادة',
             'scopes' => ['own', 'branch', 'tenant'],
         ],
         'lessons.create' => [
             'module' => 'online',
-            'label' => 'إضافة درس جديد للمقرر',
+            'label' => 'إضافة درس جديد للمادة',
             'scopes' => ['own', 'branch', 'tenant'],
         ],
         'lessons.update' => [
@@ -308,7 +318,7 @@ return [
         ],
         'meetings.view' => [
             'module' => 'online',
-            'label' => 'عرض الفصول الافتراضية والاجتماعات',
+            'label' => 'عرض الحصص المباشرة',
             'scopes' => ['self', 'linked', 'own', 'assigned', 'branch', 'tenant'],
         ],
         'meetings.create' => [
@@ -365,17 +375,17 @@ return [
         ],
         'classes.view' => [
             'module' => 'offline',
-            'label' => 'عرض المجموعات والفصول الدراسية',
+            'label' => 'عرض الشعب',
             'scopes' => ['self', 'linked', 'own', 'assigned', 'branch', 'tenant'],
         ],
         'classes.create' => [
             'module' => 'offline',
-            'label' => 'إنشاء فصل دراسي حضوري',
+            'label' => 'إنشاء شعبة أوفلاين',
             'scopes' => ['branch', 'tenant'],
         ],
         'classes.update' => [
             'module' => 'offline',
-            'label' => 'تعديل جدول وبيانات الفصل',
+            'label' => 'تعديل جدول وبيانات الشعبة',
             'scopes' => ['own', 'branch', 'tenant'],
         ],
         'classes.delete' => [
@@ -385,7 +395,7 @@ return [
         ],
         'classes.manage_students' => [
             'module' => 'offline',
-            'label' => 'تسكين ونقل الطلاب بين الفصول',
+            'label' => 'تسكين ونقل الطلاب بين الشعب',
             'scopes' => ['own', 'branch', 'tenant'],
         ],
         'sessions.view' => [
@@ -395,7 +405,7 @@ return [
         ],
         'sessions.create' => [
             'module' => 'offline',
-            'label' => 'إنشاء وجدولة حصة حضورية',
+            'label' => 'إنشاء وجدولة حصة أوفلاين',
             'scopes' => ['own', 'branch', 'tenant'],
         ],
         'schedules.create' => [
@@ -417,6 +427,11 @@ return [
             'module' => 'offline',
             'label' => 'تعديل موعد أو تفاصيل الحصة',
             'scopes' => ['own', 'assigned', 'branch', 'tenant'],
+        ],
+        'sessions.reopen' => [
+            'module' => 'offline',
+            'label' => 'إعادة فتح حصة منتهية أو ملغاة (بسبب)',
+            'scopes' => ['own', 'branch', 'tenant'],
         ],
         'attendance.view' => [
             'module' => 'offline',
@@ -445,13 +460,13 @@ return [
         ],
         'homework_checks.record' => [
             'module' => 'offline',
-            'label' => 'رصد ومتابعة حل الواجب الحضوري',
+            'label' => 'رصد ومتابعة حل الواجب الأوفلاين',
             'scopes' => ['assigned', 'own', 'branch', 'tenant'],
         ],
         'offline_assessments.manage' => [
             'module' => 'offline',
             'label' => 'إنشاء وإدارة الاختبارات الورقية في المركز',
-            'scopes' => ['own', 'branch', 'tenant'],
+            'scopes' => ['assigned', 'own', 'branch', 'tenant'],
         ],
         'offline_scores.record' => [
             'module' => 'offline',
@@ -583,6 +598,11 @@ return [
             'label' => 'رفض طلبات الدفع وتوضيح السبب',
             'scopes' => ['own', 'assigned', 'tenant'],
         ],
+        'payments.record_cash' => [
+            'module' => 'billing',
+            'label' => 'تسجيل دفع نقدي من السنتر وتفعيل الاشتراك',
+            'scopes' => ['tenant'],
+        ],
         'subscriptions.view' => [
             'module' => 'billing',
             'label' => 'عرض الاشتراكات الحالية وسريانها',
@@ -595,7 +615,7 @@ return [
         ],
         'entitlements.grant' => [
             'module' => 'billing',
-            'label' => 'منح استحقاق وصول يدوي لمقرر أو فصل',
+            'label' => 'منح استحقاق وصول يدوي لمادة أو شعبة',
             'scopes' => ['tenant'],
         ],
         'entitlements.revoke' => [
@@ -701,6 +721,8 @@ return [
                 'announcements.withdraw' => 'tenant',
                 'students.view' => 'tenant',
                 'students.create' => 'tenant',
+                'registrations.review' => 'tenant',
+                'teachers.view' => 'tenant',
                 'students.update' => 'tenant',
                 'parents.create' => 'tenant',
                 'parents.update' => 'tenant',
@@ -746,6 +768,7 @@ return [
                 'schedules.update' => 'tenant',
                 'schedules.delete' => 'tenant',
                 'sessions.update' => 'tenant',
+                'sessions.reopen' => 'tenant',
                 'attendance.view' => 'tenant',
                 'attendance.record' => 'tenant',
                 'attendance.delete' => 'tenant',
@@ -776,6 +799,7 @@ return [
                 'packages.update' => 'tenant',
                 'packages.delete' => 'tenant',
                 'payments.view' => 'tenant',
+                'payments.record_cash' => 'tenant',
                 'subscriptions.view' => 'tenant',
                 'entitlements.view' => 'tenant',
                 'entitlements.grant' => 'tenant',
@@ -808,6 +832,8 @@ return [
                 'announcements.withdraw' => 'tenant',
                 'students.view' => 'tenant',
                 'students.create' => 'tenant',
+                'registrations.review' => 'tenant',
+                'teachers.view' => 'tenant',
                 'students.update' => 'tenant',
                 'parents.create' => 'tenant',
                 'parents.update' => 'tenant',
@@ -847,6 +873,7 @@ return [
                 'schedules.update' => 'tenant',
                 'schedules.delete' => 'tenant',
                 'sessions.update' => 'tenant',
+                'sessions.reopen' => 'tenant',
                 'attendance.view' => 'tenant',
                 'attendance.record' => 'tenant',
                 'attendance.delete' => 'tenant',
@@ -877,6 +904,7 @@ return [
                 'packages.update' => 'tenant',
                 'packages.delete' => 'tenant',
                 'payments.view' => 'tenant',
+                'payments.record_cash' => 'tenant',
                 'subscriptions.view' => 'tenant',
                 'entitlements.view' => 'tenant',
                 'entitlements.grant' => 'tenant',
@@ -895,7 +923,7 @@ return [
         // 3. Branch Manager — Branch-level scope
         'branch_manager' => [
             'label' => 'مدير الفرع',
-            'description' => 'إدارة الفروع الحضورية والطلاب والقاعات في نطاق الفرع المسند إليه',
+            'description' => 'إدارة فروع الأوفلاين والطلاب والقاعات في نطاق الفرع المسند إليه',
             'is_system' => true,
             'permissions' => [
                 'users.view' => 'branch',
@@ -920,6 +948,7 @@ return [
                 'schedules.update' => 'branch',
                 'schedules.delete' => 'branch',
                 'sessions.update' => 'branch',
+                'sessions.reopen' => 'branch',
                 'attendance.view' => 'branch',
                 'attendance.record' => 'branch',
                 'attendance.delete' => 'branch',
@@ -942,7 +971,7 @@ return [
         // 4. Teacher — Own resources
         'teacher' => [
             'label' => 'معلم / مدرب',
-            'description' => 'إدارة المقررات والفصول والدروس والواجبات الخاصة به فقط',
+            'description' => 'إدارة المواد والشعب والدروس والواجبات الخاصة به فقط',
             'is_system' => true,
             'permissions' => [
                 'students.view' => 'own',
@@ -978,6 +1007,7 @@ return [
                 'schedules.update' => 'own',
                 'schedules.delete' => 'own',
                 'sessions.update' => 'own',
+                'sessions.reopen' => 'own',
                 'attendance.view' => 'own',
                 'attendance.record' => 'own',
                 'attendance.delete' => 'own',
@@ -1013,11 +1043,13 @@ return [
 
         // 5. Assistant — Assigned scope
         'assistant' => [
-            'label' => 'مساعد تعليمي',
+            'label' => 'مساعد أكاديمي',
             'description' => 'متابعة الحضور والدرجات والمستحقات ومراجعة المدفوعات للطلاب المسندين إليه',
             'is_system' => true,
             'permissions' => [
                 'students.view' => 'assigned',
+                // OD-62: only after a teacher allows this assistant.
+                'registrations.review' => 'assigned',
                 // PAY-REV-2: only payments of teachers who allowed this assistant to review them.
                 'payments.view' => 'assigned',
                 'payments.approve' => 'assigned',
@@ -1032,6 +1064,7 @@ return [
                 'attendance.correct' => 'assigned',
                 'homework_checks.record' => 'assigned',
                 'offline_scores.record' => 'assigned',
+                'offline_assessments.manage' => 'assigned',
                 // OD-52: marks only. No content, exam papers, grading or access codes (the system grades).
                 'grades.view' => 'assigned',
             ],
@@ -1049,6 +1082,7 @@ return [
                 'packages.update' => 'tenant',
                 'packages.delete' => 'tenant',
                 'payments.view' => 'tenant',
+                'payments.record_cash' => 'tenant',
                 'subscriptions.view' => 'tenant',
                 'entitlements.view' => 'tenant',
                 'entitlements.grant' => 'tenant',

@@ -22,7 +22,7 @@ import { SkeletonTable } from '../../../components/ui/skeleton';
 import { QrCodeIcon } from '../../../components/icons';
 
 import { CalendarDays } from 'lucide-react';
-import { formatDateTime, formatPercent, formatTime } from '../../../lib/format';
+import { formatDateTime, formatNumber, formatPercent, formatTime } from '../../../lib/format';
 import { apiMessage } from '../../../lib/api-message';
 export default function StudentAttendancePage() {
   const [data, setData] = useState<StudentAttendanceSummary | null>(null);
@@ -54,7 +54,8 @@ export default function StudentAttendancePage() {
     absent: 0,
     late: 0,
     excused: 0,
-    attendance_rate: 100,
+    attended: 0,
+    attendance_rate: null,
   };
 
   const filteredRecords = useMemo(() => {
@@ -108,15 +109,15 @@ export default function StudentAttendancePage() {
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="حضوري وغيابي"
+        title="سجل الحضور"
         description="تابع حضورك في كل مجموعة وحصة، وكيف تسجّل حضورك، ونسبة انضباطك."
         breadcrumbs={[
           { label: 'الرئيسية', href: '/student/dashboard' },
           { label: 'سجل الحضور' },
         ]}
         badge={
-          <Badge variant={summary.attendance_rate >= 80 ? 'success' : 'warning'}>
-            نسبة الحضور: {formatPercent(summary.attendance_rate)}
+          <Badge variant={summary.attendance_rate === null ? 'neutral' : summary.attendance_rate >= 80 ? 'success' : 'warning'}>
+            نسبة الحضور: {summary.attendance_rate === null ? 'ما انسجّل شي' : formatPercent(summary.attendance_rate)}
           </Badge>
         }
         actions={
@@ -143,7 +144,7 @@ export default function StudentAttendancePage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <StatCard
               title="نسبة انضباطك"
-              value={`${summary.attendance_rate}%`}
+              value={summary.attendance_rate === null ? '—' : formatPercent(summary.attendance_rate)}
               variant="emerald"
             />
             <StatCard
@@ -188,23 +189,49 @@ export default function StudentAttendancePage() {
                   <Card key={c.class_id} className="p-4 space-y-2.5">
                     <div className="flex items-center justify-between">
                       <h4 className="text-xs font-bold text-fg truncate">{c.class_name}</h4>
-                      <Badge variant={c.attendance_rate >= 80 ? 'success' : 'warning'}>
-                        {formatPercent(c.attendance_rate)}
+                      <Badge variant={c.attendance_rate === null ? 'neutral' : c.attendance_rate >= 80 ? 'success' : 'warning'}>
+                        {c.attendance_rate === null ? '—' : formatPercent(c.attendance_rate)}
                       </Badge>
                     </div>
                     <ProgressBar
-                      value={c.attendance_rate}
-                      variant={c.attendance_rate >= 80 ? 'success' : 'warning'}
+                      value={c.attendance_rate ?? 0}
+                      variant={(c.attendance_rate ?? 0) >= 80 ? 'success' : 'warning'}
                       size="sm"
                     />
                     <div className="flex items-center justify-between text-xs text-fg-muted pt-1">
                       <span>إجمالي الجلسات: {c.total_sessions}</span>
-                      <span>حاضر: {c.present}</span>
+                      <span>حضرت: {c.present + c.late}</span>
                     </div>
                   </Card>
                 ))}
               </div>
             </div>
+          )}
+
+          {/* Live online sessions: their own line, never mixed with the class attendance */}
+          {data?.live && data.live.expected > 0 && (
+            <Card className="p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-fg">حضور البث المباشر (أونلاين)</h3>
+                  <p className="text-xs text-fg-muted">محسوب لحاله، وما يدخل في نسبة حضور الحصص.</p>
+                </div>
+                <Badge variant="info">
+                  حضرت {formatNumber(data.live.attended)} من {formatNumber(data.live.expected)}
+                </Badge>
+              </div>
+              <ul className="divide-y divide-border-subtle">
+                {data.live.meetings.map((m) => (
+                  <li key={m.id} className="flex items-center justify-between gap-3 py-2 text-xs">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-fg">{m.title}</p>
+                      <p className="text-fg-muted">{m.course_title ? `${m.course_title} · ` : ''}{formatDateTime(m.start_time)}</p>
+                    </div>
+                    <Badge variant={m.attended ? 'success' : 'neutral'}>{m.attended ? 'حضرت' : 'ما دخلت'}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </Card>
           )}
 
           {/* Detailed Records Table */}
@@ -246,6 +273,11 @@ export default function StudentAttendancePage() {
                       <tr key={r.id} className="hover:bg-surface-raised transition-colors">
                         <td className="py-3.5 px-4 font-semibold text-fg">
                           {r.session?.school_class?.name || 'فصل دراسي'}
+                          {r.is_makeup && (
+                            <span className="block font-normal text-fg-muted">
+                              تعويض{r.makeup_for ? ` عن «${r.makeup_for.title}» ${formatDateTime(r.makeup_for.starts_at)}` : ''}
+                            </span>
+                          )}
                         </td>
                         <td className="py-3.5 px-4 text-fg font-mono">
                           {formatDateTime(r.session?.session_date || r.session?.starts_at || r.recorded_at)}

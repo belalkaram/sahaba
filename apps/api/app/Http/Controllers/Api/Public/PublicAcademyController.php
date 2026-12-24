@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Public;
 
+use App\Domain\Identity\Services\StudentRegistrationService;
 use App\Domain\Media\Services\ProfileImageService;
 use App\Domain\Platform\Services\TenantLandingService;
 use App\Http\Controllers\Api\Billing\PaymentSettingsController;
@@ -11,6 +12,7 @@ use App\Models\Package;
 use App\Models\Staff;
 use App\Support\ApiResponse;
 use App\Tenancy\TenantContext;
+use App\Tenancy\TenantProfile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -58,7 +60,11 @@ class PublicAcademyController extends Controller
                 : $tenant->logo_url,
             'primary_color' => $tenant->primary_color,
             'services' => $tenant->services,
-            'accepts_registrations' => (bool) $tenant->accepts_registrations,
+            // The sign-up buttons go when the super admin closes the page they lead to.
+            'accepts_registrations' => (bool) $tenant->accepts_registrations && StudentRegistrationService::pageOpen(
+                $tenant,
+                TenantProfile::learnerProfile($tenant->type) === 'adult' ? 'public.academy.signup' : 'public.register',
+            ),
             'is_listed' => (bool) $tenant->is_listed,
             // ADR-013: whether to show the parent portal link.
             'parent_portal' => $tenant->hasFeature('parents'),
