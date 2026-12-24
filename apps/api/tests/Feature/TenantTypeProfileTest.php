@@ -28,18 +28,13 @@ class TenantTypeProfileTest extends TestCase
         parent::setUp();
         $this->cleanupTenantDbs();
 
-        $superAdminRole = PlatformRole::firstOrCreate(
-            ['name' => 'super_admin'],
-            ['label' => 'Super Administrator', 'description' => 'Full access', 'permissions' => ['*']]
-        );
-
         $this->superAdmin = PlatformUser::create([
             'name' => 'Platform Super Admin',
             'email' => 'superadmin@system.local',
             'password' => Hash::make('secret_platform_pass'),
-            'role_id' => $superAdminRole->id,
             'status' => 'active',
         ]);
+        $this->superAdmin->roles()->attach(PlatformRole::firstOrCreate(['name' => 'super_admin'], ['label' => 'Super Administrator'])->id);
 
         $tokenData = PlatformToken::createTokenFor($this->superAdmin, 'Test Token');
         $this->platformToken = $tokenData['plainTextToken'];

@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../../components/guards/Can';
 import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -382,7 +383,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
  {kind.t('شوفه كأنك طالب')} <IconExternal size={16} />
  </Button>
           </Link>
-          <Button
+          <Can permission="lessons.create"><Button
             variant="primary"
             size="sm"
             onClick={() => {
@@ -391,7 +392,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             }}
           >
             + درس سريع
-          </Button>
+          </Button></Can>
         </div>
       </div>
 
@@ -440,9 +441,9 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                 إجمالي {moduleCount} وحدات • {totalLessons} درساً
               </p>
             </div>
-            <Button variant="secondary" size="sm" onClick={() => setIsAddModuleModalOpen(true)}>
+            <Can permission="courses.update"><Button variant="secondary" size="sm" onClick={() => setIsAddModuleModalOpen(true)}>
               + وحدة جديدة
-            </Button>
+            </Button></Can>
           </div>
 
           {/* Modules List */}
@@ -477,7 +478,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
 
                     {mod.id !== UNASSIGNED_ID && (
                     <div className="flex items-center gap-2">
-                      <Button
+                      <Can permission="lessons.create"><Button
                         variant="secondary"
                         size="sm"
                         onClick={() => {
@@ -486,14 +487,14 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                         }}
                       >
                         + درس في الوحدة
-                      </Button>
-                      <button
+                      </Button></Can>
+                      <Can permission="courses.delete"><button
                         onClick={() => handleDeleteModule(mod.id)}
                         className="p-1.5 text-secondary hover:text-danger rounded-sm transition-colors"
                         title="احذف الوحدة"
                       >
                         <TrashIcon size={14} />
-                      </button>
+                      </button></Can>
                     </div>
                     )}
                   </div>
@@ -549,7 +550,7 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
 
                           {/* Actions */}
                           <div className="flex items-center gap-2 self-end sm:self-center">
-                            <Button
+                            <Can permission="materials.create"><Button
                               variant="secondary"
                               size="sm"
                               onClick={() => {
@@ -559,9 +560,9 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                               title="ارفق ملفات أو روابط"
                             >
                               + مرفق
-                            </Button>
+                            </Button></Can>
 
-                            <button
+                            <Can permission="lessons.update"><button
                               onClick={() => handleTogglePublishLesson(lesson)}
                               className={`px-2 py-1 rounded text-xs font-medium border transition-colors ${
                                 lesson.status === 'published'
@@ -570,15 +571,15 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
                               }`}
                             >
                               {lesson.status === 'published' ? 'إلغاء النشر' : 'نشر'}
-                            </button>
+                            </button></Can>
 
-                            <button
+                            <Can permission="lessons.delete"><button
                               onClick={() => handleDeleteLesson(lesson.id)}
                               className="p-1.5 text-secondary hover:text-danger rounded-sm transition-colors"
                               title="احذف الدرس"
                             >
                               <TrashIcon size={14} />
-                            </button>
+                            </button></Can>
                           </div>
                         </div>
                       ))}
@@ -821,22 +822,22 @@ export default function TeacherCourseBuilderPage({ params }: PageProps) {
             </div>
 
             <div className="pt-4 border-t border-border flex items-center justify-between">
-              <Button
+              <Can permission="courses.delete"><Button
                 variant="danger"
                 type="button"
                 onClick={handleDeleteCourse}
               >
                 احذف المقرر
-              </Button>
+              </Button></Can>
 
-              <Button
+              <Can permission="courses.update"><Button
                 variant="primary"
                 type="submit"
                 disabled={isSavingSettings}
                 isLoading={isSavingSettings}
               >
                 احفظ التعديلات
-              </Button>
+              </Button></Can>
             </div>
           </form>
         </Card>

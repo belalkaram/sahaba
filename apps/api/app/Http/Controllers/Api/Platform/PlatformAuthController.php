@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\Platform;
 
+use App\Domain\Access\AccessResolver;
+use App\Domain\Access\AccessRuleSet;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformToken;
 use App\Models\PlatformUser;
@@ -73,8 +75,26 @@ class PlatformAuthController extends Controller
                     'name' => $r->name,
                     'label' => $r->label,
                 ]),
+                'permissions' => $user->permissions(),
             ],
         ]);
+    }
+
+    /**
+     * POST /platform/auth/confirm
+     * The password again, before a sensitive change (DAC-4). Counts for this session only, for a few minutes.
+     */
+    public function confirm(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['password' => 'required|string']);
+        /** @var PlatformUser $user platform.person refuses anything else */
+        $user = $request->attributes->get('platform_user');
+        if (! Hash::check($validated['password'], $user->password)) {
+            return ApiResponse::error('INVALID_CREDENTIALS', 'كلمة المرور غير صحيحة.', Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        $request->attributes->get('platform_token')->update(['confirmed_at' => now()]);
+
+        return ApiResponse::success(['confirmed_until' => now()->addMinutes(config('access.confirm_minutes'))->toIso8601String()]);
     }
 
     /**
@@ -98,6 +118,8 @@ class PlatformAuthController extends Controller
                     'name' => $r->name,
                     'label' => $r->label,
                 ]),
+                'permissions' => $user->permissions(),
+                'closed_pages' => array_map(fn (array $s) => ['message' => $s['message'], 'until' => $s['until']], (new AccessResolver(AccessRuleSet::forPlatform()))->closed(['platform'])),
             ]);
         }
 
@@ -110,6 +132,7 @@ class PlatformAuthController extends Controller
             'roles' => [
                 ['name' => 'super_admin', 'label' => 'مدير المنصة العام'],
             ],
+            'permissions' => ['*'],
         ]);
     }
 

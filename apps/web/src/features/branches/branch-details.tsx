@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../components/guards/Can';
 import React from 'react';
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '../../components/ui/badge';
@@ -54,8 +55,8 @@ export function BranchDetails({ branch, onEdit, onDelete, onAddRoom, onEditRoom,
           }
           actions={
             <div className="flex gap-2">
-              <Button size="sm" variant="secondary" icon={<Pencil size={14} aria-hidden />} onClick={onEdit}>تعديل</Button>
-              <Button size="sm" variant="danger" icon={<Trash2 size={14} aria-hidden />} onClick={onDelete}>حذف</Button>
+              <Can permission="branches.update"><Button size="sm" variant="secondary" icon={<Pencil size={14} aria-hidden />} onClick={onEdit}>تعديل</Button></Can>
+              <Can permission="branches.delete"><Button size="sm" variant="danger" icon={<Trash2 size={14} aria-hidden />} onClick={onDelete}>حذف</Button></Can>
             </div>
           }
         />
@@ -85,7 +86,7 @@ export function BranchDetails({ branch, onEdit, onDelete, onAddRoom, onEditRoom,
       </Card>
 
       <Card className="space-y-4">
-        <CardHeader title="القاعات" description="سعة كل قاعة وتجهيزاتها والحصص الجاية فيها." actions={<Button size="sm" icon={<Plus size={14} aria-hidden />} onClick={onAddRoom}>ضيف قاعة</Button>} />
+        <CardHeader title="القاعات" description="سعة كل قاعة وتجهيزاتها والحصص الجاية فيها." actions={<Can permission="classrooms.create"><Button size="sm" icon={<Plus size={14} aria-hidden />} onClick={onAddRoom}>ضيف قاعة</Button></Can>} />
         {branch.classrooms.length === 0 ? (
           <EmptyState compact title="للحين ما فيه قاعات" description="ضيف أول قاعة في هذا الفرع." />
         ) : (
@@ -118,8 +119,8 @@ export function BranchDetails({ branch, onEdit, onDelete, onAddRoom, onEditRoom,
                 )}
                 {room.notes && <p className="text-sm text-fg-muted">{room.notes}</p>}
                 <div className="flex gap-2 border-t border-border-subtle pt-3">
-                  <Button size="sm" variant="ghost" onClick={() => onEditRoom(room)}>تعديل</Button>
-                  <Button size="sm" variant="ghost" className="text-danger" onClick={() => onDeleteRoom(room)}>حذف</Button>
+                  <Can permission="classrooms.update"><Button size="sm" variant="ghost" onClick={() => onEditRoom(room)}>تعديل</Button></Can>
+                  <Can permission="classrooms.delete"><Button size="sm" variant="ghost" className="text-danger" onClick={() => onDeleteRoom(room)}>حذف</Button></Can>
                 </div>
               </li>
             ))}

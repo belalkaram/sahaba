@@ -222,13 +222,13 @@ class IntegrationGateTest extends TestCase
         $this->assertNotEmpty($videoJson['id']);
         $this->assertEquals('987654321', $videoJson['external_media_id']);
         $this->assertEquals('vimeo', $videoJson['provider']);
-        $this->assertEquals('https://player.vimeo.com/video/987654321', $videoJson['embed_url']);
+        $this->assertEquals('https://player.vimeo.com/video/987654321?dnt=1&title=0&byline=0&portrait=0', $videoJson['embed_url']);
 
         $mediaIdA = $videoJson['id'];
 
         $embedRes = $this->getJson("/api/v1/media/{$mediaIdA}/embed", $headersA);
         $embedRes->assertStatus(200)
-            ->assertJsonPath('data.embed_url', 'https://player.vimeo.com/video/987654321');
+            ->assertJsonPath('data.embed_url', 'https://player.vimeo.com/video/987654321?dnt=1&title=0&byline=0&portrait=0');
 
         // -------------------------------------------------------------
         // 4. Duplicate Request / Idempotency

@@ -5,6 +5,7 @@
  * Modularized into features/credentials/components (< 200 lines).
  */
 
+import { Can } from '../../../components/guards/Can';
 import React, { useEffect, useState } from 'react';
 import { credentialsApi, CredentialItem, IssueCredentialResponse } from '../../../lib/credentials-api';
 import { educationApi } from '../../../lib/education-api';
@@ -172,7 +173,7 @@ export default function TeacherCredentialsPage() {
           { label: 'أكواد الدخول والأجهزة' },
         ]}
         actions={
-          <Button
+          <Can permission="credentials.create"><Button
             variant="primary"
             onClick={() => {
               setIssuedResult(null);
@@ -182,7 +183,7 @@ export default function TeacherCredentialsPage() {
             disabled={!selectedStudentId}
           >
             طلّع كود جديد للطالب
-          </Button>
+          </Button></Can>
         }
       />
 

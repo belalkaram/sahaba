@@ -59,7 +59,7 @@ class CredentialScopeTest extends TestCase
 
         // The system assistant role no longer issues access codes (OD-52); an academy may still give it through a custom role.
         $issuer = Role::create(['name' => 'code_issuer', 'label' => 'مسؤول الأكواد', 'is_system' => false]);
-        foreach (['credentials.view', 'credentials.create', 'credentials.issue', 'credentials.manage_devices', 'devices.replace'] as $name) {
+        foreach (['credentials.view', 'credentials.create', 'credentials.manage_devices'] as $name) {
             $issuer->permissions()->attach(Permission::where('name', $name)->firstOrFail()->id, ['scope' => 'assigned']);
         }
         $this->assistant['user']->roles()->attach($issuer->id);

@@ -44,6 +44,7 @@ const SORT_OPTIONS = [
 export default function TeacherAssignmentsPage() {
   const kind = useTenantKind();
   const canCreate = useCan('assignments.create');
+  const canUpdate = useCan('assignments.update');
   const canGrade = useCan('assignments.grade');
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [summary, setSummary] = useState<AssignmentOverviewSummary | null>(null);
@@ -153,7 +154,7 @@ export default function TeacherAssignmentsPage() {
         <div className="space-y-4">
           <p className="text-xs text-fg-muted">{formatNumber(list.total)} واجب</p>
           {list.items.map((assignment) => (
-            <AssignmentOverviewCard key={assignment.id} assignment={assignment} canEdit={canCreate} canGrade={canGrade} onOpenSubmissions={setViewing} onPublishGrades={setPublishing} />
+            <AssignmentOverviewCard key={assignment.id} assignment={assignment} canEdit={canUpdate} canGrade={canGrade} onOpenSubmissions={setViewing} onPublishGrades={setPublishing} />
           ))}
           {list.hasMore && (
             <div className="flex justify-center">

@@ -16,11 +16,13 @@ class PlatformToken extends Model
         'name',
         'last_used_at',
         'expires_at',
+        'confirmed_at',
     ];
 
     protected $casts = [
         'last_used_at' => 'datetime',
         'expires_at' => 'datetime',
+        'confirmed_at' => 'datetime',
     ];
 
     public function user(): BelongsTo

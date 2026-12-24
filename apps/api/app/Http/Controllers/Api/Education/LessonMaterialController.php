@@ -34,13 +34,13 @@ class LessonMaterialController extends Controller
     /**
      * Authorize material management based on course ownership.
      */
-    protected function authorizeMaterialManage(TenantUser $user, Lesson $lesson): void
+    protected function authorizeMaterialManage(TenantUser $user, Lesson $lesson, string $permission): void
     {
-        if (! $user->hasPermissionTo('materials.manage')) {
+        if (! $user->hasPermissionTo($permission)) {
             throw new AuthorizationException('You do not have permission to manage lesson materials.');
         }
 
-        $scope = ScopeResolver::resolveScope($user, 'materials.manage');
+        $scope = ScopeResolver::resolveScope($user, $permission);
         if ($scope === 'own') {
             if (! $user->staff || $lesson->course->teacher_staff_id !== $user->staff->id) {
                 throw new AuthorizationException('You can only manage materials in your own courses.');
@@ -57,7 +57,7 @@ class LessonMaterialController extends Controller
 
         /** @var TenantUser $user */
         $user = $request->user();
-        $this->authorizeMaterialManage($user, $lesson);
+        $this->authorizeMaterialManage($user, $lesson, 'materials.create');
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -150,7 +150,7 @@ class LessonMaterialController extends Controller
 
         /** @var TenantUser $user */
         $user = $request->user();
-        $this->authorizeMaterialManage($user, $material->lesson);
+        $this->authorizeMaterialManage($user, $material->lesson, 'materials.delete');
 
         if ($material->storage_path && Storage::disk('local')->exists($material->storage_path)) {
             Storage::disk('local')->delete($material->storage_path);

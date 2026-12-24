@@ -1,5 +1,6 @@
 'use client';
 
+import { useCan } from '../../../hooks/useCan';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Megaphone, Plus } from 'lucide-react';
 import { ApiError } from '../../../lib/api-client';
@@ -31,6 +32,7 @@ type Load = { s: 'loading' } | { s: 'forbidden' } | { s: 'error' } | { s: 'ready
 /** OD-37 (ANN-1): academy announcements — compose with an exact audience, choose how it appears, follow who saw it. */
 export default function AnnouncementsPage() {
   const toast = useToast();
+  const canCreate = useCan('announcements.create');
   const [options, setOptions] = useState<AnnouncementOptions | null>(null);
   const [composing, setComposing] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
@@ -81,7 +83,7 @@ export default function AnnouncementsPage() {
         title="الإعلانات"
         description="أرسل إعلان لطلاب معيّنين أو لأولياء أمورهم: تنبيه عادي، أو شريط فوق الصفحة، أو نافذة ما تتسكّر إلا بـ ×، وتابع مين شافه."
         actions={
-          !composing && options ? (
+          !composing && options && canCreate ? (
             <Button onClick={() => setComposing(true)}>
               <Plus size={16} aria-hidden /> إعلان جديد
             </Button>
@@ -125,7 +127,7 @@ export default function AnnouncementsPage() {
           icon={<Megaphone size={20} aria-hidden />}
           title={filter === 'all' ? 'للحين ما أرسلت أي إعلان' : 'ما فيه إعلانات هنا'}
           description="الإعلان يوصل على طول للي تختارهم، وتقدر تسحبه أي وقت."
-          action={options && !composing ? { label: 'إعلان جديد', onClick: () => setComposing(true) } : undefined}
+          action={options && canCreate && !composing ? { label: 'إعلان جديد', onClick: () => setComposing(true) } : undefined}
         />
       ) : (
         <div className="space-y-4">

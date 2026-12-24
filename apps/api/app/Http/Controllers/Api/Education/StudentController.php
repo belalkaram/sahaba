@@ -46,9 +46,14 @@ class StudentController extends Controller
             'page' => 'nullable|integer|min:1',
             'per_page' => 'nullable|integer|min:1',
             'include' => 'nullable|string|in:analytics',
+            'fields' => 'nullable|string|in:options',
         ]);
 
-        $query = ScopeResolver::scopeStudents(Student::with(['user', 'parents.user', 'enrollments.course']), $user, 'students.view');
+        // `fields=options`: what a picker shows. The full list carries parents and enrolments (2.6 MB for 2000 students).
+        $options = ($validated['fields'] ?? null) === 'options';
+        $with = $options ? ['user:id,name,email,phone'] : ['user', 'parents.user', 'enrollments.course'];
+        $query = ScopeResolver::scopeStudents(Student::with($with), $user, 'students.view')
+            ->when($options, fn ($q) => $q->select(['students.id', 'students.user_id', 'student_code', 'grade_level', 'students.status', 'students.created_at']));
 
         if (! empty($validated['grade_level'])) {
             $query->where('grade_level', $validated['grade_level']);

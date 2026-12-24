@@ -11,12 +11,12 @@ import { useAuth } from '../context/auth-context';
 import type { PermissionScope } from '../types/auth';
 
 /**
- * Returns true if the authenticated user has the given permission key
+ * Returns true if the authenticated user has the given permission key (or any of several)
  * in their permissions map (at any scope level).
  */
-export function useCan(permission: string): boolean {
+export function useCan(permission: string | string[]): boolean {
   const { permissions } = useAuth();
-  return permission in permissions;
+  return Array.isArray(permission) ? permission.some((p) => p in permissions) : permission in permissions;
 }
 
 /**

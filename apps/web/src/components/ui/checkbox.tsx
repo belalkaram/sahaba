@@ -12,7 +12,9 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   ({ label, helperText, error, indeterminate, className = '', id, checked, disabled, ...props }, ref) => {
     const inputRef = React.useRef<HTMLInputElement | null>(null);
-    const checkboxId = id || (typeof label === 'string' ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
+    // Not derived from the label: two boxes with the same word would share an id, and the label would switch the first.
+    const autoId = React.useId();
+    const checkboxId = id || autoId;
 
     React.useEffect(() => {
       if (inputRef.current) {
@@ -38,7 +40,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             ref={setMergedRef}
             checked={checked}
             disabled={disabled}
-            className={`peer h-5 w-5 shrink-0 appearance-none rounded-xs border bg-[var(--glass-bg-flat)] transition-all cursor-pointer outline-none focus-visible:shadow-[var(--focus-ring)] checked:bg-primary checked:border-primary disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`peer h-5 w-5 shrink-0 appearance-none rounded-xs border bg-[var(--glass-bg-flat)] transition-all cursor-pointer outline-none focus-visible:shadow-[var(--focus-ring)] checked:bg-primary checked:border-primary indeterminate:bg-primary indeterminate:border-primary disabled:cursor-not-allowed disabled:opacity-50 ${
               error ? 'border-danger' : 'border-border-strong hover:border-primary'
             } ${className}`}
             {...props}

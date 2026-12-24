@@ -21,7 +21,7 @@ class PackageController extends Controller
     {
         $user = $request->user();
 
-        return $user instanceof TenantUser && app(AbacEngine::class)->authorize($user, 'packages.manage');
+        return $user instanceof TenantUser && app(AbacEngine::class)->authorize($user, 'packages.update');
     }
 
     /** @return array<string, mixed> */
@@ -91,7 +91,7 @@ class PackageController extends Controller
     {
         $user = $request->user();
         $engine = app(AbacEngine::class);
-        if (! $user instanceof TenantUser || (! $engine->authorize($user, 'packages.create') && ! $engine->authorize($user, 'packages.manage'))) {
+        if (! $user instanceof TenantUser || (! $engine->authorize($user, 'packages.create') && ! $engine->authorize($user, 'packages.update'))) {
             return ApiResponse::error('FORBIDDEN', 'Only staff who build packages can list course options.', Response::HTTP_FORBIDDEN);
         }
 

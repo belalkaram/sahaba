@@ -115,6 +115,8 @@ export class ApiClient {
   private explicitBaseUrl?: string;
   private defaultTenant?: string;
   private authToken?: string;
+  /** Called with the access version of each tenant response (DAC-3). */
+  private onAccessVersion?: (version: string) => void;
   /** Called when any request returns HTTP 401 */
   private onUnauthorized?: () => void;
 
@@ -131,6 +133,11 @@ export class ApiClient {
   /** Register a callback invoked on every HTTP 401 response. */
   public setUnauthorizedHandler(handler: () => void): void {
     this.onUnauthorized = handler;
+  }
+
+  /** The API names the caller's access version on every response, so a change is seen without polling. */
+  public setAccessVersionHandler(handler: ((version: string) => void) | undefined): void {
+    this.onAccessVersion = handler;
   }
 
   /**
@@ -200,6 +207,9 @@ export class ApiClient {
       headers: requestHeaders,
       body: isFormData ? (body as FormData) : body !== undefined ? JSON.stringify(body) : undefined,
     });
+
+    const accessVersion = response.headers.get("X-Access-Version");
+    if (accessVersion) this.onAccessVersion?.(accessVersion);
 
     const requestId =
       response.headers.get("X-Request-ID") || undefined;

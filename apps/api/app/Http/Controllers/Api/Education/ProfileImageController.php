@@ -165,7 +165,7 @@ class ProfileImageController extends Controller
     protected function authorizeStaff(TenantUser $user, Staff $staff): void
     {
         $isSelf = $user->staff && $user->staff->id === $staff->id;
-        if (! $isSelf && ! $user->hasPermissionTo('staff.manage')) {
+        if (! $isSelf && ! $user->hasPermissionTo('staff.update')) {
             throw new AuthorizationException('Forbidden.');
         }
     }

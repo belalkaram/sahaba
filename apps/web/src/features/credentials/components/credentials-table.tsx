@@ -1,5 +1,7 @@
 'use client';
 
+import { useCan } from '../../../hooks/useCan';
+import { Can } from '../../../components/guards/Can';
 import React from 'react';
 import { Badge } from '../../../components/ui/badge';
 import { Button } from '../../../components/ui/button';
@@ -27,6 +29,7 @@ export const CredentialsTable: React.FC<CredentialsTableProps> = ({
   onRevoke,
   onCopyCode,
 }) => {
+  const canCreate = useCan('credentials.create');
   if (loading) {
     return <SkeletonTable rows={3} cols={4} />;
   }
@@ -36,10 +39,7 @@ export const CredentialsTable: React.FC<CredentialsTableProps> = ({
       <EmptyState
         title="للحين ما طلع كود لهذا الطالب"
         description="هذا الطالب ما عنده كود دخول للحين. تقدر تطلّع له واحد الحين."
-        action={{
-          label: 'طلّع كود الحين',
-          onClick: onOpenIssueModal,
-        }}
+        action={canCreate ? { label: 'طلّع كود الحين', onClick: onOpenIssueModal } : undefined}
         icon={<KeyRound size={20} strokeWidth={1.75} aria-hidden />}
       />
     );
@@ -126,20 +126,20 @@ export const CredentialsTable: React.FC<CredentialsTableProps> = ({
               {/* Right: Actions */}
               {cred.status === 'active' && (
                 <div className="flex items-center gap-2">
-                  <Button
+                  <Can permission="credentials.manage_devices"><Button
                     variant="ghost"
                     size="sm"
                     onClick={() => onReplaceDevice(cred)}
                   >
                     غيّر الجهاز
-                  </Button>
-                  <Button
+                  </Button></Can>
+                  <Can permission="credentials.revoke"><Button
                     variant="danger"
                     size="sm"
                     onClick={() => onRevoke(cred)}
                   >
                     وقّف الكود
-                  </Button>
+                  </Button></Can>
                 </div>
               )}
             </div>

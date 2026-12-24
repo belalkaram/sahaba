@@ -417,7 +417,7 @@ class AttendanceController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        $this->authorizeAny($user, ['attendance.correct', 'attendance.record'], $record, 'لا يمكنك حذف حضور فصل خارج نطاقك.');
+        $this->authorizeAny($user, ['attendance.delete'], $record, 'لا يمكنك حذف حضور فصل خارج نطاقك.');
 
         AuditLogger::log(
             action: 'attendance.deleted',

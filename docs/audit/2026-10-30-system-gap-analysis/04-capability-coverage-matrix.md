@@ -17,7 +17,7 @@
 | FR-TEN-001 | إنشاء مؤسسة | TenantProvisioningService خدمة متكاملة ذرية (R2-4) | واجهة تهيئة فورية حقيقية بالمنصة (R2-6) | **REAL** | T-SEC-01, T-RBAC-03, T-FEAT-25 (مغلق ومفحوص) |
 | FR-TEN-002/003 | نوع المؤسسة والإعدادات | TenantCurrentController::update + API (R2-7) | شاشة إعدادات المؤسسة /admin/settings (R2-7) | **REAL** | مغلق ومفحوص |
 | FR-TEN-004 | الهوية البصرية | API تحديث الهوية والألوان (R2-7) | محدد ألوان ومعاينة حية لشعار وألوان المنصة (R2-7) | **REAL** | مغلق ومفحوص |
-| FR-TEN-005 | تفعيل الأقسام online/offline | TenantModuleMiddleware يفرض التفعيل بمستوى المؤسسة (R1-A5) | يقرأ من عقد /auth/me | **REAL** | T-RBAC-12 (مغلق بالـ Backend) |
+| FR-TEN-005 | تفعيل الأقسام online/offline | TenantModuleMiddleware يفرض التفعيل بمستوى المؤسسة (R1-A5)، والقائمة من `GET /platform/modules` (DAC-1)، وقفل وفتح كل صفحة وخدمة على مستوى المنصة أو النوع أو المؤسسة (DAC-3، DAC-4) | يقرأ من عقد /auth/me | **REAL** | T-RBAC-12 (مغلق بالـ Backend) |
 | — | التسجيل الذاتي للمؤسسة | SchoolRegistrationController مع honeypot وslug حقيقي (R2-5) | صفحة تسجيل مدرسة حقيقية /register-school (R2-5) | **REAL** | T-FEAT-24 (مغلق ومفحوص) |
 | FR-ADMIN-001 | لوحة المنصة | PlatformUser + PlatformToken + PlatformAuthController (R1-A9) | قائمة مؤسسات + تقرير صحة ومؤشرات حقيقية (R0-7, R2-6) | **REAL** | T-FEAT-27 (مغلق ومفحوص) |
 | FR-ADMIN-002 | خصوصية المؤسسة | محمي بـ platform.auth (R0-1) | توكن في sessionStorage (R0-7) | **REAL** | T-SEC-01 (مغلق) |
@@ -34,10 +34,10 @@
 | FR-AUTH-001 | دخول بكلمة مرور | عقد معتمد موحد عبر AuthPayloadBuilder (R1-A6) | يعمل | REAL | — |
 | FR-AUTH-002/003/004 | دخول بالكوبون / hybrid | عقد معتمد موحد عبر AuthPayloadBuilder (R1-A6) | **لا واجهة دخول بالكوبون** | PARTIAL | — |
 | FR-AUTH-006 | تحقق الجهاز | يعمل | فك ربط معتمد (unbind) دون بصمات عشوائية (R0-6) | **REAL** | T-SEC-12 (مغلق) |
-| FR-AUTHZ-001 | RBAC | كتالوج رسمي 84 صلاحية ونطاقات متسقة (R1-A2) | خطاف `useCan` ومكونات `<Can>` و`<PermissionGate>` (R1-B5) | **REAL** | T-RBAC-01, 02 (مغلق ومفحوص) |
-| FR-AUTHZ-002/006 | ABAC Allow/Deny/Inherit | محرك + قاعدة واحدة | — | PARTIAL | — |
+| FR-AUTHZ-001 | RBAC | كتالوج رسمي 113 صلاحية بعد فصل الإضافة والتعديل والحذف (DAC-6) ونطاقات متسقة (R1-A2) | خطاف `useCan` ومكونات `<Can>` و`<PermissionGate>` (R1-B5) | **REAL** | T-RBAC-01, 02 (مغلق ومفحوص) |
+| FR-AUTHZ-002/006 | ABAC Allow/Deny/Inherit | سماح ومنع لموظف بعينه مع تاريخ انتهاء، وسقف صلاحيات لكل مؤسسة (DAC-3، DAC-6) | `/admin/users/[id]` و`/platform/access` | **REAL** | T-RBAC-10 |
 | FR-AUTHZ-003 | أدوار نظامية | 8 أدوار معتمدة ومزامنة تلقائية (R1-A3) | حماية الأدوار النظامية ومنع تعديلها بالشاشة (R1-B8) | **REAL** | T-RBAC-11 (مغلق ومفحوص) |
-| FR-AUTHZ-004 | أدوار مخصصة | RoleController كامل CRUD مع منع تصعيد الصلاحيات (R1-A7) | شاشة كاملة `/admin/roles` لإنشاء وتعديل وحذف الصلاحيات (R1-B8) | **REAL** | T-RBAC-10 (مغلق ومفحوص) |
+| FR-AUTHZ-004 | أدوار مخصصة | RoleController كامل CRUD مع منع تصعيد الصلاحيات (R1-A7)، واختيار النطاق من الشاشة (DAC-1) | شاشة كاملة `/admin/roles` لإنشاء وتعديل وحذف الصلاحيات (R1-B8) | **REAL** | T-RBAC-10 (مغلق ومفحوص) |
 | FR-AUTHZ-007 | Scopes | ScopeResolver كامل النطاقات الستة (R1-A4) | مستهلكة عبر `src/types/auth.ts` و`usePermissionScope` (R1-B1, R1-B5) | **REAL** | T-SEC-08, 09 (مغلق ومفحوص) |
 | Master §61 | تجارب منفصلة لكل دور | تجارب محسوبة من الـ Backend عبر AuthPayloadBuilder (R1-A6) | NavigationRegistry + حراس ExperienceGuard وmiddleware مع 403 (R1-B3, R1-B4) | **REAL** | T-RBAC-04, 05 (مغلق ومفحوص) |
 

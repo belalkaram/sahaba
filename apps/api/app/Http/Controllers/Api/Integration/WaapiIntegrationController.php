@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Admin module for integrating with WAAPI (https://waapi.octopusteam.net/docs).
- * Protected by tenant + tenant.auth + tenant.can:tenant.settings.
+ * Protected by tenant + tenant.auth + tenant.can:integrations.whatsapp.
  */
 class WaapiIntegrationController extends Controller
 {

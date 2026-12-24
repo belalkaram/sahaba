@@ -53,9 +53,9 @@ class TenantResolver
 
         $id = $request->header('X-Tenant-ID');
         if (is_string($id) && Str::isUuid(trim($id))) {
-            return Tenant::with(['databaseConfig'])
-                ->where('id', trim($id))
-                ->first();
+            return PostgresFastPath::enabled(config('database.default'))
+                ? PostgresFastPath::tenantById(trim($id))
+                : Tenant::with(['databaseConfig'])->where('id', trim($id))->first();
         }
 
         return null;
@@ -67,6 +67,9 @@ class TenantResolver
     protected function resolveFromHost(Request $request): ?Tenant
     {
         $host = $request->getHost();
+        if (PostgresFastPath::enabled(config('database.default'))) {
+            return PostgresFastPath::tenantByHost($host, str_contains($host, '.') ? strstr($host, '.', true) : null);
+        }
 
         // 1. Direct domain match
         $domainMapping = TenantDomain::with('tenant')

@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Domain\Media\Services\ProfileImageService;
+use App\Domain\Platform\Services\TenantModuleService;
 use App\Http\Controllers\Controller;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class TenantCurrentController extends Controller
 {
@@ -49,7 +51,7 @@ class TenantCurrentController extends Controller
     /**
      * Update tenant branding and settings (Tenant Admin).
      */
-    public function update(Request $request, TenantContext $context): JsonResponse
+    public function update(Request $request, TenantContext $context, TenantModuleService $modules): JsonResponse
     {
         $tenant = $context->getTenantOrFail();
 
@@ -65,6 +67,10 @@ class TenantCurrentController extends Controller
             'auth_mode' => 'nullable|string|in:password,coupon,hybrid',
             'accepts_registrations' => 'sometimes|boolean',
         ]);
+
+        if (! $modules->allowsAuthMode($tenant, $validated['auth_mode'] ?? null)) {
+            return ApiResponse::error(TenantModuleService::REQUIRED_BY_AUTH_MODE, TenantModuleService::COUPON_NEEDS_CREDENTIALS_MESSAGE, Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
 
         $tenant->update($validated);
 

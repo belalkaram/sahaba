@@ -247,6 +247,11 @@ class CredentialGateTest extends TestCase
         $this->assertEquals($device2Id, $changeLog->new_device_id);
         $this->assertEquals($adminUser->id, $changeLog->authorized_by_user_id);
 
+        // The replacement ended the old session (DAC-2): the student signs in again.
+        $this->withHeaders(['X-Tenant-Slug' => 'almustaqbal', 'Authorization' => 'Bearer '.$studentToken])
+            ->getJson('/api/v1/auth/me')->assertUnauthorized();
+        $studentToken = TenantToken::createTokenFor($studentUser)['plainTextToken'];
+
         // Device 2 now succeeds
         $verifyDev2AfterReplace = $this->withHeaders([
             'X-Tenant-Slug' => 'almustaqbal',
@@ -281,6 +286,7 @@ class CredentialGateTest extends TestCase
             'reason' => 'Credential compromise reported.',
         ]);
         $revokeResp->assertStatus(200);
+        $studentToken = TenantToken::createTokenFor($studentUser)['plainTextToken'];
 
         $verifyRevoked = $this->withHeaders([
             'X-Tenant-Slug' => 'almustaqbal',

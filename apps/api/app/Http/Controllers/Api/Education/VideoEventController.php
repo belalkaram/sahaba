@@ -111,18 +111,18 @@ class VideoEventController extends Controller
             throw new AuthorizationException('You do not have permission to view course progress.');
         }
 
-        $scope = ScopeResolver::resolveScope($user, 'courses.view');
-        if ($scope === 'own' && (! $user->staff || $course->teacher_staff_id !== $user->staff->id)) {
-            throw new AuthorizationException('You can only view progress for your own courses.');
-        }
+        ScopeResolver::authorize($user, 'courses.view', $course, 'You can only view progress for your own courses.');
 
         $totalLessons = $course->lessons->count();
         $lessonIds = $course->lessons->pluck('id');
 
-        $studentsProgress = $course->students->map(function ($student) use ($lessonIds, $totalLessons) {
-            $progressRecords = LessonProgress::where('student_id', $student->id)
-                ->whereIn('lesson_id', $lessonIds)
-                ->get();
+        // One query for the whole course, not one per student.
+        $progress = LessonProgress::whereIn('lesson_id', $lessonIds)
+            ->whereIn('student_id', $course->students->pluck('id'))
+            ->get()->groupBy('student_id');
+
+        $studentsProgress = $course->students->map(function ($student) use ($progress, $totalLessons) {
+            $progressRecords = $progress->get($student->id, collect());
 
             $completedCount = $progressRecords->whereNotNull('completed_at')->count();
             $avgPercent = $progressRecords->isEmpty()

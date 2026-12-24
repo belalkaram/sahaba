@@ -27,7 +27,7 @@ abstract class TestCase extends BaseTestCase
     /**
      * Tenants are schemas of the disposable test database: drop every tenant schema a test created.
      * The tenant connection is used because it is never wrapped in RefreshDatabase's transaction, so each
-     * DROP commits on its own and does not pile up locks (max_locks_per_transaction).
+     * DROP commits on its own, and drops 20 tables at a time, so locks do not pile up (max_locks_per_transaction).
      */
     protected function tearDown(): void
     {
@@ -40,8 +40,9 @@ abstract class TestCase extends BaseTestCase
                 [TenantDatabaseManager::TEMPLATE_SCHEMA]
             );
             foreach ($schemas as $row) {
-                foreach ($db->select('select tablename from pg_tables where schemaname = ?', [$row->nspname]) as $t) {
-                    $db->statement('DROP TABLE IF EXISTS "'.$row->nspname.'"."'.$t->tablename.'" CASCADE');
+                $tables = array_column($db->select('select tablename from pg_tables where schemaname = ?', [$row->nspname]), 'tablename');
+                foreach (array_chunk($tables, 20) as $chunk) {
+                    $db->statement('DROP TABLE IF EXISTS '.implode(', ', array_map(fn ($t) => '"'.$row->nspname.'"."'.$t.'"', $chunk)).' CASCADE');
                 }
                 $db->statement('DROP SCHEMA IF EXISTS "'.$row->nspname.'" CASCADE');
             }

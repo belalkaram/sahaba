@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../../../components/guards/Can';
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -368,7 +369,7 @@ export default function StaffAttendanceSessionScannerPage() {
             <Badge variant={session.status === 'in_progress' ? 'success' : 'neutral'}>
               {session.status === 'in_progress' ? 'جارية' : 'مغلقة'}
             </Badge>
-            <Button
+            <Can permission="sessions.update"><Button
               variant="outline"
               size="sm"
               onClick={() => setIsEndModalOpen(true)}
@@ -376,7 +377,7 @@ export default function StaffAttendanceSessionScannerPage() {
             >
               <LogOut size={14} />
               <span>اقفل الحصة</span>
-            </Button>
+            </Button></Can>
           </div>
         )}
       </div>
@@ -551,7 +552,7 @@ export default function StaffAttendanceSessionScannerPage() {
 
             {/* Undo button with countdown */}
             {undoRecordId && undoSecondsLeft > 0 && (
-              <Button
+              <Can permission="attendance.delete"><Button
                 variant="outline"
                 size="sm"
                 onClick={handleUndoLastScan}
@@ -560,7 +561,7 @@ export default function StaffAttendanceSessionScannerPage() {
               >
                 <RotateCcw size={14} className={isUndoing ? 'animate-spin' : ''} />
                 <span>تراجع ({undoSecondsLeft} ث)</span>
-              </Button>
+              </Button></Can>
             )}
           </div>
         </Card>

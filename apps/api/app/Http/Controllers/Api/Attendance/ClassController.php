@@ -131,7 +131,7 @@ class ClassController extends Controller
     public function destroy(Request $request, string $id): JsonResponse
     {
         $class = SchoolClass::findOrFail($id);
-        ScopeResolver::authorize($request->user(), 'classes.update', $class, 'لا يمكنك حذف فصل مدرس آخر.');
+        ScopeResolver::authorize($request->user(), 'classes.delete', $class, 'لا يمكنك حذف فصل مدرس آخر.');
 
         AuditLogger::log(action: 'class.deleted', entityType: 'SchoolClass', entityId: $class->id, payload: ['name' => $class->name]);
         $class->delete();

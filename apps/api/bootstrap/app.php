@@ -1,12 +1,16 @@
 <?php
 
+use App\Http\Middleware\AccessGate;
 use App\Http\Middleware\EnsureCourseInScope;
 use App\Http\Middleware\IdentityAuthenticate;
 use App\Http\Middleware\IdentityEnabled;
 use App\Http\Middleware\PlatformAuthenticate;
+use App\Http\Middleware\PlatformAuthorize;
+use App\Http\Middleware\PlatformConfirmed;
 use App\Http\Middleware\RequestCorrelationMiddleware;
 use App\Http\Middleware\ResolveDialect;
 use App\Http\Middleware\SecurityHeadersMiddleware;
+use App\Http\Middleware\StaffOnly;
 use App\Http\Middleware\TenantAuthenticate;
 use App\Http\Middleware\TenantAuthorize;
 use App\Http\Middleware\TenantModuleMiddleware;
@@ -17,6 +21,7 @@ use App\Tenancy\Exceptions\TenantNotFoundException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -56,6 +61,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'course.scope' => EnsureCourseInScope::class,     // R-AUD-1: /courses/{courseId}/... is in the caller's scope
             'identity.enabled' => IdentityEnabled::class,       // ADR-003: closed until IDENTITY_ENABLED
             'identity.auth' => IdentityAuthenticate::class,       // ADR-003: platform-level identity session
+            'access.gate' => AccessGate::class,               // DAC-3: closed and hidden pages
+            'staff.only' => StaffOnly::class,                 // DAC-2: whole-class data, never for student/parent scopes
+            'platform.can' => PlatformAuthorize::class,       // DAC-2: platform account permissions
+            'platform.person' => PlatformConfirmed::class,    // DAC-4: a named account; `:recent` = password just typed
             'platform.auth' => PlatformAuthenticate::class,   // R0-1 interim; replaced by real platform tokens in R1-A9
         ]);
     })
@@ -109,6 +118,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 message: 'The requested resource was not found.',
                 status: Response::HTTP_NOT_FOUND
             );
+        });
+
+        // A malformed id in the address (Postgres 22P02) names nothing that exists.
+        $exceptions->render(function (QueryException $e) {
+            return $e->getCode() === '22P02' ? ApiResponse::error('RESOURCE_NOT_FOUND', 'The requested resource was not found.', Response::HTTP_NOT_FOUND) : null;
         });
 
         $exceptions->render(function (MethodNotAllowedHttpException $e) {

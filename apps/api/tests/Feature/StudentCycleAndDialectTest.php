@@ -13,13 +13,17 @@ use App\Models\Staff;
 use App\Models\Student;
 use App\Models\TenantUser;
 use App\Support\Dialect;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Tests\Feature\Concerns\MakesAcademy;
 use Tests\TestCase;
 
 class StudentCycleAndDialectTest extends TestCase
 {
+    use MakesAcademy, RefreshDatabase;
+
     public function test_public_config_resolves_dialect_from_geo_ip_headers(): void
     {
         $eg = $this->getJson('/api/v1/public/config', ['CF-IPCountry' => 'EG']);
@@ -53,8 +57,7 @@ class StudentCycleAndDialectTest extends TestCase
     {
         Storage::fake('local');
 
-        $tenant = $this->createTenantWithSchema(['slug' => 'cycle-'.Str::random(6)]);
-        $this->bindTenant($tenant);
+        $tenant = $this->makeAcademy('cycle-'.Str::lower(Str::random(6)));
 
         // 1. Teacher account (owner + teacher staff) logs in
         $teacherUser = TenantUser::create([
@@ -62,16 +65,16 @@ class StudentCycleAndDialectTest extends TestCase
             'email' => 'teacher@example.com',
             'password' => 'password123',
             'type' => 'staff',
-            'is_active' => true,
+            'status' => 'active',
         ]);
         $teacherStaff = Staff::create([
             'user_id' => $teacherUser->id,
             'staff_type' => 'teacher',
         ]);
-        $teacherUser->roles()->attach(Role::where('slug', 'owner')->firstOrFail()->id);
+        $teacherUser->roles()->attach(Role::where('name', 'owner')->firstOrFail()->id);
 
         $teacherLogin = $this->postJson('/api/v1/auth/login', [
-            'email' => 'teacher@example.com',
+            'identifier' => 'teacher@example.com',
             'password' => 'password123',
         ], ['X-Tenant-Slug' => $tenant->slug]);
         $teacherLogin->assertOk();
@@ -82,6 +85,7 @@ class StudentCycleAndDialectTest extends TestCase
             'teacher_staff_id' => $teacherStaff->id,
             'title' => 'Physics 101',
             'code' => 'PHYS-101',
+            'is_public' => true,
             'status' => 'published',
         ]);
         $lesson = Lesson::create([
@@ -92,9 +96,9 @@ class StudentCycleAndDialectTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        // Public academy landing page reflects published course
-        $this->getJson("/api/v1/public/academies/{$tenant->slug}")
-            ->assertOk();
+        // The public academy page shows the published course
+        $this->getJson('/api/v1/public/academy/courses', ['X-Tenant-Slug' => $tenant->slug])
+            ->assertOk()->assertSee('Physics 101');
 
         $pdfRes = $this->post("/api/v1/lessons/{$lesson->id}/materials", [
             'title' => 'Lecture Notes',
@@ -145,7 +149,8 @@ class StudentCycleAndDialectTest extends TestCase
             'total_points' => 0,
             'max_attempts' => 1,
             'allow_split_sessions' => true,
-            'show_results' => 'immediate',
+            'is_published' => true,
+            'show_results' => 'after_submit',
         ]);
 
         $q1 = $this->postJson("/api/v1/courses/{$course->id}/exams/{$exam->id}/questions", [
@@ -166,7 +171,7 @@ class StudentCycleAndDialectTest extends TestCase
         $this->assertEquals(10, (float) $exam->fresh()->total_points);
 
         // 5. Create TWO students for the same teacher and log both in
-        $studentRole = Role::where('slug', 'student')->firstOrFail();
+        $studentRole = Role::where('name', 'student')->firstOrFail();
         $students = [];
         foreach ([1, 2] as $i) {
             $u = TenantUser::create([
@@ -174,7 +179,7 @@ class StudentCycleAndDialectTest extends TestCase
                 'email' => "student{$i}@example.com",
                 'password' => 'password123',
                 'type' => 'student',
-                'is_active' => true,
+                'status' => 'active',
             ]);
             $s = Student::create([
                 'user_id' => $u->id,
@@ -190,13 +195,12 @@ class StudentCycleAndDialectTest extends TestCase
             ]);
             Entitlement::create([
                 'student_id' => $s->id,
-                'scope_key' => "course:{$course->id}",
+                'entitlement_key' => "course:{$course->id}",
                 'is_active' => true,
-                'granted_at' => now(),
             ]);
 
             $login = $this->postJson('/api/v1/auth/login', [
-                'email' => "student{$i}@example.com",
+                'identifier' => "student{$i}@example.com",
                 'password' => 'password123',
             ], ['X-Tenant-Slug' => $tenant->slug]);
             $login->assertOk();
@@ -239,14 +243,15 @@ class StudentCycleAndDialectTest extends TestCase
                 ->assertJsonPath('data.split_sessions', true);
             $attemptId = $startRes->json('data.attempt.id');
 
-            $this->postJson("/api/v1/courses/{$course->id}/exams/{$exam->id}/attempts/{$attemptId}/submit", [
-                'answers' => [
-                    ['question_id' => $q1['id'], 'answer_text' => '4'],
-                    ['question_id' => $q2['id'], 'answer_text' => 'true'],
-                ],
-            ], $h)->assertOk();
+            // Answers are saved one by one while the student works; submitting only closes the attempt.
+            foreach ([[$q1['id'], '4'], [$q2['id'], 'true']] as [$questionId, $answer]) {
+                $this->postJson("/api/v1/courses/{$course->id}/exams/{$exam->id}/attempts/{$attemptId}/answers", [
+                    'question_id' => $questionId, 'answer_text' => $answer,
+                ], $h)->assertOk();
+            }
+            $this->postJson("/api/v1/courses/{$course->id}/exams/{$exam->id}/attempts/{$attemptId}/submit", [], $h)->assertOk();
 
-            $this->getJson("/api/v1/courses/{$course->id}/exams/{$exam->id}/results", $h)
+            $this->getJson("/api/v1/courses/{$course->id}/exams/{$exam->id}/attempts/{$attemptId}/results", $h)
                 ->assertOk()
                 ->assertJsonPath('data.attempt.score', '10.00');
         }

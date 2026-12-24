@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../components/guards/Can';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, ReceiptText, Upload } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/page-header';
@@ -161,7 +162,7 @@ export default function AdminPlatformPlanPage() {
                     {inv.review_note && <p className="text-xs text-danger">ملاحظة المراجعة: {inv.review_note}</p>}
                   </div>
                   {canUpload && (
-                    <Button
+                    <Can permission="platform_plan.pay"><Button
                       size="sm"
                       variant="primary"
                       onClick={() => {
@@ -172,7 +173,7 @@ export default function AdminPlatformPlanPage() {
                       className="inline-flex items-center gap-1.5 shrink-0"
                     >
                       <Upload size={14} aria-hidden /> {inv.status === 'submitted' ? 'تحديث الإيصال' : 'رفع إيصال السداد'}
-                    </Button>
+                    </Button></Can>
                   )}
                 </li>
               );

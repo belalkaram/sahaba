@@ -1,5 +1,7 @@
 'use client';
 
+import { useCan } from '../../../hooks/useCan';
+import { Can } from '../../../components/guards/Can';
 import React from 'react';
 import { Badge } from '../../../components/ui/badge';
 import { Button } from '../../../components/ui/button';
@@ -28,6 +30,7 @@ export const PackageTable: React.FC<PackageTableProps> = ({
   onManageInstalments,
   onOpenCreate,
 }) => {
+  const canCreate = useCan('packages.create');
   if (loading) {
     return <SkeletonTable rows={4} cols={6} />;
   }
@@ -37,10 +40,7 @@ export const PackageTable: React.FC<PackageTableProps> = ({
       <EmptyState
         title="ما فيه باقات تطابق بحثك"
         description="ما لقينا أي باقة اشتراك تطابق الفلتر الحين."
-        action={{
-          label: 'سوّ باقة جديدة',
-          onClick: onOpenCreate,
-        }}
+        action={canCreate ? { label: 'سوّ باقة جديدة', onClick: onOpenCreate } : undefined}
         icon={<Package size={20} strokeWidth={1.75} aria-hidden />}
       />
     );
@@ -127,21 +127,21 @@ export const PackageTable: React.FC<PackageTableProps> = ({
 
                 <td className="py-3.5 px-4 text-center">
                   <div className="flex items-center justify-center gap-2">
-                    <Button variant="ghost" size="sm" onClick={() => onEdit(pkg)}>
+                    <Can permission="packages.update"><Button variant="ghost" size="sm" onClick={() => onEdit(pkg)}>
                       <EditIcon size={14} />
                       <span>تعديل</span>
-                    </Button>
+                    </Button></Can>
                     {onManageInstalments && Number(pkg.price) > 0 && (
-                      <Button variant="outline" size="sm" onClick={() => onManageInstalments(pkg)}>
+                      <Can permission="packages.update"><Button variant="outline" size="sm" onClick={() => onManageInstalments(pkg)}>
                         <ReceiptText size={14} aria-hidden />
                         <span>الأقساط</span>
-                      </Button>
+                      </Button></Can>
                     )}
                     {isActive && (
-                      <Button variant="danger" size="sm" onClick={() => onArchive(pkg)}>
+                      <Can permission="packages.delete"><Button variant="danger" size="sm" onClick={() => onArchive(pkg)}>
                         <TrashIcon size={14} />
                         <span>أرشفة</span>
-                      </Button>
+                      </Button></Can>
                     )}
                   </div>
                 </td>

@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\Auth\ParentLoginController;
 use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Auth\SupportExchangeController;
 use App\Http\Controllers\Api\Authorization\RoleController;
+use App\Http\Controllers\Api\Authorization\UserAccessController;
 use App\Http\Controllers\Api\Billing\EntitlementController;
 use App\Http\Controllers\Api\Billing\InstalmentController;
 use App\Http\Controllers\Api\Billing\PackageController;
@@ -72,6 +73,7 @@ use App\Http\Controllers\Api\Me\MyAssessmentController;
 use App\Http\Controllers\Api\Me\MyResourceController;
 use App\Http\Controllers\Api\Me\NotificationPreferenceController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\Platform\AccessPolicyController;
 use App\Http\Controllers\Api\Platform\OrganizationApplicationController;
 use App\Http\Controllers\Api\Platform\PlatformAuthController;
 use App\Http\Controllers\Api\Platform\PlatformCapacityController;
@@ -82,6 +84,7 @@ use App\Http\Controllers\Api\Platform\PlatformPlanController;
 use App\Http\Controllers\Api\Platform\PlatformPricingController;
 use App\Http\Controllers\Api\Platform\PlatformSettingsController;
 use App\Http\Controllers\Api\Platform\PlatformWaapiController;
+use App\Http\Controllers\Api\Platform\RoleTemplateController;
 use App\Http\Controllers\Api\Platform\SupportAccessController;
 use App\Http\Controllers\Api\Platform\TenantController;
 use App\Http\Controllers\Api\Public\ContactMessageController;
@@ -117,10 +120,10 @@ Route::post('/platform/auth/login', [PlatformAuthController::class, 'login'])
     ->name('api.platform.auth.login');
 Route::post('/public/register-school', [SchoolRegistrationController::class, 'register'])
     ->middleware('throttle:auth')
-    ->name('api.public.register_school');
+    ->middleware('access.gate:public.register_school')->name('api.public.register_school');
 Route::get('/public/organization-applications/status', [OrganizationApplicationStatusController::class, 'show'])
     ->middleware('throttle:auth')
-    ->name('api.public.organization_application_status');
+    ->middleware('access.gate:public.register_school.status')->name('api.public.organization_application_status');
 // ADR-003 (G-11): global identity. Built but closed: 404 until IDENTITY_ENABLED=true. No tenant header needed.
 Route::prefix('identity')->middleware('identity.enabled')->group(function () {
     Route::post('/otp/request', [IdentityController::class, 'requestOtp'])->middleware('throttle:identity-otp')->name('api.identity.otp.request');
@@ -154,103 +157,118 @@ Route::get('/public/stats', [PublicDirectoryController::class, 'stats'])
     ->middleware('throttle:60,1')
     ->name('api.public.stats');
 Route::get('/public/registration/options', [PublicRegistrationController::class, 'options'])
-    ->name('api.public.registration.options');
+    ->middleware('access.gate:public.register')->name('api.public.registration.options');
 Route::get('/public/registration/academies', [PublicRegistrationController::class, 'directory'])
     ->middleware('throttle:60,1')
     ->name('api.public.registration.academies');
 Route::post('/public/registration', [PublicRegistrationController::class, 'store'])
     ->middleware('throttle:auth')
-    ->name('api.public.registration.store');
+    ->middleware('access.gate:public.register')->name('api.public.registration.store');
 Route::get('/public/registration/status', [PublicRegistrationController::class, 'status'])
     ->middleware('throttle:auth')
-    ->name('api.public.registration.status');
+    ->middleware('access.gate:public.register.status')->name('api.public.registration.status');
 Route::post('/public/contact', [ContactMessageController::class, 'store'])
     ->middleware('throttle:auth')
-    ->name('api.public.contact');
+    ->middleware('access.gate:public.contact')->name('api.public.contact');
 Route::get('/public/pricing', [PlatformPricingController::class, 'publicPricing'])
     ->name('api.public.pricing');
 
 // Platform Administration (Global endpoints) — protected by platform.auth (R0-1, R1-A9)
-Route::middleware(['platform.auth'])->group(function () {
+Route::middleware(['platform.auth', 'access.gate'])->group(function () {
     Route::get('/platform/auth/me', [PlatformAuthController::class, 'me'])->name('api.platform.auth.me');
     Route::post('/platform/auth/logout', [PlatformAuthController::class, 'logout'])->name('api.platform.auth.logout');
-    Route::post('/platform/support-sessions/{id}/end', [PlatformAuthController::class, 'endSupportSession'])->name('api.platform.support_sessions.end');
-    Route::get('/platform/support-sessions', [TenantController::class, 'supportSessions'])->name('api.platform.support_sessions.index');
-    Route::post('/platform/support-sessions', [SupportAccessController::class, 'generateToken'])->name('api.platform.support_sessions.create');
-    Route::get('/platform/metrics', [TenantController::class, 'metrics'])->name('api.platform.metrics');
-    Route::post('/platform/metrics/refresh', [TenantController::class, 'refreshMetrics'])->name('api.platform.metrics.refresh');
+    Route::post('/platform/support-sessions/{id}/end', [PlatformAuthController::class, 'endSupportSession'])->middleware('platform.can:support.access')->name('api.platform.support_sessions.end');
+    Route::get('/platform/support-sessions', [TenantController::class, 'supportSessions'])->middleware('platform.can:support.access')->name('api.platform.support_sessions.index');
+    Route::post('/platform/support-sessions', [SupportAccessController::class, 'generateToken'])->middleware('platform.can:support.access')->name('api.platform.support_sessions.create');
+    Route::get('/platform/metrics', [TenantController::class, 'metrics'])->middleware('platform.can:tenants.view')->name('api.platform.metrics');
+    Route::post('/platform/metrics/refresh', [TenantController::class, 'refreshMetrics'])->middleware('platform.can:tenants.view')->name('api.platform.metrics.refresh');
+    // DAC-1: the module catalog behind PUT /tenants/{id}/modules
+    Route::get('/platform/modules', [TenantController::class, 'modules'])->middleware('platform.can:access.view')->name('api.platform.modules.index');
+    // DAC-4 (ADR-014): the super admin's console. A named account; saving also needs the password typed recently.
+    Route::post('/platform/auth/confirm', [PlatformAuthController::class, 'confirm'])->middleware(['platform.person', 'throttle:10,1'])->name('api.platform.auth.confirm');
+    Route::prefix('platform/access')->middleware('platform.person')->group(function () {
+        Route::get('/registry', [AccessPolicyController::class, 'registry'])->middleware('platform.can:access.view')->name('api.platform.access.registry');
+        Route::get('/', [AccessPolicyController::class, 'show'])->middleware('platform.can:access.view')->name('api.platform.access.show');
+        Route::get('/roles', [RoleTemplateController::class, 'index'])->middleware('platform.can:access.view')->name('api.platform.access.roles.index');
+        Route::put('/roles/{role}', [RoleTemplateController::class, 'update'])->middleware(['platform.can:access.manage', 'platform.person:recent'])->name('api.platform.access.roles.update');
+        Route::get('/changes', [AccessPolicyController::class, 'changes'])->middleware('platform.can:access.view')->name('api.platform.access.changes');
+        Route::post('/preview', [AccessPolicyController::class, 'preview'])->middleware('platform.can:access.manage')->name('api.platform.access.preview');
+        Route::post('/apply', [AccessPolicyController::class, 'apply'])->middleware(['platform.can:access.manage', 'platform.person:recent'])->name('api.platform.access.apply');
+        Route::post('/changes/{id}/preview', [AccessPolicyController::class, 'previewRevert'])->whereNumber('id')->middleware('platform.can:access.manage')->name('api.platform.access.changes.preview');
+        Route::post('/changes/{id}/revert', [AccessPolicyController::class, 'revert'])->whereNumber('id')->middleware(['platform.can:access.manage', 'platform.person:recent'])->name('api.platform.access.changes.revert');
+    });
     // ADR-009: platform Google Drive storage pool
-    Route::get('/platform/drive-accounts', [PlatformDriveAccountController::class, 'index'])->name('api.platform.drive_accounts.index');
-    Route::get('/platform/drive-accounts/connect', [PlatformDriveAccountController::class, 'connect'])->middleware('throttle:10,1')->name('api.platform.drive_accounts.connect');
-    Route::put('/platform/drive-accounts/{id}', [PlatformDriveAccountController::class, 'update'])->whereUuid('id')->name('api.platform.drive_accounts.update');
-    Route::post('/platform/drive-accounts/{id}/refresh-quota', [PlatformDriveAccountController::class, 'refreshQuota'])->whereUuid('id')->middleware('throttle:30,1')->name('api.platform.drive_accounts.refresh_quota');
-    Route::delete('/platform/drive-accounts/{id}', [PlatformDriveAccountController::class, 'destroy'])->whereUuid('id')->name('api.platform.drive_accounts.destroy');
-    Route::get('/platform/settings', [PlatformSettingsController::class, 'show'])->name('api.platform.settings.show');
-    Route::put('/platform/settings', [PlatformSettingsController::class, 'update'])->name('api.platform.settings.update');
-    Route::get('/platform/waapi/settings', [PlatformWaapiController::class, 'settings'])->name('api.platform.waapi.settings');
-    Route::put('/platform/waapi/settings', [PlatformWaapiController::class, 'updateSettings'])->name('api.platform.waapi.settings.update');
-    Route::delete('/platform/waapi/settings', [PlatformWaapiController::class, 'destroySettings'])->name('api.platform.waapi.settings.destroy');
-    Route::get('/platform/waapi/devices', [PlatformWaapiController::class, 'devices'])->name('api.platform.waapi.devices');
-    Route::get('/platform/waapi/recipients', [PlatformWaapiController::class, 'recipients'])->name('api.platform.waapi.recipients');
-    Route::post('/platform/waapi/messages/send', [PlatformWaapiController::class, 'sendMessage'])->middleware('throttle:30,1')->name('api.platform.waapi.messages.send');
-    Route::get('/platform/contact-messages', [PlatformSettingsController::class, 'contactMessages'])->name('api.platform.contact_messages.index');
-    Route::post('/platform/contact-messages/{id}/handled', [PlatformSettingsController::class, 'markHandled'])->whereNumber('id')->name('api.platform.contact_messages.handled');
+    Route::get('/platform/drive-accounts', [PlatformDriveAccountController::class, 'index'])->middleware('platform.can:storage.manage')->name('api.platform.drive_accounts.index');
+    Route::get('/platform/drive-accounts/connect', [PlatformDriveAccountController::class, 'connect'])->middleware('throttle:10,1')->middleware('platform.can:storage.manage')->name('api.platform.drive_accounts.connect');
+    Route::put('/platform/drive-accounts/{id}', [PlatformDriveAccountController::class, 'update'])->whereUuid('id')->middleware('platform.can:storage.manage')->name('api.platform.drive_accounts.update');
+    Route::post('/platform/drive-accounts/{id}/refresh-quota', [PlatformDriveAccountController::class, 'refreshQuota'])->whereUuid('id')->middleware('throttle:30,1')->middleware('platform.can:storage.manage')->name('api.platform.drive_accounts.refresh_quota');
+    Route::delete('/platform/drive-accounts/{id}', [PlatformDriveAccountController::class, 'destroy'])->whereUuid('id')->middleware('platform.can:storage.manage')->name('api.platform.drive_accounts.destroy');
+    Route::get('/platform/settings', [PlatformSettingsController::class, 'show'])->middleware('platform.can:settings.manage')->name('api.platform.settings.show');
+    Route::put('/platform/settings', [PlatformSettingsController::class, 'update'])->middleware('platform.can:settings.manage')->name('api.platform.settings.update');
+    Route::get('/platform/waapi/settings', [PlatformWaapiController::class, 'settings'])->middleware('platform.can:messaging.manage')->name('api.platform.waapi.settings');
+    Route::put('/platform/waapi/settings', [PlatformWaapiController::class, 'updateSettings'])->middleware('platform.can:messaging.manage')->name('api.platform.waapi.settings.update');
+    Route::delete('/platform/waapi/settings', [PlatformWaapiController::class, 'destroySettings'])->middleware('platform.can:messaging.manage')->name('api.platform.waapi.settings.destroy');
+    Route::get('/platform/waapi/devices', [PlatformWaapiController::class, 'devices'])->middleware('platform.can:messaging.manage')->name('api.platform.waapi.devices');
+    Route::get('/platform/waapi/recipients', [PlatformWaapiController::class, 'recipients'])->middleware('platform.can:messaging.manage')->name('api.platform.waapi.recipients');
+    Route::post('/platform/waapi/messages/send', [PlatformWaapiController::class, 'sendMessage'])->middleware('throttle:30,1')->middleware('platform.can:messaging.manage')->name('api.platform.waapi.messages.send');
+    Route::get('/platform/contact-messages', [PlatformSettingsController::class, 'contactMessages'])->middleware('platform.can:inbox.manage')->name('api.platform.contact_messages.index');
+    Route::post('/platform/contact-messages/{id}/handled', [PlatformSettingsController::class, 'markHandled'])->whereNumber('id')->middleware('platform.can:inbox.manage')->name('api.platform.contact_messages.handled');
 
     Route::prefix('tenants')->group(function () {
-        Route::get('/', [TenantController::class, 'index'])->name('api.platform.tenants.index');
-        Route::post('/', [TenantController::class, 'store'])->name('api.platform.tenants.store');
-        Route::get('/{id}', [TenantController::class, 'show'])->name('api.platform.tenants.show');
-        Route::put('/{id}', [TenantController::class, 'update'])->name('api.platform.tenants.update');
-        Route::post('/{id}/suspend', [TenantController::class, 'suspend'])->name('api.platform.tenants.suspend');
-        Route::post('/{id}/activate', [TenantController::class, 'activate'])->name('api.platform.tenants.activate');
-        Route::put('/{id}/modules', [TenantController::class, 'updateModules'])->name('api.platform.tenants.update_modules');
-        Route::post('/{id}/convert-to-organization', [TenantController::class, 'convertToOrganization'])->name('api.platform.tenants.convert_to_organization');
+        Route::get('/', [TenantController::class, 'index'])->middleware('platform.can:tenants.view')->name('api.platform.tenants.index');
+        Route::post('/', [TenantController::class, 'store'])->middleware('platform.can:tenants.manage')->name('api.platform.tenants.store');
+        Route::get('/{id}', [TenantController::class, 'show'])->middleware('platform.can:tenants.view')->name('api.platform.tenants.show');
+        Route::put('/{id}', [TenantController::class, 'update'])->middleware('platform.can:tenants.manage')->name('api.platform.tenants.update');
+        Route::post('/{id}/suspend', [TenantController::class, 'suspend'])->middleware('platform.can:tenants.manage')->name('api.platform.tenants.suspend');
+        Route::post('/{id}/activate', [TenantController::class, 'activate'])->middleware('platform.can:tenants.manage')->name('api.platform.tenants.activate');
+        Route::put('/{id}/modules', [TenantController::class, 'updateModules'])->middleware('platform.can:access.manage')->name('api.platform.tenants.update_modules');
+        Route::post('/{id}/convert-to-organization', [TenantController::class, 'convertToOrganization'])->middleware('platform.can:tenants.manage')->name('api.platform.tenants.convert_to_organization');
 
         // Support Access — returns a one-time exchange code (R0-5), not the token directly
-        Route::post('/{id}/support-access', [SupportAccessController::class, 'generateToken'])->name('api.platform.tenants.support_access');
+        Route::post('/{id}/support-access', [SupportAccessController::class, 'generateToken'])->middleware('platform.can:support.access')->name('api.platform.tenants.support_access');
     });
 
     // Platform Centralized Audit Logs
-    Route::get('/platform/audit-logs', [App\Http\Controllers\Api\Platform\AuditLogController::class, 'index'])->name('api.platform.audit_logs.index');
+    Route::get('/platform/audit-logs', [App\Http\Controllers\Api\Platform\AuditLogController::class, 'index'])->middleware('platform.can:audit.view')->name('api.platform.audit_logs.index');
 
     // Platform Directory (PS-2, F-1)
-    Route::get('/platform/directory/teachers', [PlatformDirectoryController::class, 'index'])->name('api.platform.directory.index');
-    Route::get('/platform/directory/academies', [PlatformDirectoryController::class, 'academies'])->name('api.platform.directory.academies');
-    Route::post('/platform/directory/academies/{id}/toggle', [PlatformDirectoryController::class, 'toggleAcademy'])->name('api.platform.directory.academies.toggle');
-    Route::post('/platform/directory/teachers/{id}/toggle-featured', [PlatformDirectoryController::class, 'toggleFeatured'])->whereNumber('id')->name('api.platform.directory.toggle_featured');
+    Route::get('/platform/directory/teachers', [PlatformDirectoryController::class, 'index'])->middleware('platform.can:directory.manage')->name('api.platform.directory.index');
+    Route::get('/platform/directory/academies', [PlatformDirectoryController::class, 'academies'])->middleware('platform.can:directory.manage')->name('api.platform.directory.academies');
+    Route::post('/platform/directory/academies/{id}/toggle', [PlatformDirectoryController::class, 'toggleAcademy'])->middleware('platform.can:directory.manage')->name('api.platform.directory.academies.toggle');
+    Route::post('/platform/directory/teachers/{id}/toggle-featured', [PlatformDirectoryController::class, 'toggleFeatured'])->whereNumber('id')->middleware('platform.can:directory.manage')->name('api.platform.directory.toggle_featured');
 
     // Platform Payments Review Inbox & Reports (OD-27, ADR-004)
-    Route::get('/platform/payments', [PlatformPaymentController::class, 'index'])->name('api.platform.payments.index');
-    Route::get('/platform/payments/reports', [PlatformPaymentController::class, 'reports'])->name('api.platform.payments.reports');
-    Route::get('/platform/payments/{tenantId}/{paymentId}', [PlatformPaymentController::class, 'show'])->name('api.platform.payments.show');
-    Route::get('/platform/payments/{tenantId}/{paymentId}/proof', [PlatformPaymentController::class, 'proof'])->name('api.platform.payments.proof');
-    Route::post('/platform/payments/{tenantId}/{paymentId}/approve', [PlatformPaymentController::class, 'approve'])->name('api.platform.payments.approve');
-    Route::post('/platform/payments/{tenantId}/{paymentId}/reject', [PlatformPaymentController::class, 'reject'])->name('api.platform.payments.reject');
+    Route::get('/platform/payments', [PlatformPaymentController::class, 'index'])->middleware('platform.can:payments.view')->name('api.platform.payments.index');
+    Route::get('/platform/payments/reports', [PlatformPaymentController::class, 'reports'])->middleware('platform.can:payments.view')->name('api.platform.payments.reports');
+    Route::get('/platform/payments/{tenantId}/{paymentId}', [PlatformPaymentController::class, 'show'])->middleware('platform.can:payments.view')->name('api.platform.payments.show');
+    Route::get('/platform/payments/{tenantId}/{paymentId}/proof', [PlatformPaymentController::class, 'proof'])->middleware('platform.can:payments.view')->name('api.platform.payments.proof');
+    Route::post('/platform/payments/{tenantId}/{paymentId}/approve', [PlatformPaymentController::class, 'approve'])->middleware('platform.can:payments.review')->name('api.platform.payments.approve');
+    Route::post('/platform/payments/{tenantId}/{paymentId}/reject', [PlatformPaymentController::class, 'reject'])->middleware('platform.can:payments.review')->name('api.platform.payments.reject');
 
     // ADR-012 §5 (SEG-6): platform plan per tenant (monthly / lifetime) and invoices
-    Route::get('/platform/plans', [PlatformPlanController::class, 'index'])->name('api.platform.plans.index');
-    Route::put('/platform/tenants/{id}/plan', [PlatformPlanController::class, 'setPlan'])->whereUuid('id')->name('api.platform.plans.set');
-    Route::get('/platform/invoices', [PlatformPlanController::class, 'invoices'])->name('api.platform.invoices.index');
-    Route::get('/platform/invoices/{id}/proof', [PlatformPlanController::class, 'proof'])->whereUuid('id')->name('api.platform.invoices.proof');
-    Route::post('/platform/invoices/{id}/mark-paid', [PlatformPlanController::class, 'markPaid'])->whereUuid('id')->name('api.platform.invoices.mark_paid');
-    Route::post('/platform/invoices/{id}/return', [PlatformPlanController::class, 'returnInvoice'])->whereUuid('id')->name('api.platform.invoices.return');
+    Route::get('/platform/plans', [PlatformPlanController::class, 'index'])->middleware('platform.can:plans.view')->name('api.platform.plans.index');
+    Route::put('/platform/tenants/{id}/plan', [PlatformPlanController::class, 'setPlan'])->whereUuid('id')->middleware('platform.can:plans.manage')->name('api.platform.plans.set');
+    Route::get('/platform/invoices', [PlatformPlanController::class, 'invoices'])->middleware('platform.can:plans.view')->name('api.platform.invoices.index');
+    Route::get('/platform/invoices/{id}/proof', [PlatformPlanController::class, 'proof'])->whereUuid('id')->middleware('platform.can:plans.view')->name('api.platform.invoices.proof');
+    Route::post('/platform/invoices/{id}/mark-paid', [PlatformPlanController::class, 'markPaid'])->whereUuid('id')->middleware('platform.can:plans.manage')->name('api.platform.invoices.mark_paid');
+    Route::post('/platform/invoices/{id}/return', [PlatformPlanController::class, 'returnInvoice'])->whereUuid('id')->middleware('platform.can:plans.manage')->name('api.platform.invoices.return');
 
     // ADR-006 (CAP-1): academy capacity, granted by the super admin only
     // F6 / OD-26: organization sign-ups reviewed before a tenant exists
-    Route::get('/platform/organization-applications', [OrganizationApplicationController::class, 'index'])->name('api.platform.organization_applications.index');
-    Route::post('/platform/organization-applications/{id}/approve', [OrganizationApplicationController::class, 'approve'])->whereUuid('id')->name('api.platform.organization_applications.approve');
-    Route::post('/platform/organization-applications/{id}/reject', [OrganizationApplicationController::class, 'reject'])->whereUuid('id')->name('api.platform.organization_applications.reject');
-    Route::get('/platform/capacity/requests', [PlatformCapacityController::class, 'requests'])->name('api.platform.capacity.requests');
-    Route::get('/platform/capacity/requests/{id}/proof', [PlatformCapacityController::class, 'proof'])->name('api.platform.capacity.proof');
-    Route::post('/platform/capacity/requests/{id}/approve', [PlatformCapacityController::class, 'approve'])->name('api.platform.capacity.approve');
-    Route::post('/platform/capacity/requests/{id}/reject', [PlatformCapacityController::class, 'reject'])->name('api.platform.capacity.reject');
-    Route::get('/platform/capacity/tenants', [PlatformCapacityController::class, 'tenants'])->name('api.platform.capacity.tenants');
-    Route::put('/platform/capacity/tenants/{id}', [PlatformCapacityController::class, 'setQuota'])->name('api.platform.capacity.set_quota');
-    Route::put('/platform/capacity/default', [PlatformCapacityController::class, 'setDefault'])->name('api.platform.capacity.default');
+    Route::get('/platform/organization-applications', [OrganizationApplicationController::class, 'index'])->middleware('platform.can:applications.view')->name('api.platform.organization_applications.index');
+    Route::post('/platform/organization-applications/{id}/approve', [OrganizationApplicationController::class, 'approve'])->whereUuid('id')->middleware('platform.can:applications.review')->name('api.platform.organization_applications.approve');
+    Route::post('/platform/organization-applications/{id}/reject', [OrganizationApplicationController::class, 'reject'])->whereUuid('id')->middleware('platform.can:applications.review')->name('api.platform.organization_applications.reject');
+    Route::get('/platform/capacity/requests', [PlatformCapacityController::class, 'requests'])->middleware('platform.can:capacity.view')->name('api.platform.capacity.requests');
+    Route::get('/platform/capacity/requests/{id}/proof', [PlatformCapacityController::class, 'proof'])->middleware('platform.can:capacity.view')->name('api.platform.capacity.proof');
+    Route::post('/platform/capacity/requests/{id}/approve', [PlatformCapacityController::class, 'approve'])->middleware('platform.can:capacity.manage')->name('api.platform.capacity.approve');
+    Route::post('/platform/capacity/requests/{id}/reject', [PlatformCapacityController::class, 'reject'])->middleware('platform.can:capacity.manage')->name('api.platform.capacity.reject');
+    Route::get('/platform/capacity/tenants', [PlatformCapacityController::class, 'tenants'])->middleware('platform.can:capacity.view')->name('api.platform.capacity.tenants');
+    Route::put('/platform/capacity/tenants/{id}', [PlatformCapacityController::class, 'setQuota'])->middleware('platform.can:capacity.manage')->name('api.platform.capacity.set_quota');
+    Route::put('/platform/capacity/default', [PlatformCapacityController::class, 'setDefault'])->middleware('platform.can:capacity.manage')->name('api.platform.capacity.default');
 
     // Platform Pricing Settings (OD-27)
-    Route::get('/platform/pricing', [PlatformPricingController::class, 'show'])->name('api.platform.pricing.show');
-    Route::put('/platform/pricing', [PlatformPricingController::class, 'update'])->name('api.platform.pricing.update');
+    Route::get('/platform/pricing', [PlatformPricingController::class, 'show'])->middleware('platform.can:plans.view')->name('api.platform.pricing.show');
+    Route::put('/platform/pricing', [PlatformPricingController::class, 'update'])->middleware('platform.can:plans.manage')->name('api.platform.pricing.update');
 });
 
 // Google OAuth callback (ADR-008). Google sends no tenant header or token: the tenant comes only from the
@@ -267,16 +285,16 @@ Route::middleware(['tenant'])->group(function () {
     // ADR-012 §3: adult learner sign-up for content creators (tenant from host/header).
     Route::post('/public/learners/signup', [LearnerSignupController::class, 'store'])
         ->middleware('throttle:10,1')
-        ->name('api.public.learners.signup');
+        ->middleware('access.gate:public.academy.signup')->name('api.public.learners.signup');
 
     Route::prefix('public/academy')->group(function () {
         Route::get('/profile', [PublicAcademyController::class, 'profile'])->name('api.public.academy.profile');
         Route::get('/logo', [PublicAcademyController::class, 'logo'])->name('api.public.academy.logo');
-        Route::get('/courses', [PublicAcademyController::class, 'courses'])->name('api.public.academy.courses');
-        Route::get('/courses/{id}', [PublicAcademyController::class, 'course'])->name('api.public.academy.course');
+        Route::get('/courses', [PublicAcademyController::class, 'courses'])->middleware('access.gate:public.academy.courses')->name('api.public.academy.courses');
+        Route::get('/courses/{id}', [PublicAcademyController::class, 'course'])->middleware('access.gate:public.academy.courses.detail')->name('api.public.academy.course');
         Route::get('/courses/{id}/image', [PublicAcademyController::class, 'courseImage'])->name('api.public.academy.course_image');
-        Route::get('/teachers', [PublicAcademyController::class, 'teachers'])->name('api.public.academy.teachers');
-        Route::get('/teachers/{id}', [PublicAcademyController::class, 'teacher'])->name('api.public.academy.teacher');
+        Route::get('/teachers', [PublicAcademyController::class, 'teachers'])->middleware('access.gate:public.academy.teachers')->name('api.public.academy.teachers');
+        Route::get('/teachers/{id}', [PublicAcademyController::class, 'teacher'])->middleware('access.gate:public.academy.teachers.detail')->name('api.public.academy.teacher');
         Route::get('/teachers/{id}/image', [PublicAcademyController::class, 'teacherImage'])->name('api.public.academy.teacher_image');
     });
 
@@ -304,7 +322,8 @@ Route::middleware(['tenant'])->group(function () {
         ->middleware('throttle:auth')
         ->name('api.auth.support.exchange');
 
-    Route::middleware('tenant.auth')->group(function () {
+    // DAC-3: access.gate refuses a route whose pages are all closed or hidden (config/access_registry.php).
+    Route::middleware(['tenant.auth', 'access.gate'])->group(function () {
         Route::get('/auth/me', MeController::class)->name('api.auth.me');
 
         // ADR-003 (tenant side): invite / list / revoke this organization's own links. Closed until IDENTITY_ENABLED.
@@ -343,13 +362,13 @@ Route::middleware(['tenant'])->group(function () {
         });
 
         // OD-37 (ANN-1): academy announcements, notifications.send (scope tenant = anyone, own = own courses)
-        Route::prefix('announcements')->middleware('tenant.can:notifications.send')->group(function () {
-            Route::get('/options', [AnnouncementController::class, 'options'])->name('api.announcements.options');
-            Route::post('/preview', [AnnouncementController::class, 'preview'])->name('api.announcements.preview');
-            Route::get('/', [AnnouncementController::class, 'index'])->name('api.announcements.index');
-            Route::post('/', [AnnouncementController::class, 'store'])->name('api.announcements.store');
-            Route::get('/{id}/recipients', [AnnouncementController::class, 'recipients'])->name('api.announcements.recipients');
-            Route::post('/{id}/withdraw', [AnnouncementController::class, 'withdraw'])->name('api.announcements.withdraw');
+        Route::prefix('announcements')->group(function () {
+            Route::get('/options', [AnnouncementController::class, 'options'])->middleware('tenant.can:announcements.create')->name('api.announcements.options');
+            Route::post('/preview', [AnnouncementController::class, 'preview'])->middleware('tenant.can:announcements.create')->name('api.announcements.preview');
+            Route::get('/', [AnnouncementController::class, 'index'])->middleware('tenant.can:announcements.view')->name('api.announcements.index');
+            Route::post('/', [AnnouncementController::class, 'store'])->middleware('tenant.can:announcements.create')->name('api.announcements.store');
+            Route::get('/{id}/recipients', [AnnouncementController::class, 'recipients'])->middleware('tenant.can:announcements.view')->name('api.announcements.recipients');
+            Route::post('/{id}/withdraw', [AnnouncementController::class, 'withdraw'])->middleware('tenant.can:announcements.withdraw')->name('api.announcements.withdraw');
         });
 
         // Centralized Tenant Audit Logs — requires audit.view permission (R0-4)
@@ -378,16 +397,16 @@ Route::middleware(['tenant'])->group(function () {
                 ->middleware('tenant.can:roles.view')
                 ->name('api.roles.index');
             Route::post('/', [RoleController::class, 'store'])
-                ->middleware('tenant.can:roles.manage')
+                ->middleware('tenant.can:roles.create')
                 ->name('api.roles.store');
             Route::get('/{id}', [RoleController::class, 'show'])
                 ->middleware('tenant.can:roles.view')
                 ->name('api.roles.show');
             Route::put('/{id}', [RoleController::class, 'update'])
-                ->middleware('tenant.can:roles.manage')
+                ->middleware('tenant.can:roles.update')
                 ->name('api.roles.update');
             Route::delete('/{id}', [RoleController::class, 'destroy'])
-                ->middleware('tenant.can:roles.manage')
+                ->middleware('tenant.can:roles.delete')
                 ->name('api.roles.destroy');
         });
 
@@ -395,18 +414,21 @@ Route::middleware(['tenant'])->group(function () {
             ->middleware('tenant.can:roles.view')
             ->name('api.users.roles.index');
         Route::put('/users/{id}/roles', [RoleController::class, 'updateUserRoles'])
-            ->middleware('tenant.can:roles.manage')
+            ->middleware('tenant.can:roles.assign')
             ->name('api.users.roles.update');
+        // DAC-6: what is allowed, denied or hidden for one person, on top of their roles.
+        Route::get('/users/{id}/access', [UserAccessController::class, 'show'])->middleware('tenant.can:roles.view')->name('api.users.access.show');
+        Route::put('/users/{id}/access', [UserAccessController::class, 'update'])->middleware('tenant.can:roles.assign')->name('api.users.access.update');
         Route::get('/users/{id}/effective-permissions', [RoleController::class, 'getUserEffectivePermissions'])
             ->middleware('tenant.can:roles.view')
             ->name('api.users.effective_permissions');
 
         // ADR-012 §5 (SEG-6): what this tenant pays the platform; proof upload.
         Route::get('/tenant/plan', [TenantPlanController::class, 'show'])
-            ->middleware('tenant.can:tenant.settings')
+            ->middleware('tenant.can:platform_plan.view')
             ->name('api.tenant.plan.show');
         Route::post('/tenant/plan/invoices/{id}/proof', [TenantPlanController::class, 'submitProof'])
-            ->middleware(['tenant.can:tenant.settings', 'throttle:10,1'])
+            ->middleware(['tenant.can:platform_plan.pay', 'throttle:10,1'])
             ->whereUuid('id')
             ->name('api.tenant.plan.invoice_proof');
 
@@ -415,31 +437,31 @@ Route::middleware(['tenant'])->group(function () {
             ->middleware('tenant.can:students.view')
             ->name('api.tenant.capacity.show');
         Route::get('/tenant/capacity-requests', [CapacityController::class, 'index'])
-            ->middleware('tenant.can:tenant.settings')
+            ->middleware('tenant.can:capacity.request')
             ->name('api.tenant.capacity_requests.index');
         Route::post('/tenant/capacity-requests', [CapacityController::class, 'store'])
-            ->middleware(['tenant.can:tenant.settings', 'throttle:10,1'])
+            ->middleware(['tenant.can:capacity.request', 'throttle:10,1'])
             ->name('api.tenant.capacity_requests.store');
 
         // Tenant Settings (R2-7)
         Route::put('/tenant/settings', [TenantCurrentController::class, 'update'])
-            ->middleware('tenant.can:tenant.settings')
+            ->middleware('tenant.can:settings.identity')
             ->name('api.tenant.settings.update');
         Route::post('/tenant/logo', [TenantCurrentController::class, 'storeLogo'])
-            ->middleware('tenant.can:tenant.settings')
+            ->middleware('tenant.can:settings.identity')
             ->name('api.tenant.logo.store');
         Route::delete('/tenant/logo', [TenantCurrentController::class, 'destroyLogo'])
-            ->middleware('tenant.can:tenant.settings')
+            ->middleware('tenant.can:settings.identity')
             ->name('api.tenant.logo.destroy');
         // Tenant Google connection (OD-3, ADR-008)
-        Route::prefix('integrations/google')->middleware('tenant.can:tenant.settings')->group(function () {
+        Route::prefix('integrations/google')->middleware('tenant.can:integrations.google')->group(function () {
             Route::get('/', [GoogleIntegrationController::class, 'show'])->name('api.integrations.google.show');
             Route::get('/connect', [GoogleIntegrationController::class, 'connect'])->middleware('throttle:10,1')->name('api.integrations.google.connect');
             Route::delete('/', [GoogleIntegrationController::class, 'destroy'])->name('api.integrations.google.destroy');
         });
 
         // Tenant WAAPI WhatsApp Gateway integration (https://waapi.octopusteam.net/docs)
-        Route::prefix('integrations/waapi')->middleware('tenant.can:tenant.settings')->group(function () {
+        Route::prefix('integrations/waapi')->middleware('tenant.can:integrations.whatsapp')->group(function () {
             Route::get('/settings', [WaapiIntegrationController::class, 'settings'])->name('api.integrations.waapi.settings');
             Route::put('/settings', [WaapiIntegrationController::class, 'updateSettings'])->name('api.integrations.waapi.settings.update');
             Route::delete('/settings', [WaapiIntegrationController::class, 'destroySettings'])->name('api.integrations.waapi.settings.destroy');
@@ -465,22 +487,22 @@ Route::middleware(['tenant'])->group(function () {
         });
         // ADR-012 §4: device limit for a content creator's learners.
         Route::get('/tenant/learner-access', [LearnerDeviceController::class, 'showSettings'])
-            ->middleware('tenant.can:tenant.settings')
+            ->middleware('tenant.can:settings.academic')
             ->name('api.tenant.learner_access.show');
         Route::put('/tenant/learner-access', [LearnerDeviceController::class, 'updateSettings'])
-            ->middleware('tenant.can:tenant.settings')
+            ->middleware('tenant.can:settings.academic')
             ->name('api.tenant.learner_access.update');
         Route::get('/tenant/notification-settings', [TenantNotificationSettingsController::class, 'show'])
-            ->middleware('tenant.can:tenant.settings')
+            ->middleware('tenant.can:settings.academic')
             ->name('api.tenant.notification_settings.show');
         Route::put('/tenant/notification-settings', [TenantNotificationSettingsController::class, 'update'])
-            ->middleware('tenant.can:tenant.settings')
+            ->middleware('tenant.can:settings.academic')
             ->name('api.tenant.notification_settings.update');
         Route::get('/tenant/academic-settings', [AcademicSettingsController::class, 'show'])
-            ->middleware('tenant.can:tenant.settings')
+            ->middleware('tenant.can:settings.academic')
             ->name('api.tenant.academic_settings.show');
         Route::put('/tenant/academic-settings', [AcademicSettingsController::class, 'update'])
-            ->middleware('tenant.can:tenant.settings')
+            ->middleware('tenant.can:settings.academic')
             ->name('api.tenant.academic_settings.update');
 
         // Landing page customisation (ADR-007, TL-1)
@@ -588,7 +610,7 @@ Route::middleware(['tenant'])->group(function () {
                 ->middleware('tenant.can:courses.delete')
                 ->name('api.courses.destroy');
             Route::get('/courses/{id}/progress', [VideoEventController::class, 'courseProgress'])
-                ->middleware('tenant.can:courses.view')
+                ->middleware(['tenant.can:courses.view', 'staff.only:courses.view'])
                 ->name('api.courses.progress');
 
             // AUD-9: the course's teacher assigns their assistants (scope checked in the controller)
@@ -644,12 +666,12 @@ Route::middleware(['tenant'])->group(function () {
 
             // Materials (R4-2)
             Route::post('/lessons/{id}/materials', [LessonMaterialController::class, 'store'])
-                ->middleware('tenant.can:materials.manage')
+                ->middleware('tenant.can:materials.create')
                 ->name('api.materials.create');
             Route::get('/materials/{id}/download', [LessonMaterialController::class, 'download'])
                 ->name('api.materials.download');
             Route::delete('/materials/{id}', [LessonMaterialController::class, 'destroy'])
-                ->middleware('tenant.can:materials.manage')
+                ->middleware('tenant.can:materials.delete')
                 ->name('api.materials.destroy');
 
             // Enrollments
@@ -708,7 +730,7 @@ Route::middleware(['tenant'])->group(function () {
                 ->middleware('tenant.can:classes.update')
                 ->name('api.classes.update');
             Route::delete('/classes/{id}', [ClassController::class, 'destroy'])
-                ->middleware('tenant.can:classes.update')
+                ->middleware('tenant.can:classes.delete')
                 ->name('api.classes.destroy');
             Route::post('/classes/{id}/students', [ClassController::class, 'enrollStudent'])
                 ->middleware('tenant.can:classes.manage_students')
@@ -758,15 +780,15 @@ Route::middleware(['tenant'])->group(function () {
                 ->middleware('tenant.can:sessions.view')
                 ->name('api.classes.schedules.index');
             Route::post('/classes/{classId}/schedules', [ClassScheduleController::class, 'store'])
-                ->middleware('tenant.can:sessions.create')
+                ->middleware('tenant.can:schedules.create')
                 ->name('api.classes.schedules.store');
             Route::delete('/schedules/{id}', [ClassScheduleController::class, 'destroy'])
                 ->whereUuid('id')
-                ->middleware('tenant.can:sessions.create')
+                ->middleware('tenant.can:schedules.delete')
                 ->name('api.schedules.destroy');
             Route::post('/schedules/{id}/generate', [ClassScheduleController::class, 'generate'])
                 ->whereUuid('id')
-                ->middleware('tenant.can:sessions.create')
+                ->middleware('tenant.can:schedules.update')
                 ->name('api.schedules.generate');
 
             // Attendance - Records, Corrections & Reporting
@@ -780,7 +802,7 @@ Route::middleware(['tenant'])->group(function () {
                 ->middleware('tenant.can:attendance.correct')
                 ->name('api.attendance.correct');
             Route::delete('/attendance-records/{id}', [AttendanceController::class, 'destroy'])
-                ->middleware('tenant.can:attendance.record')
+                ->middleware('tenant.can:attendance.delete')
                 ->name('api.attendance.destroy');
             Route::get('/sessions/{sessionId}/attendance/report', [AttendanceController::class, 'report'])
                 ->middleware('tenant.can:attendance.view')
@@ -788,7 +810,7 @@ Route::middleware(['tenant'])->group(function () {
 
             // Offline Homework Checks (OD-32)
             Route::get('/sessions/{sessionId}/homework-checks', [OfflineHomeworkCheckController::class, 'index'])
-                ->middleware('tenant.can:sessions.view')
+                ->middleware(['tenant.can:sessions.view', 'staff.only:sessions.view'])
                 ->name('api.homework_checks.index');
             Route::post('/sessions/{sessionId}/homework-checks', [OfflineHomeworkCheckController::class, 'store'])
                 ->middleware('tenant.can:homework_checks.record')
@@ -799,13 +821,13 @@ Route::middleware(['tenant'])->group(function () {
 
             // Offline Assessments & Paper Scores (OD-32)
             Route::get('/classes/{classId}/offline-assessments', [OfflineAssessmentController::class, 'index'])
-                ->middleware('tenant.can:classes.view')
+                ->middleware(['tenant.can:classes.view', 'staff.only:classes.view'])
                 ->name('api.offline_assessments.index');
             Route::post('/classes/{classId}/offline-assessments', [OfflineAssessmentController::class, 'store'])
                 ->middleware('tenant.can:offline_assessments.manage')
                 ->name('api.offline_assessments.store');
             Route::get('/offline-assessments/{id}', [OfflineAssessmentController::class, 'show'])
-                ->middleware('tenant.can:classes.view')
+                ->middleware(['tenant.can:classes.view', 'staff.only:classes.view'])
                 ->name('api.offline_assessments.show');
             Route::post('/offline-assessments/{id}/scores', [OfflineAssessmentController::class, 'recordScores'])
                 ->middleware('tenant.can:offline_scores.record')
@@ -821,10 +843,10 @@ Route::middleware(['tenant'])->group(function () {
                 ->name('api.assignments.create');
             Route::get('/courses/{courseId}/assignments/{id}', [AssignmentController::class, 'show'])->name('api.assignments.show');
             Route::put('/courses/{courseId}/assignments/{id}', [AssignmentController::class, 'update'])
-                ->middleware('tenant.can:assignments.create')
+                ->middleware('tenant.can:assignments.update')
                 ->name('api.assignments.update');
             Route::delete('/courses/{courseId}/assignments/{id}', [AssignmentController::class, 'destroy'])
-                ->middleware('tenant.can:assignments.create')
+                ->middleware('tenant.can:assignments.delete')
                 ->name('api.assignments.destroy');
             Route::get('/courses/{courseId}/assignments/{id}/submissions', [AssignmentController::class, 'submissions'])
                 ->middleware('tenant.can:assignments.grade')
@@ -837,13 +859,13 @@ Route::middleware(['tenant'])->group(function () {
             // Assignment questions (same shape as exam questions, optional image) and their grading
             Route::get('/courses/{courseId}/assignments/{id}/questions', [AssignmentQuestionController::class, 'index'])->name('api.assignments.questions.index');
             Route::post('/courses/{courseId}/assignments/{id}/questions', [AssignmentQuestionController::class, 'store'])
-                ->middleware('tenant.can:assignments.create')
+                ->middleware('tenant.can:assignments.update')
                 ->name('api.assignments.questions.add');
             Route::put('/courses/{courseId}/assignments/{id}/questions/{questionId}', [AssignmentQuestionController::class, 'update'])
-                ->middleware('tenant.can:assignments.create')
+                ->middleware('tenant.can:assignments.update')
                 ->name('api.assignments.questions.update');
             Route::delete('/courses/{courseId}/assignments/{id}/questions/{questionId}', [AssignmentQuestionController::class, 'destroy'])
-                ->middleware('tenant.can:assignments.create')
+                ->middleware('tenant.can:assignments.update')
                 ->name('api.assignments.questions.delete');
             Route::get('/courses/{courseId}/assignments/{id}/submissions/{submissionId}/answers', [AssignmentQuestionController::class, 'submissionAnswers'])
                 ->middleware('tenant.can:assignments.grade')
@@ -871,7 +893,7 @@ Route::middleware(['tenant'])->group(function () {
                 ->where('kind', 'exams|assignments')->name('api.model_answers.auto_release');
 
             Route::post('/courses/{courseId}/assignments/{id}/publish-grades', [AssignmentController::class, 'publishGrades'])
-                ->middleware('tenant.can:assignments.grade')
+                ->middleware('tenant.can:assignments.publish')
                 ->name('api.assignments.publish_grades');
 
             // Exams (R6-1, R6-2, R6-3)
@@ -881,37 +903,37 @@ Route::middleware(['tenant'])->group(function () {
                 ->name('api.exams.create');
             Route::get('/courses/{courseId}/exams/{id}', [ExamController::class, 'show'])->name('api.exams.show');
             Route::put('/courses/{courseId}/exams/{id}', [ExamController::class, 'update'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:exams.update')
                 ->name('api.exams.update');
             Route::delete('/courses/{courseId}/exams/{id}', [ExamController::class, 'destroy'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:exams.delete')
                 ->name('api.exams.destroy');
             Route::post('/courses/{courseId}/exams/{id}/publish', [ExamController::class, 'publish'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:exams.publish')
                 ->name('api.exams.publish');
             Route::post('/courses/{courseId}/exams/{id}/close', [ExamController::class, 'close'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:exams.publish')
                 ->name('api.exams.close');
             Route::post('/courses/{courseId}/exams/{id}/archive', [ExamController::class, 'archive'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:exams.publish')
                 ->name('api.exams.archive');
 
             // Exam Questions (R6-3)
             Route::get('/courses/{courseId}/exams/{id}/questions', [ExamController::class, 'questions'])->name('api.exams.questions.index');
             Route::post('/courses/{courseId}/exams/{id}/questions', [ExamController::class, 'addQuestion'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:exams.update')
                 ->name('api.exams.questions.add');
             Route::put('/courses/{courseId}/exams/{id}/questions/{questionId}', [ExamController::class, 'updateQuestion'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:exams.update')
                 ->name('api.exams.questions.update');
             Route::delete('/courses/{courseId}/exams/{id}/questions/{questionId}', [ExamController::class, 'deleteQuestion'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:exams.update')
                 ->name('api.exams.questions.delete');
             Route::post('/courses/{courseId}/exams/{id}/questions/reorder', [ExamController::class, 'reorderQuestions'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:exams.update')
                 ->name('api.exams.questions.reorder');
             Route::post('/courses/{courseId}/exams/{id}/questions/import-from-bank', [QuestionBankController::class, 'importToExam'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:exams.update')
                 ->name('api.exams.questions.import');
 
             // Exam Runner & Attempts (R6-2)
@@ -934,28 +956,28 @@ Route::middleware(['tenant'])->group(function () {
 
             // Question Banks (R6-3)
             Route::get('/courses/{courseId}/question-banks', [QuestionBankController::class, 'index'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:question_bank.view')
                 ->name('api.question_banks.index');
             Route::post('/courses/{courseId}/question-banks', [QuestionBankController::class, 'store'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:question_bank.create')
                 ->name('api.question_banks.store');
             Route::get('/courses/{courseId}/question-banks/{bankId}', [QuestionBankController::class, 'show'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:question_bank.view')
                 ->name('api.question_banks.show');
             Route::put('/courses/{courseId}/question-banks/{bankId}', [QuestionBankController::class, 'update'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:question_bank.update')
                 ->name('api.question_banks.update');
             Route::delete('/courses/{courseId}/question-banks/{bankId}', [QuestionBankController::class, 'destroy'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:question_bank.delete')
                 ->name('api.question_banks.destroy');
             Route::post('/courses/{courseId}/question-banks/{bankId}/questions', [QuestionBankController::class, 'addQuestion'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:question_bank.create')
                 ->name('api.question_banks.questions.add');
             Route::put('/courses/{courseId}/question-banks/{bankId}/questions/{questionId}', [QuestionBankController::class, 'updateQuestion'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:question_bank.update')
                 ->name('api.question_banks.questions.update');
             Route::delete('/courses/{courseId}/question-banks/{bankId}/questions/{questionId}', [QuestionBankController::class, 'deleteQuestion'])
-                ->middleware('tenant.can:exams.create')
+                ->middleware('tenant.can:question_bank.delete')
                 ->name('api.question_banks.questions.delete');
 
             // Staff list pages with participation and result counters on every row
@@ -985,18 +1007,18 @@ Route::middleware(['tenant'])->group(function () {
             Route::get('/packages/course-options', [PackageController::class, 'courseOptions'])->name('api.packages.course_options');
             Route::get('/packages/{id}', [PackageController::class, 'show'])->name('api.packages.show');
             Route::put('/packages/{id}', [PackageController::class, 'update'])
-                ->middleware('tenant.can:packages.manage')
+                ->middleware('tenant.can:packages.update')
                 ->name('api.packages.update');
             Route::post('/packages/{id}/archive', [PackageController::class, 'archive'])
-                ->middleware('tenant.can:packages.manage')
+                ->middleware('tenant.can:packages.delete')
                 ->name('api.packages.archive');
             // ADR-012 §7 (SEG-7): instalments
             Route::get('/packages/{id}/instalment-plan', [InstalmentController::class, 'showPlan'])->name('api.packages.instalment_plan.show');
             Route::put('/packages/{id}/instalment-plan', [InstalmentController::class, 'upsertPlan'])
-                ->middleware('tenant.can:packages.manage')
+                ->middleware('tenant.can:packages.update')
                 ->name('api.packages.instalment_plan.update');
             Route::delete('/packages/{id}/instalment-plan', [InstalmentController::class, 'deletePlan'])
-                ->middleware('tenant.can:packages.manage')
+                ->middleware('tenant.can:packages.update')
                 ->name('api.packages.instalment_plan.delete');
             Route::get('/me/instalments', [InstalmentController::class, 'mine'])->name('api.me.instalments');
             Route::get('/students/{studentId}/instalments', [InstalmentController::class, 'forStudent'])
@@ -1008,7 +1030,7 @@ Route::middleware(['tenant'])->group(function () {
             // PAY-SET-1: how students pay this academy (methods + receiving account).
             Route::get('/billing/payment-settings', [PaymentSettingsController::class, 'show'])->name('api.billing.payment_settings.show');
             Route::put('/billing/payment-settings', [PaymentSettingsController::class, 'update'])
-                ->middleware('tenant.can:tenant.settings')
+                ->middleware('tenant.can:settings.payment_methods')
                 ->name('api.billing.payment_settings.update');
             Route::get('/payment-requests', [PaymentRequestController::class, 'index'])->name('api.payments.index');
             Route::post('/payment-requests', [PaymentRequestController::class, 'store'])->name('api.payments.store');
@@ -1083,9 +1105,9 @@ Route::middleware(['tenant'])->group(function () {
 
             // Staff analytics (R8-4); scope is checked per resource in the controller
             Route::middleware('tenant.can:analytics.view')->prefix('analytics')->group(function () {
-                Route::get('/at-risk', [AnalyticsInsightsController::class, 'atRisk'])->name('api.analytics.at_risk');
-                Route::get('/courses/{id}', [AnalyticsInsightsController::class, 'course'])->name('api.analytics.course');
-                Route::get('/classes/{id}', [AnalyticsInsightsController::class, 'schoolClass'])->name('api.analytics.class');
+                Route::get('/at-risk', [AnalyticsInsightsController::class, 'atRisk'])->middleware('staff.only:analytics.view')->name('api.analytics.at_risk');
+                Route::get('/courses/{id}', [AnalyticsInsightsController::class, 'course'])->middleware('staff.only:analytics.view')->name('api.analytics.course');
+                Route::get('/classes/{id}', [AnalyticsInsightsController::class, 'schoolClass'])->middleware('staff.only:analytics.view')->name('api.analytics.class');
             });
         });
     });

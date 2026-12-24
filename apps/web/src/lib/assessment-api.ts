@@ -168,7 +168,7 @@ export const assessmentApi = {
   },
 
   getSubmissionFileDownloadUrl(courseId: string, assignmentId: string, submissionId: string): string {
-    return `/api/v1/courses/${courseId}/assignments/${assignmentId}/submissions/${submissionId}/file`;
+    return apiClient.url(`/courses/${courseId}/assignments/${assignmentId}/submissions/${submissionId}/file`);
   },
 
   // ==========================================

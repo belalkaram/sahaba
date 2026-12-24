@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../components/guards/Can';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { attendanceApi } from '../../../lib/attendance-api';
@@ -38,7 +39,7 @@ export default function TeacherClassesPage() {
       setError(null);
       const [classList, branchList] = await Promise.all([
         attendanceApi.getClasses(),
-        ('branches.manage' in permissions ? adminApi.getBranches().catch(partial([])) : Promise.resolve([])),
+        ('branches.view' in permissions ? adminApi.getBranches().catch(partial([])) : Promise.resolve([])),
       ]);
       setClasses(classList);
       setBranches(branchList);
@@ -104,13 +105,13 @@ export default function TeacherClassesPage() {
           </p>
         </div>
 
-        <button
+        <Can permission="classes.create"><button
           onClick={() => setIsCreating(true)}
           className="inline-flex items-center gap-2 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-4 py-2.5 rounded-lg text-xs transition-opacity shadow-md shadow-primary/20 shrink-0"
         >
           <PlusIcon size={16} />
           مجموعة جديدة
-        </button>
+        </button></Can>
       </div>
 
       {/* Filter and Search Bar */}
@@ -170,13 +171,13 @@ export default function TeacherClassesPage() {
               : 'ابدأ وسوّ أول مجموعة، وسجّل فيها طلابك.'}
           </p>
           {!searchQuery && selectedBranch === 'all' && (
-            <button
+            <Can permission="classes.create"><button
               onClick={() => setIsCreating(true)}
               className="mt-4 inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-4 py-2 rounded-lg text-xs hover:opacity-90"
             >
               <PlusIcon size={14} />
               مجموعة جديدة
-            </button>
+            </button></Can>
           )}
         </div>
       )}

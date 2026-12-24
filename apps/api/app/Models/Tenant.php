@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Access\AccessRuleSet;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -93,10 +94,32 @@ class Tenant extends Model
         return $this->status === 'active';
     }
 
-    /**
-     * Determine if tenant has a specific feature enabled.
-     */
+    private ?AccessRuleSet $accessRules = null;
+
+    /** DAC-3: loaded with the tenant by PostgresFastPath; read once per instance otherwise. */
+    public function accessRules(): AccessRuleSet
+    {
+        return $this->accessRules ??= AccessRuleSet::forTenant($this);
+    }
+
+    public function setAccessRules(?AccessRuleSet $rules): static
+    {
+        $this->accessRules = $rules;
+
+        return $this;
+    }
+
+    /** The module is on for this tenant and no platform or type rule closes it. */
     public function hasFeature(string $featureKey): bool
+    {
+        return $this->featureEnabled($featureKey)
+            && ($featureKey === 'core' || ! $this->accessRules()->closes('modules', $featureKey));
+    }
+
+    /**
+     * What is stored for the tenant itself (`tenant_features`), before any access rule.
+     */
+    public function featureEnabled(string $featureKey): bool
     {
         $this->loadMissing('features');
         $feature = $this->features->firstWhere('feature_key', $featureKey);

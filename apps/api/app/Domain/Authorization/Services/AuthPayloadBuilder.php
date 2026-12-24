@@ -2,12 +2,14 @@
 
 namespace App\Domain\Authorization\Services;
 
+use App\Domain\Access\AccessPayload;
 use App\Domain\Attendance\Services\ExamAttendanceGate;
 use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\TenantToken;
 use App\Models\TenantUser;
 use App\Tenancy\TenantProfile;
+use Illuminate\Support\Str;
 
 /**
  * AuthPayloadBuilder (R1-A6)
@@ -126,10 +128,8 @@ class AuthPayloadBuilder
                     continue;
                 }
                 if (
-                    str_starts_with($perm, 'users.') ||
-                    str_starts_with($perm, 'roles.') ||
-                    str_starts_with($perm, 'tenant.') ||
-                    str_starts_with($perm, 'audit.')
+                    // `settings.` to `platform_plan.` are what `tenant.settings` was split into (DAC-6).
+                    Str::startsWith($perm, ['users.', 'roles.', 'tenant.', 'audit.', 'settings.', 'integrations.', 'capacity.', 'platform_plan.'])
                 ) {
                     $hasAdminPerms = true;
                     break;
@@ -181,6 +181,8 @@ class AuthPayloadBuilder
             'permissions' => $permissions,
             'tenant' => $tenantData,
             'experience' => $experience,
+            // DAC-3: closed and hidden pages, names and order; `version` is also in the X-Access-Version header.
+            'access' => AccessPayload::for($user, $tenant),
             'support_session' => $supportSession,
 
             // Backward compatibility aliases

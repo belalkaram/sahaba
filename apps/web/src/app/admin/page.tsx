@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../components/guards/Can';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../../context/auth-context';
@@ -57,13 +58,13 @@ export default function TenantAdminDashboardPage() {
         }
         actions={
           <div className="flex items-center gap-2">
-            <Link
+            <Can permission={['students.create', 'staff.create', 'parents.create']}><Link
               href="/admin/users/new"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors shadow-xs"
             >
               <PlusIcon size={14} />
               <span>{creator ? 'مشترك جديد' : 'مستخدم جديد'}</span>
-            </Link>
+            </Link></Can>
             <Link
               href="/teacher/packages"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-raised transition-colors"

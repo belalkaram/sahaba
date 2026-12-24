@@ -145,6 +145,6 @@ class AssignmentQuestionController extends Controller
 
     private function isStaff(?TenantUser $user): bool
     {
-        return (bool) ($user?->hasPermissionTo('assignments.create') || $user?->hasPermissionTo('assignments.grade'));
+        return (bool) ($user?->hasPermissionTo('assignments.create') || $user?->hasPermissionTo('assignments.update') || $user?->hasPermissionTo('assignments.grade'));
     }
 }

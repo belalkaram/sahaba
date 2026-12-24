@@ -68,7 +68,7 @@ class AssistantFollowUpTest extends TestCase
     {
         $permissions = array_keys($this->as($this->assistant)->getJson('/api/v1/auth/me')->assertOk()->json('data.permissions'));
 
-        foreach (['courses.view', 'lessons.view', 'exams.view', 'exams.grade', 'assignments.view', 'assignments.grade', 'credentials.view', 'credentials.issue'] as $gone) {
+        foreach (['courses.view', 'exams.view', 'exams.grade', 'assignments.view', 'assignments.grade', 'credentials.view'] as $gone) {
             $this->assertNotContains($gone, $permissions);
         }
         foreach (['attendance.view', 'attendance.scan', 'attendance.correct', 'grades.view', 'payments.view', 'payments.approve'] as $kept) {

@@ -296,6 +296,23 @@ Plan: `docs/plans/2026-12-10-all-segments-production-plan.md`.
 | SEG-14 | Independent teacher gaps | PARTIAL (owner: OTP gateway) | `PAY-UX-1`, `REV-6`, `REV-7`, `REV-8` DONE; `G-11` built & gated behind `IDENTITY_ENABLED=false` pending owner OTP gateway |
 | SEG-15 | Release gate + owner sign-off | VERIFIED_PENDING_OWNER | All automated gates green (Pint, PHPUnit, tsc, ESLint 0 errors, lint:design, 48/48 web tests, 91/91 build, npm audit 0, 20/20 E2E+axe). Blocked on owner creds (SEG-11/12/G-11) & pre-existing `REV-3`/low guzzle advisory |
 
+## Dynamic access control (ADR-014, 2026-12-24)
+
+Plan: `docs/plans/2026-12-24-dynamic-access-control-plan.md`.
+
+| Task | Title | Status | Evidence |
+|---|---|---|---|
+| DAC-0 | ADR-014, decisions OD-57..61, map of every page and route | IMPLEMENTED (owner review of the map pending) | `docs/decisions/ADR-014-dynamic-access-control.md`, `docs/architecture/access-map.md` |
+| DAC-1 | Fix existing module switches, role scopes and cross-module effects | VERIFIED locally | `docs/recovery-reports/DAC.md` |
+| DAC-2 | Close the security-plan items this depends on | VERIFIED locally | `docs/recovery-reports/DAC.md` |
+| DAC-3 | Registry, access engine, report mode `[migration]` | VERIFIED locally | `docs/recovery-reports/DAC.md` |
+| DAC-4 | Dependencies: preview, apply, revert | VERIFIED locally | `docs/recovery-reports/DAC.md` |
+| DAC-5 | Super admin console `/platform/access` | VERIFIED locally | `docs/recovery-reports/DAC.md` |
+| DAC-6 | Permission split, role templates, personal overrides `[migration]` | VERIFIED locally | `docs/recovery-reports/DAC.md` |
+| DAC-7 | Staff permissions screen | VERIFIED locally | `docs/recovery-reports/DAC.md` |
+| DAC-8 | Page guard on every portal, name-based rules removed | VERIFIED locally | `docs/recovery-reports/DAC.md` |
+| DAC-9 | Full verification and gradual rollout | PARTIAL: verified locally; rollout needs the owner | `docs/recovery-reports/DAC.md` |
+
 ## External prerequisites (owner action)
 
 | Needed for | What the owner must provide |

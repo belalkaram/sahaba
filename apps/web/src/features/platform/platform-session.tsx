@@ -1,12 +1,26 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { AppShell } from '../../components/layout/app-shell';
 import { clearPlatformToken, getPlatformToken, platformApi, type PlatformUserInfo } from '../../lib/platform-api';
+import { pagesOf } from '../../lib/access';
 import { Skeleton } from '../../components/ui/skeleton';
 
 const LOGIN_PATH = '/platform/login';
+/** Every permission a console page asks for. */
+const PLATFORM_PERMISSIONS = pagesOf('platform').flatMap(([, page]) => page.view ?? []);
+
+const PlatformUserContext = createContext<PlatformUserInfo | null>(null);
+
+function platformCan(user: PlatformUserInfo | null, permission: string): boolean {
+  return !!user && (user.permissions.includes('*') || user.permissions.includes(permission));
+}
+
+/** DAC-8: buttons of the console follow the platform account's permissions; the API checks them again. */
+export function usePlatformCan(permission: string): boolean {
+  return platformCan(useContext(PlatformUserContext), permission);
+}
 
 /**
  * Platform console session. Platform staff are a separate identity from tenant users, so this
@@ -50,6 +64,17 @@ export function PlatformSessionGate({ children }: { children: React.ReactNode })
     router.replace(LOGIN_PATH);
   }, [router]);
 
+  const identity = useMemo(
+    () =>
+      user && {
+        name: user.name || user.email,
+        onLogout: logout,
+        permissions: Object.fromEntries(PLATFORM_PERMISSIONS.filter((p) => platformCan(user, p)).map((p) => [p, 'tenant'])),
+        access: { version: '', closed: user.closed_pages ?? {}, hidden: [], labels: {}, order: {} },
+      },
+    [user, logout],
+  );
+
   if (isLogin) return <>{children}</>;
 
   if (checking || !user) {
@@ -62,8 +87,10 @@ export function PlatformSessionGate({ children }: { children: React.ReactNode })
   }
 
   return (
-    <AppShell experienceOverride="admin" area="platform" identity={{ name: user.name || user.email, onLogout: logout }}>
-      {children}
-    </AppShell>
+    <PlatformUserContext.Provider value={user}>
+      <AppShell experienceOverride="admin" area="platform" identity={identity!}>
+        {children}
+      </AppShell>
+    </PlatformUserContext.Provider>
   );
 }

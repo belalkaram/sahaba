@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\Authorization;
 
+use App\Domain\Access\AccessRegistry;
+use App\Domain\Authorization\Services\RoleGrantGuard;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Models\Role;
@@ -9,20 +11,15 @@ use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\PermissionCatalog;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
 class RoleController extends Controller
 {
-    protected const SCOPE_HIERARCHY = [
-        'self' => 1,
-        'linked' => 2,
-        'own' => 3,
-        'assigned' => 4,
-        'branch' => 5,
-        'tenant' => 6,
-    ];
+    public function __construct(private readonly RoleGrantGuard $guard) {}
 
     /**
      * GET /permissions
@@ -35,7 +32,7 @@ class RoleController extends Controller
 
     /**
      * GET /roles
-     * Returns all roles with their permissions, scopes, and user count. Guard: roles.manage
+     * Returns all roles with their permissions, scopes, and user count. Guard: roles.view
      */
     public function index(): JsonResponse
     {
@@ -55,6 +52,7 @@ class RoleController extends Controller
                 'description' => $role->description,
                 'is_system' => (bool) $role->is_system,
                 'users_count' => $role->users_count,
+                'hidden_pages' => $role->hidden_pages ?? [],
                 'permissions' => $role->permissions->mapWithKeys(function ($p) {
                     return [$p->name => $p->pivot->scope ?? 'tenant'];
                 }),
@@ -79,6 +77,7 @@ class RoleController extends Controller
             'description' => $role->description,
             'is_system' => (bool) $role->is_system,
             'users_count' => $role->users_count,
+            'hidden_pages' => $role->hidden_pages ?? [],
             'permissions' => $role->permissions->mapWithKeys(function ($p) {
                 return [$p->name => $p->pivot->scope ?? 'tenant'];
             }),
@@ -87,7 +86,7 @@ class RoleController extends Controller
 
     /**
      * POST /roles
-     * Create custom role. Guard: roles.manage
+     * Create custom role. Guard: roles.create
      */
     public function store(Request $request): JsonResponse
     {
@@ -96,6 +95,8 @@ class RoleController extends Controller
             'label' => 'required|string|max:100',
             'description' => 'nullable|string|max:255',
             'permissions' => 'nullable|array',
+            'hidden_pages' => 'sometimes|array',
+            'hidden_pages.*' => ['string', Rule::in(AccessRegistry::hideable())],
         ]);
 
         if (Role::where('name', $validated['name'])->exists()) {
@@ -111,13 +112,14 @@ class RoleController extends Controller
 
         /** @var TenantUser $currentUser */
         $currentUser = $request->user();
-        $this->guardPrivilegeEscalation($currentUser, $normalizedPerms);
+        $this->guard->assertCanGrant($currentUser, $normalizedPerms);
 
         $role = Role::create([
             'name' => $validated['name'],
             'label' => $validated['label'],
             'description' => $validated['description'] ?? null,
             'is_system' => false,
+            'hidden_pages' => ($validated['hidden_pages'] ?? []) ?: null,
         ]);
 
         $this->syncRolePermissions($role, $normalizedPerms);
@@ -130,6 +132,7 @@ class RoleController extends Controller
                 'name' => $role->name,
                 'label' => $role->label,
                 'permissions' => $normalizedPerms,
+                'hidden_pages' => $role->hidden_pages ?? [],
             ]
         );
 
@@ -139,31 +142,47 @@ class RoleController extends Controller
             'label' => $role->label,
             'description' => $role->description,
             'is_system' => false,
+            'hidden_pages' => $role->hidden_pages ?? [],
             'permissions' => $normalizedPerms,
         ], Response::HTTP_CREATED);
     }
 
     /**
      * PUT /roles/{id}
-     * Update custom role. System role name cannot be modified. Guard: roles.manage
+     * Update a custom role. Built-in roles are read-only: copy, then edit the copy (OD-59). Guard: roles.update
      */
     public function update(Request $request, int|string $id): JsonResponse
     {
-        $role = Role::findOrFail($id);
+        $role = Role::with('permissions')->findOrFail($id);
+        if ($role->is_system) {
+            return $this->systemRoleIsReadOnly();
+        }
+        /** @var TenantUser $currentUser */
+        $currentUser = $request->user();
+        if ($currentUser->hasRole($role->name) && ! $currentUser->hasRole(RoleGrantGuard::OWNER)) {
+            throw new AuthorizationException('You cannot change a role you hold.');
+        }
+        $this->guard->assertCanGrant($currentUser, $this->scopes($role));
 
         $rules = [
             'label' => 'sometimes|required|string|max:100',
             'description' => 'nullable|string|max:255',
             'permissions' => 'nullable|array',
+            'hidden_pages' => 'sometimes|array',
+            'hidden_pages.*' => ['string', Rule::in(AccessRegistry::hideable())],
+            'name' => 'sometimes|required|string|max:50|regex:/^[a-z0-9_-]+$/',
         ];
-
-        if (! $role->is_system) {
-            $rules['name'] = 'sometimes|required|string|max:50|regex:/^[a-z0-9_-]+$/';
-        }
 
         $validated = $request->validate($rules);
 
-        if (! $role->is_system && isset($validated['name'])) {
+        // Checked before anything is written, so a refused grant leaves the role exactly as it was.
+        $normalizedPerms = isset($validated['permissions']) ? $this->normalizePermissions($validated['permissions']) : null;
+        if ($normalizedPerms !== null) {
+            $this->validatePermissionsAndScopes($normalizedPerms);
+            $this->guard->assertCanGrant($currentUser, $normalizedPerms);
+        }
+
+        if (isset($validated['name'])) {
             if (Role::where('name', $validated['name'])->where('id', '!=', $role->id)->exists()) {
                 return ApiResponse::error(
                     'ROLE_NAME_TAKEN',
@@ -179,16 +198,12 @@ class RoleController extends Controller
         if (array_key_exists('description', $validated)) {
             $role->description = $validated['description'];
         }
+        if (isset($validated['hidden_pages'])) {
+            $role->hidden_pages = $validated['hidden_pages'] ?: null;
+        }
         $role->save();
 
-        if (isset($validated['permissions'])) {
-            $normalizedPerms = $this->normalizePermissions($validated['permissions']);
-            $this->validatePermissionsAndScopes($normalizedPerms);
-
-            /** @var TenantUser $currentUser */
-            $currentUser = $request->user();
-            $this->guardPrivilegeEscalation($currentUser, $normalizedPerms);
-
+        if ($normalizedPerms !== null) {
             $this->syncRolePermissions($role, $normalizedPerms);
         }
 
@@ -200,6 +215,7 @@ class RoleController extends Controller
                 'name' => $role->name,
                 'label' => $role->label,
                 'permissions' => $role->permissions()->get()->mapWithKeys(fn ($p) => [$p->name => $p->pivot->scope]),
+                'hidden_pages' => $role->hidden_pages ?? [],
             ]
         );
 
@@ -211,15 +227,16 @@ class RoleController extends Controller
             'label' => $role->label,
             'description' => $role->description,
             'is_system' => (bool) $role->is_system,
+            'hidden_pages' => $role->hidden_pages ?? [],
             'permissions' => $role->permissions->mapWithKeys(fn ($p) => [$p->name => $p->pivot->scope ?? 'tenant']),
         ]);
     }
 
     /**
      * DELETE /roles/{id}
-     * Delete custom role. System roles cannot be deleted. Guard: roles.manage
+     * Delete custom role. System roles cannot be deleted. Guard: roles.delete
      */
-    public function destroy(int|string $id): JsonResponse
+    public function destroy(Request $request, int|string $id): JsonResponse
     {
         $role = Role::findOrFail($id);
 
@@ -238,6 +255,10 @@ class RoleController extends Controller
                 Response::HTTP_UNPROCESSABLE_ENTITY
             );
         }
+
+        /** @var TenantUser $currentUser */
+        $currentUser = $request->user();
+        $this->guard->assertCanGrant($currentUser, $this->scopes($role));
 
         $role->permissions()->detach();
         $role->delete();
@@ -270,7 +291,7 @@ class RoleController extends Controller
 
     /**
      * PUT /users/{id}/roles
-     * Update assigned roles for user. Protects against removing last owner. Guard: roles.manage
+     * Update assigned roles for user. Protects against removing last owner. Guard: roles.assign
      */
     public function updateUserRoles(Request $request, int|string $id): JsonResponse
     {
@@ -314,21 +335,11 @@ class RoleController extends Controller
 
         /** @var TenantUser $currentUser */
         $currentUser = $request->user();
-        if (! $currentUser->hasRole('owner')) {
-            $newRoles = Role::with('permissions')->whereIn('id', $newRoleIds)->get();
-            $mergedPerms = [];
-            foreach ($newRoles as $nr) {
-                foreach ($nr->permissions as $p) {
-                    $scope = $p->pivot->scope ?? 'tenant';
-                    if (! isset($mergedPerms[$p->name]) ||
-                        (self::SCOPE_HIERARCHY[$scope] ?? 0) > (self::SCOPE_HIERARCHY[$mergedPerms[$p->name]] ?? 0)
-                    ) {
-                        $mergedPerms[$p->name] = $scope;
-                    }
-                }
-            }
-            $this->guardPrivilegeEscalation($currentUser, $mergedPerms);
+        if ($currentUser->id === $targetUser->id && ! $currentUser->hasRole(RoleGrantGuard::OWNER)) {
+            throw new AuthorizationException('You cannot change your own roles.');
         }
+        $this->guard->assertCanManage($currentUser, $targetUser);
+        $this->guard->assertCanAssign($currentUser, Role::with('permissions')->whereIn('id', $newRoleIds)->get());
 
         $targetUser->roles()->sync($newRoleIds);
 
@@ -396,30 +407,15 @@ class RoleController extends Controller
         }
     }
 
-    /**
-     * Prevent privilege escalation: caller cannot grant permissions or higher scopes than they possess.
-     */
-    protected function guardPrivilegeEscalation(TenantUser $caller, array $targetPermissions): void
+    private function systemRoleIsReadOnly(): JsonResponse
     {
-        if ($caller->hasRole('owner')) {
-            return;
-        }
+        return ApiResponse::error('SYSTEM_ROLE_READ_ONLY', 'الأدوار الأساسية ما تتعدّل. انسخ الدور وعدّل النسخة.', Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
 
-        $callerPerms = $caller->getPermissionsWithScope();
-
-        foreach ($targetPermissions as $perm => $targetScope) {
-            if (! isset($callerPerms[$perm])) {
-                abort(Response::HTTP_FORBIDDEN, "Privilege escalation: You cannot grant permission [{$perm}] because you do not possess it.");
-            }
-
-            $callerScope = $callerPerms[$perm];
-            $callerLevel = self::SCOPE_HIERARCHY[$callerScope] ?? 0;
-            $targetLevel = self::SCOPE_HIERARCHY[$targetScope] ?? 0;
-
-            if ($targetLevel > $callerLevel) {
-                abort(Response::HTTP_FORBIDDEN, "Privilege escalation: You cannot grant scope [{$targetScope}] for [{$perm}] because your highest scope is [{$callerScope}].");
-            }
-        }
+    /** @return array<string, string> */
+    private function scopes(Role $role): array
+    {
+        return $role->permissions->mapWithKeys(fn ($p) => [$p->name => $p->pivot->scope ?? 'tenant'])->all();
     }
 
     /**

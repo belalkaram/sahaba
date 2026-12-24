@@ -47,7 +47,7 @@ class StudentImportController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('students.view') && ! $user->hasPermissionTo('students.create')) {
+        if (! $user->hasPermissionTo('students.create')) {
             throw new AuthorizationException('Forbidden. You do not have permission to view import results.');
         }
 
@@ -64,7 +64,7 @@ class StudentImportController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('students.view') && ! $user->hasPermissionTo('students.create')) {
+        if (! $user->hasPermissionTo('students.create')) {
             throw new AuthorizationException('Forbidden. You do not have permission to view imports.');
         }
 

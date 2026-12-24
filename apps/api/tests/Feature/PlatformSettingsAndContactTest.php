@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AuditLog;
 use App\Models\ContactMessage;
+use App\Models\PlatformRole;
 use App\Models\PlatformUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -24,6 +25,7 @@ class PlatformSettingsAndContactTest extends TestCase
             'password' => Hash::make('PlatformSecret2026!'),
             'status' => 'active',
         ]);
+        $user->roles()->attach(PlatformRole::firstOrCreate(['name' => 'super_admin'], ['label' => 'Super Administrator'])->id);
 
         $login = $this->postJson('/api/v1/platform/auth/login', [
             'email' => $user->email,

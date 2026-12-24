@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../components/guards/Can';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Gauge, KeyRound, Landmark, Send } from 'lucide-react';
 import { ApiError } from '../../../lib/api-client';
@@ -150,9 +151,9 @@ export default function CapacityPage() {
                   <Textarea label="ملاحظة (اختياري)" rows={2} value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} />
                 </div>
                 <div className="mt-4 flex justify-end">
-                  <Button type="submit" isLoading={sending}>
+                  <Can permission="capacity.request"><Button type="submit" isLoading={sending}>
                     <Send size={16} aria-hidden /> أرسل الطلب
-                  </Button>
+                  </Button></Can>
                 </div>
               </Card>
             </form>

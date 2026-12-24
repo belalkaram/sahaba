@@ -35,6 +35,11 @@ export function fixtures(): Fixtures {
 
 const tokens = new Map<string, string>();
 
+/** For tests that end a user's sessions on the server: the next `signIn` signs in again. */
+export function forgetSession(email: string) {
+  tokens.delete(email);
+}
+
 async function apiLogin(page: Page, email: string): Promise<string> {
   const cached = tokens.get(email);
   if (cached) return cached;

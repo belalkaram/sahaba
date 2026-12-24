@@ -75,7 +75,7 @@ class ClassScheduleController extends Controller
     public function store(Request $request, string $classId): JsonResponse
     {
         $class = SchoolClass::findOrFail($classId);
-        ScopeResolver::authorize($request->user(), 'sessions.create', $class, 'لا يمكنك إضافة جدول لفصل خارج نطاقك.');
+        ScopeResolver::authorize($request->user(), 'schedules.create', $class, 'لا يمكنك إضافة جدول لفصل خارج نطاقك.');
 
         $validated = $request->validate([
             'classroom_id' => 'nullable|uuid|exists:tenant.classrooms,id',
@@ -127,7 +127,7 @@ class ClassScheduleController extends Controller
     public function destroy(Request $request, string $id): JsonResponse
     {
         $schedule = ClassSchedule::with('schoolClass')->findOrFail($id);
-        ScopeResolver::authorize($request->user(), 'sessions.create', $schedule->schoolClass, 'لا يمكنك حذف جدول فصل خارج نطاقك.');
+        ScopeResolver::authorize($request->user(), 'schedules.delete', $schedule->schoolClass, 'لا يمكنك حذف جدول فصل خارج نطاقك.');
 
         $schedule->delete();
 
@@ -147,7 +147,7 @@ class ClassScheduleController extends Controller
     public function generate(Request $request, string $id): JsonResponse
     {
         $schedule = ClassSchedule::with('schoolClass')->findOrFail($id);
-        ScopeResolver::authorize($request->user(), 'sessions.create', $schedule->schoolClass, 'لا يمكنك توليد حصص فصل خارج نطاقك.');
+        ScopeResolver::authorize($request->user(), 'schedules.update', $schedule->schoolClass, 'لا يمكنك توليد حصص فصل خارج نطاقك.');
 
         $validated = $request->validate([
             'from' => 'nullable|date',

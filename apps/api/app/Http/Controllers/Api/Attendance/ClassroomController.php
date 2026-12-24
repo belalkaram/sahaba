@@ -32,12 +32,12 @@ class ClassroomController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('classrooms.manage')) {
+        if (! $user->hasPermissionTo('classrooms.view')) {
             throw new AuthorizationException('Forbidden. You do not have permission to view classrooms.');
         }
 
         $query = Classroom::with('branch');
-        $branchIds = ScopeResolver::branchIdsFor($user, ['classrooms.manage']);
+        $branchIds = ScopeResolver::branchIdsFor($user, ['classrooms.view']);
         if ($branchIds !== null) {
             $query->whereIn('branch_id', $branchIds);
         }
@@ -54,12 +54,12 @@ class ClassroomController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('classrooms.manage') && ! $user->hasPermissionTo('branches.manage')) {
+        if (! $user->hasPermissionTo('classrooms.view') && ! $user->hasPermissionTo('branches.view')) {
             throw new AuthorizationException('Forbidden. You do not have permission to view classrooms.');
         }
 
         $classroom = Classroom::with('branch')->findOrFail($id);
-        ScopeResolver::authorizeBranch($user, ['classrooms.manage', 'branches.manage'], $classroom->branch_id);
+        ScopeResolver::authorizeBranch($user, ['classrooms.view', 'branches.view'], $classroom->branch_id);
 
         return ApiResponse::success(['classroom' => $classroom]);
     }
@@ -72,7 +72,7 @@ class ClassroomController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('classrooms.manage')) {
+        if (! $user->hasPermissionTo('classrooms.update')) {
             throw new AuthorizationException('Forbidden. You do not have permission to manage classrooms.');
         }
 
@@ -88,9 +88,9 @@ class ClassroomController extends Controller
         ]);
 
         // Both the classroom's branch and, when it moves, the target branch must be in scope.
-        ScopeResolver::authorizeBranch($user, ['classrooms.manage'], $classroom->branch_id);
+        ScopeResolver::authorizeBranch($user, ['classrooms.update'], $classroom->branch_id);
         if (array_key_exists('branch_id', $validated) && $validated['branch_id'] !== $classroom->branch_id) {
-            ScopeResolver::authorizeBranch($user, ['classrooms.manage'], $validated['branch_id']);
+            ScopeResolver::authorizeBranch($user, ['classrooms.update'], $validated['branch_id']);
         }
 
         $classroom->update($validated);
@@ -116,12 +116,12 @@ class ClassroomController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('classrooms.manage')) {
+        if (! $user->hasPermissionTo('classrooms.delete')) {
             throw new AuthorizationException('Forbidden. You do not have permission to manage classrooms.');
         }
 
         $classroom = Classroom::findOrFail($id);
-        ScopeResolver::authorizeBranch($user, ['classrooms.manage'], $classroom->branch_id);
+        ScopeResolver::authorizeBranch($user, ['classrooms.delete'], $classroom->branch_id);
         $classroom->delete();
 
         AuditLogger::log(

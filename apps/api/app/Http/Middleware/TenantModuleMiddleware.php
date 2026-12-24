@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Assessment\Services\OpenAttemptExemption;
 use App\Support\ApiResponse;
 use App\Tenancy\TenantContext;
 use Closure;
@@ -14,11 +15,14 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Enforces organization-level module enablement (online, offline, assessment, billing, credentials, analytics).
  * If the module is not enabled in `tenant_features`, returns HTTP 403 `MODULE_DISABLED`.
+ * One exemption: a student finishing the exam attempt they already started (OpenAttemptExemption). It needs the
+ * authenticated user, so `tenant.auth` must run before `tenant.module`.
  */
 class TenantModuleMiddleware
 {
     public function __construct(
-        protected TenantContext $tenantContext
+        protected TenantContext $tenantContext,
+        protected OpenAttemptExemption $openAttempt
     ) {}
 
     /**
@@ -36,7 +40,7 @@ class TenantModuleMiddleware
             );
         }
 
-        if (! $tenant->hasFeature($module)) {
+        if (! $tenant->hasFeature($module) && ! $this->openAttempt->allows($request, $module)) {
             return ApiResponse::error(
                 'MODULE_DISABLED',
                 "The [{$module}] module is not enabled for this organization.",

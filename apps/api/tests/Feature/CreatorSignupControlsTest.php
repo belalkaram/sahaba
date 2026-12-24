@@ -28,17 +28,13 @@ class CreatorSignupControlsTest extends TestCase
         parent::setUp();
         app(TenantDatabaseManager::class)->purgeConnection();
 
-        $role = PlatformRole::firstOrCreate(
-            ['name' => 'super_admin'],
-            ['label' => 'Super Administrator', 'description' => 'Full access', 'permissions' => ['*']]
-        );
         $admin = PlatformUser::create([
             'name' => 'Platform Super Admin',
             'email' => 'sa-seg8@platform.test',
             'password' => Hash::make('PlatformSecret2026!'),
-            'role_id' => $role->id,
             'status' => 'active',
         ]);
+        $admin->roles()->attach(PlatformRole::firstOrCreate(['name' => 'super_admin'], ['label' => 'Super Administrator'])->id);
         $this->platformToken = PlatformToken::createTokenFor($admin, 'SEG-8 Test')['plainTextToken'];
     }
 

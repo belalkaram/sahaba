@@ -13,10 +13,12 @@ class Role extends TenantModel
         'label',
         'is_system',
         'description',
+        'hidden_pages',
     ];
 
     protected $casts = [
         'is_system' => 'boolean',
+        'hidden_pages' => 'array',
     ];
 
     public function permissions(): BelongsToMany

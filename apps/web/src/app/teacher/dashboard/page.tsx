@@ -7,6 +7,7 @@
 
 import React, { useMemo } from 'react';
 import { useAuth } from '../../../context/auth-context';
+import { worksFromFollowUp } from '../../../config/navigation-registry';
 import { Skeleton } from '../../../components/ui/skeleton';
 import { TeacherHeroBanner } from '../../../features/teacher-dashboard/components/teacher-hero-banner';
 import { TeacherKpiGrid } from '../../../features/teacher-dashboard/components/teacher-kpi-grid';
@@ -28,9 +29,8 @@ const TEACHER_SECTIONS: DashboardSectionKey[] = ['students', 'courses', 'payment
 
 /** OD-52: an assistant's home is the follow-up page, not the teacher's dashboard. */
 export default function StaffDashboardPage() {
-  const { session, tenant } = useAuth();
-  const isAssistant = session?.profiles?.staff?.staff_type === 'assistant' && tenant?.type !== 'content_creator';
-  return isAssistant ? <AssistantWorkspace /> : <TeacherDashboard />;
+  const { experience, permissions } = useAuth();
+  return experience === 'staff' && worksFromFollowUp(permissions) ? <AssistantWorkspace /> : <TeacherDashboard />;
 }
 
 function TeacherDashboard() {

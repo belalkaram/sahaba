@@ -28,18 +28,13 @@ class TenantProvisioningTest extends TestCase
         $this->cleanupTenantDbs();
 
         // Setup platform super admin
-        $superAdminRole = PlatformRole::firstOrCreate(
-            ['name' => 'super_admin'],
-            ['label' => 'Super Administrator', 'description' => 'Full access', 'permissions' => ['*']]
-        );
-
         $this->superAdmin = PlatformUser::create([
             'name' => 'Platform Super Admin',
             'email' => 'superadmin@system.local',
             'password' => Hash::make('secret_platform_pass'),
-            'role_id' => $superAdminRole->id,
             'status' => 'active',
         ]);
+        $this->superAdmin->roles()->attach(PlatformRole::firstOrCreate(['name' => 'super_admin'], ['label' => 'Super Administrator'])->id);
 
         $tokenData = PlatformToken::createTokenFor($this->superAdmin, 'Test Token');
         $this->platformToken = $tokenData['plainTextToken'];
@@ -70,7 +65,7 @@ class TenantProvisioningTest extends TestCase
                 'email' => "owner@{$slug}.test",
                 'password' => 'OwnerPass123',
             ],
-            'modules' => ['courses', 'attendance', 'offline'],
+            'modules' => ['core', 'offline'],
         ]);
 
         $response->assertCreated();
@@ -82,7 +77,7 @@ class TenantProvisioningTest extends TestCase
         $this->assertDatabaseHas('tenants', ['slug' => $slug]);
         $this->assertDatabaseHas('tenant_databases', ['connection_identifier' => "tenant_{$slug}"]);
         $this->assertDatabaseHas('tenant_domains', ['domain' => "{$slug}.localhost"]);
-        $this->assertDatabaseHas('tenant_features', ['feature_key' => 'courses', 'enabled' => true]);
+        $this->assertDatabaseHas('tenant_features', ['feature_key' => 'offline', 'enabled' => true]);
 
         // Owner can login immediately to the new tenant
         $loginRes = $this->withHeaders([
@@ -272,7 +267,7 @@ class TenantProvisioningTest extends TestCase
         $moduleRes = $this->withHeaders([
             'Authorization' => "Bearer {$this->platformToken}",
         ])->putJson("/api/v1/tenants/{$tenantId}/modules", [
-            'modules' => ['courses', 'attendance'],
+            'modules' => ['core', 'online'],
         ]);
         $moduleRes->assertOk();
 

@@ -181,6 +181,7 @@ class IndependentTeacherPaymentReviewTest extends TestCase
     {
         $role = PlatformRole::firstOrCreate(['name' => 'super_admin'], ['label' => 'Super', 'description' => 'All', 'permissions' => ['*']]);
         $admin = PlatformUser::create(['name' => 'SA', 'email' => 'sa@system.local', 'password' => Hash::make('secret_pass_1'), 'role_id' => $role->id, 'status' => 'active']);
+        $admin->roles()->attach(PlatformRole::firstOrCreate(['name' => 'super_admin'], ['label' => 'Super Administrator'])->id);
 
         return PlatformToken::createTokenFor($admin, 'test')['plainTextToken'];
     }

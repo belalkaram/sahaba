@@ -5,6 +5,7 @@
  * Modularized into features/packages/components (< 200 lines).
  */
 
+import { Can } from '../../../components/guards/Can';
 import React, { useEffect, useState, useMemo } from 'react';
 import { billingApi, PackageItem, type PackageCourseOption } from '../../../lib/billing-api';
 import { Card } from '../../../components/ui/card';
@@ -168,9 +169,9 @@ export default function AdminPackagesPage() {
           { label: 'الباقات والأسعار' },
         ]}
         actions={
-          <Button variant="primary" onClick={openCreateModal}>
+          <Can permission="packages.create"><Button variant="primary" onClick={openCreateModal}>
             باقة جديدة
-          </Button>
+          </Button></Can>
         }
       />
 

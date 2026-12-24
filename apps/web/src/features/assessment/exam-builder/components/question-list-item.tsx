@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../../components/guards/Can';
 import { memo } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -40,28 +41,28 @@ export const QuestionListItem = memo(function QuestionListItem({ question: q, in
       </div>
 
       <div className="flex items-center gap-1 shrink-0">
-        <button
+        <Can permission="exams.update"><button
           onClick={() => onMove(index, 'up')}
           disabled={index === 0}
           className="p-1.5 rounded-sm text-secondary hover:text-foreground disabled:opacity-30"
           title="طلّعه فوق"
         >
           <ChevronUp size={16} strokeWidth={1.75} aria-hidden />
-        </button>
-        <button
+        </button></Can>
+        <Can permission="exams.update"><button
           onClick={() => onMove(index, 'down')}
           disabled={isLast}
           className="p-1.5 rounded-sm text-secondary hover:text-foreground disabled:opacity-30"
           title="نزّله تحت"
         >
           <ChevronDown size={16} strokeWidth={1.75} aria-hidden />
-        </button>
-        <button onClick={() => onEdit(q)} className="p-1.5 rounded-sm text-secondary hover:text-primary text-xs font-bold" title="تعديل السؤال">
+        </button></Can>
+        <Can permission="exams.update"><button onClick={() => onEdit(q)} className="p-1.5 rounded-sm text-secondary hover:text-primary text-xs font-bold" title="تعديل السؤال">
           تعديل
-        </button>
-        <button onClick={() => onDelete(q.id)} className="p-1.5 rounded-sm text-secondary hover:text-danger text-xs" title="حذف السؤال">
+        </button></Can>
+        <Can permission="exams.update"><button onClick={() => onDelete(q.id)} className="p-1.5 rounded-sm text-secondary hover:text-danger text-xs" title="حذف السؤال">
           <TrashIcon className="w-4 h-4" />
-        </button>
+        </button></Can>
       </div>
     </Card>
   );

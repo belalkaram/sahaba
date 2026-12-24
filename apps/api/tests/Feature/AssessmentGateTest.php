@@ -104,6 +104,7 @@ class AssessmentGateTest extends TestCase
             $permExamCreate->id,
             $permExamGrade->id,
             $permGradeView->id,
+            ...array_map(fn ($name) => Permission::create(['name' => $name, 'module' => 'assessment'])->id, ['exams.update', 'exams.publish', 'assignments.update', 'assignments.publish']),
         ]);
 
         $studentRole = Role::create(['name' => 'student', 'label' => 'Student', 'is_system' => true]);

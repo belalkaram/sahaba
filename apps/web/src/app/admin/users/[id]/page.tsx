@@ -19,6 +19,8 @@ import { IconBack } from '../../../../components/icons/directional';
 import { formatDate } from '../../../../lib/format';
 import { partial } from '../../../../lib/partial-failure';
 import { DatePicker } from '../../../../components/ui/date-picker';
+import { UserAccessPanel } from '../../../../features/access/components/user-access-panel';
+import { useCan } from '../../../../hooks/useCan';
 import { useToast } from '../../../../components/ui/toast';
 
 export default function UserDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -26,7 +28,10 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
   const toast = useToast();
 
   const [user, setUser] = useState<UserDetail | null>(null);
-  const [effectivePermissions, setEffectivePermissions] = useState<string[]>([]);
+  const [rolesSaved, setRolesSaved] = useState(0);
+  const canViewRoles = useCan('roles.view');
+  const canAssignRoles = useCan('roles.assign');
+  const canResetPassword = useCan('users.update');
   const [allRoles, setAllRoles] = useState<RoleItem[]>([]);
   const [userRoles, setUserRoles] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,15 +49,13 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
     try {
       setLoading(true);
       setError(null);
-      const [userData, permissionsData, rolesData, userRolesData] = await Promise.all([
+      const [userData, rolesData, userRolesData] = await Promise.all([
         adminApi.getUser(id),
-        adminApi.getUserEffectivePermissions(id).catch(partial(({ effective_permissions: [] }))),
-        adminApi.getRoles().catch(partial([])),
-        adminApi.getUserRoles(id).catch(partial(({ roles: [] }))),
+        canViewRoles ? adminApi.getRoles().catch(partial([])) : [],
+        canViewRoles ? adminApi.getUserRoles(id).catch(partial({ roles: [] })) : { roles: [] },
       ]);
 
       setUser(userData);
-      setEffectivePermissions(permissionsData.effective_permissions);
       setAllRoles(rolesData);
       setUserRoles(userRolesData.roles.map((r) => r.name));
 
@@ -99,8 +102,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
       }
       await adminApi.updateUserRoles(id, roleIds as string[]);
       setRoleSaveSuccess(true);
-      const permRes = await adminApi.getUserEffectivePermissions(id);
-      setEffectivePermissions(permRes.effective_permissions);
+      setRolesSaved((n) => n + 1);
       setTimeout(() => setRoleSaveSuccess(false), 3000);
       toast.success('تم حفظ الأدوار بنجاح');
     } catch (err: unknown) {
@@ -164,13 +166,13 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            {canResetPassword && <button
               onClick={handleResetPassword}
               disabled={isResettingPassword}
               className="px-3 py-2 bg-warning/10 border border-warning/20 hover:bg-warning/20 text-warning rounded-md text-xs font-semibold transition-colors disabled:opacity-50"
             >
               {isResettingPassword ? 'نطلّعها...' : <><KeyRound size={16} strokeWidth={1.75} aria-hidden /> كلمة مرور جديدة</>}
-            </button>
+            </button>}
           </div>
         </div>
       </div>
@@ -302,7 +304,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
         {/* Right Column: Roles & Effective Permissions */}
         <div className="space-y-6 lg:col-span-2">
           {/* Roles Assignment Card */}
-          <Card className="p-5 space-y-4">
+          {canViewRoles && <Card className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h2 className="text-sm font-bold text-fg flex items-center gap-2">
@@ -313,13 +315,13 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                   كل دور يعطي المستخدم مجموعة صلاحيات جاهزة.
                 </p>
               </div>
-              <button
+              {canAssignRoles && <button
                 onClick={handleSaveRoles}
                 disabled={savingRoles}
                 className="px-4 py-2 bg-primary hover:bg-primary-hover text-primary-fg rounded-md text-xs font-semibold shadow-md transition-all disabled:opacity-50"
               >
                 {savingRoles ? 'نحفظ...' : 'احفظ الأدوار'}
-              </button>
+              </button>}
             </div>
 
             {roleSaveSuccess && (
@@ -336,6 +338,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                   <button
                     type="button"
                     key={role.id}
+                    disabled={!canAssignRoles}
                     onClick={() => handleToggleRole(role.name)}
                     className={`p-3 rounded-xl border text-right text-xs transition-all flex flex-col justify-between ${
                       isAssigned
@@ -347,44 +350,13 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                       <span className="font-bold text-fg">{role.display_name}</span>
                       <span className="font-mono text-xs">{isAssigned ? <Check size={16} strokeWidth={1.75} aria-hidden /> : '+'}</span>
                     </div>
-                    <span className="text-xs text-secondary mt-1 block">
-                      {role.name}
-                    </span>
                   </button>
                 );
               })}
             </div>
-          </Card>
+          </Card>}
 
-          {/* Effective Permissions (Computed by Backend) */}
-          <Card className="p-5 space-y-4">
-            <div>
-              <h2 className="text-sm font-bold text-fg flex items-center gap-2">
-                <ShieldIcon size={16} className="text-primary" />
-                صلاحياته الفعلية
-              </h2>
-              <p className="text-xs text-secondary mt-0.5">
-                كل الصلاحيات اللي عنده من كل أدواره.
-              </p>
-            </div>
-
-            {effectivePermissions.length === 0 ? (
-              <p className="text-xs text-secondary py-4 text-center">
-                ما عنده صلاحيات حالياً.
-              </p>
-            ) : (
-              <div role="region" aria-label="قائمة الصلاحيات" tabIndex={0} className="flex flex-wrap gap-1.5 max-h-72 overflow-y-auto p-1">
-                {effectivePermissions.map((perm) => (
-                  <span
-                    key={perm}
-                    className="px-2.5 py-1 rounded-sm bg-background border border-border text-fg text-xs font-mono"
-                  >
-                    {perm}
-                  </span>
-                ))}
-              </div>
-            )}
-          </Card>
+          {user.persona === 'staff' && canViewRoles && <UserAccessPanel userId={id} reloadKey={rolesSaved} />}
 
           {/* Student Billing & Entitlements Section (R3-4, R3-6) — shared with the staff student profile (F3) */}
           {user.persona === 'student' && user.student && <StudentAccessPanel studentId={user.student.id} />}

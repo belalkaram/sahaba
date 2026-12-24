@@ -4,6 +4,7 @@ namespace App\Domain\Credentials\Services;
 
 use App\Domain\Communication\NotificationCatalog;
 use App\Domain\Communication\NotificationService;
+use App\Domain\Identity\Services\SessionRevoker;
 use App\Domain\Platform\Capacity\TenantCapacityService;
 use App\Models\AccessCredential;
 use App\Models\DeviceBinding;
@@ -13,6 +14,8 @@ use App\Support\Audit\AuditLogger;
 
 class CredentialLifecycleService
 {
+    public function __construct(private readonly SessionRevoker $sessions) {}
+
     /**
      * Issue/Generate a new access credential for a student.
      * Enforces raw secret hashing (SHA-256); secret never stored in plain text or logged.
@@ -60,6 +63,7 @@ class CredentialLifecycleService
 
         // Clear the current device binding (use dynamic property, not method, so it's nullable)
         $credential->deviceBinding?->delete();
+        $this->sessions->revokeFor($credential->student?->user_id);
         $credential->refresh();
 
         AuditLogger::log(
@@ -105,6 +109,7 @@ class CredentialLifecycleService
             $staff,
             $name
         );
+        $this->sessions->revokeFor($credential->student?->user_id);
 
         AuditLogger::log(
             action: 'credential.device_replaced',
@@ -128,6 +133,7 @@ class CredentialLifecycleService
     public function revoke(AccessCredential $credential, TenantUser $staff, string $reason): AccessCredential
     {
         $credential->revoke($reason);
+        $this->sessions->revokeFor($credential->student?->user_id);
 
         AuditLogger::log(
             action: 'credential.revoked',

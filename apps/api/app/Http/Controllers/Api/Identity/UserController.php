@@ -6,6 +6,7 @@ use App\Domain\Identity\Services\UserManagementService;
 use App\Http\Controllers\Controller;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Support\Authorization\ScopeResolver;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,7 +56,8 @@ class UserController extends Controller
             throw new AuthorizationException('Forbidden. You do not have permission to view this user.');
         }
 
-        $targetUser = TenantUser::with([
+        $query = $user->id === $id ? TenantUser::query() : ScopeResolver::scopeUsers(TenantUser::query(), $user, ['users.view']);
+        $targetUser = $query->with([
             'roles.permissions',
             'student.parents.user',
             'student.classes',
@@ -79,7 +81,7 @@ class UserController extends Controller
             throw new AuthorizationException('Forbidden. You do not have permission to reset user passwords.');
         }
 
-        $targetUser = TenantUser::findOrFail($id);
+        $targetUser = ScopeResolver::scopeUsers(TenantUser::query(), $user, ['users.update'])->findOrFail($id);
         $validated = $request->validate([
             'password' => 'nullable|string|min:6',
         ]);

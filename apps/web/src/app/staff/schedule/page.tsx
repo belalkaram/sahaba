@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../components/guards/Can';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CalendarDays, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/page-header';
@@ -48,11 +49,9 @@ const DAY_LABEL: Record<number, string> = {
 export default function StaffWeeklySchedulePage() {
   const toast = useToast();
   const confirm = useConfirm();
-  // GET /branches needs branches.manage or classrooms.manage; a teacher without them schedules without a hall
+  // GET /branches needs branches.view or classrooms.view; a teacher without them schedules without a hall
   // instead of triggering a 403 on every load.
-  const canManageBranches = useCan('branches.manage');
-  const canManageClassrooms = useCan('classrooms.manage');
-  const canListRooms = canManageBranches || canManageClassrooms;
+  const canListRooms = useCan(['branches.view', 'classrooms.view']);
 
   const [weekly, setWeekly] = useState<WeeklyScheduleResponse | null>(null);
   const [schedules, setSchedules] = useState<ClassScheduleItem[]>([]);
@@ -179,9 +178,9 @@ export default function StaffWeeklySchedulePage() {
         title="الجدول الأسبوعي والمواعيد المتكررة"
         subtitle="إدارة الجداول المتكررة للقاعات والمجموعات مع منع تعارض القاعة والمعلم تلقائياً."
         actions={
-          <Button variant="primary" size="sm" onClick={() => setOpenCreate(true)} className="inline-flex items-center gap-1.5">
+          <Can permission="schedules.create"><Button variant="primary" size="sm" onClick={() => setOpenCreate(true)} className="inline-flex items-center gap-1.5">
             <Plus size={15} aria-hidden /> موعد أسبوعي جديد
-          </Button>
+          </Button></Can>
         }
       />
 
@@ -263,7 +262,7 @@ export default function StaffWeeklySchedulePage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <Button
+                  <Can permission="schedules.update"><Button
                     size="sm"
                     variant="outline"
                     isLoading={generatingId === sc.id}
@@ -271,10 +270,10 @@ export default function StaffWeeklySchedulePage() {
                     className="inline-flex items-center gap-1"
                   >
                     <RefreshCw size={14} aria-hidden /> توليد حصص
-                  </Button>
-                  <Button size="sm" variant="danger" onClick={() => void handleDelete(sc)} className="inline-flex items-center gap-1">
+                  </Button></Can>
+                  <Can permission="schedules.delete"><Button size="sm" variant="danger" onClick={() => void handleDelete(sc)} className="inline-flex items-center gap-1">
                     <Trash2 size={14} aria-hidden /> حذف
-                  </Button>
+                  </Button></Can>
                 </div>
               </li>
             ))}

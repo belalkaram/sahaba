@@ -18,7 +18,7 @@ export function clearPlatformToken(): void {
   sessionStorage.removeItem(PLATFORM_TOKEN_KEY);
 }
 
-function platformAuthHeader(): Record<string, string> {
+export function platformAuthHeader(): Record<string, string> {
   const token = getPlatformToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -43,6 +43,17 @@ export interface DriveAccountsResponse {
   configured: boolean;
   margin_bytes: number;
   accounts: DriveAccount[];
+}
+
+/** One switchable module (`GET /platform/modules`), as the backend defines and enforces it. */
+export interface PlatformModule {
+  key: string;
+  label: string;
+  description: string;
+  /** Always on; the API refuses to switch it off. */
+  locked: boolean;
+  /** Tenant types that may never have this module. */
+  disallowed_types: string[];
 }
 
 export interface PlatformMetricsSummary {
@@ -80,6 +91,9 @@ export interface PlatformUserInfo {
   id: number | string;
   name: string;
   email: string;
+  /** `['*']` = everything. */
+  permissions: string[];
+  closed_pages: Record<string, { message?: string | null; until?: string | null }>;
 }
 
 export interface PlatformSettings {
@@ -333,6 +347,15 @@ export const platformApi = {
       skipUnauthorizedHandler: true,
     });
     return res.data.tenant;
+  },
+
+  /** The module catalog the API enforces. */
+  async getModules(): Promise<PlatformModule[]> {
+    const res = await apiClient.get<{ modules: PlatformModule[] }>('/platform/modules', {
+      headers: platformAuthHeader(),
+      skipUnauthorizedHandler: true,
+    });
+    return res.data.modules;
   },
 
   /**

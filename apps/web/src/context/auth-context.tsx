@@ -291,6 +291,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [handleUnauthenticated]);
 
+  // DAC-3: pages or permissions changed since this session was read. Reload it once per new version.
+  const accessVersion = session?.access?.version;
+  const askedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!accessVersion) return;
+    apiClient.setAccessVersionHandler((version) => {
+      if (version === accessVersion || version === askedFor.current) return;
+      askedFor.current = version;
+      void refreshSession();
+    });
+    return () => apiClient.setAccessVersionHandler(undefined);
+  }, [accessVersion, refreshSession]);
+
   const logout = useCallback(async () => {
     setIsLoading(true);
     const target = signInPath();

@@ -64,6 +64,7 @@ return [
         'X-Request-ID',
         'X-Tenant-ID',
         'X-Tenant-Slug',
+        'X-Access-Version',
     ],
 
     'max_age' => 86400,

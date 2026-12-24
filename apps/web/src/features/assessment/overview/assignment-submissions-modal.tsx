@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../components/guards/Can';
 import React, { useCallback, useEffect, useState } from 'react';
 import { assessmentApi } from '../../../lib/assessment-api';
 import type { AssignmentOverviewRow } from '../../../lib/assessment-overview-api';
@@ -105,9 +106,9 @@ export function AssignmentSubmissionsModal({ assignment, onClose, onGraded }: As
             <button type="button" onClick={() => setActive(null)} className={buttonClasses('secondary', 'sm')}>
               ارجع للتسليمات
             </button>
-            <button type="submit" disabled={saving} className={buttonClasses('primary', 'sm')}>
+            <Can permission="assignments.grade"><button type="submit" disabled={saving} className={buttonClasses('primary', 'sm')}>
               {saving ? 'نحفظ...' : 'احفظ الدرجة'}
-            </button>
+            </button></Can>
           </div>
         </form>
       ) : state === 'loading' ? (

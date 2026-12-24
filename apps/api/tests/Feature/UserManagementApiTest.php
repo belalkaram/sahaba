@@ -330,6 +330,23 @@ class UserManagementApiTest extends TestCase
         $this->assertCount(0, $unlinkRes->json('data.parent.students'));
     }
 
+    public function test_picker_lists_are_light_and_the_full_lists_are_unchanged(): void
+    {
+        $headers = ['X-Tenant' => 'user-academy', 'Authorization' => "Bearer {$this->adminToken}"];
+        $this->withHeaders($headers)->postJson('/api/v1/students', [
+            'name' => 'Picker Student', 'email' => 'picker@test.com', 'parent_name' => 'Picker Parent', 'parent_phone' => '+966500000088',
+        ])->assertCreated();
+
+        foreach (['students' => 'parents', 'parents' => 'students'] as $list => $relation) {
+            $full = $this->withHeaders($headers)->getJson("/api/v1/{$list}")->assertOk()->json("data.{$list}");
+            $light = $this->withHeaders($headers)->getJson("/api/v1/{$list}?fields=options")->assertOk()->json("data.{$list}");
+            $this->assertEqualsCanonicalizing(array_column($full, 'id'), array_column($light, 'id'));
+            $this->assertArrayHasKey($relation, $full[0]);
+            $this->assertArrayNotHasKey($relation, $light[0]);
+            $this->assertEqualsCanonicalizing(['id', 'name', 'email', 'phone'], array_keys($light[0]['user']));
+        }
+    }
+
     public function test_reset_user_password(): void
     {
         $user = TenantUser::create([

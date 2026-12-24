@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../../components/guards/Can';
 import { memo } from 'react';
 import { Card } from '@/components/ui/card';
 import { BookOpenIcon, FileTextIcon, PlusIcon } from '@/components/icons';
@@ -40,20 +41,20 @@ export const QuestionsPanel = memo(function QuestionsPanel({
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <Can permission="exams.update"><button
             onClick={onImportFromBank}
             className="px-3 py-1.5 rounded-md text-xs font-bold border border-primary/40 text-primary-subtle-fg hover:bg-primary/5 flex items-center gap-1.5 transition-colors"
           >
             <BookOpenIcon className="w-4 h-4" />
             استيراد من بنك الأسئلة
-          </button>
-          <button
+          </button></Can>
+          <Can permission="exams.update"><button
             onClick={onAddQuestion}
             className="px-3.5 py-1.5 rounded-md text-xs font-bold bg-primary text-primary-fg hover:bg-primary/90 flex items-center gap-1.5 transition-colors shadow-sm"
           >
             <PlusIcon className="w-4 h-4" />
             سؤال جديد
-          </button>
+          </button></Can>
         </div>
       </div>
 
@@ -67,12 +68,12 @@ export const QuestionsPanel = memo(function QuestionsPanel({
             <p className="text-xs text-secondary mt-1">ضيف أسئلة جديدة أو استورد من بنك أسئلة المقرر وابدأ.</p>
           </div>
           <div className="flex items-center justify-center gap-3">
-            <button onClick={onAddQuestion} className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold">
+            <Can permission="exams.update"><button onClick={onAddQuestion} className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold">
               ضيف أول سؤال
-            </button>
-            <button onClick={onImportFromBank} className="px-4 py-2 rounded-md border border-border text-xs font-bold hover:bg-background">
+            </button></Can>
+            <Can permission="exams.update"><button onClick={onImportFromBank} className="px-4 py-2 rounded-md border border-border text-xs font-bold hover:bg-background">
               استيراد من البنك
-            </button>
+            </button></Can>
           </div>
         </Card>
       ) : (

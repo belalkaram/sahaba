@@ -219,10 +219,10 @@ class PlatformPaymentListingTest extends TestCase
 
         $this->assertSame($listBefore, $listAfter);
         $this->assertSame($reportsBefore, $reportsAfter);
-        // Auth (3) + tenants (2) + per tenant: 3 scan queries + up to 4 page queries.
-        $this->assertLessThanOrEqual(5 + 2 * 7, $listAfter);
-        // Auth (3) + tenants (2) + 2 aggregates per tenant.
-        $this->assertLessThanOrEqual(5 + 2 * 2, $reportsAfter);
+        // Auth (3) + access rules (1) + tenants (2) + per tenant: 3 scan queries + up to 4 page queries.
+        $this->assertLessThanOrEqual(6 + 2 * 7, $listAfter);
+        // Auth (3) + access rules (1) + tenants (2) + 2 aggregates per tenant.
+        $this->assertLessThanOrEqual(6 + 2 * 2, $reportsAfter);
     }
 
     private function list(array $query = []): TestResponse

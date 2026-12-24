@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../components/guards/Can';
 import React, { useEffect, useState } from 'react';
 import { integrationApi } from '../../../lib/integration-api';
 import { educationApi } from '../../../lib/education-api';
@@ -173,7 +174,7 @@ export default function TeacherMeetingsPage() {
           </p>
         </div>
 
-        <button
+        <Can permission="meetings.create"><button
           onClick={() => {
             setIsCreating((v) => !v);
             setFeedbackMsg(null);
@@ -182,7 +183,7 @@ export default function TeacherMeetingsPage() {
         >
           <VideoIcon size={16} />
           {isCreating ? 'سكّر النموذج' : creator ? '+ بث مباشر جديد' : '+ حصة مباشرة جديدة'}
-        </button>
+        </button></Can>
       </div>
 
 
@@ -422,14 +423,14 @@ export default function TeacherMeetingsPage() {
                       </button>
 
                       {/* Cancel */}
-                      <button
+                      <Can permission="meetings.manage"><button
                         onClick={() => handleCancelMeeting(meeting.id)}
                         className="px-3 py-2.5 rounded-lg border border-danger/20 text-danger hover:bg-danger/10 text-xs transition-colors"
                         title={creator ? 'ألغِ البث' : 'ألغِ الحصة'}
                        aria-label="إغلاق">
                         
  <X size={16} strokeWidth={1.75} aria-hidden />
- </button>
+ </button></Can>
                     </div>
 
                     <span className="text-xs text-secondary truncate font-mono text-center opacity-70">

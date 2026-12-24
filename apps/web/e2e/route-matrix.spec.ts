@@ -114,6 +114,7 @@ const ROUTES: Record<string, { user: string | 'platform' | null; routes: string[
       '/platform/tenants',
       '/platform/applications',
       '/platform/plans',
+      '/platform/access',
       '/platform/support-sessions',
       '/platform/audit',
       '/platform/settings',

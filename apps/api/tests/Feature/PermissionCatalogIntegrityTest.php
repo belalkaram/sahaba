@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Access\AccessRegistry;
 use App\Support\Authorization\PermissionCatalog;
 use Tests\TestCase;
 
@@ -145,21 +146,10 @@ class PermissionCatalogIntegrityTest extends TestCase
         }
         $source = file_get_contents($file);
 
-        preg_match_all('/anyOf:\s*\[([^\]]*)\]/', $source, $lists);
-        $permissions = [];
-        foreach ($lists[1] as $list) {
-            preg_match_all("/'([^']+)'/", $list, $names);
-            array_push($permissions, ...$names[1]);
-        }
-        preg_match_all("/module:\s*'([^']+)'/", $source, $modules);
-
-        $this->assertNotEmpty($permissions);
-        $catalog = array_keys(PermissionCatalog::permissions());
-        foreach (array_unique($permissions) as $permission) {
-            $this->assertContains($permission, $catalog, "navigation-registry.ts names unknown permission [{$permission}]");
-        }
-        foreach (array_unique($modules[1]) as $module) {
-            $this->assertArrayHasKey($module, config('authorization.modules'), "navigation-registry.ts names unknown module [{$module}]");
-        }
+        // DAC-8: an item names a page; the page's permissions and module are checked in AccessRegistryTest.
+        preg_match_all("/ page: '([^']+)'/", $source, $pages);
+        $this->assertGreaterThan(40, count($pages[1]));
+        $this->assertSame([], array_values(array_diff($pages[1], array_keys(AccessRegistry::pages()))));
+        $this->assertDoesNotMatchRegularExpression('/anyOf:|module: /', $source, 'module and permission rules belong in config/access_registry.php');
     }
 }

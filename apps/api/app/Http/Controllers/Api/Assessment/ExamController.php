@@ -48,7 +48,7 @@ class ExamController extends Controller
         $user = $request->user();
         $course = Course::findOrFail($courseId);
 
-        $isStaff = $user?->hasPermissionTo('exams.create') || $user?->hasPermissionTo('exams.grade');
+        $isStaff = $this->isStaff($user);
 
         if ($isStaff) {
             $exams = $course->exams()->withCount('questions')->latest()->get();
@@ -73,7 +73,7 @@ class ExamController extends Controller
 
         /** @var TenantUser $user */
         $user = $request->user();
-        $isStaff = $user?->hasPermissionTo('exams.create') || $user?->hasPermissionTo('exams.grade');
+        $isStaff = $this->isStaff($user);
 
         $data = ['exam' => $exam];
 
@@ -278,7 +278,7 @@ class ExamController extends Controller
 
         /** @var TenantUser $user */
         $user = $request->user();
-        $isStaff = $user?->hasPermissionTo('exams.create') || $user?->hasPermissionTo('exams.grade');
+        $isStaff = $this->isStaff($user);
         $withAnswers = $request->boolean('with_answers');
 
         $questions = $exam->questions()->get();
@@ -657,7 +657,7 @@ class ExamController extends Controller
 
         /** @var TenantUser $user */
         $user = $request->user();
-        $isStaff = $user?->hasPermissionTo('exams.grade') || $user?->hasPermissionTo('exams.create');
+        $isStaff = $this->isStaff($user);
 
         if (! $isStaff && $attempt->student_id !== $user->student?->id) {
             return ApiResponse::error('UNAUTHORIZED_ATTEMPT', 'You do not own this attempt.', Response::HTTP_FORBIDDEN);
@@ -1013,5 +1013,11 @@ class ExamController extends Controller
         }
 
         return $questions->toArray();
+    }
+
+    /** Whoever builds or grades exams sees their questions and settings. */
+    private function isStaff(?TenantUser $user): bool
+    {
+        return $user !== null && array_intersect(['exams.create', 'exams.update', 'exams.grade'], array_keys($user->getPermissionsWithScope())) !== [];
     }
 }
