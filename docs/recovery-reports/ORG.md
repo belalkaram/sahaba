@@ -15,6 +15,14 @@ Date: 2026-12-24. Plan: `docs/plans/2026-12-24-organization-simplification-plan.
 | Classes | Belong to a subject, have a capacity, and are archived instead of losing their attendance |
 | Live classes | Can be ended; shown on their own line in attendance and reports |
 
+## ORG-7: one place for modules (OD-68, after the release)
+
+- `/platform/tenants`: the button «الصفحات والصلاحيات» opens `/platform/access?tenant=<id>` on that academy, with a way back. It shows only to accounts with `access.view`.
+- «ترقية لمؤسسة» is a button of its own, for independent teachers only, for accounts with `tenants.manage`.
+- Removed: the modules window, `PUT /tenants/{id}/modules` and `GET /platform/modules`. No migration; stored settings are unchanged.
+- The address follows the academy picked, so a refresh stays on it. A link to an academy that is gone asks which one.
+- Checked: the related API tests (71 in nine files, and the API document test), 140 web unit tests, types, design check, ESLint (0 errors), production build, the 6 browser tests of the access console (one new: open from the academies page, switch off, refresh, undo, upgrade, dead link), and both pages at 390 and 1440 px in light and dark. The whole API suite was not run again.
+
 ## Behaviour to know
 
 - A session closes after its end plus the grace period (30 minutes unless the academy sets another). Expected students without a record are marked absent and the parents are told. Sessions that ended more than 24 hours ago close without absences or notices.

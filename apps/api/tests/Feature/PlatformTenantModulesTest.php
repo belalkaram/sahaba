@@ -2,15 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Platform\Services\TenantModuleService;
 use App\Models\AuditLog;
 use App\Models\Tenant;
 use App\Models\TenantFeature;
+use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 /**
- * DAC-1: the super admin's module switches. The catalog comes from the server, an unknown name is refused instead
- * of ignored, `core` cannot be switched off, and code-only sign-in keeps the module that issues the codes.
+ * DAC-1: the modules of one academy. They change only through `/platform/access` (AccessPolicyApiTest covers the
+ * password, the reason and the history); these are the rules underneath: an unknown name is refused instead of ignored,
+ * `core` cannot be switched off, and code-only sign-in keeps the module that issues the codes.
  */
 class PlatformTenantModulesTest extends TestCase
 {
@@ -50,9 +54,28 @@ class PlatformTenantModulesTest extends TestCase
         return array_values(array_filter($this->allModules(), fn (string $key) => $fresh->hasFeature($key)));
     }
 
+    /** @param  string[]  $modules */
+    private function switchTo(Tenant $tenant, array $modules): void
+    {
+        app(TenantModuleService::class)->update($tenant->id, $modules);
+    }
+
+    /** @param  string[]  $modules */
+    private function refusal(Tenant $tenant, array $modules): string
+    {
+        try {
+            $this->switchTo($tenant, $modules);
+        } catch (ValidationException $e) {
+            return $e->errors()['modules'][0];
+        } catch (DomainException $e) {
+            return $e->getMessage();
+        }
+        $this->fail('The change was accepted.');
+    }
+
     public function test_catalog_lists_every_configured_module_in_order(): void
     {
-        $modules = $this->platform()->getJson('/api/v1/platform/modules')->assertOk()->json('data.modules');
+        $modules = app(TenantModuleService::class)->catalog();
 
         $this->assertSame($this->allModules(), array_column($modules, 'key'));
         foreach ($modules as $module) {
@@ -65,12 +88,12 @@ class PlatformTenantModulesTest extends TestCase
         }
     }
 
-    public function test_catalog_and_switches_need_a_platform_account(): void
+    public function test_the_old_way_to_save_modules_is_gone(): void
     {
         $tenant = $this->tenant();
 
-        $this->getJson('/api/v1/platform/modules')->assertUnauthorized();
-        $this->putJson("/api/v1/tenants/{$tenant->id}/modules", ['modules' => ['core']])->assertUnauthorized();
+        $this->platform()->putJson("/api/v1/tenants/{$tenant->id}/modules", ['modules' => ['core']])->assertNotFound();
+        $this->platform()->getJson('/api/v1/platform/modules')->assertNotFound();
         $this->assertSame($this->allModules(), $this->enabled($tenant));
     }
 
@@ -81,10 +104,10 @@ class PlatformTenantModulesTest extends TestCase
 
         foreach (array_diff($this->allModules(), ['core']) as $module) {
             $without = array_values(array_diff($this->allModules(), [$module]));
-            $this->platform()->putJson("/api/v1/tenants/{$tenant->id}/modules", ['modules' => $without])->assertOk();
+            $this->switchTo($tenant, $without);
             $this->assertSame($without, $this->enabled($tenant));
         }
-        $this->platform()->putJson("/api/v1/tenants/{$tenant->id}/modules", ['modules' => $this->allModules()])->assertOk();
+        $this->switchTo($tenant, $this->allModules());
 
         $this->assertSame($this->allModules(), $this->enabled($tenant));
         $this->assertSame(0, TenantFeature::where('tenant_id', $other->id)->count());
@@ -94,10 +117,7 @@ class PlatformTenantModulesTest extends TestCase
     {
         $tenant = $this->tenant();
 
-        $res = $this->platform()->putJson("/api/v1/tenants/{$tenant->id}/modules", ['modules' => ['core', 'online', 'courses', 'meetings']])
-            ->assertStatus(422)->assertJsonPath('error.code', 'VALIDATION_FAILED');
-
-        $message = $res->json('error.details.modules.0');
+        $message = $this->refusal($tenant, ['core', 'online', 'courses', 'meetings']);
         $this->assertStringContainsString('courses', $message);
         $this->assertStringContainsString('meetings', $message);
         $this->assertStringNotContainsString('online', $message);
@@ -119,7 +139,7 @@ class PlatformTenantModulesTest extends TestCase
     {
         $tenant = $this->tenant();
 
-        $this->platform()->putJson("/api/v1/tenants/{$tenant->id}/modules", ['modules' => ['billing', 'online']])->assertOk();
+        $this->switchTo($tenant, ['billing', 'online']);
 
         $this->assertSame(['core', 'online', 'billing'], $this->enabled($tenant));
         $payload = AuditLog::where('action', 'tenant.modules_updated')->where('tenant_id', $tenant->id)->sole()->payload;
@@ -131,8 +151,7 @@ class PlatformTenantModulesTest extends TestCase
     {
         $tenant = $this->tenant(['type' => 'content_creator']);
 
-        $this->platform()->putJson("/api/v1/tenants/{$tenant->id}/modules", ['modules' => ['core', 'online', 'offline']])
-            ->assertStatus(422)->assertJsonPath('error.code', 'VALIDATION_FAILED');
+        $this->assertStringContainsString('offline', $this->refusal($tenant, ['core', 'online', 'offline']));
 
         $this->assertSame(0, TenantFeature::where('tenant_id', $tenant->id)->count());
     }
@@ -142,14 +161,13 @@ class PlatformTenantModulesTest extends TestCase
         $tenant = $this->tenant(['auth_mode' => 'coupon']);
         $without = array_values(array_diff($this->allModules(), ['credentials']));
 
-        $this->platform()->putJson("/api/v1/tenants/{$tenant->id}/modules", ['modules' => $without])
-            ->assertStatus(422)->assertJsonPath('error.code', 'MODULE_REQUIRED_BY_AUTH_MODE');
+        $this->assertSame('MODULE_REQUIRED_BY_AUTH_MODE', $this->refusal($tenant, $without));
         $this->assertSame(0, TenantFeature::where('tenant_id', $tenant->id)->count());
 
         // Other modules can still change, and the switch works once the sign-in mode does not need it.
-        $this->platform()->putJson("/api/v1/tenants/{$tenant->id}/modules", ['modules' => ['credentials']])->assertOk();
+        $this->switchTo($tenant, ['credentials']);
         $this->platform()->putJson("/api/v1/tenants/{$tenant->id}", ['auth_mode' => 'hybrid'])->assertOk();
-        $this->platform()->putJson("/api/v1/tenants/{$tenant->id}/modules", ['modules' => $without])->assertOk();
+        $this->switchTo($tenant, $without);
         $this->assertSame($without, $this->enabled($tenant));
     }
 

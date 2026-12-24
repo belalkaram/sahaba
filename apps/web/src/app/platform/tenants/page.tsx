@@ -19,7 +19,7 @@ import {
   CreateTenantFormData,
 } from '../../../features/platform/components/create-tenant-modal';
 import { SupportAccessModal } from '../../../features/platform/components/support-access-modal';
-import { TenantModulesModal } from '../../../features/platform/components/tenant-modules-modal';
+import { ConvertTenantModal } from '../../../features/platform/components/convert-tenant-modal';
 
 import { partial } from '../../../lib/partial-failure';
 import { useToast } from '../../../components/ui/toast';
@@ -45,7 +45,7 @@ export default function PlatformTenantsPage() {
   const [supportTenant, setSupportTenant] = useState<Tenant | null>(null);
   const [supportReason, setSupportReason] = useState('');
   const [isGeneratingSupport, setIsGeneratingSupport] = useState(false);
-  const [modulesTenant, setModulesTenant] = useState<Tenant | null>(null);
+  const [convertTenant, setConvertTenant] = useState<Tenant | null>(null);
 
   const [isProvisioning, setIsProvisioning] = useState(false);
   const [provisionSuccess, setProvisionSuccess] = useState(false);
@@ -202,7 +202,7 @@ export default function PlatformTenantsPage() {
           }}
           onOpenSupportModal={setSupportTenant}
           onOpenCreateModal={() => setIsModalOpen(true)}
-          onOpenModulesModal={setModulesTenant}
+          onOpenConvertModal={setConvertTenant}
         />
       </Card>
 
@@ -227,15 +227,16 @@ export default function PlatformTenantsPage() {
         isLoading={isGeneratingSupport}
       />
 
-      <TenantModulesModal
-        tenant={modulesTenant}
-        isOpen={Boolean(modulesTenant)}
-        onClose={() => setModulesTenant(null)}
-        onUpdated={(updatedTenant) => {
-          setTenants((prev) => prev.map((t) => (t.id === updatedTenant.id ? updatedTenant : t)));
-          setModulesTenant(updatedTenant);
-        }}
-      />
+      {convertTenant && (
+        <ConvertTenantModal
+          tenant={convertTenant}
+          onClose={() => setConvertTenant(null)}
+          onConverted={(updated) => {
+            setTenants((prev) => prev.map((t) => (t.id === updated.id ? { ...t, ...updated } : t)));
+            setConvertTenant(null);
+          }}
+        />
+      )}
     </div>
   );
 }

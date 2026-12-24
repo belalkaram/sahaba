@@ -139,7 +139,7 @@ The full lists are unchanged for other callers.
 
 - Nothing was run on production, and the production database speed was not measured.
 - Second factor for platform accounts is not built; saving in the console asks for the password.
-- `PUT /tenants/{id}/modules` (the older modules window) asks for no password.
+- (Closed 2026-12-24, OD-68) The older modules window and its route were removed; modules change only in the console.
 - The public directory stays readable by API when its page is closed, (fixed 2026-12-24 for registration: a closure for the platform, an account type or one academy refuses the API too).
 - Pickers still load every name; beyond a few thousand students they need search on the server.
 - `/admin/users/new` adds subscribers only for a content creator.

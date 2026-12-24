@@ -4504,39 +4504,6 @@ paths:
           description: CSV file
         '404':
           description: No file for this report
-  /platform/modules:
-    get:
-      summary: Module catalog for the super admin's switches (platform.auth)
-      description: "DAC-1. One entry per module, in catalog order. locked: always on (core only). disallowed_types: tenant types that may never enable it."
-      responses:
-        '200':
-          description: "{ modules: [{ key: string, label: string, description: string, locked: boolean, disallowed_types: string[] }] }"
-        '401':
-          description: Not a platform account
-  /tenants/{id}/modules:
-    put:
-      summary: Switch the modules of a tenant, audited with before and after (platform.auth)
-      description: "DAC-1. The full list of enabled modules: a known module left out is switched off; core always stays on. All or nothing."
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [modules]
-              properties:
-                modules:
-                  type: array
-                  items:
-                    type: string
-                    enum: [core, online, offline, assessment, billing, credentials, analytics, parents]
-      responses:
-        '200':
-          description: The updated tenant
-        '422':
-          description: "VALIDATION_FAILED on modules (unknown module, or one this tenant type may never enable); MODULE_REQUIRED_BY_AUTH_MODE when switching credentials off while auth_mode is coupon"
   /courses/{courseId}/exams/{id}/active-attempt:
     get:
       summary: Resume the caller's open attempt
@@ -4994,7 +4961,7 @@ paths:
         '201':
           description: Tenant provisioned
         '422':
-          description: "VALIDATION_FAILED, also for a name in modules that is not in GET /platform/modules"
+          description: "VALIDATION_FAILED, also for a name in modules that is not a module of GET /platform/access/registry"
   /tenants/{id}/support-access:
     post:
       summary: Generate Support Token

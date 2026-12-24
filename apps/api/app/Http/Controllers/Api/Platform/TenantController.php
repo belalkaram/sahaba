@@ -235,38 +235,6 @@ class TenantController extends Controller
     }
 
     /**
-     * GET /platform/modules: the module catalog the super admin can switch per tenant (DAC-1).
-     */
-    public function modules(TenantModuleService $modules): JsonResponse
-    {
-        return ApiResponse::success(['modules' => $modules->catalog()]);
-    }
-
-    /**
-     * Update enabled modules for a tenant.
-     */
-    public function updateModules(Request $request, string $id, TenantModuleService $modules): JsonResponse
-    {
-        Tenant::findOrFail($id);
-
-        $validated = $request->validate([
-            'modules' => 'required|array',
-            'modules.*' => 'string',
-        ]);
-
-        try {
-            $tenant = $modules->update($id, $validated['modules']);
-        } catch (\DomainException $e) {
-            return ApiResponse::error($e->getMessage(), TenantModuleService::CREDENTIALS_REQUIRED_MESSAGE, Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
-
-        return ApiResponse::success([
-            'tenant' => $tenant->fresh(['domains', 'databaseConfig', 'features']),
-            'message' => 'Tenant modules updated successfully.',
-        ]);
-    }
-
-    /**
      * Convert an independent teacher to a full organization without data loss (P1 / OD-23).
      */
     public function convertToOrganization(Request $request, string $id): JsonResponse

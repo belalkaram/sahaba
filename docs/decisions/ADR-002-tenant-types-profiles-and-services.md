@@ -57,7 +57,7 @@ Module association:
 1. **Backend Route Gating:** Routes continue to be guarded by `tenant.module:<key>` middleware. Requesting a disabled module route fails closed with HTTP 403 `MODULE_DISABLED`.
 2. **Context Resolution:** Both `/auth/me` and `GET /tenant/current` expose `tenant.type`, `tenant.organization_kind`, and active `tenant.services`.
 3. **Frontend Navigation:** `navigation-registry.ts` filters items based on active `services` and `modules`, dynamically adjusting labels (e.g. «أماكن التدريس» vs «الفروع»).
-4. **Platform Console Controls:** Super administrators can inspect and toggle modules and services for any tenant via `PUT /platform/tenants/{id}/modules` (resolving F-6).
+4. **Platform Console Controls:** Super administrators can inspect and toggle modules and services for any tenant (resolving F-6). Since 2026-12-24 (OD-68) this happens only in `/platform/access`, not through a route of its own.
 
 ---
 

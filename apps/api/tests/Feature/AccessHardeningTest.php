@@ -178,7 +178,7 @@ class AccessHardeningTest extends TestCase
 
         $call('platform_support', 'POST', "tenants/{$this->academy->id}/suspend")->assertForbidden()->assertJsonPath('error.code', 'PLATFORM_FORBIDDEN');
         $call('platform_support', 'GET', 'tenants')->assertOk();
-        $call('platform_operations', 'PUT', "tenants/{$this->academy->id}/modules", ['modules' => ['core']])->assertForbidden();
+        $call('platform_operations', 'POST', 'platform/access/apply', ['scope' => 'tenant', 'scope_key' => $this->academy->id])->assertForbidden();
         $call('unknown_role', 'GET', 'tenants')->assertForbidden();
         $call('super_admin', 'POST', "tenants/{$this->academy->id}/suspend")->assertOk();
     }

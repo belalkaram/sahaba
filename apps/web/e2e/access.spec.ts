@@ -103,6 +103,59 @@ test('the console and its tabs work on a phone', async ({ page }) => {
   await page.screenshot({ path: 'e2e/.results/access-phone.png' });
 });
 
+test('one academy: the tenants page opens its modules in the access console, and a switch is reviewed, saved and undone', async ({ page, request }) => {
+  test.setTimeout(120_000);
+  const platform = (await (await request.post(`${API}/platform/auth/login`, { headers: { Accept: 'application/json' }, data: { email: f.platform_email, password: f.password } })).json()).data.token as string;
+  const slug = `e2e-org-${Date.now().toString(36)}`;
+  const name = `معلم ${slug}`;
+  const made = await call(request, 'post', '/tenants', platform, undefined, { name, slug, type: 'individual_teacher', owner: { name: 'صاحب الحساب', email: `owner@${slug}.test`, password: f.password } });
+  expect(made.status(), await made.text()).toBe(201);
+  const id = (await made.json()).data.tenant.id as string;
+
+  await signInPlatform(page);
+  await page.goto('/platform/tenants', { waitUntil: 'domcontentloaded' });
+  await settled(page);
+  const row = page.getByRole('row', { name: slug });
+  await noSeriousIssues(page);
+
+  // The upgrade has its own button, only for an independent teacher.
+  await row.getByRole('button', { name: 'ترقية لمؤسسة' }).click();
+  await noSeriousIssues(page);
+  await page.getByRole('button', { name: 'رقّي الحساب' }).click();
+  await expect(page.getByText('تمت الترقية').first()).toBeVisible();
+  await expect(row.getByRole('button', { name: 'ترقية لمؤسسة' })).toHaveCount(0);
+
+  await row.getByRole('link', { name: 'الصفحات والصلاحيات' }).click();
+  await expect(page).toHaveURL(new RegExp(`/platform/access\\?tenant=${id}$`));
+  await expect(page.getByText(name).first()).toBeVisible();
+  const offline = page.locator('[data-module="offline"]').getByRole('switch').first();
+  await expect(offline).toBeChecked();
+  await offline.click();
+  await page.getByRole('button', { name: 'راجع التأثير' }).click();
+  await applyReviewed(page, 'لا يحتاج الأوفلاين');
+  await expect(offline).not.toBeChecked();
+
+  // A refresh stays on the same academy and shows what was saved.
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.getByText(name).first()).toBeVisible();
+  await expect(offline).not.toBeChecked();
+  await noSeriousIssues(page);
+  await page.screenshot({ path: 'e2e/.results/access-from-tenants.png' });
+
+  await page.getByRole('tab', { name: 'السجل' }).click();
+  await page.locator('[data-change]').first().getByRole('button', { name: 'تراجع عنه' }).click();
+  await applyReviewed(page, 'رجوع الأوفلاين');
+  await page.getByRole('tab', { name: 'الصفحات والخدمات' }).click();
+  await expect(offline).toBeChecked();
+
+  await page.getByRole('link', { name: 'رجوع للمؤسسات' }).click();
+  await expect(page).toHaveURL(/\/platform\/tenants$/);
+
+  // An academy that is gone asks which one, instead of an error.
+  await page.goto('/platform/access?tenant=00000000-0000-4000-8000-000000000000', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByText('اختار المؤسسة الأول.')).toBeVisible();
+});
+
 for (const type of ['organization', 'individual_teacher', 'content_creator'] as const) {
   test(`${type}: the owner makes a role, then changes one employee alone`, async ({ page, browser, request }) => {
     test.setTimeout(90_000);

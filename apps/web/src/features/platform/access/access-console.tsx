@@ -5,7 +5,7 @@
  * what the change does, then apply it with a reason. The server decides; the switches only show the draft.
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../../lib/api-client';
 import { getErrorMessage } from '../../../lib/error-message';
 import { formatNumber } from '../../../lib/format';
@@ -35,14 +35,16 @@ const GATE_NOTES: Record<string, string> = {
   off: 'القفل متوقف من إعدادات السيرفر، فالتغييرات هنا مو مطبّقة.',
 };
 
-export function AccessConsole() {
+/** `initialTenant`: the academy the link was opened for (`/platform/access?tenant=<id>`). */
+export function AccessConsole({ initialTenant }: { initialTenant?: string }) {
   const toast = useToast();
   const confirm = useConfirm();
   const { run, dialog } = useConfirmed();
   const canEdit = usePlatformCan('access.manage');
   const [registry, setRegistry] = useState<Registry | null>(null);
   const [tenants, setTenants] = useState<Tenant[]>([]);
-  const [scope, setScope] = useState<Scope>({ scope: 'platform', scope_key: '*' });
+  const [scope, setScope] = useState<Scope>(initialTenant ? { scope: 'tenant', scope_key: initialTenant } : { scope: 'platform', scope_key: '*' });
+  const latest = useRef(0);
   const [state, setState] = useState<ScopeState | null>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [tab, setTab] = useState('pages');
@@ -56,6 +58,8 @@ export function AccessConsole() {
       const [reg, list] = await Promise.all([accessPolicyApi.registry(), platformApi.getTenants().catch(() => [])]);
       setTenants(list);
       setRegistry(reg);
+      // A link to an academy that is gone: ask which one instead of showing an error.
+      if (list.length > 0) setScope((now) => (now.scope === 'tenant' && now.scope_key && !list.some((t) => t.id === now.scope_key) ? { scope: 'tenant', scope_key: '' } : now));
     } catch (err) {
       setError(getErrorMessage(err, 'ما قدرنا نحمّل لوحة التحكم'));
     }
@@ -63,14 +67,17 @@ export function AccessConsole() {
   useEffect(() => void loadRegistry(), [loadRegistry]);
 
   const loadState = useCallback(async (target: Scope) => {
+    // Only the last academy picked may fill the screen, whichever answer arrives last.
+    const turn = ++latest.current;
     setState(null);
     setDraft(EMPTY_DRAFT);
-    if (!target.scope_key) return;
     setError(null);
+    if (!target.scope_key) return;
     try {
-      setState(await accessPolicyApi.state(target));
+      const loaded = await accessPolicyApi.state(target);
+      if (turn === latest.current) setState(loaded);
     } catch (err) {
-      setError(getErrorMessage(err, 'ما قدرنا نحمّل الإعدادات'));
+      if (turn === latest.current) setError(getErrorMessage(err, 'ما قدرنا نحمّل الإعدادات'));
     }
   }, []);
   useEffect(() => void loadState(scope), [loadState, scope]);
@@ -80,6 +87,8 @@ export function AccessConsole() {
   const pick = async (next: Scope) => {
     if (changes > 0 && !(await confirm({ title: 'فيه تغييرات ما اتطبقت', description: 'لو انتقلت بتضيع.', confirmText: 'انتقل بدون تطبيق' }))) return;
     setScope(next);
+    // Keeps a refresh, or a copied link, on what is on the screen.
+    window.history.replaceState(null, '', next.scope === 'tenant' && next.scope_key ? `?tenant=${next.scope_key}` : window.location.pathname);
   };
 
   const review = async (title: string, ask: () => Promise<Impact>, send: (version: number, reason: string) => Promise<unknown>) => {

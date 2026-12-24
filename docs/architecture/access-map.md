@@ -22,7 +22,7 @@
 | صفحات غير مؤكدة | 10 |
 | مسارات غير مؤكدة | 94 |
 
-مسارات المنصة أصبحت 61 بدلا من 60، لأن `GET /platform/modules` أُضيف أثناء DAC-1.
+مسارات المنصة أصبحت 61 بدلا من 60، لأن `GET /platform/modules` أُضيف أثناء DAC-1. بعد هذه اللقطة (2026-12-24، OD-68) حُذف هذا المسار ومعه `PUT /tenants/{id}/modules`، ولا يزالان في `access-map.json`. المرجع الحالي هو `config/access_registry.php`.
 
 ## 2. معنى الحقول
 
@@ -246,7 +246,7 @@
 - `student.grades` (`/student/grades`): هل ينتقل الموديول إلى assessment؟ القائمة تطبق ذلك على صانع المحتوى فقط.
 - `parent.reports` (`/parent/reports`): هل يتبع القفل موديول parents أيضا؟ القائمة تفحص analytics فقط.
 - `shared.notifications` (`/notifications`): القسم 3.4 لا يذكر مركز الإشعارات. سجل قابلا للقفل.
-- `platform.tenants` (`/platform/tenants`): قفلها يمنع فتح موديول مقفول من النافذة الحالية. يُحسم مع القسم 3.4.
+- `platform.tenants` (`/platform/tenants`): حُسم (OD-68): الموديولات تُفتح وتُقفل من `platform.access` وحدها، وهي صفحة لا تُقفل.
 - `public.workspaces` (`/workspaces`): بوابة دخول بديلة: هل تعد من صفحات الدخول التي لا تقفل؟
 - `public.academy` (`/a/[slug]`): هل هي «الصفحة الرئيسية» لبوابة الأكاديمية فلا تقفل؟ سجلت قابلة للقفل.
 - `public.academy.courses` (`/a/[slug]/courses`): الموديول online مستنتج من المحتوى؛ لم يُفحص هل المسار العام يتبع الموديول.

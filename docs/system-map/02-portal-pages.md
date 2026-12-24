@@ -122,7 +122,7 @@
 |---|---|---|
 | `/platform/login` | دخول المنصة | `POST /platform/auth/login` |
 | `/platform/dashboard` | صحة المنصة وأرقامها | `/platform/metrics` |
-| `/platform/tenants` | المؤسسات: إنشاء، تعليق/تفعيل، modules وservices، تحويل لمؤسسة، كود دعم، الظهور في الدليل | `/platform/tenants/*`، `/platform/directory/*` |
+| `/platform/tenants` | المؤسسات: إنشاء (واختيار الخدمات وقتها)، تعليق/تفعيل، زرار يفتح «الصفحات والصلاحيات» على المؤسسة، ترقية المعلم المستقل لمؤسسة، كود دعم، الظهور في الدليل | `/platform/tenants/*`، `/platform/directory/*` |
 | `/platform/capacity` | طلبات السعة + حصص المؤسسات + الافتراضي | `/platform/capacity/*` |
 | `/platform/payments` | عرض مدفوعات طلاب المؤسسات وتقاريرها — عرض بس، المؤسسة هي اللي بتراجع (F5) | `/platform/payments/*` |
 | `/platform/applications` | طلبات تسجيل المؤسسات: موافقة (تتعمل المؤسسة) أو رفض بسبب (F6) | `/platform/organization-applications/*` |
