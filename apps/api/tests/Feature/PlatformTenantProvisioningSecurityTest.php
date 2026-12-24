@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\PlatformRole;
 use App\Models\PlatformUser;
 use App\Models\Tenant;
 use App\Tenancy\TenantSubdomain;
@@ -29,6 +30,7 @@ class PlatformTenantProvisioningSecurityTest extends TestCase
             'role' => 'platform_super_admin',
             'is_active' => true,
         ]);
+        $this->platformAdmin->roles()->attach(PlatformRole::firstOrCreate(['name' => 'super_admin'], ['label' => 'Super Administrator'])->id);
     }
 
     protected function tearDown(): void

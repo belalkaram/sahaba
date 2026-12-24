@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../../components/guards/Can';
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -222,20 +223,20 @@ export default function TeacherClassDetailPage() {
 
         {/* Quick Header Actions */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
+          <Can permission="classes.manage_students"><button
             onClick={handleOpenAddStudent}
             className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-background transition-colors"
           >
             <PlusIcon size={14} />
             ضيف طالب
-          </button>
-          <button
+          </button></Can>
+          <Can permission="sessions.create"><button
             onClick={() => setIsSchedulingSession(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity shadow-sm"
           >
             <CalendarIcon size={14} />
             جدول حصة
-          </button>
+          </button></Can>
         </div>
       </div>
 
@@ -279,13 +280,13 @@ export default function TeacherClassDetailPage() {
               <p className="text-xs text-secondary">
                 ضيف الطلاب للمجموعة عشان ترصد حضورهم بكود QR أو يدوي.
               </p>
-              <button
+              <Can permission="classes.manage_students"><button
                 onClick={handleOpenAddStudent}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90"
               >
                 <PlusIcon size={14} />
                 ضيف أول طالب
-              </button>
+              </button></Can>
             </div>
           ) : (
             <div className="rounded-2xl bg-card border border-border overflow-hidden shadow-sm">
@@ -313,13 +314,13 @@ export default function TeacherClassDetailPage() {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <button
+                      <Can permission="classes.manage_students"><button
                         onClick={() => handleRemoveStudent(st.id, st.user?.name || st.student_code)}
                         className="text-secondary hover:text-danger p-2 rounded-sm transition-colors"
                         title="شيله من المجموعة"
                       >
                         <TrashIcon size={14} />
-                      </button>
+                      </button></Can>
                     </div>
                   </div>
                 ))}
@@ -339,13 +340,13 @@ export default function TeacherClassDetailPage() {
               <p className="text-xs text-secondary">
                 جدول حصص الأسبوع أو الشهر الجاي عشان تقدر تحضّر بالماسح.
               </p>
-              <button
+              <Can permission="sessions.create"><button
                 onClick={() => setIsSchedulingSession(true)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90"
               >
                 <PlusIcon size={14} />
                 جدول أول حصة
-              </button>
+              </button></Can>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../../../../components/guards/Can';
 import React, { use, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { assessmentApi, type CreateQuestionPayload } from '../../../../../../lib/assessment-api';
@@ -158,9 +159,9 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
       )}
 
       <div className="flex justify-end">
-        <button type="button" onClick={() => openForm(null)} className={buttonClasses('primary', 'md')}>
+        <Can permission="assignments.update"><button type="button" onClick={() => openForm(null)} className={buttonClasses('primary', 'md')}>
           ضيف سؤال
-        </button>
+        </button></Can>
       </div>
 
       {questions.length === 0 ? (
@@ -190,12 +191,12 @@ export default function TeacherAssignmentPage({ params }: { params: Promise<{ id
               )}
               {q.model_answer && <p className="rounded-md bg-primary-subtle p-2 text-xs text-primary-subtle-fg">الحل النموذجي: {q.model_answer}</p>}
               <div className="flex gap-2">
-                <button type="button" onClick={() => openForm(q)} className={buttonClasses('secondary', 'sm')}>
+                <Can permission="assignments.update"><button type="button" onClick={() => openForm(q)} className={buttonClasses('secondary', 'sm')}>
                   تعديل
-                </button>
-                <button type="button" onClick={() => void remove(q)} className={buttonClasses('ghost', 'sm')}>
+                </button></Can>
+                <Can permission="assignments.update"><button type="button" onClick={() => void remove(q)} className={buttonClasses('ghost', 'sm')}>
                   حذف
-                </button>
+                </button></Can>
               </div>
             </Card>
           ))}

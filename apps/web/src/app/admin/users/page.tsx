@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../components/guards/Can';
 import React, { useState, useCallback } from 'react';
 import Link from 'next/link';
 import { Card } from '../../../components/ui/card';
@@ -213,7 +214,7 @@ export default function AdminUsersPage() {
     setParentLinkError(null);
 
     try {
-      const res = await adminApi.getParents();
+      const res = await adminApi.getParents({ fields: 'options' });
       setParentsList(res.parents || []);
     } catch {
       // Non-blocking
@@ -291,13 +292,13 @@ export default function AdminUsersPage() {
             <Import size={16} strokeWidth={1.75} aria-hidden />
             <span>{creator ? 'استيراد مشتركين (CSV)' : 'استيراد من ملف (CSV)'}</span>
           </Link>
-          <Link
+          <Can permission={['students.create', 'staff.create', 'parents.create']}><Link
             href="/admin/users/new"
             className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-medium px-4 py-2.5 rounded-lg text-xs transition-all shadow-lg shadow-primary/30 active:scale-95"
           >
             <Plus size={16} strokeWidth={1.75} aria-hidden />
             <span>{creator ? 'مشترك جديد' : 'مستخدم جديد'}</span>
-          </Link>
+          </Link></Can>
         </div>
       </div>
 
@@ -466,13 +467,13 @@ export default function AdminUsersPage() {
                           {st.grade_level || '—'}
                         </td>
                         <td className="py-3 px-3 text-center">
-                          <button
+                          <Can permission="parents.update"><button
                             onClick={() => openLinkParentModal(st.id, st.user?.name || st.student_code)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-primary hover:bg-primary-hover text-primary-fg font-medium transition-colors"
                           >
                             <UserPlus size={14} />
                             <span>ربط ولي أمر</span>
-                          </button>
+                          </button></Can>
                         </td>
                       </tr>
                     ))}
@@ -546,12 +547,12 @@ export default function AdminUsersPage() {
                                   بدون ولي أمر
                                 </span>
                                 {user.student?.id && (
-                                  <button
+                                  <Can permission="parents.update"><button
                                     onClick={() => openLinkParentModal(user.student!.id, user.name)}
                                     className="text-xs text-primary hover:underline font-medium"
                                   >
                                     + ربط ولي أمر
-                                  </button>
+                                  </button></Can>
                                 )}
                               </div>
                             )}
@@ -563,7 +564,7 @@ export default function AdminUsersPage() {
                             {/* WhatsApp Status Toggle */}
                             {user.parent?.id && (
                               <div className="flex items-center gap-2">
-                                <button
+                                <Can permission="parents.update"><button
                                   type="button"
                                   onClick={() => handleToggleWhatsAppOptIn(user.parent!.id, parentOptIn)}
                                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border transition-colors ${
@@ -575,7 +576,7 @@ export default function AdminUsersPage() {
                                 >
                                   <MessageSquare size={12} />
                                   <span>{parentOptIn ? 'الواتساب: مفعّل' : 'الواتساب: معطّل'}</span>
-                                </button>
+                                </button></Can>
                               </div>
                             )}
 
@@ -592,27 +593,27 @@ export default function AdminUsersPage() {
                                   >
                                     <span>{child.name} ({child.student_code})</span>
                                     {user.parent?.id && (
-                                      <button
+                                      <Can permission="parents.delete"><button
                                         type="button"
                                         onClick={() => handleUnlinkChild(user.parent!.id, child.id, child.name)}
                                         className="text-danger hover:text-danger-hover p-0.5 rounded-xs"
                                         title="فك ربط الطالب"
                                       >
                                         <Unlink size={12} />
-                                      </button>
+                                      </button></Can>
                                     )}
                                   </span>
                                 ))
                               )}
                               {user.parent?.id && (
-                                <button
+                                <Can permission="parents.update"><button
                                   type="button"
                                   onClick={() => openLinkChildModal(user.parent!.id, user.name)}
                                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-card border border-border hover:bg-surface text-primary text-xs font-medium transition-colors"
                                 >
                                   <Plus size={12} />
                                   <span>ربط طالب</span>
-                                </button>
+                                </button></Can>
                               )}
                             </div>
                           </div>
@@ -652,7 +653,7 @@ export default function AdminUsersPage() {
                           >
                             شوف الملف
                           </Link>
-                          <button
+                          <Can permission="users.update"><button
                             onClick={() => {
                               setResetModalUser(user);
                               setResetResult(null);
@@ -662,9 +663,9 @@ export default function AdminUsersPage() {
                           >
                             <KeyRound size={14} strokeWidth={1.75} aria-hidden />
                             <span>كلمة المرور</span>
-                          </button>
+                          </button></Can>
                           {user.persona === 'student' && (
-                            <button
+                            <Can permission="students.update"><button
                               onClick={() => handleToggleStatus(user)}
                               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
                                 user.status === 'active'
@@ -673,7 +674,7 @@ export default function AdminUsersPage() {
                               }`}
                             >
                               {user.status === 'active' ? 'إيقاف' : 'تفعيل'}
-                            </button>
+                            </button></Can>
                           )}
                         </div>
                       </td>

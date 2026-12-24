@@ -1,5 +1,7 @@
 'use client';
 
+import { useCan } from '../../../../hooks/useCan';
+import { Can } from '../../../../components/guards/Can';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -40,6 +42,8 @@ import { apiMessage } from '../../../../lib/api-message';
 type TabKey = 'attendance' | 'homework' | 'scores';
 
 export default function StaffSessionWorkspacePage() {
+  const canRecord = useCan('attendance.record');
+  const canCheck = useCan('homework_checks.record');
   const toast = useToast();
   const params = useParams();
   const router = useRouter();
@@ -481,7 +485,7 @@ export default function StaffSessionWorkspacePage() {
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => handleMarkAttendance(student.id, 'present')}
+                        onClick={() => handleMarkAttendance(student.id, 'present')} disabled={!canRecord}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                           currentStatus === 'present'
                             ? 'bg-primary text-primary-fg shadow-sm'
@@ -492,7 +496,7 @@ export default function StaffSessionWorkspacePage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleMarkAttendance(student.id, 'late')}
+                        onClick={() => handleMarkAttendance(student.id, 'late')} disabled={!canRecord}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                           currentStatus === 'late'
                             ? 'bg-warning text-warning-fg shadow-sm'
@@ -503,7 +507,7 @@ export default function StaffSessionWorkspacePage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleMarkAttendance(student.id, 'absent')}
+                        onClick={() => handleMarkAttendance(student.id, 'absent')} disabled={!canRecord}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                           currentStatus === 'absent'
                             ? 'bg-danger text-danger-fg shadow-sm'
@@ -532,14 +536,14 @@ export default function StaffSessionWorkspacePage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <button
+              <Can permission="homework_checks.record"><button
                 type="button"
                 onClick={handleMarkAllHwDone}
                 className="px-3 py-2 bg-surface-muted text-fg rounded-md text-xs font-bold hover:bg-border"
               >
                 حدد الكل «تم»
-              </button>
-              <button
+              </button></Can>
+              <Can permission="homework_checks.record"><button
                 type="button"
                 onClick={handleSaveAllHomework}
                 disabled={savingHw}
@@ -547,7 +551,7 @@ export default function StaffSessionWorkspacePage() {
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{savingHw ? 'نحفظ...' : 'احفظ تقييم الواجب'}</span>
-              </button>
+              </button></Can>
             </div>
           </div>
 
@@ -574,7 +578,7 @@ export default function StaffSessionWorkspacePage() {
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => handleSetHw(student.id, 'done')}
+                      onClick={() => handleSetHw(student.id, 'done')} disabled={!canCheck}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1 ${
                         currentHw.status === 'done'
                           ? 'bg-primary text-primary-fg shadow-sm'
@@ -586,7 +590,7 @@ export default function StaffSessionWorkspacePage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleSetHw(student.id, 'partial')}
+                      onClick={() => handleSetHw(student.id, 'partial')} disabled={!canCheck}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                         currentHw.status === 'partial'
                           ? 'bg-warning text-warning-fg shadow-sm'
@@ -597,7 +601,7 @@ export default function StaffSessionWorkspacePage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleSetHw(student.id, 'not_done')}
+                      onClick={() => handleSetHw(student.id, 'not_done')} disabled={!canCheck}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1 ${
                         currentHw.status === 'not_done'
                           ? 'bg-danger text-danger-fg shadow-sm'
@@ -609,7 +613,7 @@ export default function StaffSessionWorkspacePage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleSetHw(student.id, 'absent')}
+                      onClick={() => handleSetHw(student.id, 'absent')} disabled={!canCheck}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                         currentHw.status === 'absent'
                           ? 'bg-surface-muted text-fg shadow-sm'
@@ -660,16 +664,16 @@ export default function StaffSessionWorkspacePage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <Can permission="offline_assessments.manage"><button
                 type="button"
                 onClick={() => setIsNewAssessmentOpen(true)}
                 className="px-3 py-2 bg-surface-muted text-fg rounded-md text-xs font-bold hover:bg-border flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>كويز ورقي جديد</span>
-              </button>
+              </button></Can>
               {selectedAssessment && (
-                <button
+                <Can permission="offline_scores.record"><button
                   type="button"
                   onClick={handleSaveScores}
                   disabled={savingScores}
@@ -677,7 +681,7 @@ export default function StaffSessionWorkspacePage() {
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{savingScores ? 'نرصد...' : 'ارصد واحفظ الدرجات'}</span>
-                </button>
+                </button></Can>
               )}
             </div>
           </div>
@@ -801,14 +805,14 @@ export default function StaffSessionWorkspacePage() {
               <p className="text-xs text-fg-muted mb-4">
                 سوّ كويز ورقي عشان ترصد درجات طلاب هذه الحصة يدوي.
               </p>
-              <button
+              <Can permission="offline_assessments.manage"><button
                 type="button"
                 onClick={() => setIsNewAssessmentOpen(true)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-accent text-accent-fg rounded-md text-xs font-bold hover:bg-accent shadow-sm"
               >
                 <Plus className="w-4 h-4" />
                 <span>سوّ كويز ورقي الحين</span>
-              </button>
+              </button></Can>
             </Card>
           )}
         </div>

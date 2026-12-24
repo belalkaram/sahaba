@@ -49,6 +49,17 @@ class PlatformUser extends Authenticatable
         return $this->roles->contains('name', $role);
     }
 
+    public function hasPermission(string $permission): bool
+    {
+        return array_intersect(['*', $permission], $this->permissions()) !== [];
+    }
+
+    /** @return string[] */
+    public function permissions(): array
+    {
+        return $this->roles->flatMap(fn (PlatformRole $role) => $role->permissionList())->unique()->values()->all();
+    }
+
     public function createToken(string $name = 'platform_token', ?int $expiryMinutes = 1440): array
     {
         return PlatformToken::createTokenFor($this, $name, $expiryMinutes);

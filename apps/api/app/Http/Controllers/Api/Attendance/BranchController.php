@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 class BranchController extends Controller
 {
     /** Either permission lets a user see branches; each is limited to its own scope. */
-    private const VIEW_PERMISSIONS = ['branches.manage', 'classrooms.manage'];
+    private const VIEW_PERMISSIONS = ['branches.view', 'classrooms.view'];
 
     /** A branch with its rooms and the numbers the branches page shows. */
     private function withDetails(Builder $query): Builder
@@ -40,7 +40,7 @@ class BranchController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('branches.manage') && ! $user->hasPermissionTo('classrooms.manage')) {
+        if (! $user->hasPermissionTo('branches.view') && ! $user->hasPermissionTo('classrooms.view')) {
             throw new AuthorizationException('Forbidden. You do not have permission to view branches.');
         }
 
@@ -65,7 +65,7 @@ class BranchController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('branches.manage') && ! $user->hasPermissionTo('classrooms.manage')) {
+        if (! $user->hasPermissionTo('branches.view') && ! $user->hasPermissionTo('classrooms.view')) {
             throw new AuthorizationException('Forbidden. You do not have permission to view branches.');
         }
 
@@ -83,7 +83,7 @@ class BranchController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('branches.manage')) {
+        if (! $user->hasPermissionTo('branches.create')) {
             throw new AuthorizationException('Forbidden. You do not have permission to manage branches.');
         }
 
@@ -126,7 +126,7 @@ class BranchController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('branches.manage')) {
+        if (! $user->hasPermissionTo('branches.update')) {
             throw new AuthorizationException('Forbidden. You do not have permission to manage branches.');
         }
 
@@ -171,7 +171,7 @@ class BranchController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('branches.manage')) {
+        if (! $user->hasPermissionTo('branches.delete')) {
             throw new AuthorizationException('Forbidden. You do not have permission to delete branches.');
         }
 
@@ -208,7 +208,7 @@ class BranchController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('branches.manage') && ! $user->hasPermissionTo('classrooms.manage')) {
+        if (! $user->hasPermissionTo('branches.view') && ! $user->hasPermissionTo('classrooms.view')) {
             throw new AuthorizationException('Forbidden. You do not have permission to view classrooms.');
         }
 
@@ -226,12 +226,12 @@ class BranchController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('classrooms.manage')) {
+        if (! $user->hasPermissionTo('classrooms.create')) {
             throw new AuthorizationException('Forbidden. You do not have permission to manage classrooms.');
         }
 
         $branch = Branch::findOrFail($id);
-        ScopeResolver::authorizeBranch($user, ['classrooms.manage'], $branch->id);
+        ScopeResolver::authorizeBranch($user, ['classrooms.create'], $branch->id);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',

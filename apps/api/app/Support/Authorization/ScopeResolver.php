@@ -363,6 +363,38 @@ class ScopeResolver
         return $ids->unique()->values();
     }
 
+    /**
+     * Accounts within the user's branches: staff who work there, students of its classes, and their parents.
+     * A `tenant` scope on any of $permissions sees everyone; no permission sees nobody.
+     *
+     * @param  list<string>  $permissions
+     */
+    public static function scopeUsers(Builder $query, TenantUser $user, array $permissions): Builder
+    {
+        $ids = self::branchIdsFor($user, $permissions);
+
+        return $ids === null ? $query : $query->where(fn ($q) => $q
+            ->whereHas('staff.branches', fn ($b) => $b->whereIn('branches.id', $ids))
+            ->orWhereHas('student.classes', fn ($c) => $c->whereIn('classes.branch_id', $ids))
+            ->orWhereHas('parentProfile.students.classes', fn ($c) => $c->whereIn('classes.branch_id', $ids)));
+    }
+
+    /** @param  list<string>  $permissions */
+    public static function scopeStaff(Builder $query, TenantUser $user, array $permissions): Builder
+    {
+        $ids = self::branchIdsFor($user, $permissions);
+
+        return $ids === null ? $query : $query->whereHas('branches', fn ($b) => $b->whereIn('branches.id', $ids));
+    }
+
+    /** @param  list<string>  $permissions */
+    public static function scopeParents(Builder $query, TenantUser $user, array $permissions): Builder
+    {
+        $ids = self::branchIdsFor($user, $permissions);
+
+        return $ids === null ? $query : $query->whereHas('students.classes', fn ($c) => $c->whereIn('classes.branch_id', $ids));
+    }
+
     /** @param  list<string>  $permissions */
     public static function canAccessBranch(TenantUser $user, array $permissions, ?string $branchId): bool
     {

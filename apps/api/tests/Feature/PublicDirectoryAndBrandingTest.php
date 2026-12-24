@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Course;
 use App\Models\Permission;
+use App\Models\PlatformRole;
 use App\Models\PlatformUser;
 use App\Models\PublicDirectoryEntry;
 use App\Models\Role;
@@ -62,8 +63,8 @@ class PublicDirectoryAndBrandingTest extends TestCase
 
         $adminRole = Role::firstOrCreate(['name' => 'owner'], ['label' => 'Owner']);
         $adminRole->permissions()->syncWithoutDetaching([
-            Permission::firstOrCreate(['name' => 'tenant.settings'], ['module' => 'core'])->id,
-            Permission::firstOrCreate(['name' => 'staff.manage'], ['module' => 'core'])->id,
+            Permission::firstOrCreate(['name' => 'settings.identity'], ['module' => 'core'])->id,
+            Permission::firstOrCreate(['name' => 'staff.update'], ['module' => 'core'])->id,
         ]);
 
         $teacherUser = TenantUser::create([
@@ -118,6 +119,7 @@ class PublicDirectoryAndBrandingTest extends TestCase
             'role' => 'platform_super_admin',
             'is_active' => true,
         ]);
+        $platformAdmin->roles()->attach(PlatformRole::firstOrCreate(['name' => 'super_admin'], ['label' => 'Super Administrator'])->id);
 
         return $platformAdmin->createToken('test')['plainTextToken'];
     }

@@ -16,6 +16,7 @@ use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\TenantDatabase;
 use App\Models\TenantSetting;
+use App\Models\TenantToken;
 use App\Models\TenantUser;
 use App\Models\WhatsAppMessageLog;
 use App\Tenancy\TenantContext;
@@ -75,7 +76,7 @@ class WaapiIntegrationTest extends TestCase
             'status' => 'active',
         ]);
         $this->admin->roles()->attach(Role::where('name', 'owner')->firstOrFail()->id);
-        $this->adminToken = $this->admin->createToken('test')->plainTextToken;
+        $this->adminToken = TenantToken::createTokenFor($this->admin)['plainTextToken'];
 
         $this->teacher = TenantUser::create([
             'name' => 'الأستاذ أحمد',
@@ -306,7 +307,7 @@ class WaapiIntegrationTest extends TestCase
 
     public function test_teacher_cannot_send_whatsapp_to_out_of_scope_student(): void
     {
-        $teacherToken = $this->teacher->createToken('t-scope')->plainTextToken;
+        $teacherToken = TenantToken::createTokenFor($this->teacher)['plainTextToken'];
         $teacherHeaders = ['Authorization' => 'Bearer '.$teacherToken, 'X-Tenant-Slug' => $this->tenant->slug];
 
         $this->putJson('/api/v1/integrations/waapi/settings', [

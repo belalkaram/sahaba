@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Domain\Platform\PlatformMetricsService;
 use App\Models\AuditLog;
 use App\Models\Course;
+use App\Models\PlatformRole;
 use App\Models\PlatformUser;
 use App\Models\PublicDirectoryEntry;
 use App\Models\Staff;
@@ -75,6 +76,7 @@ class PublicShowcaseDirectoryTest extends TestCase
             'role' => 'platform_super_admin',
             'is_active' => true,
         ]);
+        $admin->roles()->attach(PlatformRole::firstOrCreate(['name' => 'super_admin'], ['label' => 'Super Administrator'])->id);
 
         return [
             'Authorization' => 'Bearer '.$admin->createToken('test')['plainTextToken'],

@@ -4,6 +4,7 @@ namespace App\Tenancy;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Domain\Platform\Capacity\TenantCapacityService;
+use App\Domain\Platform\Services\TenantModuleService;
 use App\Models\Role;
 use App\Models\Staff;
 use App\Models\Tenant;
@@ -34,6 +35,8 @@ class TenantProvisioningService
         if (Tenant::where('slug', $slug)->exists()) {
             throw ValidationException::withMessages(['slug' => ['اسم النطاق (slug) مستخدم بالفعل.']]);
         }
+
+        TenantModuleService::assertKnown($data['modules'] ?? []);
 
         $tenant = null;
 

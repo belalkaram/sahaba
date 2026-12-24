@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../components/guards/Can';
 import React, { useCallback, useEffect, useState } from 'react';
 import { RotateCcw, Smartphone } from 'lucide-react';
 import { Card } from '../../../components/ui/card';
@@ -67,7 +68,7 @@ export function StudentDevicesPanel({ studentId }: { studentId: string }) {
             {formatNumber(devices.length)} / {formatNumber(limit)}
           </Badge>
         </div>
-        <Button
+        <Can permission="students.update"><Button
           size="sm"
           variant="outline"
           onClick={() => void handleReset()}
@@ -76,7 +77,7 @@ export function StudentDevicesPanel({ studentId }: { studentId: string }) {
           className="inline-flex items-center gap-1.5"
         >
           <RotateCcw size={14} aria-hidden /> إعادة تعيين الأجهزة
-        </Button>
+        </Button></Can>
       </div>
 
       {loading ? (

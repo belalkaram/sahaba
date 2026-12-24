@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ParentProfile;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Support\Authorization\ScopeResolver;
 use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +17,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ParentController extends Controller
 {
+    private const VIEW = ['parents.view'];
+
     public function __construct(
         protected UserManagementService $userService
     ) {}
@@ -28,11 +31,14 @@ class ParentController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('parents.view') && ! $user->hasPermissionTo('parents.manage')) {
+        if (! $user->hasPermissionTo('parents.view')) {
             throw new AuthorizationException('Forbidden. You do not have permission to view parents.');
         }
 
-        $parents = ParentProfile::with(['user', 'students.user'])->get();
+        // `fields=options`: what a picker shows. The full list carries every child's record (2.6 MB for 2000 families).
+        $with = $request->query('fields') === 'options' ? ['user:id,name,email,phone'] : ['user', 'students.user'];
+        $query = ScopeResolver::scopeParents(ParentProfile::with($with), $user, self::VIEW);
+        $parents = $request->query('fields') === 'options' ? $query->get(['id', 'user_id', 'status']) : $query->get();
 
         return ApiResponse::success(['parents' => $parents]);
     }
@@ -46,13 +52,14 @@ class ParentController extends Controller
         $user = $request->user();
 
         $isSelf = $user->parentProfile && $user->parentProfile->id === $id;
-        $canManage = $user->hasPermissionTo('parents.view') || $user->hasPermissionTo('parents.manage');
+        $canManage = $user->hasPermissionTo('parents.view');
 
         if (! $isSelf && ! $canManage) {
             throw new AuthorizationException('Forbidden. You do not have permission to view this parent.');
         }
 
-        $parent = ParentProfile::with(['user', 'students.user'])->findOrFail($id);
+        $query = ParentProfile::with(['user', 'students.user']);
+        $parent = ($isSelf ? $query : ScopeResolver::scopeParents($query, $user, self::VIEW))->findOrFail($id);
 
         return ApiResponse::success(['parent' => $parent]);
     }
@@ -65,7 +72,7 @@ class ParentController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('parents.manage')) {
+        if (! $user->hasPermissionTo('parents.create')) {
             throw new AuthorizationException('Forbidden. You do not have permission to manage parents.');
         }
 
@@ -93,11 +100,11 @@ class ParentController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('parents.manage')) {
+        if (! $user->hasPermissionTo('parents.update')) {
             throw new AuthorizationException('Forbidden. You do not have permission to manage parent links.');
         }
 
-        $parent = ParentProfile::findOrFail($id);
+        $parent = ScopeResolver::scopeParents(ParentProfile::query(), $user, ['parents.update'])->findOrFail($id);
 
         $validated = $request->validate([
             'student_id' => 'required|string',
@@ -125,11 +132,11 @@ class ParentController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('parents.manage')) {
+        if (! $user->hasPermissionTo('parents.delete')) {
             throw new AuthorizationException('Forbidden. You do not have permission to manage parent links.');
         }
 
-        $parent = ParentProfile::findOrFail($id);
+        $parent = ScopeResolver::scopeParents(ParentProfile::query(), $user, ['parents.delete'])->findOrFail($id);
 
         $this->userService->unlinkChild($parent, $studentId, $user);
 
@@ -147,13 +154,13 @@ class ParentController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        $parent = ParentProfile::findOrFail($id);
         $isSelf = $user->parentProfile && $user->parentProfile->id === $id;
-        $canManage = $user->hasPermissionTo('parents.manage');
+        $canManage = $user->hasPermissionTo('parents.update');
 
         if (! $isSelf && ! $canManage) {
             throw new AuthorizationException('Forbidden. You do not have permission to change WhatsApp opt-in for this parent.');
         }
+        $parent = ($isSelf ? ParentProfile::query() : ScopeResolver::scopeParents(ParentProfile::query(), $user, ['parents.update']))->findOrFail($id);
 
         $validated = $request->validate([
             'opt_in' => 'required|boolean',

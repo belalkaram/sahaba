@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../components/guards/Can';
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -465,13 +466,13 @@ function GradingInbox() {
                 >
                   إلغاء
                 </button>
-                <button
+                <Can permission="assignments.grade"><button
                   type="submit"
                   disabled={submittingAssignGrade}
                   className="px-5 py-2 rounded-md bg-primary text-primary-fg font-bold hover:bg-primary-hover disabled:opacity-50"
                 >
                   {submittingAssignGrade ? 'نحفظ...' : 'ارصد الدرجة'}
-                </button>
+                </button></Can>
               </div>
             </form>
           </Card>
@@ -604,13 +605,13 @@ function GradingInbox() {
                 >
                   إلغاء
                 </button>
-                <button
+                <Can permission="exams.grade"><button
                   type="submit"
                   disabled={submittingExamGrade}
                   className="px-5 py-2 rounded-md bg-primary text-primary-fg font-bold hover:bg-primary-hover disabled:opacity-50"
                 >
                   {submittingExamGrade ? 'نحفظ...' : 'ارصد درجات الاختبار'}
-                </button>
+                </button></Can>
               </div>
             </form>
           </Card>

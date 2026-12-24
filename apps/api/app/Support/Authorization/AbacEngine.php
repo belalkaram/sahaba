@@ -29,6 +29,11 @@ class AbacEngine
      */
     public function authorize(TenantUser $user, string $action, mixed $resource = null, array $context = []): bool
     {
+        // 0. DAC-3: denied to this person, or above the academy's ceiling. No rule below may allow it.
+        if ($user->isPermissionBlocked($action)) {
+            return false;
+        }
+
         // 1. RBAC Baseline (Implicit Allow if they have the specific permission)
         // This satisfies backwards compatibility with the existing system
         $isAllowedByRbac = $user->hasPermissionTo($action);

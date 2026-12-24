@@ -11,6 +11,7 @@ use App\Models\PackageInstalmentPlan;
 use App\Models\PaymentRequest;
 use App\Models\Subscription;
 use App\Support\Audit\AuditLogger;
+use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -21,9 +22,12 @@ use Illuminate\Support\Facades\DB;
  * - First part: the learner pays part 1; approval creates the subscription (PaymentReviewService) and the schedule.
  * - Later parts: a payment request carries `instalment_id`; approval marks the part paid and restores access.
  * - Enforcement (daily): a pending part past due date + grace ⇒ subscription `suspended`, its entitlements inactive.
+ * - `billing` module off: nobody can pay, so nothing is suspended (DAC-1). Schedules and past suspensions stay as they are.
  */
 class InstalmentService
 {
+    public function __construct(private readonly TenantContext $context) {}
+
     public function activePlan(Package $package): ?PackageInstalmentPlan
     {
         return PackageInstalmentPlan::where('package_id', $package->id)->where('is_active', true)->first();
@@ -91,6 +95,9 @@ class InstalmentService
             ->contains(fn (Instalment $i) => $i->isOverdue($today));
 
         if ($overdue && $subscription->status === 'active') {
+            if ($this->billingIsOff()) {
+                return 'unchanged';
+            }
             $subscription->update(['status' => 'suspended']);
             // Only entitlements that are on now are switched off and marked, so a hand revocation stays revoked.
             Entitlement::where('subscription_id', $subscription->id)->where('is_active', true)
@@ -115,6 +122,10 @@ class InstalmentService
     /** Daily job for the current tenant. @return array{suspended: int} */
     public function enforce(?CarbonImmutable $today = null): array
     {
+        if ($this->billingIsOff()) {
+            return ['suspended' => 0];
+        }
+
         $today ??= CarbonImmutable::today();
         $suspended = 0;
 
@@ -131,6 +142,11 @@ class InstalmentService
         }
 
         return ['suspended' => $suspended];
+    }
+
+    private function billingIsOff(): bool
+    {
+        return $this->context->getTenant()?->hasFeature('billing') === false;
     }
 
     private function notifySuspended(Subscription $subscription, CarbonImmutable $today): void

@@ -9,7 +9,7 @@
  *     <button>Create Role</button>
  *   </Can>
  *
- *   <Can permission="billing.view" fallback={<p>لا توجد صلاحية</p>}>
+ *   <Can permission="payments.view" fallback={<p>لا توجد صلاحية</p>}>
  *     <BillingPanel />
  *   </Can>
  */
@@ -18,7 +18,8 @@ import React from 'react';
 import { useCan } from '../../hooks/useCan';
 
 export interface CanProps {
-  permission: string;
+  /** One permission, or several when any of them is enough. */
+  permission: string | string[];
   children: React.ReactNode;
   fallback?: React.ReactNode;
 }

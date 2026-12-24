@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../../components/guards/Can';
 import { memo, type FormEvent } from 'react';
 import { Card } from '@/components/ui/card';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -136,13 +137,13 @@ export const ExamSettingsForm = memo(function ExamSettingsForm({ draft, saving, 
           </p>
         </div>
 
-        <button
+        <Can permission="exams.update"><button
           type="submit"
           disabled={saving}
           className="w-full py-2.5 rounded-md bg-primary text-primary-fg font-bold text-xs hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
         >
           {saving ? 'نحفظ...' : 'احفظ الإعدادات'}
-        </button>
+        </button></Can>
       </form>
     </Card>
   );

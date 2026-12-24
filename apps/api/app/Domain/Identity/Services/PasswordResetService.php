@@ -4,7 +4,6 @@ namespace App\Domain\Identity\Services;
 
 use App\Jobs\SendNotificationEmail;
 use App\Models\Tenant;
-use App\Models\TenantToken;
 use App\Models\TenantUser;
 use App\Support\Audit\AuditLogger;
 use App\Support\OneTimeCode;
@@ -16,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  */
 class PasswordResetService
 {
-    public function __construct(private readonly OneTimeCode $codes) {}
+    public function __construct(private readonly OneTimeCode $codes, private readonly SessionRevoker $sessions) {}
 
     public function request(Tenant $tenant, string $email): void
     {
@@ -50,7 +49,7 @@ class PasswordResetService
         }
 
         DB::connection('tenant')->transaction(function () use ($user) {
-            TenantToken::where('user_id', $user->id)->delete();
+            $this->sessions->revokeFor($user);
         });
         $user->update(['password' => $password]);
 

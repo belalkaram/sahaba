@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Staff;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Support\Authorization\ScopeResolver;
 use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +17,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class StaffController extends Controller
 {
+    private const VIEW = ['staff.view', 'users.view'];
+
     public function __construct(
         protected UserManagementService $userService
     ) {}
@@ -28,7 +31,7 @@ class StaffController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('staff.manage') && ! $user->hasPermissionTo('users.view')) {
+        if (! $user->hasPermissionTo('staff.view') && ! $user->hasPermissionTo('users.view')) {
             throw new AuthorizationException('Forbidden. You do not have permission to view staff.');
         }
 
@@ -37,7 +40,7 @@ class StaffController extends Controller
             'branch_id' => 'nullable|uuid',
         ]);
 
-        $query = Staff::with(['user.roles', 'branches', 'assignments']);
+        $query = ScopeResolver::scopeStaff(Staff::with(['user.roles', 'branches', 'assignments']), $user, self::VIEW);
 
         if (! empty($validated['staff_type'])) {
             $query->where('staff_type', $validated['staff_type']);
@@ -63,11 +66,11 @@ class StaffController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('staff.manage') && ! $user->hasPermissionTo('users.view')) {
+        if (! $user->hasPermissionTo('staff.view') && ! $user->hasPermissionTo('users.view')) {
             throw new AuthorizationException('Forbidden. You do not have permission to view staff.');
         }
 
-        $staff = Staff::with(['user.roles', 'branches', 'assignments', 'courses', 'classes'])->findOrFail($id);
+        $staff = ScopeResolver::scopeStaff(Staff::with(['user.roles', 'branches', 'assignments', 'courses', 'classes']), $user, self::VIEW)->findOrFail($id);
 
         return ApiResponse::success(['staff' => $staff]);
     }
@@ -80,7 +83,7 @@ class StaffController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('staff.manage')) {
+        if (! $user->hasPermissionTo('staff.create')) {
             throw new AuthorizationException('Forbidden. You do not have permission to manage staff.');
         }
 
@@ -103,6 +106,13 @@ class StaffController extends Controller
             'status' => 'nullable|string|in:active,suspended',
         ]);
 
+        // A branch manager adds staff to their own branches, never to the whole academy.
+        if (ScopeResolver::branchIdsFor($user, ['staff.create']) !== null) {
+            foreach ($validated['branch_ids'] ?? [null] ?: [null] as $branchId) {
+                ScopeResolver::authorizeBranch($user, ['staff.create'], $branchId);
+            }
+        }
+
         $staff = $this->userService->createStaff($validated, $user);
         app(AccountMailer::class)->welcome($staff->user->email, $staff->user->name, app(TenantContext::class)->getTenantOrFail(), selfSignup: false);
 
@@ -117,11 +127,11 @@ class StaffController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        if (! $user->hasPermissionTo('staff.manage')) {
+        if (! $user->hasPermissionTo('staff.update')) {
             throw new AuthorizationException('Forbidden. You do not have permission to manage staff assignments.');
         }
 
-        $staff = Staff::findOrFail($id);
+        $staff = ScopeResolver::scopeStaff(Staff::query(), $user, ['staff.update'])->findOrFail($id);
 
         $validated = $request->validate([
             'assignments' => 'required|array|min:1',

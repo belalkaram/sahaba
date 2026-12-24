@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -31,12 +33,14 @@ class TenantUser extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'access_override',
     ];
 
     protected function casts(): array
     {
         return [
             'password' => 'hashed',
+            'access_override' => 'array',
         ];
     }
 
@@ -79,7 +83,7 @@ class TenantUser extends Authenticatable
 
     public function hasPermissionTo(string $permission): bool
     {
-        return $this->getAllPermissions()->contains($permission);
+        return isset($this->getPermissionsWithScope()[$permission]);
     }
 
     public const SCOPE_HIERARCHY = [
@@ -91,56 +95,55 @@ class TenantUser extends Authenticatable
         'tenant' => 6,
     ];
 
-    /**
-     * Get the highest resource scope granted to this user for the specified permission.
-     * Hierarchy: tenant > branch > assigned > own > linked > self.
-     * Returns null if user does not possess the permission.
-     */
+    /** @var array<string, string>|null name => scope, for the roles collection and ceiling below */
+    private ?array $effective = null;
+
+    private mixed $effectiveFor = null;
+
+    /** The widest scope the user has for the permission, or null when they do not have it. */
     public function permissionScope(string $permission): ?string
     {
-        $this->loadMissing('roles.permissions');
-
-        $highestScope = null;
-        $highestRank = 0;
-
-        foreach ($this->roles as $role) {
-            foreach ($role->permissions as $perm) {
-                if ($perm->name === $permission) {
-                    $scope = $perm->pivot->scope ?? 'tenant';
-                    $rank = self::SCOPE_HIERARCHY[$scope] ?? 0;
-                    if ($rank > $highestRank) {
-                        $highestRank = $rank;
-                        $highestScope = $scope;
-                    }
-                }
-            }
-        }
-
-        return $highestScope;
+        return $this->getPermissionsWithScope()[$permission] ?? null;
     }
 
     /**
-     * Get all permissions with their highest resolved scope.
+     * What the user may do, name => scope: their roles (widest scope wins), then what is allowed or denied to them
+     * alone, then the tenant's ceiling. A personal denial and the ceiling win over any role (DAC-3, DAC-6).
      *
-     * @return array<string, string> Map of permission name => highest scope
+     * @return array<string, string>
      */
     public function getPermissionsWithScope(): array
     {
         $this->loadMissing('roles.permissions');
+        $ceiling = app(TenantContext::class)->getTenant()?->accessRules()->closedPermissions() ?? [];
+        $basis = [spl_object_id($this->roles), $this->attributes['access_override'] ?? null, $ceiling];
+        if ($this->effective !== null && $this->effectiveFor === $basis) {
+            return $this->effective;
+        }
 
+        $result = $this->rolePermissions();
+        foreach ($this->activeOverride()['permissions'] ?? [] as $name => $rule) {
+            if (($rule['effect'] ?? 'deny') === 'allow' && isset(self::SCOPE_HIERARCHY[$rule['scope'] ?? ''])) {
+                $result[$name] = $rule['scope'];
+            } else {
+                unset($result[$name]);
+            }
+        }
+        $this->effectiveFor = $basis;
+
+        return $this->effective = array_diff_key($result, array_flip($ceiling));
+    }
+
+    /** @return array<string, string> from the roles alone */
+    public function rolePermissions(): array
+    {
+        $this->loadMissing('roles.permissions');
         $result = [];
-
         foreach ($this->roles as $role) {
-            foreach ($role->permissions as $perm) {
-                $name = $perm->name;
-                $scope = $perm->pivot->scope ?? 'tenant';
-                $rank = self::SCOPE_HIERARCHY[$scope] ?? 0;
-
-                $existingScope = $result[$name] ?? null;
-                $existingRank = $existingScope ? (self::SCOPE_HIERARCHY[$existingScope] ?? 0) : 0;
-
-                if ($rank > $existingRank) {
-                    $result[$name] = $scope;
+            foreach ($role->permissions as $permission) {
+                $scope = $permission->pivot->scope ?? 'tenant';
+                if ((self::SCOPE_HIERARCHY[$scope] ?? 0) > (self::SCOPE_HIERARCHY[$result[$permission->name] ?? ''] ?? 0)) {
+                    $result[$permission->name] = $scope;
                 }
             }
         }
@@ -148,17 +151,44 @@ class TenantUser extends Authenticatable
         return $result;
     }
 
+    /** Denied to this person alone, or above the tenant's ceiling: no policy rule may allow it either. */
+    public function isPermissionBlocked(string $permission): bool
+    {
+        return (($this->activeOverride()['permissions'][$permission]['effect'] ?? null) === 'deny')
+            || (app(TenantContext::class)->getTenant()?->accessRules()->closes('permissions', $permission) ?? false);
+    }
+
+    /** @return array{permissions?: array<string, array{effect: string, scope?: string}>, hidden_pages?: list<string>, expires_at?: ?string} */
+    public function activeOverride(): array
+    {
+        $override = $this->access_override;
+        if (! is_array($override) || $this->hasRole('owner')) {
+            return [];
+        }
+        $expires = $override['expires_at'] ?? null;
+
+        return $expires !== null && CarbonImmutable::parse($expires)->isPast() ? [] : $override;
+    }
+
+    /** @return list<string> pages all of the user's roles hide, and pages hidden for them alone */
+    public function hiddenPages(): array
+    {
+        if ($this->hasRole('owner')) {
+            return [];
+        }
+        $byRole = $this->roles->map(fn (Role $role) => $role->hidden_pages ?? [])->all();
+        $shared = $byRole === [] ? [] : array_intersect(...array_values($byRole));
+
+        return array_values(array_unique([...$shared, ...($this->activeOverride()['hidden_pages'] ?? [])]));
+    }
+
     /**
-     * Get all unique permissions granted to this user through assigned roles.
+     * Names of every permission the user has.
      *
      * @return Collection<int, string>
      */
     public function getAllPermissions(): Collection
     {
-        return $this->roles
-            ->loadMissing('permissions')
-            ->flatMap(fn (Role $role) => $role->permissions->pluck('name'))
-            ->unique()
-            ->values();
+        return collect(array_keys($this->getPermissionsWithScope()));
     }
 }

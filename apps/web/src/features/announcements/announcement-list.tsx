@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../components/guards/Can';
 import React from 'react';
 import { Bell, CalendarClock, Eye, PanelTop, SquareStack, Users } from 'lucide-react';
 import type { Announcement, AnnouncementDisplay } from '../../lib/announcement-api';
@@ -65,9 +66,9 @@ export function AnnouncementCard({ item, onRecipients, onWithdraw }: { item: Ann
             <Eye size={15} aria-hidden /> مين شافه؟
           </button>
           {item.state !== 'withdrawn' && item.state !== 'ended' && (
-            <button type="button" onClick={onWithdraw} className={buttonClasses('ghost', 'sm') + ' text-danger'}>
+            <Can permission="announcements.withdraw"><button type="button" onClick={onWithdraw} className={buttonClasses('ghost', 'sm') + ' text-danger'}>
               اسحب الإعلان
-            </button>
+            </button></Can>
           )}
         </div>
       </footer>

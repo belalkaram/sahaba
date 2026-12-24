@@ -15,7 +15,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Building2, ChevronsLeft, Clock, LogOut, MoreHorizontal, Search, UserRound, X } from 'lucide-react';
-import { useAuth } from '../../context/auth-context';
+import { homePathFor, useAuth } from '../../context/auth-context';
+import { PageGuard } from '../guards/page-guard';
+import type { SessionAccess } from '../../lib/access';
 import { publicApi } from '../../lib/public-api';
 import { filterNavItems, NAV_GROUP_LABELS, type NavGroup, type NavItem } from '../../config/navigation-registry';
 import { navIcon } from '../../config/nav-icons';
@@ -44,6 +46,7 @@ const experienceLabels: Record<Experience, string> = {
 };
 
 const GROUP_ORDER: NavGroup[] = ['home', 'learning', 'teaching', 'finance', 'management', 'account', 'platform'];
+const NO_MODULES: string[] = [];
 const COLLAPSE_KEY = 'sahaba_sidebar_collapsed';
 
 function isActivePath(pathname: string, href: string) {
@@ -59,7 +62,7 @@ export interface AppShellProps {
   experienceOverride?: Experience;
   area?: 'tenant' | 'platform';
   /** Platform staff are not tenant users: their identity comes from the platform session. */
-  identity?: { name: string; onLogout: () => void };
+  identity?: { name: string; onLogout: () => void; permissions: Record<string, string>; access?: SessionAccess };
 }
 
 /* -------------------------------------------------------------------------
@@ -144,7 +147,6 @@ const WELCOME_PATHS = ['/student/dashboard', '/teacher/dashboard', '/parent/dash
 export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride, area = 'tenant', identity }) => {
   const { session, experience: authExp, permissions, tenant, logout } = useAuth();
   const studyMode = session?.profiles?.student?.study_mode;
-  const staffType = session?.profiles?.staff?.staff_type;
   const [identityOpen, setIdentityOpen] = useState(false);
   useEffect(() => {
     // ADR-003: the switcher only exists while the platform has opened the global identity.
@@ -163,8 +165,16 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
   // The wide "somebody signed up" pop-up, for whoever manages students in this workspace.
   const receivesSignUps = area === 'tenant' && (authExp === 'admin' || authExp === 'staff') && 'students.create' in permissions && !session?.support_session;
   const navItems = useMemo(
-    () => filterNavItems(activeExperience, tenant?.modules ?? [], permissions, area, tenant?.type, studyMode, staffType),
-    [activeExperience, tenant?.modules, permissions, area, tenant?.type, studyMode, staffType],
+    () => filterNavItems({
+      experience: activeExperience,
+      area,
+      modules: tenant?.modules ?? NO_MODULES,
+      permissions: identity?.permissions ?? permissions,
+      access: identity ? identity.access : session?.access,
+      studyMode,
+      learnerProfile: tenant?.profile?.learner_profile,
+    }),
+    [activeExperience, area, tenant?.modules, permissions, identity?.permissions, identity?.access, identity, session?.access, studyMode, tenant?.profile?.learner_profile],
   );
   const groups = useMemo(() => groupItems(navItems), [navItems]);
   const mobilePrimary = useMemo(() => navItems.filter((i) => i.primary).slice(0, 4), [navItems]);
@@ -461,7 +471,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
                 />
               )}
               {receivesAnnouncements && <AnnouncementHost placement="banners" />}
-              {children}
+              <PageGuard modules={tenant?.modules ?? NO_MODULES} permissions={identity?.permissions ?? permissions} access={identity ? identity.access : session?.access} homeHref={area === 'platform' ? '/platform/dashboard' : homePathFor(activeExperience)}>
+                {children}
+              </PageGuard>
             </div>
           </main>
           {receivesAnnouncements && <AnnouncementHost placement="modal" />}

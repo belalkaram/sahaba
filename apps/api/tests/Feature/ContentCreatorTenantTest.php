@@ -29,17 +29,13 @@ class ContentCreatorTenantTest extends TestCase
         parent::setUp();
         app(TenantDatabaseManager::class)->purgeConnection();
 
-        $role = PlatformRole::firstOrCreate(
-            ['name' => 'super_admin'],
-            ['label' => 'Super Administrator', 'description' => 'Full access', 'permissions' => ['*']]
-        );
         $admin = PlatformUser::create([
             'name' => 'Platform Super Admin',
             'email' => 'superadmin@system.local',
             'password' => Hash::make('secret_platform_pass'),
-            'role_id' => $role->id,
             'status' => 'active',
         ]);
+        $admin->roles()->attach(PlatformRole::firstOrCreate(['name' => 'super_admin'], ['label' => 'Super Administrator'])->id);
         $this->platformToken = PlatformToken::createTokenFor($admin, 'Test Token')['plainTextToken'];
     }
 

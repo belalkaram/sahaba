@@ -50,7 +50,7 @@ class AnnouncementController extends Controller
                 ])
                 ->orderByDesc('created_at');
 
-            if ($this->service->scope($user) === 'own') {
+            if ($this->service->scope($user, 'announcements.view') === 'own') {
                 $query->where('created_by', $user->id);
             }
             if ($request->filled('status')) {
@@ -148,17 +148,17 @@ class AnnouncementController extends Controller
     public function withdraw(Request $request, string $id): JsonResponse
     {
         return $this->guard(function () use ($request, $id) {
-            $announcement = $this->service->withdraw($this->findVisible($request, $id), $this->user($request));
+            $announcement = $this->service->withdraw($this->findVisible($request, $id, 'announcements.withdraw'), $this->user($request));
 
             return ApiResponse::success(['announcement' => $this->present($announcement)]);
         });
     }
 
-    private function findVisible(Request $request, string $id): Announcement
+    private function findVisible(Request $request, string $id, string $permission = 'announcements.view'): Announcement
     {
         $user = $this->user($request);
         $query = Announcement::query();
-        if ($this->service->scope($user) === 'own') {
+        if ($this->service->scope($user, $permission) === 'own') {
             $query->where('created_by', $user->id);
         }
 

@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { API, fixtures, settled, signIn, signInPlatform } from './helpers';
+import { forgetSession, API, fixtures, settled, signIn, signInPlatform } from './helpers';
 
 /**
  * R9-1: critical flows across the real UI and API. The seeded tenant is rebuilt for each run;
@@ -276,6 +276,11 @@ test('access code: signs in, stays on one device, and replacing the device reall
     data: { reason: 'الطالب غيّر هاتفه' },
   });
   expect(replaced.ok(), `replace: ${await replaced.text()}`).toBeTruthy();
+
+  // Whoever holds the old device is signed out at once (DAC-2).
+  await page.goto('/student/dashboard');
+  await expect(page).toHaveURL(/\/login/);
+  forgetSession(f.users.student);
 
   expect((await couponLogin('another-device')).ok(), 'new device binds after the unbind').toBeTruthy();
 });

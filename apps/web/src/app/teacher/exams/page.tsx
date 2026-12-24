@@ -42,6 +42,7 @@ const SORT_OPTIONS = [
 export default function TeacherExamsPage() {
   const kind = useTenantKind();
   const canCreate = useCan('exams.create');
+  const canUpdate = useCan('exams.update');
   const canGrade = useCan('exams.grade');
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [summary, setSummary] = useState<ExamOverviewSummary | null>(null);
@@ -140,7 +141,7 @@ export default function TeacherExamsPage() {
         <div className="space-y-4">
           <p className="text-xs text-fg-muted">{formatNumber(list.total)} اختبار</p>
           {list.items.map((exam) => (
-            <ExamOverviewCard key={exam.id} exam={exam} canEdit={canCreate} canGrade={canGrade} onPublishGrades={setPublishing} />
+            <ExamOverviewCard key={exam.id} exam={exam} canEdit={canUpdate} canGrade={canGrade} onPublishGrades={setPublishing} />
           ))}
           {list.hasMore && (
             <div className="flex justify-center">

@@ -4,26 +4,31 @@
  * node --experimental-strip-types --test apps/web/tests/access-model.test.ts
  */
 
-import { readFileSync } from 'node:fs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
 // @ts-ignore - Node 24 native test runner requires .ts extension for ESM resolution
 import { filterNavItems, NAVIGATION_REGISTRY } from '../src/config/navigation-registry.ts';
 // @ts-ignore
+import { ACCESS_PAGES } from '../src/config/access-registry.generated.ts';
+// @ts-ignore
 import { tenantWording } from '../src/lib/tenant-wording.ts';
 // @ts-ignore
 import type { PermissionsMap, AuthSession } from '../src/types/auth.ts';
 
+type Extra = Partial<Parameters<typeof filterNavItems>[0]>;
+const nav = (experience: 'admin' | 'staff' | 'student' | 'parent', modules: string[], permissions: Record<string, string>, extra: Extra = {}) =>
+  filterNavItems({ experience, modules, permissions, ...extra });
+
 describe('NavigationRegistry Filtering', () => {
   test('G-7: the parent portal items follow the parents module', () => {
-    assert.ok(!filterNavItems('parent', ['online', 'offline'], {}).some((i) => i.id === 'parent-dashboard'));
-    assert.ok(filterNavItems('parent', ['parents'], {}).some((i) => i.id === 'parent-dashboard'));
+    assert.ok(!nav('parent', ['online', 'offline'], {}).some((i) => i.id === 'parent-dashboard'));
+    assert.ok(nav('parent', ['parents'], {}).some((i) => i.id === 'parent-dashboard'));
   });
 
   test('G-1/G-9: an offline-only academy (modules from tenant_profiles) hides online items and keeps offline ones', () => {
     const offlineOnly = ['core', 'billing', 'analytics', 'credentials', 'parents', 'offline'];
     const perms: PermissionsMap = { 'exams.view': 'tenant', 'courses.view': 'tenant', 'attendance.view': 'tenant', 'credentials.view': 'tenant' };
-    const items = filterNavItems('staff', offlineOnly, perms).map((i) => i.id);
+    const items = nav('staff', offlineOnly, perms).map((i) => i.id);
     assert.ok(!items.includes('staff-exams'), 'assessment is part of the online service');
     assert.ok(!items.includes('admin-courses'));
     assert.ok(items.includes('admin-attendance'));
@@ -32,7 +37,7 @@ describe('NavigationRegistry Filtering', () => {
 
   test('G-1/G-9: an online academy shows exams once assessment is enabled', () => {
     const online = ['core', 'billing', 'analytics', 'credentials', 'parents', 'online', 'assessment'];
-    const items = filterNavItems('staff', online, { 'exams.view': 'tenant' }).map((i) => i.id);
+    const items = nav('staff', online, { 'exams.view': 'tenant' }).map((i) => i.id);
     assert.ok(items.includes('staff-exams'));
   });
 
@@ -43,7 +48,7 @@ describe('NavigationRegistry Filtering', () => {
       'attendance.view': 'self',
     };
 
-    const items = filterNavItems('student', modules, permissions);
+    const items = nav('student', modules, permissions);
 
     assert.ok(items.length > 0, 'Should return student navigation items');
     for (const item of items) {
@@ -59,7 +64,7 @@ describe('NavigationRegistry Filtering', () => {
     const modules = ['online', 'offline', 'parents'];
     const permissions: PermissionsMap = {};
 
-    const items = filterNavItems('parent', modules, permissions);
+    const items = nav('parent', modules, permissions);
 
     assert.ok(items.length > 0, 'Should return parent navigation items');
     for (const item of items) {
@@ -78,11 +83,11 @@ describe('NavigationRegistry Filtering', () => {
     };
 
     // Case 1: attendance module ENABLED
-    const withAttendance = filterNavItems('staff', ['online', 'offline'], fullPermissions);
+    const withAttendance = nav('staff', ['online', 'offline'], fullPermissions);
     assert.ok(withAttendance.some((i) => i.id === 'admin-attendance'), 'Shows attendance when module is enabled');
 
     // Case 2: attendance module DISABLED
-    const withoutAttendance = filterNavItems('staff', ['online'], fullPermissions);
+    const withoutAttendance = nav('staff', ['online'], fullPermissions);
     assert.ok(!withoutAttendance.some((i) => i.id === 'admin-attendance'), 'Hides attendance when module is disabled');
   });
 
@@ -90,26 +95,27 @@ describe('NavigationRegistry Filtering', () => {
     const modules = ['online', 'offline', 'billing'];
 
     // User has courses.view -> courses item appears
-    const withPerms = filterNavItems('staff', modules, { 'courses.view': 'tenant' });
+    const withPerms = nav('staff', modules, { 'courses.view': 'tenant' });
     assert.ok(withPerms.some((i) => i.id === 'admin-courses'));
 
     // User lacks both courses.view and courses.create -> courses item hidden
-    const withoutPerms = filterNavItems('staff', modules, {});
+    const withoutPerms = nav('staff', modules, {});
     assert.ok(!withoutPerms.some((i) => i.id === 'admin-courses'));
   });
 
-  test('an assistant sees follow-up, attendance and payments only (OD-52); a teacher does not get the assistant page', () => {
+  test('who works only with the students given to them gets the follow-up page (OD-52), whatever the role is called', () => {
     const modules = ['online', 'offline', 'assessment', 'billing', 'credentials'];
-    const perms: PermissionsMap = {
+    const perms: Record<string, string> = {
       'students.view': 'assigned', 'payments.view': 'assigned', 'payments.approve': 'assigned', 'classes.view': 'assigned', 'sessions.view': 'assigned',
       'attendance.view': 'assigned', 'attendance.scan': 'assigned', 'grades.view': 'assigned',
     };
 
-    const ids = filterNavItems('staff', modules, perms, 'tenant', 'organization', undefined, 'assistant').map((i) => i.id);
+    const ids = nav('staff', modules, perms).map((i) => i.id);
     assert.deepEqual([...ids].sort(), ['admin-assistant', 'admin-attendance', 'admin-payments']);
-    assert.ok(!filterNavItems('staff', modules, perms, 'tenant', 'organization', undefined, 'teacher').some((i) => i.id === 'admin-assistant'));
-    // A page granted through a custom role still shows.
-    assert.ok(filterNavItems('staff', modules, { ...perms, 'courses.view': 'assigned' }, 'tenant', 'organization', undefined, 'assistant').some((i) => i.id === 'admin-courses'));
+
+    // A teacher works with their own courses: the full menu, not the follow-up page.
+    const teacher = nav('staff', modules, { ...perms, 'students.view': 'own', 'courses.view': 'own' }).map((i) => i.id);
+    assert.ok(!teacher.includes('admin-assistant') && teacher.includes('admin-students') && teacher.includes('admin-courses'));
   });
 
   test('admin experience gets both admin-only and staff items', () => {
@@ -120,7 +126,7 @@ describe('NavigationRegistry Filtering', () => {
       'roles.create': 'tenant',
     };
 
-    const adminItems = filterNavItems('admin', modules, allPerms);
+    const adminItems = nav('admin', modules, allPerms);
 
     assert.ok(adminItems.some((i) => i.id === 'admin-dashboard'), 'Admin gets dashboard');
     assert.ok(adminItems.some((i) => i.id === 'admin-roles'), 'Admin gets role management');
@@ -133,29 +139,28 @@ describe('NavigationRegistry Filtering', () => {
       'roles.view': 'tenant', // even if granted the permission, experience check excludes it
     };
 
-    const staffItems = filterNavItems('staff', modules, staffPerms);
+    const staffItems = nav('staff', modules, staffPerms);
     assert.ok(!staffItems.some((i) => i.id === 'admin-roles'), 'Staff cannot see admin-roles');
   });
 
-  test('OD-24: individual_teacher simplifies UI by hiding admin-roles and rebranding branches', () => {
-    const modules = ['online', 'offline', 'billing'];
-    const allPerms: PermissionsMap = {
-      'roles.view': 'tenant',
-      'branches.manage': 'tenant',
-      'courses.view': 'tenant',
-    };
+  test('names and order come from the session, not from the tenant type (DAC-8)', () => {
+    const perms = { 'roles.view': 'tenant', 'branches.view': 'tenant', 'courses.view': 'tenant' };
+    const plain = nav('admin', ['online', 'offline'], perms);
+    assert.strictEqual(plain.find((i) => i.id === 'admin-branches')?.label, 'الفروع والقاعات');
 
-    // Standard organization
-    const orgItems = filterNavItems('admin', modules, allPerms, 'tenant', 'organization');
-    assert.ok(orgItems.some((i) => i.id === 'admin-roles'), 'Organization has admin-roles');
-    const orgBranch = orgItems.find((i) => i.id === 'admin-branches');
-    assert.strictEqual(orgBranch?.label, 'الفروع والقاعات');
+    const access = { version: 'a', closed: {}, hidden: [], labels: { 'admin.branches': 'أماكن التدريس والقاعات' }, order: { 'admin.roles': 1 } };
+    const named = nav('admin', ['online', 'offline'], perms, { access });
+    assert.strictEqual(named.find((i) => i.id === 'admin-branches')?.label, 'أماكن التدريس والقاعات');
+    assert.strictEqual(named[0].id, 'admin-roles');
+    assert.strictEqual(named.length, plain.length);
+  });
 
-    // Individual teacher
-    const teacherItems = filterNavItems('admin', modules, allPerms, 'tenant', 'individual_teacher');
-    assert.ok(!teacherItems.some((i) => i.id === 'admin-roles'), 'Individual teacher has no admin-roles');
-    const teacherBranch = teacherItems.find((i) => i.id === 'admin-branches');
-    assert.strictEqual(teacherBranch?.label, 'أماكن التدريس والقاعات');
+  test('a closed or hidden page leaves the menu; a core page stays', () => {
+    const perms = { 'courses.view': 'tenant', 'roles.view': 'tenant', 'branches.view': 'tenant' };
+    const access = { version: 'a', closed: { 'staff.courses': { reason: 'tenant' }, 'admin.dashboard': { reason: 'tenant' } }, hidden: ['admin.branches', 'admin.roles'], labels: {}, order: {} };
+    const ids = nav('admin', ['online', 'offline'], perms, { access }).map((i) => i.id);
+    assert.ok(!ids.includes('admin-courses') && !ids.includes('admin-branches'));
+    assert.ok(ids.includes('admin-dashboard') && ids.includes('admin-roles'), 'a core page can be neither closed nor hidden');
   });
 
   test('OD-31: a service is its modules — online-only hides attendance, offline-only hides courses', () => {
@@ -163,15 +168,15 @@ describe('NavigationRegistry Filtering', () => {
     // module list alone decides; there is no separate services filter any more (G-9).
     const allPerms: PermissionsMap = { 'courses.view': 'tenant', 'attendance.view': 'tenant' };
 
-    const onlineOnly = filterNavItems('staff', ['online', 'assessment'], allPerms, 'tenant', 'organization');
+    const onlineOnly = nav('staff', ['online', 'assessment'], allPerms);
     assert.ok(onlineOnly.some((i) => i.id === 'admin-courses'), 'Online tenant has courses');
     assert.ok(!onlineOnly.some((i) => i.id === 'admin-attendance'), 'Online tenant hides offline attendance');
 
-    const offlineOnly = filterNavItems('staff', ['offline'], allPerms, 'tenant', 'organization');
+    const offlineOnly = nav('staff', ['offline'], allPerms);
     assert.ok(!offlineOnly.some((i) => i.id === 'admin-courses'), 'Offline tenant hides online courses');
     assert.ok(offlineOnly.some((i) => i.id === 'admin-attendance'), 'Offline tenant has attendance');
 
-    const both = filterNavItems('staff', ['online', 'offline'], allPerms, 'tenant', 'organization');
+    const both = nav('staff', ['online', 'offline'], allPerms);
     assert.ok(both.some((i) => i.id === 'admin-courses') && both.some((i) => i.id === 'admin-attendance'));
   });
 
@@ -181,10 +186,10 @@ describe('NavigationRegistry Filtering', () => {
       'attendance.scan': 'assigned',
     };
 
-    const items = filterNavItems('staff', modules, assistantPerms);
+    const items = nav('staff', modules, assistantPerms);
     assert.ok(items.some((i) => i.id === 'admin-attendance'), 'Assistant with attendance.scan sees attendance item');
 
-    const withoutPerms = filterNavItems('staff', modules, {});
+    const withoutPerms = nav('staff', modules, {});
     assert.ok(!withoutPerms.some((i) => i.id === 'admin-attendance'), 'Staff without attendance permission cannot see attendance');
   });
 
@@ -199,13 +204,13 @@ describe('NavigationRegistry Filtering', () => {
     };
 
     // Both / normal student
-    const bothStudent = filterNavItems('student', modules, studentPerms, 'tenant', 'organization', 'both');
+    const bothStudent = nav('student', modules, studentPerms, { studyMode: 'both' });
     assert.ok(bothStudent.some((i) => i.id === 'student-courses'), 'Both student sees online courses');
     assert.ok(bothStudent.some((i) => i.id === 'student-attendance'), 'Both student sees attendance');
     assert.ok(bothStudent.some((i) => i.id === 'student-card'), 'Both student sees card');
 
     // Offline student
-    const offlineStudent = filterNavItems('student', modules, studentPerms, 'tenant', 'organization', 'offline');
+    const offlineStudent = nav('student', modules, studentPerms, { studyMode: 'offline' });
     assert.ok(!offlineStudent.some((i) => i.id === 'student-courses'), 'Offline student cannot see online courses');
     assert.ok(!offlineStudent.some((i) => i.id === 'student-meetings'), 'Offline student cannot see online meetings');
     assert.ok(!offlineStudent.some((i) => i.id === 'student-exams'), 'Offline student cannot see online exams');
@@ -277,56 +282,34 @@ describe('Canonical AuthSession Contract Validation', () => {
 });
 
 describe('Registry stays in sync with the backend', () => {
-  test('every nav module key exists in config/authorization.php', () => {
-    const config = readFileSync(new URL('../../api/config/authorization.php', import.meta.url), 'utf8');
-    const section = config.slice(config.indexOf("'modules' =>"));
-    const catalog = new Set([...section.matchAll(/^ {8}'([a-z_]+)' => \[/gm)].map((m) => m[1]));
-    assert.ok(catalog.has('online') && catalog.has('offline'), 'catalog parsed');
-
-    const unknown = NAVIGATION_REGISTRY.filter((i) => i.module && !catalog.has(i.module)).map((i) => `${i.id}:${i.module}`);
-    assert.deepEqual(unknown, []);
+  test('every nav item names a page of the registry, at the same address', () => {
+    for (const item of NAVIGATION_REGISTRY) {
+      // The follow-up page has its own entry but opens in the staff home (OD-52).
+      assert.strictEqual(ACCESS_PAGES[item.page]?.path, item.id === 'admin-assistant' ? '/teacher/assistant' : item.href, item.id);
+    }
   });
 
   test('platform console items never appear in a tenant sidebar', () => {
     const allPerms: PermissionsMap = { 'roles.view': 'tenant' };
-    const tenantItems = filterNavItems('admin', ['online', 'offline'], allPerms);
+    const tenantItems = nav('admin', ['online', 'offline'], allPerms);
     assert.ok(!tenantItems.some((i) => i.area === 'platform'));
-    const platformItems = filterNavItems('admin', [], {}, 'platform');
+    const platformItems = nav('admin', [], { 'plans.view': 'tenant' }, { area: 'platform' });
     assert.ok(platformItems.length > 0 && platformItems.every((i) => i.area === 'platform'));
     assert.ok(platformItems.some((i) => i.id === 'platform-plans'), 'super admin sees platform plans');
   });
 
-  test('ADR-012 / SEG-9: content_creator hides offline/parents/codes/roles/registrations and renames labels', () => {
-    const creatorModules = ['core', 'online', 'assessment', 'billing', 'analytics'];
-    const creatorPerms: PermissionsMap = {
-      'courses.view': 'tenant',
-      'students.view': 'tenant',
-      'students.create': 'tenant',
-      'roles.view': 'tenant',
-      'tenant.settings': 'tenant',
-      'payments.approve': 'tenant',
-      'packages.manage': 'tenant',
-    };
-    const items = filterNavItems('admin', creatorModules, creatorPerms, 'tenant', 'content_creator');
-    const ids = items.map((i) => i.id);
-    assert.ok(!ids.includes('admin-attendance'));
-    assert.ok(!ids.includes('admin-branches'));
-    assert.ok(!ids.includes('admin-credentials'));
-    assert.ok(!ids.includes('admin-roles'));
-    assert.ok(!ids.includes('registrations'));
+  test('ADR-012 / SEG-9: a creator has no offline, parents, codes or registrations pages', () => {
+    const perms = { 'courses.view': 'tenant', 'students.view': 'tenant', 'students.create': 'tenant', 'roles.view': 'tenant', 'platform_plan.view': 'tenant' };
+    const ids = nav('admin', ['core', 'online', 'assessment', 'billing', 'analytics'], perms, { learnerProfile: 'adult' }).map((i) => i.id);
+    for (const id of ['admin-attendance', 'admin-branches', 'admin-credentials', 'registrations', 'admin-assistant']) assert.ok(!ids.includes(id), id);
     assert.ok(ids.includes('admin-plan'));
-    assert.strictEqual(items.find((i) => i.id === 'admin-students')?.label, 'المشتركين');
-    assert.strictEqual(items.find((i) => i.id === 'admin-courses')?.label, 'المحتوى والدروس');
-    assert.ok(!ids.includes('admin-assistant'), 'the assistant attendance queue is not a creator feature');
-    assert.strictEqual(items.find((i) => i.id === 'admin-capacity')?.label, 'المشتركين والأجهزة');
-    assert.strictEqual(items.find((i) => i.id === 'admin-users')?.label, 'إدارة المشتركين');
+    assert.ok(ids.includes('admin-roles'), 'OD-57: every kind of account manages its own staff');
 
     // Exams and assignments are the creator's option: with the module off, their pages and the grades page disappear.
-    const noAssessment = filterNavItems('student', ['core', 'online', 'billing'], {}, 'tenant', 'content_creator').map((i) => i.id);
-    assert.ok(!noAssessment.includes('student-exams') && !noAssessment.includes('student-assignments'));
-    assert.ok(!noAssessment.includes('student-grades'));
-    const live = filterNavItems('student', ['core', 'online', 'billing'], {}, 'tenant', 'content_creator');
-    assert.strictEqual(live.find((i) => i.id === 'student-meetings')?.label, 'البث المباشر');
+    const learner = { 'exams.view': 'self', 'assignments.view': 'self', 'grades.view': 'self', 'courses.view': 'self' };
+    const without = nav('student', ['core', 'online', 'billing'], learner).map((i) => i.id);
+    for (const id of ['student-exams', 'student-assignments', 'student-grades']) assert.ok(!without.includes(id), id);
+    assert.ok(nav('student', ['core', 'offline'], learner).some((i) => i.id === 'student-grades'), 'classroom scores are grades too');
   });
 
   test('tenantWording names a creator\'s learners «المشتركين» and everyone else\'s «الطلاب»', () => {

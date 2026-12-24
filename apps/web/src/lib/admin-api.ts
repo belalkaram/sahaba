@@ -342,7 +342,8 @@ export const adminApi = {
     await apiClient.post(`/staff/${id}/assignments`, payload);
   },
   // ── Parents (R2-1) ──────────────────────────────────────────────────────
-  async getParents(params?: { search?: string; page?: number }): Promise<{ parents: ParentProfileItem[]; meta: ApiMeta }> {
+  /** `fields: 'options'` brings names and phones only, for a picker. */
+  async getParents(params?: { fields?: 'options' }): Promise<{ parents: ParentProfileItem[]; meta: ApiMeta }> {
     const res = await apiClient.get<{ parents?: ParentProfileItem[] } | ParentProfileItem[]>('/parents', {
       params: params as Record<string, string | number | boolean>,
     });

@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../../components/guards/Can';
 import { memo } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
@@ -62,7 +63,7 @@ export const ExamBuilderHeader = memo(function ExamBuilderHeader({
         </button>
 
         {exam.status !== 'published' ? (
-          <button
+          <Can permission="exams.publish"><button
             onClick={onPublish}
             disabled={!canPublish}
             className={`px-4 py-1.5 rounded-[12px] text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 ${
@@ -73,14 +74,14 @@ export const ExamBuilderHeader = memo(function ExamBuilderHeader({
           >
             <CheckCircleIcon className="w-4 h-4" />
             انشر الاختبار للطلاب
-          </button>
+          </button></Can>
         ) : (
-          <button
+          <Can permission="exams.publish"><button
             onClick={onClose}
             className="px-4 py-1.5 rounded-md text-xs font-bold bg-warning hover:bg-warning/90 text-warning-fg transition-all shadow-sm"
           >
             اقفل الاختبار
-          </button>
+          </button></Can>
         )}
 
         <Link

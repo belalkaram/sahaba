@@ -2,6 +2,7 @@
 
 namespace App\Domain\Authorization\Services;
 
+use App\Models\PlatformRoleTemplate;
 use App\Support\Authorization\PermissionCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -34,8 +35,8 @@ class RoleSynchronizer
             $now = now();
 
             // 1. Permissions
-            $permissionMap = $db->table('permissions')->pluck('id', 'name')->all();
-            $existingPerms = $db->table('permissions')->get(['name', 'module', 'description'])->keyBy('name');
+            $existingPerms = $db->table('permissions')->get(['id', 'name', 'module', 'description'])->keyBy('name');
+            $permissionMap = $existingPerms->map(fn ($p) => $p->id)->all();
             $newPerms = [];
             foreach (PermissionCatalog::permissions() as $name => $def) {
                 if (! isset($permissionMap[$name])) {
@@ -59,11 +60,18 @@ class RoleSynchronizer
             if ($roleNames !== null) {
                 $catalogRoles = array_intersect_key($catalogRoles, array_flip($roleNames));
             }
-            $roleIds = $db->table('roles')->whereIn('name', array_keys($catalogRoles))->pluck('id', 'name')->all();
+            $existingRoles = $db->table('roles')->whereIn('name', array_keys($catalogRoles))->get()->keyBy('name');
+            $roleIds = $existingRoles->map(fn ($r) => $r->id)->all();
             $newRoles = [];
             foreach ($catalogRoles as $roleName => $def) {
-                $row = ['label' => $def['label'], 'description' => $def['description'] ?? null, 'is_system' => true];
+                $row = ['label' => $def['label'], 'description' => $def['description'] ?? null, 'is_system' => true,
+                    'hidden_pages' => empty($def['hidden_pages']) ? null : json_encode($def['hidden_pages'])];
                 if (isset($roleIds[$roleName])) {
+                    $was = $existingRoles[$roleName];
+                    if ($was->label === $row['label'] && $was->description === $row['description'] && $was->is_system
+                        && json_decode($was->hidden_pages ?? 'null', true) === json_decode($row['hidden_pages'] ?? 'null', true)) {
+                        continue;
+                    }
                     $db->table('roles')->where('id', $roleIds[$roleName])->update($row + ['updated_at' => $now]);
                 } else {
                     $id = (string) Str::uuid7();
@@ -116,11 +124,12 @@ class RoleSynchronizer
 
     /**
      * The catalog roles with this tenant type's overrides applied (G-2: in an `individual_teacher`
-     * tenant the owner is the teacher, so the owner reviews package payments — OD-34 / OD-36).
+     * tenant the owner is the teacher, so the owner reviews package payments — OD-34 / OD-36), then what the super
+     * admin changed in the role templates (DAC-6). A template stores differences, so new catalog permissions still reach it.
      *
      * @return array<string, array<string, mixed>>
      */
-    public static function rolesFor(?string $tenantType): array
+    public static function rolesFor(?string $tenantType, ?string $exceptTemplate = null): array
     {
         $roles = PermissionCatalog::roles();
         $overrides = $tenantType ? config("tenant_profiles.types.{$tenantType}.role_overrides", []) : [];
@@ -128,6 +137,19 @@ class RoleSynchronizer
         foreach ($overrides as $roleName => $permissions) {
             if (isset($roles[$roleName])) {
                 $roles[$roleName]['permissions'] = array_merge($roles[$roleName]['permissions'], $permissions);
+            }
+        }
+
+        $templates = PlatformRoleTemplate::whereIn('tenant_type', ['*', (string) $tenantType])
+            ->when($exceptTemplate, fn ($q) => $q->where('tenant_type', '!=', $exceptTemplate))->get()
+            ->sortBy(fn (PlatformRoleTemplate $t) => $t->tenant_type === '*' ? 0 : 1);
+        foreach ($templates as $template) {
+            if (isset($roles[$template->role])) {
+                $role = &$roles[$template->role];
+                $role['permissions'] = array_filter(array_merge($role['permissions'], $template->permissions));
+                $role['label'] = $template->label ?? $role['label'];
+                $role['hidden_pages'] = $template->hidden_pages ?? $role['hidden_pages'] ?? [];
+                unset($role);
             }
         }
 

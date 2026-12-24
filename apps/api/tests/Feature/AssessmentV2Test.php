@@ -63,7 +63,7 @@ class AssessmentV2Test extends TestCase
         $db->configureConnection($tenant);
 
         $perms = [];
-        foreach (['exams.create', 'exams.grade', 'assignments.create', 'assignments.grade'] as $name) {
+        foreach (['exams.create', 'exams.update', 'exams.publish', 'exams.grade', 'assignments.create', 'assignments.update', 'assignments.publish', 'assignments.grade'] as $name) {
             $perms[] = Permission::firstOrCreate(['name' => $name], ['module' => 'assessment'])->id;
         }
         $teacherRole = Role::firstOrCreate(['name' => 'teacher'], ['label' => 'Teacher']);

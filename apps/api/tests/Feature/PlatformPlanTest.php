@@ -45,6 +45,7 @@ class PlatformPlanTest extends TestCase
 
         $role = PlatformRole::firstOrCreate(['name' => 'super_admin'], ['label' => 'Super', 'description' => 'All', 'permissions' => ['*']]);
         $admin = PlatformUser::create(['name' => 'Admin', 'email' => 'sa@seg6.test', 'password' => Hash::make('secret_pass_123'), 'role_id' => $role->id, 'status' => 'active']);
+        $admin->roles()->attach(PlatformRole::firstOrCreate(['name' => 'super_admin'], ['label' => 'Super Administrator'])->id);
         $this->platformToken = PlatformToken::createTokenFor($admin, 't')['plainTextToken'];
 
         $this->tenant = Tenant::create(['name' => 'seg6', 'slug' => 'seg6-'.uniqid(), 'type' => 'content_creator', 'status' => 'active', 'seat_quota' => 50]);

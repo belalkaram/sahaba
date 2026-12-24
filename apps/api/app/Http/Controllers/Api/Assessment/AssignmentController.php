@@ -313,7 +313,7 @@ class AssignmentController extends Controller
 
         /** @var TenantUser $user */
         $user = $request->user();
-        $isStaff = $user?->hasPermissionTo('assignments.grade') || $user?->hasPermissionTo('assignments.create');
+        $isStaff = $user?->hasPermissionTo('assignments.grade') || $user?->hasPermissionTo('assignments.create') || $user?->hasPermissionTo('assignments.update');
 
         if (! $isStaff && $submission->student_id !== $user->student?->id) {
             return ApiResponse::error('FORBIDDEN', 'You do not have permission to view this submission file.', Response::HTTP_FORBIDDEN);

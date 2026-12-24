@@ -2,6 +2,7 @@
 
 namespace App\Support\Database;
 
+use App\Domain\Access\AccessRuleSet;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -12,6 +13,7 @@ use App\Models\TenantUser;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,16 +34,50 @@ final class PostgresFastPath
         return (bool) config('database.fast_path', true) && DB::connection($connection)->getDriverName() === 'pgsql';
     }
 
-    /** Tenant by slug, with `databaseConfig` and `features` already loaded (`domains` stays lazy). */
+    /** Tenant by slug, with `databaseConfig`, `features` and the access rules already loaded (`domains` stays lazy). */
     public static function tenantBySlug(string $slug): ?Tenant
     {
-        $row = DB::selectOne(
+        return self::tenant('t.slug = ?', $slug);
+    }
+
+    public static function tenantById(string $id): ?Tenant
+    {
+        return self::tenant('t.id = ?', $id);
+    }
+
+    /** An active domain first, then the first label of the host as a slug: the same order as TenantResolver. */
+    public static function tenantByHost(string $host, ?string $subdomain): ?Tenant
+    {
+        return self::tenant(
+            't.id = coalesce((select td.tenant_id from tenant_domains td where td.domain = ? and td.active limit 1),
+                (select s.id from tenants s where s.slug = ? limit 1))',
+            $host,
+            $subdomain
+        );
+    }
+
+    private static function tenant(string $where, ?string ...$bindings): ?Tenant
+    {
+        $select = fn (string $access) => DB::selectOne(
             'select t.*,
                 (select to_jsonb(d) from tenant_databases d where d.tenant_id = t.id limit 1) as "__database",
-                coalesce((select jsonb_agg(to_jsonb(f)) from tenant_features f where f.tenant_id = t.id), \'[]\'::jsonb) as "__features"
-             from tenants t where t.slug = ? limit 1',
-            [$slug]
+                coalesce((select jsonb_agg(to_jsonb(f)) from tenant_features f where f.tenant_id = t.id), \'[]\'::jsonb) as "__features",
+                '.$access.' as "__access"
+             from tenants t where '.$where.' limit 1',
+            $bindings
         );
+
+        $access = "(select jsonb_agg(jsonb_build_object('scope', a.scope, 'rules', a.rules, 'version', a.version)) from access_policies a
+                where a.scope = 'platform' or (a.scope = 'type' and a.scope_key = t.type) or (a.scope = 'tenant' and a.scope_key = t.id::text))";
+        try {
+            $row = $select($access);
+        } catch (QueryException $e) {
+            // During a release the code arrives a moment before its migration: no table yet means no rules yet.
+            if ($e->getCode() !== '42P01') {
+                throw $e;
+            }
+            $row = $select('null');
+        }
         if ($row === null) {
             return null;
         }
@@ -49,11 +85,13 @@ final class PostgresFastPath
         $row = (array) $row;
         $database = json_decode($row['__database'] ?? 'null', true);
         $features = json_decode($row['__features'] ?? '[]', true) ?: [];
-        unset($row['__database'], $row['__features']);
+        $access = json_decode($row['__access'] ?? 'null', true) ?: [];
+        unset($row['__database'], $row['__features'], $row['__access']);
 
         $tenant = self::hydrate(new Tenant, $row);
         $tenant->setRelation('databaseConfig', $database ? self::hydrate(new TenantDatabase, $database) : null);
         $tenant->setRelation('features', new Collection(array_map(fn (array $f) => self::hydrate(new TenantFeature, $f), $features)));
+        $tenant->setAccessRules(new AccessRuleSet($access));
 
         return $tenant;
     }

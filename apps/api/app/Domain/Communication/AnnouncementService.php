@@ -268,9 +268,9 @@ class AnnouncementService
         ];
     }
 
-    public function scope(TenantUser $sender): string
+    public function scope(TenantUser $sender, string $permission = 'announcements.create'): string
     {
-        $scope = $sender->permissionScope('notifications.send');
+        $scope = $sender->permissionScope($permission);
 
         return match ($scope) {
             'tenant' => 'tenant',

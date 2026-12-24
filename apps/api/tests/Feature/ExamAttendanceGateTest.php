@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Attendance\Services\ExamAttendanceGate;
 use App\Models\AttendanceRecord;
 use App\Models\Branch;
 use App\Models\Classroom;
@@ -16,6 +17,7 @@ use App\Models\Staff;
 use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\TenantDatabase;
+use App\Models\TenantFeature;
 use App\Models\TenantSetting;
 use App\Models\TenantToken;
 use App\Models\TenantUser;
@@ -105,6 +107,35 @@ class ExamAttendanceGateTest extends TestCase
         $this->attend($env, 3); // 75%
 
         $this->start($env)->assertStatus(201);
+    }
+
+    public function test_no_minimum_while_the_offline_module_is_off_and_the_setting_is_kept(): void
+    {
+        $env = $this->env();
+        TenantSetting::setValue(TenantSetting::MIN_ATTENDANCE_FOR_EXAMS, 75);
+        $this->attend($env, 2); // 50%
+        $me = fn () => $this->withHeaders(['X-Tenant-Slug' => $env['tenant']->slug, 'Authorization' => 'Bearer '.$env['token']])
+            ->getJson('/api/v1/auth/me')->assertOk();
+
+        $this->assertStringContainsString('"min_attendance_for_exams":75', $me()->getContent());
+        $feature = TenantFeature::create(['tenant_id' => $env['tenant']->id, 'feature_key' => 'offline', 'enabled' => false]);
+
+        $this->assertStringContainsString('"min_attendance_for_exams":null', $me()->getContent());
+        $this->start($env)->assertStatus(201);
+        $this->assertEquals(75, TenantSetting::getValue(TenantSetting::MIN_ATTENDANCE_FOR_EXAMS));
+
+        // Back on: the same rule applies again.
+        $feature->update(['enabled' => true]);
+        $this->start($env)->assertStatus(403)->assertJsonPath('error.code', 'ATTENDANCE_BELOW_MINIMUM');
+    }
+
+    public function test_without_a_resolved_tenant_the_stored_setting_decides(): void
+    {
+        $this->env();
+        TenantSetting::setValue(TenantSetting::MIN_ATTENDANCE_FOR_EXAMS, 75);
+        app(TenantContext::class)->clear();
+
+        $this->assertSame(75.0, app(ExamAttendanceGate::class)->minimum());
     }
 
     public function test_student_without_recorded_attendance_is_not_blocked(): void

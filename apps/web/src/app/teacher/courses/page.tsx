@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../components/guards/Can';
 import React, { useEffect, useState, useMemo } from 'react';
 import { educationApi } from '../../../lib/education-api';
 import type { Course } from '../../../types';
@@ -135,13 +136,13 @@ export default function TeacherCoursesPage() {
             {kind.t('سوّ مقرراتك، رتّب دروسها ووحداتها، وتابع وين وصل طلابك.')}
           </p>
         </div>
-        <button
+        <Can permission="courses.create"><button
           onClick={() => setIsCreating(true)}
           className="inline-flex items-center gap-2 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-4 py-2.5 rounded-lg text-xs transition-opacity shadow-md shadow-primary/20 shrink-0"
         >
           <PlusIcon size={16} />
           مقرر جديد
-        </button>
+        </button></Can>
       </div>
 
       {/* Filter and Search Bar */}
@@ -207,13 +208,13 @@ export default function TeacherCoursesPage() {
               : 'ابدأ الحين وسوّ أول مقرر لك، وضيف وحداته ودروسه.'}
           </p>
           {(!searchQuery && statusFilter === 'all') && (
-            <button
+            <Can permission="courses.create"><button
               onClick={() => setIsCreating(true)}
               className="mt-4 inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-4 py-2 rounded-lg text-xs hover:opacity-90"
             >
               <PlusIcon size={14} />
               ضيف مقرر
-            </button>
+            </button></Can>
           )}
         </div>
       )}

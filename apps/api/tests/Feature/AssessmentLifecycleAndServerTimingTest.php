@@ -70,6 +70,8 @@ class AssessmentLifecycleAndServerTimingTest extends TestCase
             $pExamGrade->id,
             $pAssignCreate->id,
             $pAssignGrade->id,
+            // DAC-6: editing, publishing and the question bank have their own permissions.
+            ...array_map(fn ($name) => Permission::firstOrCreate(['name' => $name], ['module' => 'assessment'])->id, ['exams.update', 'exams.delete', 'exams.publish', 'assignments.update', 'assignments.delete', 'assignments.publish', 'question_bank.view', 'question_bank.create', 'question_bank.update', 'question_bank.delete']),
         ]);
 
         $studentRole = Role::firstOrCreate(['name' => 'student'], ['label' => 'Student']);

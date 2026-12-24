@@ -1,5 +1,6 @@
 'use client';
 
+import { useCan } from '../../../../hooks/useCan';
 import React, { useEffect, useState } from 'react';
 import { Input } from '../../../../components/ui/input';
 import Link from 'next/link';
@@ -32,7 +33,10 @@ export default function NewUserPage() {
   const kind = useTenantKind();
   // ADR-012: a creator adds subscribers (adults, no parent, no grade, no branch) and assistants.
   const creator = kind.isCreator;
-  const [persona, setPersona] = useState<'student' | 'staff' | 'parent'>('student');
+  const allowed = { student: useCan('students.create'), staff: useCan('staff.create'), parent: useCan('parents.create') };
+  const [chosen, setPersona] = useState<'student' | 'staff' | 'parent'>('student');
+  // Whoever may add only one kind of account starts on that kind.
+  const persona = allowed[chosen] ? chosen : allowed.student ? 'student' : allowed.staff ? 'staff' : 'parent';
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -46,7 +50,7 @@ export default function NewUserPage() {
     adminApi.getRoles().then(setRoles).catch(partial([]));
     if (creator) return;
     adminApi.getBranches().then(setBranches).catch(partial([]));
-    adminApi.getParents().then((res) => setParentsList(res.parents)).catch(partial([]));
+    adminApi.getParents({ fields: 'options' }).then((res) => setParentsList(res.parents)).catch(partial([]));
   }, [creator]);
 
   // Shared form fields
@@ -216,7 +220,7 @@ export default function NewUserPage() {
       <Card className="p-6">
         <h2 className="text-base font-bold text-fg mb-4">١. وش نوع الحساب؟</h2>
         <div className={`grid grid-cols-1 gap-4 ${creator ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
-          <button
+          {allowed.student && <button
             type="button"
             onClick={() => setPersona('student')}
             className={`p-4 rounded-xl border text-right transition-all flex flex-col justify-between ${
@@ -232,9 +236,9 @@ export default function NewUserPage() {
                 {creator ? 'يشترك في محتواك ويتابع دروسه' : 'يدخل المنصة ويتابع حصصه واختباراته'}
               </div>
             </div>
-          </button>
+          </button>}
 
-          <button
+          {allowed.staff && <button
             type="button"
             onClick={() => setPersona('staff')}
             className={`p-4 rounded-xl border text-right transition-all flex flex-col justify-between ${
@@ -250,9 +254,9 @@ export default function NewUserPage() {
                 {creator ? 'يساعدك في إدارة المحتوى والمشتركين' : 'معلم، مساعد، مشرف، محاسب، أو مدير فرع'}
               </div>
             </div>
-          </button>
+          </button>}
 
-          {!creator && (
+          {!creator && allowed.parent && (
           <button
             type="button"
             onClick={() => setPersona('parent')}

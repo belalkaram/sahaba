@@ -142,7 +142,7 @@ class RoleManagementApiTest extends TestCase
             'description' => 'إدارة الحصص والأنشطة العملية في المختبر',
             'permissions' => [
                 'courses.view' => 'assigned',
-                'lessons.view' => 'assigned',
+                'classes.view' => 'assigned',
                 'attendance.scan' => 'assigned',
             ],
         ]);
@@ -231,7 +231,7 @@ class RoleManagementApiTest extends TestCase
             'is_system' => false,
         ]);
         $coursesView = Permission::firstOrCreate(['name' => 'courses.view']);
-        $rolesManage = Permission::firstOrCreate(['name' => 'roles.manage']);
+        $rolesManage = Permission::firstOrCreate(['name' => 'roles.create']);
         $managerRole->permissions()->attach($coursesView->id, ['scope' => 'own']);
         $managerRole->permissions()->attach($rolesManage->id, ['scope' => 'tenant']);
 
@@ -252,5 +252,41 @@ class RoleManagementApiTest extends TestCase
         ]);
 
         $response->assertStatus(403);
+    }
+
+    public function test_a_refused_role_change_leaves_the_role_as_it_was(): void
+    {
+        $editor = Role::create(['name' => 'editor', 'label' => 'محرر', 'is_system' => false]);
+        $editor->permissions()->attach(Permission::firstOrCreate(['name' => 'roles.update'])->id, ['scope' => 'tenant']);
+        $user = TenantUser::create(['name' => 'Editor', 'email' => 'editor@role-academy.test', 'password' => 'password123', 'type' => 'staff', 'status' => 'active']);
+        $user->roles()->attach($editor->id);
+        $target = Role::create(['name' => 'desk', 'label' => 'استقبال', 'is_system' => false]);
+
+        $this->withHeaders(['X-Tenant' => 'role-academy', 'Authorization' => 'Bearer '.TenantToken::createTokenFor($user)['plainTextToken']])
+            ->putJson('/api/v1/roles/'.$target->id, ['label' => 'اسم جديد', 'hidden_pages' => ['staff.payments'], 'permissions' => ['payments.view' => 'tenant']])
+            ->assertStatus(403);
+
+        $this->assertSame('استقبال', $target->fresh()->label);
+        $this->assertNull($target->fresh()->hidden_pages);
+    }
+
+    public function test_a_support_session_never_changes_permissions_even_with_the_owner_role(): void
+    {
+        $support = TenantUser::create(['name' => 'Platform Support', 'email' => 'support@platform.local', 'password' => 'password123', 'type' => 'support', 'status' => 'active']);
+        $support->roles()->attach(Role::where('name', 'owner')->firstOrFail()->id);
+        $staff = TenantUser::create(['name' => 'Desk', 'email' => 'desk@role-academy.test', 'password' => 'password123', 'type' => 'staff', 'status' => 'active']);
+        $role = Role::create(['name' => 'desk', 'label' => 'استقبال', 'is_system' => false]);
+        $headers = ['X-Tenant' => 'role-academy', 'Authorization' => 'Bearer '.TenantToken::createTokenFor($support)['plainTextToken']];
+
+        foreach ([
+            ['POST', '/api/v1/roles', ['name' => 'x', 'label' => 'x', 'permissions' => []]],
+            ['PUT', "/api/v1/roles/{$role->id}", ['label' => 'x']],
+            ['DELETE', "/api/v1/roles/{$role->id}", []],
+            ['PUT', "/api/v1/users/{$staff->id}/roles", ['role_ids' => [(string) $role->id]]],
+            ['PUT', "/api/v1/users/{$staff->id}/access", ['permissions' => [], 'hidden_pages' => []]],
+        ] as [$method, $url, $body]) {
+            $this->withHeaders($headers)->json($method, $url, $body)->assertForbidden();
+        }
+        $this->assertSame('استقبال', $role->fresh()->label);
     }
 }

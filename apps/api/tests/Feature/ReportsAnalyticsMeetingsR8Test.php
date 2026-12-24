@@ -166,9 +166,9 @@ class ReportsAnalyticsMeetingsR8Test extends TestCase
         TenantSetting::setValue(TenantSetting::AT_RISK_ATTENDANCE_BELOW, 40);
         $this->assertSame([], $this->getJson('/api/v1/analytics/at-risk', $headers)->assertOk()->json('data.students'));
 
-        // Scope: another student sees nothing, a parent has no analytics permission path here.
+        // The list names other students: staff only (DAC-2).
         TenantSetting::setValue(TenantSetting::AT_RISK_ATTENDANCE_BELOW, 75);
-        $this->assertSame([], $this->getJson('/api/v1/analytics/at-risk', $this->headers($this->otherStudentUser))->assertOk()->json('data.students'));
+        $this->getJson('/api/v1/analytics/at-risk', $this->headers($this->otherStudentUser))->assertForbidden();
     }
 
     public function test_academic_settings_require_permission(): void
@@ -334,7 +334,7 @@ class ReportsAnalyticsMeetingsR8Test extends TestCase
 
         $this->postJson('/api/v1/media', ['title' => 'فيميو', 'provider' => 'vimeo', 'external_id' => 'https://vimeo.com/123456789'], $headers)
             ->assertSuccessful()
-            ->assertJsonPath('data.media_asset.embed_url', 'https://player.vimeo.com/video/123456789');
+            ->assertJsonPath('data.media_asset.embed_url', 'https://player.vimeo.com/video/123456789?dnt=1&title=0&byline=0&portrait=0');
 
         $this->app->detectEnvironment(fn () => 'production');
         $this->postJson('/api/v1/media', ['title' => 'وهمي', 'provider' => 'mock'], $headers)->assertStatus(422);

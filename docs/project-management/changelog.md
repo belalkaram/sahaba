@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Dynamic access control, DAC-2 to DAC-9] - 2026-12-24 [permissions] [migration]
+
+- **Super admin console `/platform/access`:** open or close any page or service for the whole platform, one account type or one academy; a message and a schedule per page; page names and order; a review of what the change does before it is applied; a reason and the password on saving; history and undo; copy one academy's settings to another.
+- **Ceiling:** a permission closed there cannot be used or given by anyone in the academy, the owner included.
+- **Role templates:** the super admin edits the built-in roles per account type. A deploy no longer resets them.
+- **Closed page:** it leaves the menu, its address shows the message, its API answers `PAGE_CLOSED`, and nobody is signed out. An exam already started can be finished.
+- **Permissions split:** add, edit and delete are separate (113 permissions). The migration gives every role what it had before.
+- **Staff access `/admin/roles` and `/admin/users/{id}`:** page by action matrix; exceptions for one person, with an optional end date; "what will they see" and "why can't they see it". Also for independent teachers and content creators (OD-57).
+- **Web:** one page guard for every portal; add, edit and delete buttons follow the permission; no rule names a role or an account type (tested).
+- **Security:** nobody gives more than they hold; nobody changes their own access; only an owner manages an owner; a refused role change saves nothing.
+- **Speed:** no extra query per request. `GET /students` and `GET /parents` accept `fields=options`; the pickers use it and load 4 to 6 times faster with 2,000 students.
+- Fixed: the homework file button built a wrong address.
+- Fixed: checkboxes with the same label shared one id, so pressing the word switched the first of them. An invalid id in an address answers 404 instead of 500.
+- Checked: see `docs/recovery-reports/DAC.md`.
+
+## [Module switches and role scopes, DAC-0 and DAC-1] - 2026-12-24 [permissions]
+
+- **Modules window (super admin):** the list comes from the API (`GET /platform/modules`), so the parents portal can be switched too. `core` is always on, an unknown module name is refused, and the audit entry keeps the state before and after.
+- **Sign-in by code only:** the access-codes module cannot be switched off, and code-only sign-in cannot be chosen while that module is off, from the platform or from the academy's own settings.
+- **Assessment off:** a student finishes and submits the exam already started; nothing new can be opened.
+- **Billing off:** no automatic suspension and no payment reminders. When it is back on, the next daily run suspends overdue students again.
+- **In-person off:** the minimum-attendance rule for exams does not apply.
+- **Roles page:** the scope is chosen when a permission has more than one. Creating and deleting a role now follow `roles.manage`; the page checked two permissions that do not exist.
+- **Courses:** changing or deleting a course follows the scope of the permission, not the role name.
+- Added: map of every page and route (`docs/architecture/access-map.md`), ADR-014, decisions OD-57 to OD-61.
+- Checked: see `docs/recovery-reports/DAC.md`.
+
 ## [Academy picker on sign-in] - 2026-12-23
 
 - `/login`, `/parent-login` and `/forgot-password`: the account code is chosen from a list of academies, or typed (name or code) and completed. The chosen academy shows by name.

@@ -1,5 +1,7 @@
 'use client';
 
+import { useCan } from '../../../hooks/useCan';
+import { Can } from '../../../components/guards/Can';
 import React, { useCallback, useEffect, useState } from 'react';
 import { MapPin, Phone, Plus } from 'lucide-react';
 import { Badge } from '../../../components/ui/badge';
@@ -20,6 +22,7 @@ import { formatNumber } from '../../../lib/format';
 type Editing = { kind: 'branch'; item: Branch | null } | { kind: 'room'; item: Classroom | null } | null;
 
 export default function BranchesPage() {
+  const canCreate = useCan('branches.create');
   const toast = useToast();
   const confirm = useConfirm();
   const [branches, setBranches] = useState<Branch[] | null>(null);
@@ -94,7 +97,7 @@ export default function BranchesPage() {
       <PageHeader
         title="الفروع والقاعات"
         description="كل فرع وبياناته ومسؤوله، وقاعاته وسعتها وتجهيزاتها."
-        actions={<Button icon={<Plus size={16} aria-hidden />} onClick={() => setEditing({ kind: 'branch', item: null })}>فرع جديد</Button>}
+        actions={<Can permission="branches.create"><Button icon={<Plus size={16} aria-hidden />} onClick={() => setEditing({ kind: 'branch', item: null })}>فرع جديد</Button></Can>}
       />
 
       {failed ? (
@@ -102,7 +105,7 @@ export default function BranchesPage() {
       ) : !branches ? (
         <DataState state="loading" message="نجيب الفروع والقاعات..." />
       ) : !selected ? (
-        <EmptyState title="ما فيه فروع للحين" description="ضيف أول فرع، وبعدها ضيف قاعاته." action={{ label: 'فرع جديد', onClick: () => setEditing({ kind: 'branch', item: null }) }} />
+        <EmptyState title="ما فيه فروع للحين" description="ضيف أول فرع، وبعدها ضيف قاعاته." action={canCreate ? { label: 'فرع جديد', onClick: () => setEditing({ kind: 'branch', item: null }) } : undefined} />
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-3">

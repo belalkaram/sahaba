@@ -6,7 +6,12 @@ use App\Models\Course;
 use App\Models\TenantUser;
 use App\Support\Authorization\AbacRule;
 use App\Support\Authorization\AccessDecision;
+use App\Support\Authorization\ScopeResolver;
 
+/**
+ * Changing or deleting a course follows the user's effective scope on that permission (the widest of all their
+ * roles), never a role name: `own` reaches their own courses only, `branch` / `tenant` reach every course.
+ */
 class TeacherCourseRule implements AbacRule
 {
     public function evaluate(TenantUser $user, string $action, mixed $resource = null, array $context = []): AccessDecision
@@ -16,15 +21,7 @@ class TeacherCourseRule implements AbacRule
         }
 
         if ($action === 'courses.update' || $action === 'courses.delete') {
-            // A teacher can only modify their own courses
-            if ($user->hasRole('teacher')) {
-                if ($user->staff && $resource->teacher_staff_id === $user->staff->id) {
-                    return AccessDecision::ALLOW;
-                }
-
-                // If they are a teacher but don't own this course, explicitly deny
-                return AccessDecision::DENY;
-            }
+            return ScopeResolver::canAccess($user, $action, $resource) ? AccessDecision::ALLOW : AccessDecision::DENY;
         }
 
         return AccessDecision::INHERIT;

@@ -5,11 +5,14 @@ namespace App\Domain\Attendance\Services;
 use App\Models\AttendanceRecord;
 use App\Models\Student;
 use App\Models\TenantSetting;
+use App\Tenancy\TenantContext;
 
 /**
  * OD-35: an academy may require a minimum attendance rate before its students can sit exams.
  *
  * - No setting (null) = no rule.
+ * - `offline` module off = no rule: attendance can be neither taken nor corrected. The stored setting is kept and
+ *   applies again when the module is back (DAC-1). Without a resolved tenant the stored setting decides.
  * - Rate = (present + late) / all recorded sessions of the student in this academy, the rate parents and students see.
  *   Classes are not linked to courses in the data model (`classes` has no `course_id`), so a per-course rate does
  *   not exist; the rule uses the student's overall rate.
@@ -17,8 +20,14 @@ use App\Models\TenantSetting;
  */
 class ExamAttendanceGate
 {
+    public function __construct(private readonly TenantContext $context) {}
+
     public function minimum(): ?float
     {
+        if ($this->context->getTenant()?->hasFeature('offline') === false) {
+            return null;
+        }
+
         $value = TenantSetting::getValue(TenantSetting::MIN_ATTENDANCE_FOR_EXAMS);
 
         return is_numeric($value) && (float) $value > 0 ? (float) $value : null;

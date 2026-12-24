@@ -10,6 +10,8 @@
 // Primitive types
 // ---------------------------------------------------------------------------
 
+import type { SessionAccess } from '../lib/access';
+
 export type Experience = 'admin' | 'staff' | 'student' | 'parent';
 
 export type Persona = 'staff' | 'student' | 'parent';
@@ -137,6 +139,8 @@ export interface AuthSession {
   permissions: PermissionsMap;
   tenant: AuthTenant;
   experience: Experience;
+  /** DAC-3: closed and hidden pages, names and order. */
+  access?: SessionAccess;
   support_session: SupportSession | null;
 
   // Legacy compat aliases (backend emits these alongside the above)

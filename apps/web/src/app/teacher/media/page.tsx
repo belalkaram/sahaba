@@ -1,5 +1,6 @@
 'use client';
 
+import { Can } from '../../../components/guards/Can';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Folder, Link as LinkIcon } from 'lucide-react';
 import { integrationApi } from '../../../lib/integration-api';
@@ -68,9 +69,9 @@ export default function TeacherMediaPage() {
           </h1>
           <p className="mt-1 text-sm text-fg-muted">ارفع فيديوهات دروسك على Google Drive حق المؤسسة، أو اربط فيديو موجود.</p>
         </div>
-        <Button onClick={() => { setIsAdding((v) => !v); setNotice(null); }} icon={<VideoIcon size={16} />}>
+        <Can permission="media.upload"><Button onClick={() => { setIsAdding((v) => !v); setNotice(null); }} icon={<VideoIcon size={16} />}>
           {isAdding ? 'إغلاق' : 'ضيف فيديو'}
-        </Button>
+        </Button></Can>
       </div>
 
       {notice && <p role="status" className="rounded-md border border-border bg-surface p-3 text-xs font-semibold text-fg">{notice}</p>}

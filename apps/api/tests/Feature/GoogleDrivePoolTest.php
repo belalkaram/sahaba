@@ -15,6 +15,7 @@ use App\Models\MediaUpload;
 use App\Models\PlatformDriveAccount;
 use App\Models\PlatformDriveFolder;
 use App\Models\PlatformDriveReservation;
+use App\Models\PlatformRole;
 use App\Models\PlatformUser;
 use App\Models\Role;
 use App\Models\Staff;
@@ -166,7 +167,8 @@ class GoogleDrivePoolTest extends TestCase
 
     private function platformHeaders(): array
     {
-        PlatformUser::create(['name' => 'Lead', 'email' => 'lead@platform.test', 'password' => Hash::make('PlatformSecret2026!'), 'status' => 'active']);
+        $admin = PlatformUser::create(['name' => 'Lead', 'email' => 'lead@platform.test', 'password' => Hash::make('PlatformSecret2026!'), 'status' => 'active']);
+        $admin->roles()->attach(PlatformRole::firstOrCreate(['name' => 'super_admin'], ['label' => 'Super Administrator'])->id);
         $login = $this->postJson('/api/v1/platform/auth/login', ['email' => 'lead@platform.test', 'password' => 'PlatformSecret2026!'])->assertOk();
 
         return ['Authorization' => 'Bearer '.$login->json('data.token')];

@@ -13,7 +13,16 @@ class PlatformRole extends Model
         'name',
         'label',
         'description',
+        'permissions',
     ];
+
+    protected $casts = ['permissions' => 'array'];
+
+    /** @return string[] */
+    public function permissionList(): array
+    {
+        return $this->permissions ?? config("platform_authorization.roles.{$this->name}", []);
+    }
 
     public function users(): BelongsToMany
     {

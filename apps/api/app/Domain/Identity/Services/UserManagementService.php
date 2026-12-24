@@ -2,6 +2,7 @@
 
 namespace App\Domain\Identity\Services;
 
+use App\Domain\Authorization\Services\RoleGrantGuard;
 use App\Domain\Platform\Capacity\TenantCapacityService;
 use App\Models\GlobalIdentity;
 use App\Models\ParentProfile;
@@ -14,6 +15,7 @@ use App\Models\StudentIdentityLink;
 use App\Models\Tenant;
 use App\Models\TenantUser;
 use App\Support\Audit\AuditLogger;
+use App\Support\Authorization\ScopeResolver;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantProfile;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -23,6 +25,11 @@ use Illuminate\Validation\ValidationException;
 
 class UserManagementService
 {
+    public function __construct(
+        private readonly RoleGrantGuard $grants,
+        private readonly SessionRevoker $sessions
+    ) {}
+
     /**
      * List users with filtering, searching, and pagination.
      */
@@ -51,17 +58,7 @@ class UserManagementService
         // Branch filter / Branch scoping
         $branchScope = $requestingUser->permissionScope('users.view');
         if ($branchScope === 'branch') {
-            $assignedBranchIds = $requestingUser->staff?->branches()->pluck('branches.id')->toArray() ?? [];
-            $query->where(function ($q) use ($assignedBranchIds) {
-                // Staff in these branches
-                $q->whereHas('staff.branches', function ($bq) use ($assignedBranchIds) {
-                    $bq->whereIn('branches.id', $assignedBranchIds);
-                })
-                // Students in classes within these branches
-                    ->orWhereHas('student.classes', function ($cq) use ($assignedBranchIds) {
-                        $cq->whereIn('classes.branch_id', $assignedBranchIds);
-                    });
-            });
+            ScopeResolver::scopeUsers($query, $requestingUser, ['users.view']);
         } elseif (! empty($filters['branch_id'])) {
             $branchId = $filters['branch_id'];
             $query->where(function ($q) use ($branchId) {
@@ -258,6 +255,9 @@ class UserManagementService
         return DB::connection('tenant')->transaction(function () use ($student, $status, $updater) {
             $student->update(['status' => $status]);
             $student->user->update(['status' => $status]);
+            if ($status !== 'active') {
+                $this->sessions->revokeFor($student->user);
+            }
 
             AuditLogger::log(
                 action: 'student.status_changed',
@@ -301,19 +301,18 @@ class UserManagementService
             ]);
 
             // 3. Assign roles
+            $catalog = Role::with('permissions');
             if (! empty($data['role_ids'])) {
-                $user->roles()->sync($data['role_ids']);
+                $roles = $catalog->whereIn('id', $data['role_ids'])->get();
             } elseif (! empty($data['roles'])) {
-                $roles = Role::whereIn('name', (array) $data['roles'])->get();
-                $user->roles()->sync($roles->pluck('id'));
+                $roles = $catalog->whereIn('name', (array) $data['roles'])->get();
             } else {
                 // Default role by staff_type
-                $defaultRole = Role::where('name', $staff->staff_type)->first()
-                    ?? Role::where('name', 'teacher')->first();
-                if ($defaultRole) {
-                    $user->roles()->attach($defaultRole->id);
-                }
+                $defaults = $catalog->whereIn('name', [$staff->staff_type, 'teacher'])->get();
+                $roles = $defaults->where('name', $staff->staff_type)->whenEmpty(fn () => $defaults);
             }
+            $this->grants->assertCanAssign($creator, $roles);
+            $user->roles()->sync($roles->pluck('id'));
 
             // 4. Assign branches
             if (! empty($data['branch_ids'])) {
@@ -455,8 +454,11 @@ class UserManagementService
      */
     public function resetPassword(TenantUser $user, ?string $newPassword, TenantUser $actor): string
     {
+        $this->grants->assertCanManage($actor, $user);
+
         $password = $newPassword ?: Str::random(10);
         $user->update(['password' => $password]);
+        $this->sessions->revokeFor($user);
 
         AuditLogger::log(
             action: 'user.password_reset',

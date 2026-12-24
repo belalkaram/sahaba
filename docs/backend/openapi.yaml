@@ -27,7 +27,7 @@ paths:
   /announcements:
     get:
       summary: "announcements.index"
-      description: "Auth: tenant.auth. Permission: notifications.send."
+      description: "Auth: tenant.auth. Permission: announcements.view."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -35,7 +35,7 @@ paths:
           description: Standard error envelope { error, meta }
     post:
       summary: "announcements.store"
-      description: "Auth: tenant.auth. Permission: notifications.send."
+      description: "Auth: tenant.auth. Permission: announcements.create."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -44,7 +44,7 @@ paths:
   /announcements/options:
     get:
       summary: "announcements.options"
-      description: "Auth: tenant.auth. Permission: notifications.send."
+      description: "Auth: tenant.auth. Permission: announcements.create."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -53,7 +53,7 @@ paths:
   /announcements/preview:
     post:
       summary: "announcements.preview"
-      description: "Auth: tenant.auth. Permission: notifications.send."
+      description: "Auth: tenant.auth. Permission: announcements.create."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -62,7 +62,7 @@ paths:
   /announcements/{id}/recipients:
     get:
       summary: "announcements.recipients"
-      description: "Auth: tenant.auth. Permission: notifications.send."
+      description: "Auth: tenant.auth. Permission: announcements.view."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -73,7 +73,7 @@ paths:
   /announcements/{id}/withdraw:
     post:
       summary: "announcements.withdraw"
-      description: "Auth: tenant.auth. Permission: notifications.send."
+      description: "Auth: tenant.auth. Permission: announcements.withdraw."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -112,7 +112,7 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "attendance.destroy"
-      description: "Auth: tenant.auth. Permission: attendance.record."
+      description: "Auth: tenant.auth. Permission: attendance.delete."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -170,7 +170,7 @@ paths:
           description: Standard error envelope { error, meta }
     put:
       summary: "billing.payment_settings.update"
-      description: "Auth: tenant.auth. Permission: tenant.settings."
+      description: "Auth: tenant.auth. Permission: settings.payment_methods."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -348,7 +348,7 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "classes.destroy"
-      description: "Auth: tenant.auth. Permission: classes.update."
+      description: "Auth: tenant.auth. Permission: classes.delete."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -496,7 +496,7 @@ paths:
           description: Standard error envelope { error, meta }
     put:
       summary: "assignments.update"
-      description: "Auth: tenant.auth. Permission: assignments.create."
+      description: "Auth: tenant.auth. Permission: assignments.update."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -507,7 +507,7 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "assignments.destroy"
-      description: "Auth: tenant.auth. Permission: assignments.create."
+      description: "Auth: tenant.auth. Permission: assignments.delete."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -519,7 +519,7 @@ paths:
   /courses/{courseId}/assignments/{id}/publish-grades:
     post:
       summary: "assignments.publish_grades"
-      description: "Auth: tenant.auth. Permission: assignments.grade."
+      description: "Auth: tenant.auth. Permission: assignments.publish."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -542,7 +542,7 @@ paths:
           description: Standard error envelope { error, meta }
     post:
       summary: "assignments.questions.add"
-      description: "Auth: tenant.auth. Permission: assignments.create."
+      description: "Auth: tenant.auth. Permission: assignments.update."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -554,7 +554,7 @@ paths:
   /courses/{courseId}/assignments/{id}/questions/{questionId}:
     put:
       summary: "assignments.questions.update"
-      description: "Auth: tenant.auth. Permission: assignments.create."
+      description: "Auth: tenant.auth. Permission: assignments.update."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -566,7 +566,7 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "assignments.questions.delete"
-      description: "Auth: tenant.auth. Permission: assignments.create."
+      description: "Auth: tenant.auth. Permission: assignments.update."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -710,7 +710,7 @@ paths:
           description: Standard error envelope { error, meta }
     put:
       summary: "exams.update"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: exams.update."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -721,19 +721,7 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "exams.destroy"
-      description: "Auth: tenant.auth. Permission: exams.create."
-      parameters:
-        - { name: courseId, in: path, required: true, schema: { type: string } }
-        - { name: id, in: path, required: true, schema: { type: string } }
-      responses:
-        '200':
-          description: Standard success envelope { data, meta }
-        default:
-          description: Standard error envelope { error, meta }
-  /courses/{courseId}/exams/{id}/active-attempt:
-    get:
-      summary: "exams.active_attempt"
-      description: "Auth: tenant.auth."
+      description: "Auth: tenant.auth. Permission: exams.delete."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -745,36 +733,10 @@ paths:
   /courses/{courseId}/exams/{id}/archive:
     post:
       summary: "exams.archive"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: exams.publish."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
-      responses:
-        '200':
-          description: Standard success envelope { data, meta }
-        default:
-          description: Standard error envelope { error, meta }
-  /courses/{courseId}/exams/{id}/attempts/{attemptId}:
-    get:
-      summary: "exams.attempts.show"
-      description: "Auth: tenant.auth."
-      parameters:
-        - { name: courseId, in: path, required: true, schema: { type: string } }
-        - { name: id, in: path, required: true, schema: { type: string } }
-        - { name: attemptId, in: path, required: true, schema: { type: string } }
-      responses:
-        '200':
-          description: Standard success envelope { data, meta }
-        default:
-          description: Standard error envelope { error, meta }
-  /courses/{courseId}/exams/{id}/attempts/{attemptId}/answers:
-    post:
-      summary: "exams.answers.submit"
-      description: "Auth: tenant.auth."
-      parameters:
-        - { name: courseId, in: path, required: true, schema: { type: string } }
-        - { name: id, in: path, required: true, schema: { type: string } }
-        - { name: attemptId, in: path, required: true, schema: { type: string } }
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -784,32 +746,6 @@ paths:
     post:
       summary: "exams.grade"
       description: "Auth: tenant.auth. Permission: exams.grade."
-      parameters:
-        - { name: courseId, in: path, required: true, schema: { type: string } }
-        - { name: id, in: path, required: true, schema: { type: string } }
-        - { name: attemptId, in: path, required: true, schema: { type: string } }
-      responses:
-        '200':
-          description: Standard success envelope { data, meta }
-        default:
-          description: Standard error envelope { error, meta }
-  /courses/{courseId}/exams/{id}/attempts/{attemptId}/heartbeat:
-    post:
-      summary: "exams.heartbeat"
-      description: "Auth: tenant.auth."
-      parameters:
-        - { name: courseId, in: path, required: true, schema: { type: string } }
-        - { name: id, in: path, required: true, schema: { type: string } }
-        - { name: attemptId, in: path, required: true, schema: { type: string } }
-      responses:
-        '200':
-          description: Standard success envelope { data, meta }
-        default:
-          description: Standard error envelope { error, meta }
-  /courses/{courseId}/exams/{id}/attempts/{attemptId}/integrity-events:
-    post:
-      summary: "exams.integrity_events"
-      description: "Auth: tenant.auth."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -832,23 +768,10 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
-  /courses/{courseId}/exams/{id}/attempts/{attemptId}/submit:
-    post:
-      summary: "exams.submit"
-      description: "Auth: tenant.auth."
-      parameters:
-        - { name: courseId, in: path, required: true, schema: { type: string } }
-        - { name: id, in: path, required: true, schema: { type: string } }
-        - { name: attemptId, in: path, required: true, schema: { type: string } }
-      responses:
-        '200':
-          description: Standard success envelope { data, meta }
-        default:
-          description: Standard error envelope { error, meta }
   /courses/{courseId}/exams/{id}/close:
     post:
       summary: "exams.close"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: exams.publish."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -860,7 +783,7 @@ paths:
   /courses/{courseId}/exams/{id}/publish:
     post:
       summary: "exams.publish"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: exams.publish."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -895,7 +818,7 @@ paths:
           description: Standard error envelope { error, meta }
     post:
       summary: "exams.questions.add"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: exams.update."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -907,7 +830,7 @@ paths:
   /courses/{courseId}/exams/{id}/questions/import-from-bank:
     post:
       summary: "exams.questions.import"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: exams.update."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -919,7 +842,7 @@ paths:
   /courses/{courseId}/exams/{id}/questions/reorder:
     post:
       summary: "exams.questions.reorder"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: exams.update."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -931,7 +854,7 @@ paths:
   /courses/{courseId}/exams/{id}/questions/{questionId}:
     put:
       summary: "exams.questions.update"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: exams.update."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -943,7 +866,7 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "exams.questions.delete"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: exams.update."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -1001,7 +924,7 @@ paths:
   /courses/{courseId}/question-banks:
     get:
       summary: "question_banks.index"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: question_bank.view."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
       responses:
@@ -1011,7 +934,7 @@ paths:
           description: Standard error envelope { error, meta }
     post:
       summary: "question_banks.store"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: question_bank.create."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
       responses:
@@ -1022,7 +945,7 @@ paths:
   /courses/{courseId}/question-banks/{bankId}:
     get:
       summary: "question_banks.show"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: question_bank.view."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: bankId, in: path, required: true, schema: { type: string } }
@@ -1033,7 +956,7 @@ paths:
           description: Standard error envelope { error, meta }
     put:
       summary: "question_banks.update"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: question_bank.update."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: bankId, in: path, required: true, schema: { type: string } }
@@ -1044,7 +967,7 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "question_banks.destroy"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: question_bank.delete."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: bankId, in: path, required: true, schema: { type: string } }
@@ -1056,7 +979,7 @@ paths:
   /courses/{courseId}/question-banks/{bankId}/questions:
     post:
       summary: "question_banks.questions.add"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: question_bank.create."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: bankId, in: path, required: true, schema: { type: string } }
@@ -1068,7 +991,7 @@ paths:
   /courses/{courseId}/question-banks/{bankId}/questions/{questionId}:
     put:
       summary: "question_banks.questions.update"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: question_bank.update."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: bankId, in: path, required: true, schema: { type: string } }
@@ -1080,7 +1003,7 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "question_banks.questions.delete"
-      description: "Auth: tenant.auth. Permission: exams.create."
+      description: "Auth: tenant.auth. Permission: question_bank.delete."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: bankId, in: path, required: true, schema: { type: string } }
@@ -1695,7 +1618,7 @@ paths:
   /lessons/{id}/materials:
     post:
       summary: "materials.create"
-      description: "Auth: tenant.auth. Permission: materials.manage."
+      description: "Auth: tenant.auth. Permission: materials.create."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -1728,7 +1651,7 @@ paths:
   /materials/{id}:
     delete:
       summary: "materials.destroy"
-      description: "Auth: tenant.auth. Permission: materials.manage."
+      description: "Auth: tenant.auth. Permission: materials.delete."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -2193,7 +2116,7 @@ paths:
           description: Standard error envelope { error, meta }
     put:
       summary: "packages.update"
-      description: "Auth: tenant.auth. Permission: packages.manage."
+      description: "Auth: tenant.auth. Permission: packages.update."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -2204,7 +2127,7 @@ paths:
   /packages/{id}/archive:
     post:
       summary: "packages.archive"
-      description: "Auth: tenant.auth. Permission: packages.manage."
+      description: "Auth: tenant.auth. Permission: packages.delete."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -2225,7 +2148,7 @@ paths:
           description: Standard error envelope { error, meta }
     put:
       summary: "packages.instalment_plan.update"
-      description: "Auth: tenant.auth. Permission: packages.manage."
+      description: "Auth: tenant.auth. Permission: packages.update."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -2235,7 +2158,7 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "packages.instalment_plan.delete"
-      description: "Auth: tenant.auth. Permission: packages.manage."
+      description: "Auth: tenant.auth. Permission: packages.update."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -2370,6 +2293,102 @@ paths:
     get:
       summary: "permissions.index"
       description: "Auth: tenant.auth. Permission: roles.view."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/access:
+    get:
+      summary: "platform.access.show"
+      description: "Auth: platform.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/access/apply:
+    post:
+      summary: "platform.access.apply"
+      description: "Auth: platform.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/access/changes:
+    get:
+      summary: "platform.access.changes"
+      description: "Auth: platform.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/access/changes/{id}/preview:
+    post:
+      summary: "platform.access.changes.preview"
+      description: "Auth: platform.auth."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/access/changes/{id}/revert:
+    post:
+      summary: "platform.access.changes.revert"
+      description: "Auth: platform.auth."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/access/preview:
+    post:
+      summary: "platform.access.preview"
+      description: "Auth: platform.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/access/registry:
+    get:
+      summary: "platform.access.registry"
+      description: "Auth: platform.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/access/roles:
+    get:
+      summary: "platform.access.roles.index"
+      description: "Auth: platform.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/access/roles/{role}:
+    put:
+      summary: "platform.access.roles.update"
+      description: "Auth: platform.auth."
+      parameters:
+        - { name: role, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /platform/auth/confirm:
+    post:
+      summary: "platform.auth.confirm"
+      description: "Auth: platform.auth."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -3034,7 +3053,7 @@ paths:
           description: Standard error envelope { error, meta }
     post:
       summary: "roles.store"
-      description: "Auth: tenant.auth. Permission: roles.manage."
+      description: "Auth: tenant.auth. Permission: roles.create."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -3053,7 +3072,7 @@ paths:
           description: Standard error envelope { error, meta }
     put:
       summary: "roles.update"
-      description: "Auth: tenant.auth. Permission: roles.manage."
+      description: "Auth: tenant.auth. Permission: roles.update."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -3063,7 +3082,7 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "roles.destroy"
-      description: "Auth: tenant.auth. Permission: roles.manage."
+      description: "Auth: tenant.auth. Permission: roles.delete."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -3500,7 +3519,7 @@ paths:
   /tenant/capacity-requests:
     get:
       summary: "tenant.capacity_requests.index"
-      description: "Auth: tenant.auth. Permission: tenant.settings."
+      description: "Auth: tenant.auth. Permission: capacity.request."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -3508,7 +3527,7 @@ paths:
           description: Standard error envelope { error, meta }
     post:
       summary: "tenant.capacity_requests.store"
-      description: "Auth: tenant.auth. Permission: tenant.settings."
+      description: "Auth: tenant.auth. Permission: capacity.request."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -3527,7 +3546,7 @@ paths:
   /tenant/logo:
     post:
       summary: "tenant.logo.store"
-      description: "Auth: tenant.auth. Permission: tenant.settings."
+      description: "Auth: tenant.auth. Permission: settings.identity."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -3535,7 +3554,7 @@ paths:
           description: Standard error envelope { error, meta }
     delete:
       summary: "tenant.logo.destroy"
-      description: "Auth: tenant.auth. Permission: tenant.settings."
+      description: "Auth: tenant.auth. Permission: settings.identity."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -3544,7 +3563,7 @@ paths:
   /tenant/notification-settings:
     get:
       summary: "tenant.notification_settings.show"
-      description: "Auth: tenant.auth. Permission: tenant.settings."
+      description: "Auth: tenant.auth. Permission: settings.academic."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -3552,7 +3571,7 @@ paths:
           description: Standard error envelope { error, meta }
     put:
       summary: "tenant.notification_settings.update"
-      description: "Auth: tenant.auth. Permission: tenant.settings."
+      description: "Auth: tenant.auth. Permission: settings.academic."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -3561,7 +3580,7 @@ paths:
   /tenant/settings:
     put:
       summary: "tenant.settings.update"
-      description: "Auth: tenant.auth. Permission: tenant.settings."
+      description: "Auth: tenant.auth. Permission: settings.identity."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -3609,17 +3628,6 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
-  /tenants/{id}/modules:
-    put:
-      summary: "platform.tenants.update_modules"
-      description: "Auth: platform.auth."
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
-      responses:
-        '200':
-          description: Standard success envelope { data, meta }
-        default:
-          description: Standard error envelope { error, meta }
   /tenants/{id}/suspend:
     post:
       summary: "platform.tenants.suspend"
@@ -3644,6 +3652,27 @@ paths:
     get:
       summary: "users.show"
       description: "Auth: tenant.auth."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /users/{id}/access:
+    get:
+      summary: "users.access.show"
+      description: "Auth: tenant.auth. Permission: roles.view."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    put:
+      summary: "users.access.update"
+      description: "Auth: tenant.auth. Permission: roles.assign."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -3686,7 +3715,7 @@ paths:
           description: Standard error envelope { error, meta }
     put:
       summary: "users.roles.update"
-      description: "Auth: tenant.auth. Permission: roles.manage."
+      description: "Auth: tenant.auth. Permission: roles.assign."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -4266,6 +4295,118 @@ paths:
           description: CSV file
         '404':
           description: No file for this report
+  /platform/modules:
+    get:
+      summary: Module catalog for the super admin's switches (platform.auth)
+      description: "DAC-1. One entry per module, in catalog order. locked: always on (core only). disallowed_types: tenant types that may never enable it."
+      responses:
+        '200':
+          description: "{ modules: [{ key: string, label: string, description: string, locked: boolean, disallowed_types: string[] }] }"
+        '401':
+          description: Not a platform account
+  /tenants/{id}/modules:
+    put:
+      summary: Switch the modules of a tenant, audited with before and after (platform.auth)
+      description: "DAC-1. The full list of enabled modules: a known module left out is switched off; core always stays on. All or nothing."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [modules]
+              properties:
+                modules:
+                  type: array
+                  items:
+                    type: string
+                    enum: [core, online, offline, assessment, billing, credentials, analytics, parents]
+      responses:
+        '200':
+          description: The updated tenant
+        '422':
+          description: "VALIDATION_FAILED on modules (unknown module, or one this tenant type may never enable); MODULE_REQUIRED_BY_AUTH_MODE when switching credentials off while auth_mode is coupon"
+  /courses/{courseId}/exams/{id}/active-attempt:
+    get:
+      summary: Resume the caller's open attempt
+      description: "Auth: tenant.auth. DAC-1: with the assessment module off this still answers for the student who owns an attempt in progress and within its time; any other call is 403 MODULE_DISABLED."
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: "{ attempt, server_now, remaining_seconds, split_sessions, window_closes_at, max_violations, questions }"
+        '403':
+          description: MODULE_DISABLED or NOT_A_STUDENT
+        '404':
+          description: NO_ACTIVE_ATTEMPT
+  /courses/{courseId}/exams/{id}/attempts/{attemptId}:
+    get:
+      summary: "exams.attempts.show"
+      description: "Auth: tenant.auth. With the assessment module off: 403 MODULE_DISABLED, except for the student who owns this attempt while it is in progress and within its time (DAC-1)."
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: attemptId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /courses/{courseId}/exams/{id}/attempts/{attemptId}/answers:
+    post:
+      summary: "exams.answers.submit"
+      description: "Auth: tenant.auth. With the assessment module off: 403 MODULE_DISABLED, except for the student who owns this attempt while it is in progress and within its time (DAC-1)."
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: attemptId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /courses/{courseId}/exams/{id}/attempts/{attemptId}/heartbeat:
+    post:
+      summary: "exams.heartbeat"
+      description: "Auth: tenant.auth. With the assessment module off: 403 MODULE_DISABLED, except for the student who owns this attempt while it is in progress and within its time (DAC-1)."
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: attemptId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /courses/{courseId}/exams/{id}/attempts/{attemptId}/integrity-events:
+    post:
+      summary: "exams.integrity_events"
+      description: "Auth: tenant.auth. With the assessment module off: 403 MODULE_DISABLED, except for the student who owns this attempt while it is in progress and within its time (DAC-1)."
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: attemptId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /courses/{courseId}/exams/{id}/attempts/{attemptId}/submit:
+    post:
+      summary: "exams.submit"
+      description: "Auth: tenant.auth. With the assessment module off: 403 MODULE_DISABLED, except for the student who owns this attempt while it is in progress (DAC-1). Submitting also works after the time is up: it accepts no answers."
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: attemptId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /platform/metrics/refresh:
     post:
       summary: Recompute per-tenant counts now (platform.auth)
@@ -4601,6 +4742,11 @@ paths:
                   type: string
                   enum: [center, academy, school, institute]
                   nullable: true
+                modules:
+                  type: array
+                  nullable: true
+                  items:
+                    type: string
                 owner:
                   type: object
                   properties:
@@ -4617,6 +4763,8 @@ paths:
       responses:
         '201':
           description: Tenant provisioned
+        '422':
+          description: "VALIDATION_FAILED, also for a name in modules that is not in GET /platform/modules"
   /tenants/{id}/support-access:
     post:
       summary: Generate Support Token
@@ -4655,9 +4803,14 @@ paths:
                   type: string
                 brand_tagline:
                   type: string
+                auth_mode:
+                  type: string
+                  enum: [password, coupon, hybrid]
       responses:
         '200':
           description: Tenant branding updated
+        '422':
+          description: "VALIDATION_FAILED; TYPE_CONVERSION_NOT_SUPPORTED; MODULE_REQUIRED_BY_AUTH_MODE when setting auth_mode to coupon while the credentials module is off"
   /platform/audit-logs:
     get:
       summary: Query Platform Audit Logs

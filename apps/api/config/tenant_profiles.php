@@ -9,6 +9,8 @@ return [
     'types' => [
         'individual_teacher' => [
             'label' => 'معلم مستقل',
+            // Page names for this type; the super admin may change them per type or tenant (labels in access rules).
+            'page_labels' => ['admin.branches' => 'أماكن التدريس والقاعات'],
             'requires_organization_kind' => false,
             'roles' => ['owner', 'assistant', 'student', 'parent'],
             // G-2: the owner *is* the teacher here (OD-36), and the teacher reviews package payments
@@ -55,6 +57,18 @@ return [
         // no classes, no access codes (the creator chooses a device limit instead), online only.
         'content_creator' => [
             'label' => 'صانع محتوى',
+            'page_labels' => [
+                'admin.dashboard' => 'لوحة صانع المحتوى',
+                'staff.courses' => 'المحتوى والدروس',
+                'staff.students' => 'المشتركين',
+                'admin.capacity' => 'المشتركين والأجهزة',
+                'admin.users' => 'إدارة المشتركين',
+                'staff.meetings' => 'البث المباشر',
+                'student.meetings' => 'البث المباشر',
+                'admin.settings' => 'إعدادات حسابي',
+                'admin.academic_settings' => 'حد الأجهزة والإعدادات',
+                'student.courses' => 'محتواي',
+            ],
             'requires_organization_kind' => false,
             'roles' => ['owner', 'assistant', 'student'],
             // The creator reviews the payments for their own content (same rule as G-2).
@@ -68,9 +82,9 @@ return [
                 'assistant' => [
                     'enrollments.view' => 'assigned',
                     'courses.view' => 'assigned',
-                    'lessons.view' => 'assigned',
                     'assignments.view' => 'assigned',
                     'assignments.grade' => 'assigned',
+                    'assignments.publish' => 'assigned',
                     'exams.view' => 'assigned',
                     'exams.grade' => 'assigned',
                 ],

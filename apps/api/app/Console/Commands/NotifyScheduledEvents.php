@@ -32,10 +32,13 @@ class NotifyScheduledEvents extends Command
     {
         foreach (Tenant::where('status', 'active')->get() as $tenant) {
             try {
-                $runner->run($tenant, function () use ($notifier) {
+                $runner->run($tenant, function () use ($notifier, $tenant) {
                     $this->subscriptions($notifier);
                     $this->assignments($notifier);
-                    $this->instalments($notifier);
+                    // Nobody can pay while billing is closed, so nobody is asked to (DAC-1, OD-60).
+                    if ($tenant->hasFeature('billing')) {
+                        $this->instalments($notifier);
+                    }
                     $this->classSessions($notifier);
                     $this->meetings($notifier);
                     $this->exams($notifier);

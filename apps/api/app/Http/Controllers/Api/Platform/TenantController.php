@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Api\Platform;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Domain\Platform\PlatformMetricsService;
+use App\Domain\Platform\Services\TenantModuleService;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\SupportAccessLog;
 use App\Models\Tenant;
-use App\Models\TenantFeature;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
@@ -130,7 +130,7 @@ class TenantController extends Controller
     /**
      * Update tenant metadata or white-label branding.
      */
-    public function update(Request $request, string $id): JsonResponse
+    public function update(Request $request, string $id, TenantModuleService $modules): JsonResponse
     {
         $tenant = Tenant::findOrFail($id);
 
@@ -164,6 +164,10 @@ class TenantController extends Controller
         if (isset($validated['type']) && $validated['type'] !== $tenant->type
             && (TenantProfile::isCreator($validated['type']) || TenantProfile::isCreator($tenant->type))) {
             return ApiResponse::error('TYPE_CONVERSION_NOT_SUPPORTED', 'لا يمكن تغيير نوع حساب صانع المحتوى.', Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if (! $modules->allowsAuthMode($tenant, $validated['auth_mode'] ?? null)) {
+            return ApiResponse::error(TenantModuleService::REQUIRED_BY_AUTH_MODE, TenantModuleService::COUPON_NEEDS_CREDENTIALS_MESSAGE, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $tenant->update($validated);
@@ -231,42 +235,30 @@ class TenantController extends Controller
     }
 
     /**
+     * GET /platform/modules: the module catalog the super admin can switch per tenant (DAC-1).
+     */
+    public function modules(TenantModuleService $modules): JsonResponse
+    {
+        return ApiResponse::success(['modules' => $modules->catalog()]);
+    }
+
+    /**
      * Update enabled modules for a tenant.
      */
-    public function updateModules(Request $request, string $id): JsonResponse
+    public function updateModules(Request $request, string $id, TenantModuleService $modules): JsonResponse
     {
-        $tenant = Tenant::findOrFail($id);
+        Tenant::findOrFail($id);
 
         $validated = $request->validate([
             'modules' => 'required|array',
             'modules.*' => 'string',
         ]);
 
-        $allConfiguredModules = array_keys(config('authorization.modules', []));
-        $forced = array_intersect($validated['modules'], TenantProfile::forcedDisabledModules($tenant->type));
-        if ($forced) {
-            throw ValidationException::withMessages([
-                'modules' => ['لا يمكن تفعيل هذه الوحدات لهذا النوع من الحسابات: '.implode(', ', $forced)],
-            ]);
+        try {
+            $tenant = $modules->update($id, $validated['modules']);
+        } catch (\DomainException $e) {
+            return ApiResponse::error($e->getMessage(), TenantModuleService::CREDENTIALS_REQUIRED_MESSAGE, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
-        $enabledModules = $validated['modules'];
-
-        foreach ($allConfiguredModules as $moduleKey) {
-            $isEnabled = in_array($moduleKey, $enabledModules, true);
-            TenantFeature::updateOrCreate(
-                ['tenant_id' => $tenant->id, 'feature_key' => $moduleKey],
-                ['enabled' => $isEnabled]
-            );
-        }
-
-        AuditLogger::log(
-            action: 'tenant.modules_updated',
-            tenantId: $tenant->id,
-            entityType: 'Tenant',
-            entityId: $tenant->id,
-            payload: ['modules' => $enabledModules],
-            actorType: 'platform_admin'
-        );
 
         return ApiResponse::success([
             'tenant' => $tenant->fresh(['domains', 'databaseConfig', 'features']),

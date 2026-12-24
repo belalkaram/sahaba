@@ -9,6 +9,7 @@
 
 ## System map (start here to understand who does what)
 - `system-map/README.md`: roles and portals, every page and the API it calls, end-to-end workflows, and the gaps found (2026-12-02)
+- `system-map/access-control-guide.md`: how to open and close pages, role templates and staff permissions (2026-12-24)
 
 ## Audit & Recovery (current source of truth for status)
 - `audit/2026-10-30-system-gap-analysis/README.md`: the main audit

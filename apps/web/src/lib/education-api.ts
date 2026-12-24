@@ -226,8 +226,9 @@ export const educationApi = {
   },
 
   // --- Students & Enrollment ---
+  /** For pickers: name, phone, code, grade and status only. A list with parents or courses uses `getStudentsPage`. */
   async getStudents(params?: { grade_level?: string; search?: string }): Promise<Student[]> {
-    const res = await apiClient.get<{ students: Student[] }>('/students', { params });
+    const res = await apiClient.get<{ students: Student[] }>('/students', { params: { ...params, fields: 'options' } });
     return res.data.students ?? [];
   },
 
