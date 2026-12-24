@@ -36,7 +36,10 @@ class DashboardSummaryService
                 continue;
             }
 
-            $sections[$section->key()] = $section->compute($user);
+            $data = $section->compute($user);
+            if ($data !== []) {
+                $sections[$section->key()] = $data;
+            }
         }
 
         return $sections;

@@ -6,13 +6,9 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
-// @ts-ignore - Node 24 native test runner requires .ts extension for ESM resolution
 import { filterNavItems, NAVIGATION_REGISTRY } from '../src/config/navigation-registry.ts';
-// @ts-ignore
 import { ACCESS_PAGES } from '../src/config/access-registry.generated.ts';
-// @ts-ignore
 import { tenantWording } from '../src/lib/tenant-wording.ts';
-// @ts-ignore
 import type { PermissionsMap, AuthSession } from '../src/types/auth.ts';
 
 type Extra = Partial<Parameters<typeof filterNavItems>[0]>;
@@ -111,7 +107,7 @@ describe('NavigationRegistry Filtering', () => {
     };
 
     const ids = nav('staff', modules, perms).map((i) => i.id);
-    assert.deepEqual([...ids].sort(), ['admin-assistant', 'admin-attendance', 'admin-payments']);
+    assert.deepEqual([...ids].sort(), ['admin-assistant', 'admin-attendance', 'admin-payments', 'staff-offline']);
 
     // A teacher works with their own courses: the full menu, not the follow-up page.
     const teacher = nav('staff', modules, { ...perms, 'students.view': 'own', 'courses.view': 'own' }).map((i) => i.id);
@@ -151,7 +147,7 @@ describe('NavigationRegistry Filtering', () => {
     const access = { version: 'a', closed: {}, hidden: [], labels: { 'admin.branches': 'أماكن التدريس والقاعات' }, order: { 'admin.roles': 1 } };
     const named = nav('admin', ['online', 'offline'], perms, { access });
     assert.strictEqual(named.find((i) => i.id === 'admin-branches')?.label, 'أماكن التدريس والقاعات');
-    assert.strictEqual(named[0].id, 'admin-roles');
+    assert.strictEqual(named[0].id, 'admin-roles', 'its section comes first with it');
     assert.strictEqual(named.length, plain.length);
   });
 
@@ -322,10 +318,10 @@ describe('Registry stays in sync with the backend', () => {
   test('a creator\'s wording never shows school words, and a school\'s text is untouched', () => {
     const creator = tenantWording({ type: 'content_creator' });
     const school = tenantWording({ type: 'organization', organization_kind: 'center' });
-    const samples = ['مدفوعات طلابك', 'سبب الرفض (يشوفه الطالب)', 'الحصص المباشرة', 'ادخل الحصة', 'شوف مقرراتي', 'المعلم المشرف:'];
+    const samples = ['مدفوعات طلابك', 'سبب الرفض (يشوفه الطالب)', 'الحصص المباشرة', 'ادخل الحصة', 'شوف مقرراتي', 'شوف موادي', 'ابدأ المادة', 'المعلم المشرف:'];
     for (const s of samples) {
       const out = creator.t(s);
-      assert.doesNotMatch(out, /طالب|طلاب|حصة|حصص|مقرر|معلم/, out);
+      assert.doesNotMatch(out, /طالب|طلاب|حصة|حصص|مقرر|مادة|مواد|معلم/, out);
       assert.strictEqual(school.t(s), s);
     }
     assert.strictEqual(creator.t('الحصص المباشرة'), 'البث المباشر');

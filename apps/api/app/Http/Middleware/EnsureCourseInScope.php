@@ -43,7 +43,7 @@ class EnsureCourseInScope
         if (! $isLearner) {
             $ownsCourse = $user->staff !== null && $course->teacher_staff_id === $user->staff->id;
             if (! $ownsCourse) {
-                ScopeResolver::authorize($user, 'courses.view', $course, 'هذا المقرر خارج نطاق صلاحياتك.');
+                ScopeResolver::authorize($user, 'courses.view', $course, 'هذه المادة خارج نطاق صلاحياتك.');
             }
 
             return $next($request);
@@ -55,7 +55,7 @@ class EnsureCourseInScope
             || $this->policy->canAccessCourse($user, $course)->isAllowed();
 
         if (! $allowed) {
-            throw new AuthorizationException('يجب أن تكون مسجلاً في هذا المقرر.');
+            throw new AuthorizationException('يجب أن تكون مسجلاً في هذه المادة.');
         }
 
         return $next($request);

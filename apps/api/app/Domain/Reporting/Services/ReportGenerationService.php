@@ -2,6 +2,7 @@
 
 namespace App\Domain\Reporting\Services;
 
+use App\Domain\Attendance\Services\LiveAttendance;
 use App\Models\AttendanceRecord;
 use App\Models\Course;
 use App\Models\Grade;
@@ -90,7 +91,8 @@ class ReportGenerationService
     {
         $student = Student::with('user')->findOrFail($params['student_id'] ?? null);
         $grades = Grade::where('student_id', $student->id)->where('is_published', true)->orderBy('graded_at')->get();
-        $attendance = AttendanceRecord::where('student_id', $student->id)->get();
+        $attendance = AttendanceRecord::where('student_id', $student->id)->notMadeUp()->get();
+        $live = app(LiveAttendance::class)->summary($student);
         $attended = $attendance->whereIn('status', ['present', 'late'])->count();
 
         return [
@@ -106,6 +108,7 @@ class ReportGenerationService
                 ['label' => 'متوسط الدرجات', 'value' => $grades->isEmpty() ? null : round((float) $grades->avg('percentage'), 2)],
                 ['label' => 'الحصص المسجّلة', 'value' => $attendance->count()],
                 ['label' => 'نسبة الحضور', 'value' => $attendance->isEmpty() ? null : round(($attended / $attendance->count()) * 100, 2)],
+                ['label' => 'حضور الحصص المباشرة (أونلاين)', 'value' => $live['expected'] === 0 ? null : "{$live['attended']} من {$live['expected']}"],
             ],
             'columns' => [
                 ['key' => 'type', 'label' => 'النوع'],
@@ -115,7 +118,11 @@ class ReportGenerationService
                 ['key' => 'graded_at', 'label' => 'التاريخ'],
             ],
             'rows' => $grades->map(fn (Grade $g) => [
-                'type' => $g->gradable_type === 'exam' ? 'اختبار' : 'واجب',
+                'type' => match ($g->gradable_type) {
+                    'exam' => 'اختبار',
+                    'OfflineAssessment' => 'اختبار ورقي',
+                    default => 'واجب',
+                },
                 'score' => (float) $g->score,
                 'max_score' => (float) $g->max_score,
                 'percentage' => (float) $g->percentage,
@@ -186,7 +193,7 @@ class ReportGenerationService
         })->values()->all();
 
         return [
-            'summary' => [['label' => 'المقرر', 'value' => $course->title], ['label' => 'عدد الطلاب', 'value' => count($rows)]],
+            'summary' => [['label' => 'المادة', 'value' => $course->title], ['label' => 'عدد الطلاب', 'value' => count($rows)]],
             'columns' => [
                 ['key' => 'student', 'label' => 'الطالب'],
                 ['key' => 'student_code', 'label' => 'الكود'],

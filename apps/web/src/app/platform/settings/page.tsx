@@ -65,7 +65,7 @@ export default function PlatformSettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="إعدادات المنصة"
+        title="إعدادات المنصة والرسائل"
         description="إعدادات تنطبق على المنصة كلها، ورسائل نموذج التواصل."
         breadcrumbs={[{ label: 'نظرة عامة', href: '/platform/dashboard' }, { label: 'الإعدادات' }]}
       />

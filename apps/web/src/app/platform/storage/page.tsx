@@ -131,7 +131,7 @@ export default function PlatformStoragePage() {
       <PageHeader
         title="تخزين الفيديوهات"
         description="حسابات Google Drive التي تُرفع عليها فيديوهات المؤسسات غير المرتبطة بحساب Google خاص بها."
-        breadcrumbs={[{ label: 'لوحة المنصة', href: '/platform/dashboard' }, { label: 'تخزين الفيديوهات' }]}
+        breadcrumbs={[{ label: 'نظرة عامة', href: '/platform/dashboard' }, { label: 'تخزين الفيديوهات' }]}
         actions={
           <Button onClick={connect} isLoading={busyId === 'connect'} disabled={data?.configured === false} icon={<Plus size={16} aria-hidden />}>
             إضافة حساب Google Drive

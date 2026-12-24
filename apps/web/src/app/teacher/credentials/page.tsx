@@ -169,7 +169,7 @@ export default function TeacherCredentialsPage() {
         title="أكواد الدخول والأجهزة"
         description="تحكّم في أكواد الطلاب وأجهزتهم، عشان ما تنشارك الحسابات ويبقى المحتوى محمي."
         breadcrumbs={[
-          { label: 'لوحة التحكم', href: '/teacher/dashboard' },
+          { label: 'الرئيسية', href: '/teacher/dashboard' },
           { label: 'أكواد الدخول والأجهزة' },
         ]}
         actions={

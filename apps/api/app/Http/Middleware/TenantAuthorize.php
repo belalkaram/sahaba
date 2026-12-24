@@ -12,9 +12,9 @@ use Symfony\Component\HttpFoundation\Response;
 class TenantAuthorize
 {
     /**
-     * Handle an incoming request requiring specific permission.
+     * Handle an incoming request requiring a permission (any one of several).
      */
-    public function handle(Request $request, Closure $next, string $permission): Response
+    public function handle(Request $request, Closure $next, string ...$permissions): Response
     {
         $user = $request->user();
 
@@ -24,9 +24,13 @@ class TenantAuthorize
 
         $abacEngine = app(AbacEngine::class);
 
-        if (! $abacEngine->authorize($user, $permission)) {
+        $allowed = false;
+        foreach ($permissions as $permission) {
+            $allowed = $allowed || $abacEngine->authorize($user, $permission);
+        }
+        if (! $allowed) {
             throw new AuthorizationException(
-                sprintf('Forbidden. Missing required permission or denied by policy [%s].', $permission)
+                sprintf('Forbidden. Missing required permission or denied by policy [%s].', implode(', ', $permissions))
             );
         }
 

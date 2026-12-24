@@ -22,6 +22,13 @@ class AccessPermissionSplitTest extends TestCase
 {
     use MakesAcademy, RefreshDatabase;
 
+    /**
+     * Routes whose access was changed after the split, by an owner decision of 2026-12-24 (offline operations): scanning
+     * alone is enough to scan and to see the list, and the academic assistant creates paper tests.
+     * Covered by OfflineAttendanceTest and PaperWorkTest.
+     */
+    private const CHANGED_ON_PURPOSE = ['api.attendance.scan', 'api.attendance.report', 'api.offline_assessments.store'];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -68,6 +75,9 @@ class AccessPermissionSplitTest extends TestCase
         foreach (Route::getRoutes() as $route) {
             $old = $before['routes'][$route->getName()] ?? ($route->named('api.announcements.*') ? 'notifications.send' : null);
             $now = collect($route->gatherMiddleware())->first(fn ($m) => is_string($m) && str_starts_with($m, 'tenant.can:'));
+            if (in_array($route->getName(), self::CHANGED_ON_PURPOSE, true)) {
+                continue;
+            }
             if ($old === null || $now === null) {
                 $this->assertNull($old ?? null, "{$route->getName()} lost its permission");
 

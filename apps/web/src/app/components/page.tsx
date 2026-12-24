@@ -218,7 +218,7 @@ export default function DesignSystemGallery() {
           </Card>
         </div>
 
-        <EmptyState title="لا توجد واجبات بعد" description="عندما يضيف معلمك واجباً سيظهر هنا مع موعد التسليم." action={{ label: 'استعراض المقررات', onClick: () => undefined }} />
+        <EmptyState title="لا توجد واجبات بعد" description="عندما يضيف معلمك واجباً سيظهر هنا مع موعد التسليم." action={{ label: 'استعراض المواد', onClick: () => undefined }} />
 
         <div className="flex gap-3">
           <Button variant="secondary" onClick={() => setModal(true)}>

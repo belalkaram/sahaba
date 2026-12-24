@@ -60,7 +60,7 @@ export default function StudentCoursesPage() {
         setProgressList(myProgress);
       } catch (err: unknown) {
         const e = err as { response?: { data?: { message?: string } } };
-        setError(apiMessage(e, kind.t('ما قدرنا نحمّل المقررات.')));
+        setError(apiMessage(e, kind.t('ما قدرنا نحمّل المواد.')));
       } finally {
         setLoading(false);
       }
@@ -137,11 +137,11 @@ export default function StudentCoursesPage() {
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title={kind.t('موادي ومقرراتي')}
-        description={kind.t('شوف مقرراتك اللي مشترك فيها، أو تصفّح المقررات المتاحة، وتابع تقدّمك في الدروس.')}
+        title={kind.t('موادي')}
+        description={kind.t('شوف موادك اللي مشترك فيها، أو تصفّح المواد المتاحة، وتابع تقدّمك في الدروس.')}
         breadcrumbs={[
           { label: 'الرئيسية', href: '/student/dashboard' },
-          { label: 'موادي الدراسية' },
+          { label: kind.t('موادي') },
         ]}
       />
 
@@ -156,8 +156,8 @@ export default function StudentCoursesPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <Tabs
             tabs={[
-              { id: 'enrolled', label: kind.t(`مقرراتي (${enrolledCourses.length})`) },
-              { id: 'catalog', label: kind.t(`كل المقررات (${courses.length})`) },
+              { id: 'enrolled', label: kind.t(`موادي (${enrolledCourses.length})`) },
+              { id: 'catalog', label: kind.t(`كل المواد (${courses.length})`) },
             ]}
             activeTab={activeTab}
             onChange={(t) => setActiveTab(t as any)}
@@ -166,7 +166,7 @@ export default function StudentCoursesPage() {
           <FilterBar
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
-            searchPlaceholder={kind.t('دوّر باسم المقرر أو الكود أو اسم المعلم...')}
+            searchPlaceholder={kind.t('دوّر باسم المادة أو الكود أو اسم المعلم...')}
             actions={
               <Select
                 value={levelFilter}
@@ -195,16 +195,16 @@ export default function StudentCoursesPage() {
       {/* Empty State */}
       {!loading && !error && displayedCourses.length === 0 && (
         <EmptyState
-          title={activeTab === 'enrolled' ? kind.t('للحين ما سجّلت في أي مقرر') : kind.t('ما فيه مقررات متاحة')}
+          title={activeTab === 'enrolled' ? kind.t('للحين ما سجّلت في أي مادة') : kind.t('ما فيه مواد متاحة')}
           description={
             activeTab === 'enrolled'
-              ? kind.t('تصفّح المقررات المتاحة واختار اللي يناسبك عشان تفعّل اشتراكك.')
-              : kind.t('ما لقينا مقررات تطابق بحثك.')
+              ? kind.t('تصفّح المواد المتاحة واختار اللي يناسبك عشان تفعّل اشتراكك.')
+              : kind.t('ما لقينا مواد تطابق بحثك.')
           }
           action={
             activeTab === 'enrolled'
               ? {
-                  label: kind.t('تصفّح المقررات'),
+                  label: kind.t('تصفّح المواد'),
                   onClick: () => setActiveTab('catalog'),
                 }
               : undefined
@@ -253,7 +253,7 @@ export default function StudentCoursesPage() {
                     {course.title}
                   </h3>
                   <p className="text-xs text-fg-muted mt-1.5 line-clamp-2 leading-relaxed h-8">
-                    {course.description || kind.t('شوف وش في هذا المقرر وتابع دروسه.')}
+                    {course.description || kind.t('شوف وش في هذي المادة وتابع دروسها.')}
                   </p>
 
                   {course.teacher?.user && (
@@ -291,8 +291,8 @@ export default function StudentCoursesPage() {
                       {hasAccess
                         ? progress.avgPercent > 0
                           ? 'كمّل التعلّم'
-                          : kind.t('ابدأ المقرر')
-                        : kind.t('شوف محتوى المقرر')}
+                          : kind.t('ابدأ المادة')
+                        : kind.t('شوف محتوى المادة')}
                     </span>
                   </Link>
                 </div>

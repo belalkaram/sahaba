@@ -26,6 +26,11 @@ class MediaAsset extends TenantModel
         'metadata',
     ];
 
+    /** The address of a video: only `GET /media/{id}/embed` gives it, or `makeVisible` for who manages the library. */
+    public const ADDRESS = ['external_media_id', 'embed_url', 'playback_url', 'metadata'];
+
+    protected $hidden = self::ADDRESS;
+
     protected $casts = [
         'size_bytes' => 'integer',
         'duration_seconds' => 'integer',

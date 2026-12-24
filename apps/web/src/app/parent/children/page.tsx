@@ -60,11 +60,11 @@ export default function ParentChildrenDirectoryPage() {
     <div className="space-y-6 text-start">
       {/* Page Header */}
       <PageHeader
-        title="ملفات عيالك"
+        title="درجات عيالي"
         description="شوف درجات كل واحد من عيالك بالتفصيل، وحضوره وغيابه في الأكاديمية."
         breadcrumbs={[
-          { label: 'لوحة التحكم', href: '/parent/dashboard' },
-          { label: 'عيالي' },
+          { label: 'ملخص عيالي', href: '/parent/dashboard' },
+          { label: 'درجات عيالي' },
         ]}
       />
 

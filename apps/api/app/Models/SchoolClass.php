@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use DomainException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,11 +13,36 @@ class SchoolClass extends TenantModel
 
     protected $fillable = [
         'teacher_staff_id',
+        'course_id',
         'branch_id',
         'name',
         'code',
         'status',
+        'capacity',
     ];
+
+    protected $casts = ['capacity' => 'integer'];
+
+    /** Deleting a class would cascade to its sessions and attendance: a class with history is archived instead. */
+    protected static function booted(): void
+    {
+        static::deleting(function (self $class) {
+            if ($class->hasHistory()) {
+                throw new DomainException('CLASS_HAS_HISTORY');
+            }
+        });
+    }
+
+    public function hasHistory(): bool
+    {
+        return $this->sessions()->exists() || $this->offlineAssessments()->exists();
+    }
+
+    /** The subject this class studies. */
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class, 'course_id');
+    }
 
     public function branch(): BelongsTo
     {
@@ -48,5 +74,11 @@ class SchoolClass extends TenantModel
         return $this->belongsToMany(Student::class, 'class_students', 'class_id', 'student_id')
             ->withPivot(['id', 'status', 'mode', 'enrolled_at'])
             ->withTimestamps();
+    }
+
+    /** Members now: an active place in the class and an active student account. */
+    public function activeStudents(): BelongsToMany
+    {
+        return $this->students()->wherePivot('status', 'active')->where('students.status', 'active');
     }
 }

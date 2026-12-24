@@ -20,3 +20,5 @@ Schedule::command('tenants:refresh-template')->hourly()->withoutOverlapping();
 Schedule::command('lms:platform-billing')->dailyAt('01:15')->withoutOverlapping();
 // ADR-012 §7: instalments unpaid after their grace period suspend access.
 Schedule::command('lms:instalments:enforce')->dailyAt('01:30')->withoutOverlapping();
+// Class sessions past their end and grace period are completed, and who did not come is marked absent.
+Schedule::command('lms:sessions:close-due')->everyFiveMinutes()->withoutOverlapping();

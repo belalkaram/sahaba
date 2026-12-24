@@ -39,10 +39,10 @@ export function OverviewFilters({ value, onChange, courses, statusOptions, needs
     >
       <div className={selectBox}>
         <Select
-          aria-label="تصفية حسب المقرر"
+          aria-label="تصفية حسب المادة"
           value={value.course_id}
           onChange={(e) => set({ course_id: e.target.value })}
-          options={[{ value: '', label: 'كل المقررات' }, ...courses.map((c) => ({ value: c.id, label: `${c.title} (${c.code})` }))]}
+          options={[{ value: '', label: 'كل المواد' }, ...courses.map((c) => ({ value: c.id, label: `${c.title} (${c.code})` }))]}
         />
       </div>
       <div className={selectBox}>

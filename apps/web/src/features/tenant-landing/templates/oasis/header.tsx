@@ -24,7 +24,7 @@ export function OasisHeader() {
   const base = `/a/${academy.slug}`;
   const links = [
     { href: base, label: 'الرئيسية', exact: true },
-    { href: `${base}/courses`, label: 'المقررات' },
+    { href: `${base}/courses`, label: 'المواد' },
     { href: `${base}/teachers`, label: tenantWording(academy).isCreator ? 'عن المقدّم' : tenantWording(academy).isTeacher ? 'عن المعلم' : 'المعلمين' },
   ];
   const isActive = (l: (typeof links)[number]) =>

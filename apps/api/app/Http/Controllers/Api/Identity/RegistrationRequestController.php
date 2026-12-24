@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Api\Identity;
 
 use App\Domain\Identity\Services\AccountMailer;
+use App\Domain\Identity\Services\RegistrationReviewScope;
 use App\Domain\Identity\Services\StudentRegistrationService;
 use App\Http\Controllers\Controller;
 use App\Models\StudentRegistrationRequest;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
-use App\Support\Authorization\ScopeResolver;
 use App\Support\Saudi\SaudiRules;
 use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 /** Review inbox for student registration requests (tenant admin / independent teacher). */
 class RegistrationRequestController extends Controller
 {
-    public function __construct(protected StudentRegistrationService $service) {}
+    public function __construct(protected StudentRegistrationService $service, private readonly RegistrationReviewScope $reviewers) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -80,11 +80,12 @@ class RegistrationRequestController extends Controller
         return ApiResponse::success(['request' => $this->present($registration->fresh())]);
     }
 
-    /** Needs students.create at tenant scope: a branch-scoped manager cannot decide for the whole tenant. */
-    protected function authorizeReviewer(TenantUser $user): void
+    private function authorizeReviewer(TenantUser $user): void
     {
-        if (! $user->hasPermissionTo('students.create') || ScopeResolver::resolveScope($user, 'students.create') !== 'tenant') {
-            throw new AuthorizationException('Forbidden.');
+        if (! $this->reviewers->canReview($user)) {
+            throw new AuthorizationException($user->permissionScope(RegistrationReviewScope::PERMISSION) === 'assigned'
+                ? 'المدرس ما سمح لك تراجع طلبات التسجيل للحين.'
+                : 'ما عندك صلاحية تراجع طلبات التسجيل.');
         }
     }
 

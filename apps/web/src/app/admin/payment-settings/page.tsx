@@ -56,7 +56,7 @@ export default function PaymentSettingsPage() {
     setFieldErrors({});
     try {
       setSettings(await billingApi.updatePaymentSettings(settings));
-      setMessage({ ok: true, text: 'انحفظت طرق الدفع، والطلاب يشوفونها الحين وقت الدفع.' });
+      setMessage({ ok: true, text: 'انحفظت وسائل الدفع، والطلاب يشوفونها الحين وقت الدفع.' });
     } catch (err) {
       const details = err instanceof ApiError ? (err.details as Record<string, string[]> | undefined) : undefined;
       if (details) setFieldErrors(Object.fromEntries(Object.entries(details).map(([k, v]) => [k, v[0]])));
@@ -69,9 +69,9 @@ export default function PaymentSettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="طرق الدفع"
+        title="وسائل الدفع"
         description={`اللي يشوفه ${creator ? 'المشترك' : 'الطالب'} وقت يدفع قيمة باقة. ما بتطلع له أي طريقة لين تحددها هنا.`}
-        breadcrumbs={[{ label: creator ? 'لوحة صانع المحتوى' : 'لوحة المؤسسة', href: '/admin' }, { label: 'طرق الدفع' }]}
+        breadcrumbs={[{ label: 'الرئيسية', href: '/admin' }, { label: 'وسائل الدفع' }]}
       />
       {!settings ? (
         <Skeleton className="h-64 w-full" />
@@ -131,7 +131,7 @@ export default function PaymentSettingsPage() {
 
           <Card>
             <CardHeader title={creator ? 'تعليمات للمشترك' : 'تعليمات للطالب'} description={`اختياري. تطلع ${creator ? 'للمشترك' : 'للطالب'} تحت بيانات الدفع.`} />
-            <Textarea value={settings.instructions ?? ''} onChange={(e) => set({ instructions: e.target.value })} rows={3} />
+            <Textarea aria-label={creator ? 'تعليمات للمشترك' : 'تعليمات للطالب'} value={settings.instructions ?? ''} onChange={(e) => set({ instructions: e.target.value })} rows={3} />
           </Card>
 
           {message && (
@@ -140,7 +140,7 @@ export default function PaymentSettingsPage() {
             </p>
           )}
           <Button type="submit" isLoading={saving}>
-            احفظ طرق الدفع
+            احفظ وسائل الدفع
           </Button>
         </form>
       )}

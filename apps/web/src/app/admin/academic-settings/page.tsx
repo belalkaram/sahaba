@@ -73,7 +73,7 @@ export default function AcademicSettingsPage() {
         <PageHeader
           title="حد الأجهزة والإعدادات"
           description="كم جهاز يقدر المشترك يدخل منه، وهل تقدّم اختبارات وواجبات مع محتواك."
-          breadcrumbs={[{ label: 'لوحة صانع المحتوى', href: '/admin' }, { label: 'حد الأجهزة والإعدادات' }]}
+          breadcrumbs={[{ label: 'الرئيسية', href: '/admin' }, { label: 'حد الأجهزة والإعدادات' }]}
         />
         <LearnerDeviceLimitCard />
       </div>
@@ -87,7 +87,7 @@ export default function AcademicSettingsPage() {
       <PageHeader
         title="الإعدادات الأكاديمية"
         description="تنبيهات أولياء الأمور، ونسبة الحضور المطلوبة للاختبارات، ومتى نعتبر الطالب معرّض للتعثر."
-        breadcrumbs={[{ label: 'لوحة المؤسسة', href: '/admin' }, { label: 'الإعدادات الأكاديمية' }]}
+        breadcrumbs={[{ label: 'الرئيسية', href: '/admin' }, { label: 'الإعدادات الأكاديمية' }]}
       />
       {!settings ? (
         <Skeleton className="h-64 w-full" />

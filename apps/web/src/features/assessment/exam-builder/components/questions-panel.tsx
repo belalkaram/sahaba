@@ -65,7 +65,7 @@ export const QuestionsPanel = memo(function QuestionsPanel({
           </div>
           <div>
             <h3 className="font-bold text-foreground text-sm">للحين ما فيه أسئلة</h3>
-            <p className="text-xs text-secondary mt-1">ضيف أسئلة جديدة أو استورد من بنك أسئلة المقرر وابدأ.</p>
+            <p className="text-xs text-secondary mt-1">ضيف أسئلة جديدة أو استورد من بنك أسئلة المادة وابدأ.</p>
           </div>
           <div className="flex items-center justify-center gap-3">
             <Can permission="exams.update"><button onClick={onAddQuestion} className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold">

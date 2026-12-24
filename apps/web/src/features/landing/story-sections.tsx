@@ -126,7 +126,7 @@ export function Services() {
       <div className="mx-auto max-w-[var(--content-max)] px-4 sm:px-6">
         <SectionHeading
           eyebrow="خدمتين، واختار اللي يناسبك"
-          title="أونلاين، حضوري، أو الثنين مع بعض"
+          title="أونلاين، أوفلاين، أو الثنين مع بعض"
           description="فعّل اللي تحتاجه بس، والشاشات والصلاحيات تتعدّل على كيفك — بدون أقسام فاضية في القائمة."
         />
 

@@ -84,13 +84,13 @@ export default function CapacityPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={creator ? 'المشتركين والأجهزة' : 'السعة: الطلاب والأكواد'}
+        title={creator ? 'المشتركين والأجهزة' : 'السعة'}
         description={
           creator
             ? 'عدد المشتركين المسموح لحسابك. تبي تزوّد؟ حوّل واطلب من إدارة المنصة.'
             : 'كل طالب = كود واحد على جهاز واحد. وإذا يبي جهاز ثاني فهذا مقعد زيادة. تبي تزوّد؟ حوّل واطلب من إدارة المنصة.'
         }
-        breadcrumbs={[{ label: creator ? 'لوحة صانع المحتوى' : 'لوحة المؤسسة', href: '/admin' }, { label: 'السعة' }]}
+        breadcrumbs={[{ label: 'الرئيسية', href: '/admin' }, { label: 'السعة' }]}
       />
 
       {load.s === 'loading' ? (

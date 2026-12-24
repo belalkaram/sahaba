@@ -22,7 +22,7 @@ export function CourseList({ state, slug }: { state: PublicResult<PublicCourse[]
   return (
     <ListState
       state={state}
-      empty={<EmptyState compact icon={<BookOpen size={20} aria-hidden />} title="ما فيه مقررات معروضة للحين" description={`هنا بتطلع المقررات اللي ${w.g('تختار', 'يختار')} ${w.the} ${w.g('تعرضها', 'يعرضها')} للزوار.`} />}
+      empty={<EmptyState compact icon={<BookOpen size={20} aria-hidden />} title="ما فيه مواد معروضة للحين" description={`هنا بتطلع المواد اللي ${w.g('تختار', 'يختار')} ${w.the} ${w.g('تعرضها', 'يعرضها')} للزوار.`} />}
     >
       {(courses) => (
         <CardGrid>

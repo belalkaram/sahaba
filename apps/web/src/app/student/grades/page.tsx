@@ -69,13 +69,14 @@ export default function StudentGradesPage() {
   const examCount = grades.filter(
     (g) =>
       g.gradable_type.toLowerCase().includes('exam') ||
-      g.gradable_type.toLowerCase().includes('attempt')
+      g.gradable_type.toLowerCase().includes('attempt') ||
+      g.gradable_type === 'OfflineAssessment'
   ).length;
 
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="درجاتك ونتايجك"
+        title="درجاتي وشهاداتي"
         description="كل درجاتك في الواجبات والاختبارات في مكان واحد، مع تقديرك العام."
         breadcrumbs={[
           { label: 'الرئيسية', href: '/student/dashboard' },
@@ -160,6 +161,8 @@ export default function StudentGradesPage() {
                       <span>
                         {grade.gradable_type.toLowerCase().includes('assignment')
                           ? 'واجب منزلي'
+                          : grade.gradable_type === 'OfflineAssessment'
+                          ? 'اختبار ورقي'
                           : 'اختبار دراسي'}
                       </span>
                     </td>

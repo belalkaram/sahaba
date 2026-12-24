@@ -135,8 +135,8 @@ export function DriveVideoForm({ courses, onCreated, onCancel }: {
             <input type="text" required value={title} onChange={(e) => setTitle(e.target.value)} className={`mt-1 ${inputClass}`} />
           </label>
           <label className="block text-xs font-semibold text-fg-muted">
-            المقرر
-            <Select className="mt-1" aria-label="المقرر" value={courseId} onChange={(e) => { setCourseId(e.target.value); setLessonId(''); }}>
+            المادة
+            <Select className="mt-1" aria-label="المادة" value={courseId} onChange={(e) => { setCourseId(e.target.value); setLessonId(''); }}>
               <option value="">— اختياري —</option>
               {courses.map((c) => <option key={c.id} value={c.id}>{c.code} - {c.title}</option>)}
             </Select>

@@ -38,6 +38,8 @@ class MediaUploadController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
+        MediaController::authorizeTarget($user, $validated);
+
         return $this->guard(function () use ($validated, $user, $request) {
             $upload = $this->uploads->start($validated + ['media_type' => 'video'], $user, $request->headers->get('Origin'));
 

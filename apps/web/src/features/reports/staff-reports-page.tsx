@@ -38,8 +38,8 @@ export function StaffReportsPage({ home }: { home: { label: string; href: string
           },
           {
             type: 'course_progress',
-            label: 'تقدّم مقرر',
-            parameter: { key: 'course_id', label: 'المقرر', options: courses.map((c) => ({ value: c.id, label: c.title })) },
+            label: 'تقدّم مادة',
+            parameter: { key: 'course_id', label: 'المادة', options: courses.map((c) => ({ value: c.id, label: c.title })) },
           },
         ];
         if (canSeePayments) options.push({ type: 'payments', label: 'تقرير المدفوعات' });

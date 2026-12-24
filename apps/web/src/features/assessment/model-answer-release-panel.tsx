@@ -125,7 +125,7 @@ export function ModelAnswerReleasePanel({ courseId, kind, itemId }: { courseId: 
       {loading ? (
         <p className="text-fg-muted">نحمّل…</p>
       ) : rows.length === 0 ? (
-        <p className="text-fg-muted">ما فيه طلاب مسجلين في هذا المقرر.</p>
+        <p className="text-fg-muted">ما فيه طلاب مسجلين في هذا المادة.</p>
       ) : (
         <>
           <div className="flex items-center gap-2">

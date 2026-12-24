@@ -7,6 +7,7 @@ import { DataState } from '../../../components/ui/data-state';
 import { ShieldIcon, CheckCircleIcon } from '../../../components/icons';
 import { adminApi, type TenantCurrentInfo } from '../../../lib/admin-api';
 import { useAuth } from '../../../context/auth-context';
+import { usePageLabel } from '../../../hooks/use-page-access';
 import { useTenantKind } from '../../../hooks/useTenantKind';
 import { ImageUploader } from '../../../components/ui/image-uploader';
 import { Switch } from '../../../components/ui/switch';
@@ -16,6 +17,7 @@ import { TenantNotificationEmail } from '../../../features/notifications/tenant-
 export default function TenantSettingsPage() {
   const { refreshSession } = useAuth();
   const kind = useTenantKind();
+  const title = usePageLabel('admin.settings');
   // ADR-012: a creator's subscribers sign in with email/mobile + password; there are no access codes.
   const creator = kind.isCreator;
   const [tenant, setTenant] = useState<TenantCurrentInfo | null>(null);
@@ -48,7 +50,7 @@ export default function TenantSettingsPage() {
       setAuthMode(data.auth_mode || 'hybrid');
       setAcceptsRegistrations(Boolean(data.accepts_registrations));
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'ما قدرنا نحمّل إعدادات المؤسسة');
+      setError(err instanceof Error ? err.message : 'ما قدرنا نحمّل الإعدادات');
     } finally {
       setLoading(false);
     }
@@ -87,14 +89,14 @@ export default function TenantSettingsPage() {
 
   const moduleLabels: Record<string, string> = {
     core: 'النظام الأساسي وإدارة المستخدمين',
-    courses: 'المقررات والدروس الرقمية',
+    courses: 'المواد والدروس الرقمية',
     attendance: 'الحصص والحضور والغياب',
     offline: 'المقرات والفروع والقاعات',
     billing: 'الاشتراكات وإيصالات الدفع',
     credentials: 'أكواد الدخول وأجهزة الطلاب',
     assessment: 'الاختبارات والواجبات والتصحيح',
     meetings: 'الفصول الافتراضية والاجتماعات',
-    analytics: 'التقارير وتحليلات الأداء',
+    analytics: 'التقارير والتحليلات',
   };
 
   if (loading) {
@@ -119,7 +121,7 @@ export default function TenantSettingsPage() {
       <div>
         <h1 className="text-2xl font-bold text-fg tracking-tight flex items-center gap-2">
           <ShieldIcon size={24} className="text-primary" />
-          {creator ? 'إعدادات حسابي وشكل صفحتي' : 'إعدادات المؤسسة وشكلها'}
+          {title}
         </h1>
         <p className="text-sm text-secondary mt-1">
           {creator ? 'غيّر الألوان والشعار، وشوف وش مفعّل عندك.' : 'غيّر الألوان والشعار وطريقة الدخول، وشوف وش مفعّل عندك.'}

@@ -7,8 +7,10 @@ use App\Domain\Dashboard\Sections\CoursesSection;
 use App\Domain\Dashboard\Sections\GradingSection;
 use App\Domain\Dashboard\Sections\PackagesSection;
 use App\Domain\Dashboard\Sections\PaymentsSection;
+use App\Domain\Dashboard\Sections\RegistrationsSection;
 use App\Domain\Dashboard\Sections\SessionsSection;
 use App\Domain\Dashboard\Sections\StudentsSection;
+use App\Domain\Dashboard\Sections\UpcomingMeetingsSection;
 use App\Domain\Dashboard\Sections\UpcomingSessionsSection;
 use Illuminate\Contracts\Container\Container;
 
@@ -27,6 +29,8 @@ class DashboardSectionRegistry
         SessionsSection::class,
         UpcomingSessionsSection::class,
         GradingSection::class,
+        UpcomingMeetingsSection::class,
+        RegistrationsSection::class,
     ];
 
     public function __construct(private readonly Container $container) {}

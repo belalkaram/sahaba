@@ -62,7 +62,7 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         "locked": true
     },
     "staff.courses": {
-        "label": "المقررات والدروس",
+        "label": "المواد",
         "path": "/teacher/courses",
         "portals": [
             "admin",
@@ -86,7 +86,7 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         }
     },
     "staff.courses.detail": {
-        "label": "تفاصيل المقرر",
+        "label": "تفاصيل المادة",
         "path": "/teacher/courses/[id]",
         "portals": [
             "admin",
@@ -274,7 +274,7 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         "locked": true
     },
     "staff.grading": {
-        "label": "النتايج والتصحيح",
+        "label": "التصحيح والنتائج",
         "path": "/teacher/grading",
         "portals": [
             "admin",
@@ -334,11 +334,14 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
             ],
             "cancel": [
                 "meetings.manage"
+            ],
+            "end": [
+                "meetings.manage"
             ]
         }
     },
     "staff.classes": {
-        "label": "الشُّعب الدراسية",
+        "label": "الشعب",
         "path": "/teacher/classes",
         "portals": [
             "admin",
@@ -373,7 +376,7 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
                 "classes.manage_students"
             ],
             "delete": [
-                "classes.update",
+                "classes.delete",
                 "classes.manage_students"
             ]
         }
@@ -388,7 +391,15 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         "module": "offline",
         "view": [
             "sessions.view"
-        ]
+        ],
+        "actions": {
+            "end": [
+                "sessions.update"
+            ],
+            "reopen": [
+                "sessions.reopen"
+            ]
+        }
     },
     "staff.sessions.legacy": {
         "label": "الحصة (رابط قديم)",
@@ -420,6 +431,15 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
             ],
             "record": [
                 "homework_checks.record"
+            ],
+            "end": [
+                "sessions.update"
+            ],
+            "reopen": [
+                "sessions.reopen"
+            ],
+            "correct": [
+                "attendance.correct"
             ]
         }
     },
@@ -436,18 +456,77 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         ],
         "actions": {
             "create": [
-                "sessions.create"
+                "schedules.create"
+            ],
+            "update": [
+                "schedules.update"
             ],
             "delete": [
-                "sessions.create"
+                "schedules.delete"
             ],
             "generate": [
-                "sessions.create"
+                "schedules.update"
+            ]
+        }
+    },
+    "staff.offline": {
+        "label": "حصص اليوم",
+        "path": "/staff/offline",
+        "portals": [
+            "admin",
+            "staff"
+        ],
+        "module": "offline",
+        "view": [
+            "sessions.view",
+            "attendance.scan"
+        ],
+        "actions": {
+            "scan": [
+                "attendance.scan",
+                "attendance.record"
+            ],
+            "record": [
+                "attendance.record"
+            ],
+            "end": [
+                "sessions.update"
+            ],
+            "reopen": [
+                "sessions.reopen"
+            ],
+            "cash": [
+                "payments.record_cash"
+            ]
+        }
+    },
+    "staff.offline.assessments": {
+        "label": "الواجبات والاختبارات الورقية",
+        "path": "/staff/offline/assessments",
+        "portals": [
+            "admin",
+            "staff"
+        ],
+        "module": "offline",
+        "view": [
+            "homework_checks.record",
+            "offline_scores.record",
+            "offline_assessments.manage"
+        ],
+        "actions": {
+            "homework": [
+                "homework_checks.record"
+            ],
+            "create": [
+                "offline_assessments.manage"
+            ],
+            "scores": [
+                "offline_scores.record"
             ]
         }
     },
     "staff.attendance": {
-        "label": "الحصص والحضور",
+        "label": "الحضور",
         "path": "/teacher/attendance",
         "portals": [
             "admin",
@@ -462,7 +541,11 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
             "create": [
                 "attendance.record"
             ],
+            "correct": [
+                "attendance.correct"
+            ],
             "scan": [
+                "attendance.scan",
                 "attendance.record"
             ]
         }
@@ -477,7 +560,9 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         "module": "offline",
         "parent": "staff.attendance",
         "view": [
-            "classes.view"
+            "sessions.view",
+            "attendance.record",
+            "attendance.scan"
         ]
     },
     "staff.attendance.scan.session": {
@@ -490,11 +575,13 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         "module": "offline",
         "parent": "staff.attendance.scan",
         "view": [
-            "sessions.view"
+            "sessions.view",
+            "attendance.record",
+            "attendance.scan"
         ],
         "actions": {
             "delete": [
-                "attendance.record"
+                "attendance.delete"
             ],
             "end": [
                 "sessions.update"
@@ -503,6 +590,7 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
                 "attendance.record"
             ],
             "scan": [
+                "attendance.scan",
                 "attendance.record"
             ]
         }
@@ -567,14 +655,14 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         ],
         "module": "core",
         "view": [
-            "students.create"
+            "registrations.review"
         ],
         "actions": {
             "approve": [
-                "students.create"
+                "registrations.review"
             ],
             "reject": [
-                "students.create"
+                "registrations.review"
             ]
         }
     },
@@ -602,7 +690,7 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         }
     },
     "staff.packages": {
-        "label": "الباقات والأسعار",
+        "label": "الباقات",
         "path": "/teacher/packages",
         "portals": [
             "admin",
@@ -656,6 +744,9 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
             ],
             "reject": [
                 "payments.reject"
+            ],
+            "cash": [
+                "payments.record_cash"
             ]
         }
     },
@@ -792,7 +883,7 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         }
     },
     "admin.capacity": {
-        "label": "السعة: الطلاب والأكواد",
+        "label": "السعة",
         "path": "/admin/capacity",
         "portals": [
             "admin"
@@ -921,6 +1012,17 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
                 "roles.delete"
             ]
         }
+    },
+    "admin.teachers": {
+        "label": "المدرسون",
+        "path": "/admin/teachers",
+        "portals": [
+            "admin"
+        ],
+        "module": "core",
+        "view": [
+            "teachers.view"
+        ]
     },
     "admin.settings": {
         "label": "إعدادات المؤسسة",
@@ -1245,7 +1347,7 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         ]
     },
     "student.attendance": {
-        "label": "حضوري",
+        "label": "سجل الحضور",
         "path": "/student/attendance",
         "portals": [
             "student"
@@ -1457,7 +1559,7 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         }
     },
     "platform.access": {
-        "label": "التحكم في الصفحات والصلاحيات",
+        "label": "الصفحات والصلاحيات",
         "path": "/platform/access",
         "portals": [
             "platform"
@@ -1733,7 +1835,7 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         "module": "core"
     },
     "public.academy.courses": {
-        "label": "مقررات الأكاديمية",
+        "label": "مواد الأكاديمية",
         "path": "/a/[slug]/courses",
         "portals": [
             "public"
@@ -1742,7 +1844,7 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
         "parent": "public.academy"
     },
     "public.academy.courses.detail": {
-        "label": "مقرر في صفحة الأكاديمية",
+        "label": "مادة في صفحة الأكاديمية",
         "path": "/a/[slug]/courses/[id]",
         "portals": [
             "public"

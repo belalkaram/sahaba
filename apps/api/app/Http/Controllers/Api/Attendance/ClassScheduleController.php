@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers\Api\Attendance;
 
+use App\Domain\Attendance\Exceptions\AttendanceRefused;
 use App\Domain\Attendance\Services\RecurringScheduleService;
 use App\Domain\Attendance\Services\ScheduleConflictService;
+use App\Domain\Attendance\Services\ScheduleSlotEditor;
 use App\Http\Controllers\Controller;
 use App\Models\ClassSchedule;
 use App\Models\ClassSession;
 use App\Models\SchoolClass;
 use App\Models\TenantUser;
+use App\Support\AcademyTime;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\ScopeResolver;
@@ -38,19 +41,23 @@ class ClassScheduleController extends Controller
         $accessibleClassIds = ScopeResolver::scopeClasses(SchoolClass::query(), $user, 'sessions.view')
             ->pluck('id');
 
-        $query = ClassSchedule::with(['schoolClass.teacher.user', 'classroom.branch'])
+        $query = ClassSchedule::with(['schoolClass.teacher.user', 'schoolClass.course:id,title', 'classroom.branch'])
             ->whereIn('class_id', $accessibleClassIds)
             ->orderBy('day_of_week')
             ->orderBy('start_time');
 
-        if ($request->filled('class_id')) {
-            $query->where('class_id', $request->query('class_id'));
+        $filters = $request->validate([
+            'class_id' => 'nullable|uuid',
+            'classroom_id' => 'nullable|uuid',
+            'day_of_week' => 'nullable|integer|min:0|max:6',
+            'course_id' => 'nullable|uuid',
+            'teacher_staff_id' => 'nullable|uuid',
+        ]);
+        foreach (['class_id', 'classroom_id', 'day_of_week'] as $column) {
+            $query->when(isset($filters[$column]), fn ($q) => $q->where($column, $filters[$column]));
         }
-        if ($request->filled('classroom_id')) {
-            $query->where('classroom_id', $request->query('classroom_id'));
-        }
-        if ($request->filled('day_of_week')) {
-            $query->where('day_of_week', (int) $request->query('day_of_week'));
+        foreach (['course_id', 'teacher_staff_id'] as $column) {
+            $query->when($filters[$column] ?? null, fn ($q, $value) => $q->whereHas('schoolClass', fn ($c) => $c->where($column, $value)));
         }
 
         return ApiResponse::success(['schedules' => $query->get()]);
@@ -93,6 +100,11 @@ class ClassScheduleController extends Controller
             return ApiResponse::error('INVALID_TIME_RANGE', 'وقت النهاية يجب أن يكون بعد وقت البداية.', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        if ($class->status === 'archived') {
+            throw new AttendanceRefused('CLASS_ARCHIVED', 'الشعبة مؤرشفة ولا يمكن إضافة مواعيد لها.');
+        }
+        $this->conflicts->assertClassroomInReach($request->user(), $validated['classroom_id'] ?? null);
+
         $result = $this->generator->createSchedule($class, $validated);
 
         if ($result['conflicts'] !== []) {
@@ -121,6 +133,29 @@ class ClassScheduleController extends Controller
             'generated_count' => $result['generated_count'],
             'warnings' => $result['warnings'],
         ], Response::HTTP_CREATED);
+    }
+
+    /** PUT /schedules/{id}: moves the weekly slot and the coming sessions made from it that nobody touched. */
+    public function update(Request $request, string $id, ScheduleSlotEditor $editor): JsonResponse
+    {
+        $schedule = ClassSchedule::with('schoolClass')->findOrFail($id);
+        ScopeResolver::authorize($request->user(), 'schedules.update', $schedule->schoolClass, 'لا يمكنك تعديل جدول فصل خارج نطاقك.');
+        $validated = $request->validate([
+            'classroom_id' => 'sometimes|nullable|uuid|exists:tenant.classrooms,id',
+            'day_of_week' => 'sometimes|required|integer|min:0|max:6',
+            'start_time' => ['sometimes', 'required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
+            'end_time' => ['sometimes', 'required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
+        ]);
+        $this->conflicts->assertClassroomInReach($request->user(), $validated['classroom_id'] ?? null);
+
+        $result = $editor->update($schedule, $validated);
+
+        return ApiResponse::success([
+            'schedule' => $result['schedule']->load(['classroom.branch', 'schoolClass']),
+            'moved_count' => $result['moved'],
+            'kept_count' => $result['kept'],
+            'warnings' => $result['warnings'],
+        ]);
     }
 
     /** DELETE /schedules/{id} */
@@ -154,8 +189,8 @@ class ClassScheduleController extends Controller
             'until' => 'nullable|date|after_or_equal:from',
         ]);
 
-        $from = isset($validated['from']) ? CarbonImmutable::parse($validated['from']) : CarbonImmutable::today();
-        $until = isset($validated['until']) ? CarbonImmutable::parse($validated['until']) : $from->addWeeks(4);
+        $from = isset($validated['from']) ? AcademyTime::date($validated['from']) : AcademyTime::today();
+        $until = isset($validated['until']) ? AcademyTime::date($validated['until']) : $from->addWeeks(4);
 
         $result = $this->generator->generate($schedule, $from, $until);
 
@@ -186,18 +221,22 @@ class ClassScheduleController extends Controller
 
         $validated = $request->validate([
             'week_start' => 'nullable|date',
+            'course_id' => 'nullable|uuid',
+            'teacher_staff_id' => 'nullable|uuid',
         ]);
 
         $weekStart = isset($validated['week_start'])
-            ? CarbonImmutable::parse($validated['week_start'])->startOfDay()
-            : CarbonImmutable::today()->startOfWeek(CarbonImmutable::SATURDAY);
+            ? AcademyTime::date($validated['week_start'])
+            : AcademyTime::today()->startOfWeek(CarbonImmutable::SATURDAY);
         $weekEnd = $weekStart->addDays(7);
 
         $sessions = ScopeResolver::scopeSessions(
-            ClassSession::with(['schoolClass.teacher.user', 'classroom.branch'])
+            ClassSession::with(['schoolClass.teacher.user', 'schoolClass.course:id,title', 'classroom.branch'])
                 ->where('status', '!=', 'cancelled')
-                ->where('starts_at', '>=', $weekStart)
-                ->where('starts_at', '<', $weekEnd)
+                ->where('starts_at', '>=', $weekStart->utc())
+                ->where('starts_at', '<', $weekEnd->utc())
+                ->when($validated['course_id'] ?? null, fn ($q, $courseId) => $q->whereHas('schoolClass', fn ($c) => $c->where('course_id', $courseId)))
+                ->when($validated['teacher_staff_id'] ?? null, fn ($q, $staffId) => $q->whereHas('schoolClass', fn ($c) => $c->where('teacher_staff_id', $staffId)))
                 ->orderBy('starts_at'),
             $user,
             'sessions.view',

@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\Attendance\ClassroomController;
 use App\Http\Controllers\Api\Attendance\ClassScheduleController;
 use App\Http\Controllers\Api\Attendance\OfflineAssessmentController;
 use App\Http\Controllers\Api\Attendance\OfflineHomeworkCheckController;
+use App\Http\Controllers\Api\Attendance\OfflineTodayController;
 use App\Http\Controllers\Api\Attendance\SessionController;
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\Auth\LoginController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Auth\SupportExchangeController;
 use App\Http\Controllers\Api\Authorization\RoleController;
 use App\Http\Controllers\Api\Authorization\UserAccessController;
+use App\Http\Controllers\Api\Billing\CashPaymentController;
 use App\Http\Controllers\Api\Billing\EntitlementController;
 use App\Http\Controllers\Api\Billing\InstalmentController;
 use App\Http\Controllers\Api\Billing\PackageController;
@@ -47,9 +49,11 @@ use App\Http\Controllers\Api\Education\CourseModuleController;
 use App\Http\Controllers\Api\Education\EnrollmentController;
 use App\Http\Controllers\Api\Education\LessonController;
 use App\Http\Controllers\Api\Education\LessonMaterialController;
+use App\Http\Controllers\Api\Education\LessonQuestionController;
 use App\Http\Controllers\Api\Education\ProfileImageController;
 use App\Http\Controllers\Api\Education\StudentController;
 use App\Http\Controllers\Api\Education\StudentUnifiedOverviewController;
+use App\Http\Controllers\Api\Education\StudyModeController;
 use App\Http\Controllers\Api\Education\VideoEventController;
 use App\Http\Controllers\Api\FollowUp\StudentFollowUpController;
 use App\Http\Controllers\Api\HealthCheckController;
@@ -58,8 +62,10 @@ use App\Http\Controllers\Api\Identity\IdentityController;
 use App\Http\Controllers\Api\Identity\LearnerDeviceController;
 use App\Http\Controllers\Api\Identity\ParentController;
 use App\Http\Controllers\Api\Identity\RegistrationRequestController;
+use App\Http\Controllers\Api\Identity\RegistrationReviewerController;
 use App\Http\Controllers\Api\Identity\StaffController;
 use App\Http\Controllers\Api\Identity\StudentImportController;
+use App\Http\Controllers\Api\Identity\TeacherController;
 use App\Http\Controllers\Api\Identity\TenantIdentityLinkController;
 use App\Http\Controllers\Api\Identity\UserController;
 use App\Http\Controllers\Api\Integration\GoogleIntegrationController;
@@ -545,7 +551,15 @@ Route::middleware(['tenant'])->group(function () {
             ->middleware(['tenant.can:students.view', 'throttle:30,1'])->name('api.students.whatsapp.send');
         Route::post('/students/import', [StudentImportController::class, 'store'])->name('api.students.import');
 
-        // Student self-registration inbox (tenant-scope students.create)
+        // OD-62: the teacher picks which assistants may decide on registration requests.
+        Route::get('/me/registration-reviewers', [RegistrationReviewerController::class, 'index'])->name('api.registrations.reviewers.index');
+        Route::post('/me/registration-reviewers', [RegistrationReviewerController::class, 'store'])->name('api.registrations.reviewers.store');
+        Route::delete('/me/registration-reviewers/{staffId}', [RegistrationReviewerController::class, 'destroy'])
+            ->whereUuid('staffId')->name('api.registrations.reviewers.destroy');
+        // ORG-5: teachers with their subjects, sections and students
+        Route::get('/teachers', [TeacherController::class, 'index'])->middleware('tenant.can:teachers.view')->name('api.teachers.index');
+
+        // Student self-registration inbox (registrations.review)
         Route::get('/registration-requests', [RegistrationRequestController::class, 'index'])->name('api.registration_requests.index');
         Route::get('/registration-requests/pending-count', [RegistrationRequestController::class, 'pendingCount'])->name('api.registration_requests.pending_count');
         Route::post('/registration-requests/{id}/approve', [RegistrationRequestController::class, 'approve'])->name('api.registration_requests.approve');
@@ -626,7 +640,9 @@ Route::middleware(['tenant'])->group(function () {
                 ->name('api.courses.assistants.destroy');
 
             // Course Modules (R4-2)
-            Route::get('/courses/{id}/modules', [CourseModuleController::class, 'index'])->name('api.modules.index');
+            Route::get('/courses/{id}/modules', [CourseModuleController::class, 'index'])
+                ->middleware(['tenant.can:courses.view', 'staff.only:courses.view'])
+                ->name('api.modules.index');
             Route::post('/courses/{id}/modules', [CourseModuleController::class, 'store'])
                 ->middleware('tenant.can:courses.update')
                 ->name('api.modules.create');
@@ -662,6 +678,17 @@ Route::middleware(['tenant'])->group(function () {
                 ->middleware('tenant.can:lessons.reorder')
                 ->name('api.lessons.reorder');
             Route::post('/lessons/{id}/complete', [LessonController::class, 'complete'])->name('api.lessons.complete');
+            // ORG-5: questions at chosen moments of a lesson
+            Route::get('/lessons/{lessonId}/questions', [LessonQuestionController::class, 'index'])->name('api.lesson_questions.index');
+            Route::post('/lessons/{lessonId}/questions', [LessonQuestionController::class, 'store'])
+                ->middleware('tenant.can:lessons.update')->name('api.lesson_questions.store');
+            Route::get('/lessons/{lessonId}/question-results', [LessonQuestionController::class, 'results'])
+                ->middleware('tenant.can:lessons.update')->name('api.lesson_questions.results');
+            Route::put('/lesson-questions/{id}', [LessonQuestionController::class, 'update'])
+                ->middleware('tenant.can:lessons.update')->name('api.lesson_questions.update');
+            Route::delete('/lesson-questions/{id}', [LessonQuestionController::class, 'destroy'])
+                ->middleware('tenant.can:lessons.update')->name('api.lesson_questions.destroy');
+            Route::post('/lesson-questions/{id}/answer', [LessonQuestionController::class, 'answer'])->name('api.lesson_questions.answer');
             Route::post('/lessons/{id}/events', [VideoEventController::class, 'store'])->name('api.lessons.events');
 
             // Materials (R4-2)
@@ -679,6 +706,9 @@ Route::middleware(['tenant'])->group(function () {
             Route::get('/courses/{courseId}/enrollments', [EnrollmentController::class, 'index'])
                 ->middleware('tenant.can:enrollments.view')
                 ->name('api.enrollments.index');
+            Route::put('/enrollments/{id}/mode', [StudyModeController::class, 'update'])
+                ->middleware(['tenant.can:enrollments.create', 'staff.only:enrollments.create'])
+                ->name('api.enrollments.mode');
             Route::get('/students/{studentId}/enrollments', [EnrollmentController::class, 'studentEnrollments'])->name('api.students.enrollments');
 
             // Integrations & Media (Meetings & Videos)
@@ -689,13 +719,15 @@ Route::middleware(['tenant'])->group(function () {
             Route::get('/meetings/{id}/attendance', [MeetingController::class, 'attendance'])->middleware('tenant.can:meetings.view')->name('api.meetings.attendance');
             Route::post('/meetings/{id}/cancel', [MeetingController::class, 'cancel'])->middleware('tenant.can:meetings.manage')->name('api.meetings.cancel');
 
+            Route::post('/meetings/{id}/end', [MeetingController::class, 'end'])->middleware('tenant.can:meetings.manage')->name('api.meetings.end');
+
             // ADR-008: direct uploads to the tenant's Google Drive folder
             Route::post('/media/uploads', [MediaUploadController::class, 'store'])->middleware(['tenant.can:media.upload', 'throttle:30,1'])->name('api.media.uploads.store');
             Route::get('/media/uploads/{id}', [MediaUploadController::class, 'show'])->middleware(['tenant.can:media.upload', 'throttle:120,1'])->name('api.media.uploads.show');
             Route::post('/media/uploads/{id}/complete', [MediaUploadController::class, 'complete'])->middleware('tenant.can:media.upload')->name('api.media.uploads.complete');
-            Route::get('/media', [MediaController::class, 'index'])->middleware('tenant.can:media.view')->name('api.media.index');
+            Route::get('/media', [MediaController::class, 'index'])->middleware(['tenant.can:media.view', 'staff.only:media.view'])->name('api.media.index');
             Route::post('/media', [MediaController::class, 'store'])->middleware('tenant.can:media.upload')->name('api.media.upload');
-            Route::get('/media/{id}', [MediaController::class, 'show'])->middleware('tenant.can:media.view')->name('api.media.show');
+            Route::get('/media/{id}', [MediaController::class, 'show'])->middleware(['tenant.can:media.view', 'staff.only:media.view'])->name('api.media.show');
             Route::get('/media/{id}/embed', [MediaController::class, 'embedUrl'])->middleware('tenant.can:media.view')->name('api.media.embed');
         });
 
@@ -735,6 +767,9 @@ Route::middleware(['tenant'])->group(function () {
             Route::post('/classes/{id}/students', [ClassController::class, 'enrollStudent'])
                 ->middleware('tenant.can:classes.manage_students')
                 ->name('api.classes.students.enroll');
+            Route::put('/classes/{id}/students/{studentId}', [ClassController::class, 'updateStudent'])
+                ->middleware('tenant.can:classes.manage_students')
+                ->name('api.classes.students.update');
             Route::delete('/classes/{id}/students/{studentId}', [ClassController::class, 'removeStudent'])
                 ->middleware('tenant.can:classes.manage_students')
                 ->name('api.classes.students.remove');
@@ -763,6 +798,15 @@ Route::middleware(['tenant'])->group(function () {
             Route::post('/sessions/{id}/cancel', [SessionController::class, 'cancel'])
                 ->middleware('tenant.can:sessions.update')
                 ->name('api.sessions.cancel');
+            Route::post('/sessions/{id}/reopen', [SessionController::class, 'reopen'])
+                ->middleware('tenant.can:sessions.reopen')
+                ->name('api.sessions.reopen');
+            Route::put('/sessions/{id}/schedule', [SessionController::class, 'reschedule'])
+                ->middleware('tenant.can:sessions.update')
+                ->name('api.sessions.reschedule');
+            Route::get('/offline/today', OfflineTodayController::class)
+                ->middleware('tenant.can:sessions.view,attendance.record,attendance.scan')
+                ->name('api.offline.today');
             Route::get('/classes/{classId}/sessions', [SessionController::class, 'index'])->name('api.sessions.index');
             Route::post('/classes/{classId}/sessions', [SessionController::class, 'store'])
                 ->middleware('tenant.can:sessions.create')
@@ -782,6 +826,10 @@ Route::middleware(['tenant'])->group(function () {
             Route::post('/classes/{classId}/schedules', [ClassScheduleController::class, 'store'])
                 ->middleware('tenant.can:schedules.create')
                 ->name('api.classes.schedules.store');
+            Route::put('/schedules/{id}', [ClassScheduleController::class, 'update'])
+                ->whereUuid('id')
+                ->middleware('tenant.can:schedules.update')
+                ->name('api.schedules.update');
             Route::delete('/schedules/{id}', [ClassScheduleController::class, 'destroy'])
                 ->whereUuid('id')
                 ->middleware('tenant.can:schedules.delete')
@@ -795,8 +843,11 @@ Route::middleware(['tenant'])->group(function () {
             Route::post('/sessions/{sessionId}/attendance', [AttendanceController::class, 'record'])
                 ->middleware('tenant.can:attendance.record')
                 ->name('api.attendance.record');
-            Route::post('/sessions/{sessionId}/attendance/scan', [AttendanceController::class, 'qrScan'])
+            Route::post('/sessions/{sessionId}/attendance/bulk', [AttendanceController::class, 'bulk'])
                 ->middleware('tenant.can:attendance.record')
+                ->name('api.attendance.bulk');
+            Route::post('/sessions/{sessionId}/attendance/scan', [AttendanceController::class, 'qrScan'])
+                ->middleware('tenant.can:attendance.scan,attendance.record')
                 ->name('api.attendance.scan');
             Route::put('/attendance-records/{id}', [AttendanceController::class, 'correct'])
                 ->middleware('tenant.can:attendance.correct')
@@ -805,7 +856,7 @@ Route::middleware(['tenant'])->group(function () {
                 ->middleware('tenant.can:attendance.delete')
                 ->name('api.attendance.destroy');
             Route::get('/sessions/{sessionId}/attendance/report', [AttendanceController::class, 'report'])
-                ->middleware('tenant.can:attendance.view')
+                ->middleware('tenant.can:attendance.view,attendance.record,attendance.scan,sessions.view')
                 ->name('api.attendance.report');
 
             // Offline Homework Checks (OD-32)
@@ -1042,6 +1093,11 @@ Route::middleware(['tenant'])->group(function () {
             Route::post('/payment-requests/{id}/reject', [PaymentRequestController::class, 'reject'])
                 ->middleware('tenant.can:payments.reject')
                 ->name('api.payments.reject');
+            // Cash at the centre's desk (offline module only).
+            Route::middleware(['tenant.module:offline', 'tenant.can:payments.record_cash'])->group(function () {
+                Route::get('/cash-payments/students/{studentId}', [CashPaymentController::class, 'options'])->name('api.cash_payments.options');
+                Route::post('/cash-payments', [CashPaymentController::class, 'store'])->name('api.cash_payments.store');
+            });
             // PAY-REV-2: the teacher picks which assistants may review their payments.
             Route::get('/me/payment-reviewers', [PaymentReviewerController::class, 'index'])->name('api.payments.reviewers.index');
             Route::post('/me/payment-reviewers', [PaymentReviewerController::class, 'store'])->name('api.payments.reviewers.store');

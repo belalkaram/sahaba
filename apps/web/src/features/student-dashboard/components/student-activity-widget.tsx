@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import Link from 'next/link';
+import { PageLink } from '../../../components/guards/PageLink';
 import {
   CalendarIcon,
   CheckCircleIcon,
@@ -38,6 +38,14 @@ export interface StudentActivityWidgetProps {
   progressList?: Array<LessonProgressData & { lesson?: Lesson }>;
 }
 
+/** The page each activity opens (access registry key): no button while it is closed. */
+const ACTIVITY_PAGE: Record<ActivityItem['type'], string> = {
+  attendance: 'student.attendance',
+  assignment: 'student.assignments',
+  lesson: 'student.courses.lesson',
+  meeting: 'student.meetings',
+};
+
 export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
   sessions = [],
   assignments = [],
@@ -54,7 +62,7 @@ export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
         id: `sess-${s.id}`,
         type: 'attendance',
         title: s.title,
-        subtitle: 'حصة حضورية / مسح QR',
+        subtitle: 'حصة أوفلاين / مسح QR',
         timestamp: s.starts_at || new Date().toISOString(),
         statusText: s.status === 'completed' ? 'حضرت' : 'حصة شغّالة',
         statusVariant: s.status === 'completed' ? 'success' : 'purple',
@@ -71,7 +79,7 @@ export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
           id: `asgn-${item.id}`,
           type: 'assignment',
           title: item.title,
-          subtitle: `مقرر ${course.title}`,
+          subtitle: `مادة ${course.title}`,
           timestamp: sub.submitted_at || item.due_at || new Date().toISOString(),
           // score stays null until the teacher publishes the grade
           statusText: sub.score != null ? `تم التقييم (${sub.score}%)` : 'سلّمت الواجب',
@@ -83,7 +91,7 @@ export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
           id: `asgn-${item.id}`,
           type: 'assignment',
           title: item.title,
-          subtitle: `مقرر ${course.title}`,
+          subtitle: `مادة ${course.title}`,
           timestamp: item.due_at,
           statusText: 'واجب مطلوب منك',
           statusVariant: 'warning',
@@ -194,14 +202,14 @@ export const StudentActivityWidget: React.FC<StudentActivityWidgetProps> = ({
                     {act.statusText}
                   </span>
                   {act.link && (
-                    <Link href={act.link}>
+                    <PageLink page={ACTIVITY_PAGE[act.type]} href={act.link}>
                       <button
                         type="button"
                         className="text-xs font-medium text-primary hover:underline"
                       >
                         عرض
                       </button>
-                    </Link>
+                    </PageLink>
                   )}
                 </div>
               </div>

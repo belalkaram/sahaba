@@ -54,8 +54,8 @@ export function CreateAssignmentForm({ courses, onCancel, onCreated }: CreateAss
       <form onSubmit={handleSubmit} className="space-y-4 text-xs">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className={LABEL}>المقرر الدراسي</label>
-            <Select aria-label="مقرر الواجب" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
+            <label className={LABEL}>المادة</label>
+            <Select aria-label="مادة الواجب" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
               {courses.map((c) => (
                 <option className="bg-surface text-fg py-1.5" key={c.id} value={c.id}>
                   {c.title} ({c.code})

@@ -30,8 +30,8 @@ interface AssistantsPanelProps {
  * An assigned assistant then sees it and (for a class) records and corrects attendance; the teacher sees all of it.
  */
 export function AssistantsPanel({ target, resourceId }: AssistantsPanelProps) {
-  const noun = target === 'classes' ? 'المجموعة' : 'المقرر';
-  const toNoun = target === 'classes' ? 'للمجموعة' : 'للمقرر';
+  const noun = target === 'classes' ? 'المجموعة' : 'المادة';
+  const toNoun = target === 'classes' ? 'للمجموعة' : 'للمادة';
   const [state, setState] = useState<LoadState>('loading');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [assistants, setAssistants] = useState<AssistantEntry[]>([]);

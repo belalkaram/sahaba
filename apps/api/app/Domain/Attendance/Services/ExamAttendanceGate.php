@@ -35,7 +35,7 @@ class ExamAttendanceGate
 
     public function rate(Student $student): ?float
     {
-        $query = AttendanceRecord::where('student_id', $student->id);
+        $query = AttendanceRecord::where('student_id', $student->id)->notMadeUp();
 
         $total = (clone $query)->count();
         if ($total === 0) {

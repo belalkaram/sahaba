@@ -3,13 +3,12 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
-// @ts-ignore - Node 24 native test runner requires .ts extension for ESM resolution
 import { resolveHeroLabels, DEFAULT_ONLINE_LABEL, DEFAULT_OFFLINE_LABEL } from '../src/features/tenant-landing/hero-labels.ts';
 
 describe('resolveHeroLabels', () => {
   test('uses the defaults when the platform set nothing', () => {
     const l = resolveHeroLabels(null, 'مدرسة', 'الرياض');
-    assert.deepStrictEqual(l, { kind: 'مدرسة', city: 'الرياض', online: 'أونلاين', offline: 'حضوري' });
+    assert.deepStrictEqual(l, { kind: 'مدرسة', city: 'الرياض', online: 'أونلاين', offline: 'أوفلاين' });
   });
 
   test('platform labels override every default', () => {

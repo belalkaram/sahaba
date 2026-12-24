@@ -136,7 +136,7 @@ class RoleSynchronizer
 
         foreach ($overrides as $roleName => $permissions) {
             if (isset($roles[$roleName])) {
-                $roles[$roleName]['permissions'] = array_merge($roles[$roleName]['permissions'], $permissions);
+                $roles[$roleName]['permissions'] = array_filter(array_merge($roles[$roleName]['permissions'], $permissions));
             }
         }
 

@@ -69,7 +69,7 @@ function GradingInbox() {
       setData(pending);
       setCourses(cList);
     } catch (err: any) {
-      setFeedback({ type: 'error', text: apiMessage(err, 'ما قدرنا نحمّل صندوق التصحيح.') });
+      setFeedback({ type: 'error', text: apiMessage(err, 'ما قدرنا نحمّل التصحيح والنتائج.') });
     } finally {
       setLoading(false);
     }
@@ -202,10 +202,10 @@ function GradingInbox() {
               لوحة التحكم
             </Link>
             <span>/</span>
-            <span className="text-foreground font-semibold">صندوق التصحيح</span>
+            <span className="text-foreground font-semibold">التصحيح والنتائج</span>
           </div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-black text-foreground">صندوق التصحيح</h1>
+            <h1 className="text-2xl font-black text-foreground">التصحيح والنتائج</h1>
           </div>
           <p className="mt-1 text-sm text-secondary">{kind.t('النظام يصحّح الاختبارات بنفسه وهنا تشوف أرقامها. عليك بس واجبات الملفات والإجابات المكتوبة.')}</p>
         </div>
@@ -256,13 +256,13 @@ function GradingInbox() {
 
         {courses.length > 0 && (
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <span className="text-xs text-secondary font-bold shrink-0">المقرر:</span>
+            <span className="text-xs text-secondary font-bold shrink-0">المادة:</span>
             <Select className="w-full sm:w-64"
-              aria-label="تصفية حسب المقرر"
+              aria-label="تصفية حسب المادة"
               value={selectedCourseId}
               onChange={(e) => setSelectedCourseId(e.target.value)}
             >
-              <option className="bg-surface text-fg py-1.5" value="all">كل المقررات</option>
+              <option className="bg-surface text-fg py-1.5" value="all">كل المواد</option>
               {courses.map((c) => (
                 <option className="bg-surface text-fg py-1.5" key={c.id} value={c.id}>
                   {c.title}
@@ -300,7 +300,7 @@ function GradingInbox() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge variant="neutral">واجب دراسي</Badge>
-                    <span className="text-xs font-bold text-primary">{sub.assignment?.course?.title || 'المقرر'}</span>
+                    <span className="text-xs font-bold text-primary">{sub.assignment?.course?.title || 'المادة'}</span>
                     {sub.is_late && <Badge variant="danger">تسليم متأخر</Badge>}
                     {sub.file_name && <Badge variant="info">فيه ملف</Badge>}
                   </div>
@@ -334,7 +334,7 @@ function GradingInbox() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge variant="warning">اختبار (أسئلة مقالية)</Badge>
-                    <span className="text-xs font-bold text-primary">{att.exam?.course?.title || 'المقرر'}</span>
+                    <span className="text-xs font-bold text-primary">{att.exam?.course?.title || 'المادة'}</span>
                     <Badge variant="neutral">محاولة #{att.attempt_number}</Badge>
                   </div>
                   <h3 className="font-bold text-foreground text-sm">{att.exam?.title}</h3>

@@ -173,7 +173,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
             </Link>
             <Link href="/student/courses" className="w-full sm:w-auto">
               <Button variant="secondary" className="w-full">
-                ارجع للمقررات
+                ارجع للمواد
               </Button>
             </Link>
           </div>
@@ -265,7 +265,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
             </label>
             {accepted.length === 0 && (
               <p role="alert" className="rounded-md bg-warning-subtle p-3 text-sm text-warning-subtle-fg">
-                أكاديميتك للحين ما حددت طرق الدفع، فما تقدر ترسل طلب دفع الحين. كلّم إدارة الأكاديمية.
+                أكاديميتك للحين ما حددت وسائل الدفع، فما تقدر ترسل طلب دفع الحين. كلّم إدارة الأكاديمية.
               </p>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

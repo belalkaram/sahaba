@@ -30,6 +30,7 @@ class PaymentRequest extends TenantModel
         'submitted_at',
         'instalment_id',
         'instalment_sequence',
+        'idempotency_key',
     ];
 
     protected $casts = [

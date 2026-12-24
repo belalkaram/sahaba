@@ -26,7 +26,7 @@ const TYPES = [
 const SERVICES = [
   { value: '', label: 'كل الخدمات' },
   { value: 'online', label: 'أونلاين' },
-  { value: 'offline', label: 'حضوري' },
+  { value: 'offline', label: 'أوفلاين' },
 ];
 
 /**

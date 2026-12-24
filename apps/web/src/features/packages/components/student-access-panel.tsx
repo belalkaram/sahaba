@@ -99,7 +99,7 @@ export function StudentAccessPanel({ studentId }: { studentId: string }) {
             الاشتراكات والوصول
           </h2>
           <p className="text-xs text-secondary mt-0.5">
-            باقاته المفعّلة، ووش يقدر يدخل من مقررات، وكل منح أو إلغاء يتسجّل.
+            باقاته المفعّلة، ووش يقدر يدخل من مواد، وكل منح أو إلغاء يتسجّل.
           </p>
         </div>
         {canGrant && (

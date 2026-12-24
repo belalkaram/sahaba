@@ -33,6 +33,8 @@ export interface ReportOverview {
   generated_at: string;
   students: { total: number; active: number; new: number } | null;
   attendance: { recorded: number; present: number; late: number; absent: number; excused: number; rate: number | null } | null;
+  /** Online lives, counted apart from the class attendance. */
+  live: { meetings: number; joins: number } | null;
   grades: { count: number; average: number | null; high: number; medium: number; low: number } | null;
   payments: { approved: { currency: string; amount: number; count: number }[]; pending_count: number; rejected_count: number } | null;
   courses: { id: string; title: string; teacher: string | null; students: number; lessons: number; exams: number; exam_average: number | null }[] | null;

@@ -20,7 +20,7 @@ export default function AboutPage() {
             نبي التعليم عندنا يكون أسهل، أوضح، وأقرب للناس
           </h1>
           <p className="text-sm text-secondary max-w-2xl mx-auto leading-relaxed">
-            سحابة طلعت من فكرة بسيطة: المراكز والأكاديميات والمدارس تستاهل منصة عربية وحدة تمشي معها في الأونلاين والحضوري، بدل ما تتشتت بين أدوات ما تكلّم بعض — ومع هذا كله بياناتها في أمان ومعزولة عن غيرها.
+            سحابة طلعت من فكرة بسيطة: المراكز والأكاديميات والمدارس تستاهل منصة عربية وحدة تمشي معها في الأونلاين والأوفلاين، بدل ما تتشتت بين أدوات ما تكلّم بعض — ومع هذا كله بياناتها في أمان ومعزولة عن غيرها.
           </p>
         </div>
 
@@ -39,7 +39,7 @@ export default function AboutPage() {
             <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary-subtle-fg">
               <GraduationCapIcon size={20} />
             </div>
-            <h2 className="text-base font-bold text-fg">الحضوري والأونلاين تحت سقف واحد</h2>
+            <h2 className="text-base font-bold text-fg">الأوفلاين والأونلاين تحت سقف واحد</h2>
             <p className="text-xs text-secondary leading-relaxed">
               إحنا مو بس منصة كورسات مسجّلة. نمشي معك في شغلك اليومي كله: التحضير في القاعات بالكود، الواجبات وتسليمها، متابعة أولياء الأمور، لين الحصص المباشرة.
             </p>

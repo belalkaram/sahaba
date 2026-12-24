@@ -126,7 +126,7 @@ export const SavedVideosWidget: React.FC<SavedVideosWidgetProps> = ({ userId, co
 
           {availableLessons.length > 0 && (
             <div className="mt-4 pt-4 border-t border-border/50 max-w-xl mx-auto">
-              <p className="text-xs font-semibold text-fg mb-2.5 text-start">دروس نقترحها لك من مقرراتك:</p>
+              <p className="text-xs font-semibold text-fg mb-2.5 text-start">دروس نقترحها لك من موادك:</p>
               <div className="space-y-2">
                 {availableLessons.slice(0, 3).map((lesson) => {
                   const saved = isSaved(lesson.lessonId);

@@ -78,13 +78,9 @@ class AnalyticsCalculationService
 
     private function attendanceRate(Student $student, ?Course $course): ?float
     {
-        // Classes are not linked to courses (no `classes.course_id`; open decision REV-10), so attendance has no
-        // per-course figure. The old filter on a missing column threw on Postgres and was silently wrong on SQLite.
-        if ($course) {
-            return null;
-        }
-
-        $query = AttendanceRecord::where('student_id', $student->id);
+        // Per course: the classes linked to it (`classes.course_id`). Lives are a separate figure (LiveAttendance).
+        $query = AttendanceRecord::where('student_id', $student->id)->notMadeUp()
+            ->when($course, fn ($q) => $q->whereHas('session.schoolClass', fn ($c) => $c->where('course_id', $course->id)));
 
         $total = (clone $query)->count();
         if ($total === 0) {

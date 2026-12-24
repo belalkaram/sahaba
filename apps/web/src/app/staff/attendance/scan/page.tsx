@@ -3,19 +3,19 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { attendanceApi } from '../../../../lib/attendance-api';
-import type { ClassSession } from '../../../../types';
+import { attendanceApi, type TodaySession } from '../../../../lib/attendance-api';
 import { Card } from '../../../../components/ui/card';
 import { Button } from '../../../../components/ui/button';
 import { Badge } from '../../../../components/ui/badge';
 import { PageHeader } from '../../../../components/ui/page-header';
 import { EmptyState } from '../../../../components/ui/empty-state';
+import { SESSION_STATUS } from '../../../../features/attendance/labels';
 import { formatTime } from '../../../../lib/format';
-import { QrCode, Calendar, Clock, MapPin, ArrowRight, Play, CheckCircle2 } from 'lucide-react';
+import { QrCode, Calendar, Clock, MapPin } from 'lucide-react';
 
 export default function StaffAttendanceScanIndexPage() {
   const router = useRouter();
-  const [sessions, setSessions] = useState<ClassSession[]>([]);
+  const [sessions, setSessions] = useState<TodaySession[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,8 +23,8 @@ export default function StaffAttendanceScanIndexPage() {
     try {
       setLoading(true);
       setError(null);
-      const data = await attendanceApi.getMyTodaySessions();
-      setSessions(data);
+      const { sessions: today } = await attendanceApi.getOfflineDay();
+      setSessions(today.filter((s) => s.status !== 'cancelled'));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'ما قدرنا نحمّل حصص اليوم.');
     } finally {
@@ -73,7 +73,7 @@ export default function StaffAttendanceScanIndexPage() {
               </div>
               <h3 className="text-lg font-bold text-fg">{activeSession.title}</h3>
               <p className="text-sm text-fg-muted">
-                {activeSession.schoolClass?.name || 'فصل غير محدد'}
+                {activeSession.class?.name || 'شعبة غير محددة'}
                 {activeSession.classroom?.name ? ` — ${activeSession.classroom.name}` : ''}
               </p>
             </div>
@@ -111,7 +111,7 @@ export default function StaffAttendanceScanIndexPage() {
             icon={<Calendar size={24} />}
             action={{
               label: 'شوف كل الحصص',
-              onClick: () => router.push('/teacher/attendance'),
+              onClick: () => router.push('/staff/offline'),
             }}
           />
         ) : (
@@ -127,13 +127,7 @@ export default function StaffAttendanceScanIndexPage() {
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <Badge
-                        variant={
-                          isCurrent ? 'success' : isDone ? 'neutral' : 'warning'
-                        }
-                      >
-                        {isCurrent ? 'جارية' : isDone ? 'منتهية' : 'مجدولة'}
-                      </Badge>
+                      <Badge variant={SESSION_STATUS[sess.status].variant}>{SESSION_STATUS[sess.status].label}</Badge>
                       <span className="text-xs font-mono text-fg-muted flex items-center gap-1">
                         <Clock size={12} />
                         {formatTime(sess.starts_at)}
@@ -145,7 +139,7 @@ export default function StaffAttendanceScanIndexPage() {
                     <div className="text-xs text-fg-muted space-y-1">
                       <div className="flex items-center gap-1.5">
                         <span className="font-semibold text-fg-muted">الشعبة:</span>
-                        <span>{sess.schoolClass?.name || 'عام'}</span>
+                        <span>{sess.class?.name || 'عام'}</span>
                       </div>
                       {sess.classroom?.name && (
                         <div className="flex items-center gap-1.5">

@@ -6,6 +6,7 @@ import { integrationApi } from '../../../lib/integration-api';
 import { educationApi } from '../../../lib/education-api';
 import type { Meeting, Course, MeetingAttendanceReport } from '../../../types';
 import { Card } from '../../../components/ui/card';
+import { Button } from '../../../components/ui/button';
 import { Badge } from '../../../components/ui/badge';
 import { ClockIcon, VideoIcon, CheckCircleIcon } from '../../../components/icons';
 
@@ -27,6 +28,7 @@ export default function TeacherMeetingsPage() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadedAt, setLoadedAt] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attendanceFor, setAttendanceFor] = useState<string | null>(null);
   const [attendance, setAttendance] = useState<MeetingAttendanceReport | null>(null);
@@ -55,6 +57,7 @@ export default function TeacherMeetingsPage() {
         educationApi.getCourses().catch(partial([])),
       ]);
       setMeetings(meets);
+      setLoadedAt(Date.now());
       setCourses(crs);
     } catch (err) {
       setLoadError(err instanceof ApiError ? err.message : creator ? 'تعذّر تحميل البث المباشر. حدّث الصفحة وحاول مرة ثانية.' : 'تعذّر تحميل الحصص المباشرة. حدّث الصفحة وحاول مرة ثانية.');
@@ -71,7 +74,7 @@ export default function TeacherMeetingsPage() {
     e.preventDefault();
     if (!title.trim()) return;
     if (!courseId) {
-      setFeedbackMsg({ type: 'error', text: creator ? 'اختر المحتوى اللي يتبعه البث المباشر.' : 'اختر المقرر اللي تتبعه الحصة المباشرة.' });
+      setFeedbackMsg({ type: 'error', text: creator ? 'اختر المحتوى اللي يتبعه البث المباشر.' : 'اختر المادة اللي تتبعها الحصة المباشرة.' });
       return;
     }
 
@@ -92,6 +95,7 @@ export default function TeacherMeetingsPage() {
       });
 
       setMeetings((prev) => [created, ...prev]);
+      setLoadedAt(Date.now());
       setTitle('');
       setDescription('');
       setStartTime('');
@@ -109,7 +113,7 @@ export default function TeacherMeetingsPage() {
           code === 'GOOGLE_NOT_CONNECTED'
             ? creator ? 'حساب Google مو مربوط. اربطه من صفحة التكاملات، أو اختار «رابط يدوي».' : 'حساب Google مو مربوط. اطلب من مدير المؤسسة يربطه من صفحة التكاملات، أو اختار «رابط يدوي».'
             : code === 'FORBIDDEN'
-              ? 'ما تقدر تضيف حصة مباشرة لمقرر مدرس ثاني.'
+              ? 'ما تقدر تضيف حصة مباشرة لمادة مدرس ثاني.'
             : code === 'PROVIDER_ERROR' || code === 'PROVIDER_TIMEOUT'
               ? 'ما قدرنا نسوّي الاجتماع في Google. جرّب مرة ثانية أو الصق رابط يدوي.'
               : creator ? 'ما قدرنا نحفظ البث. تأكد إن الرابط يبدأ بـ https://' : 'ما قدرنا نحفظ الحصة. تأكد إن الرابط يبدأ بـ https://',
@@ -155,6 +159,22 @@ export default function TeacherMeetingsPage() {
     } catch (err) {
       setFeedbackMsg({ type: 'error', text: 'ما قدرنا نلغي الاجتماع.' });
       toast.fromError(err, 'ما قدرنا نلغي الاجتماع');
+    }
+  };
+
+  const handleEndMeeting = async (meeting: Meeting) => {
+    const ok = await confirm({
+      title: creator ? 'أنهِ البث' : 'أنهِ الحصة المباشرة',
+      description: `ما يقدر أحد يدخل «${meeting.title}» بعد الإنهاء. متأكد؟`,
+      confirmText: 'أنهِ الحين',
+    });
+    if (!ok) return;
+    try {
+      const ended = await integrationApi.endMeeting(meeting.id);
+      setMeetings((prev) => prev.map((m) => (m.id === ended.id ? { ...m, status: ended.status, ended_at: ended.ended_at } : m)));
+      toast.success(creator ? 'انتهى البث' : 'انتهت الحصة المباشرة');
+    } catch (err) {
+      toast.fromError(err, 'ما قدرنا ننهيها');
     }
   };
 
@@ -236,13 +256,13 @@ export default function TeacherMeetingsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-secondary mb-1">
-                  المقرر <span className="text-danger">*</span>
+                  المادة <span className="text-danger">*</span>
                 </label>
-                <Select className="w-full" aria-label="المقرر" required
+                <Select className="w-full" aria-label="المادة" required
                   value={courseId}
                   onChange={(e) => setCourseId(e.target.value)}
                 >
-                  <option className="bg-surface text-fg py-1.5" value="">-- اختار المقرر --</option>
+                  <option className="bg-surface text-fg py-1.5" value="">-- اختار المادة --</option>
                   {courses.map((crs) => (
                     <option className="bg-surface text-fg py-1.5" key={crs.id} value={crs.id}>
                       {crs.code} - {crs.title}
@@ -349,6 +369,7 @@ export default function TeacherMeetingsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {meetings.map((meeting) => {
               const isManual = meeting.provider === 'manual';
+              const over = meeting.status === 'ended' || meeting.status === 'completed' || meeting.status === 'cancelled';
               return (
                 <Card
                   key={meeting.id}
@@ -367,14 +388,14 @@ export default function TeacherMeetingsPage() {
                           </span>
                         )}
                       </div>
-                      <Badge variant={meeting.status === 'completed' ? 'neutral' : 'success'}>
-                        {meeting.status === 'completed' ? 'منتهي' : 'جاهزة'}
+                      <Badge variant={meeting.status === 'cancelled' ? 'danger' : over ? 'neutral' : 'success'}>
+                        {meeting.status === 'cancelled' ? 'ملغاة' : over ? 'منتهية' : 'جاهزة'}
                       </Badge>
                     </div>
 
                     <h3 className="mt-3 text-base font-bold text-foreground">{meeting.title}</h3>
                     {meeting.course?.title && (
-                      <p className="text-xs text-secondary mt-0.5">المقرر: {meeting.course.title}</p>
+                      <p className="text-xs text-secondary mt-0.5">المادة: {meeting.course.title}</p>
                     )}
                     {meeting.description && (
                       <p className="text-xs text-secondary mt-1 leading-relaxed line-clamp-2">
@@ -396,6 +417,8 @@ export default function TeacherMeetingsPage() {
                   </div>
 
                   <div className="mt-5 pt-3 border-t border-border flex flex-col gap-2">
+                    {over && meeting.ended_at && <p className="text-xs text-secondary">انتهت {formatDateTime(meeting.ended_at)}</p>}
+                    {!over && (<>
                     <div className="flex items-center gap-2">
                       {/* Host Direct Launch */}
                       <a
@@ -427,7 +450,7 @@ export default function TeacherMeetingsPage() {
                         onClick={() => handleCancelMeeting(meeting.id)}
                         className="px-3 py-2.5 rounded-lg border border-danger/20 text-danger hover:bg-danger/10 text-xs transition-colors"
                         title={creator ? 'ألغِ البث' : 'ألغِ الحصة'}
-                       aria-label="إغلاق">
+                       aria-label={creator ? 'ألغِ البث' : 'ألغِ الحصة'}>
                         
  <X size={16} strokeWidth={1.75} aria-hidden />
  </button></Can>
@@ -436,6 +459,13 @@ export default function TeacherMeetingsPage() {
                     <span className="text-xs text-secondary truncate font-mono text-center opacity-70">
                       {meeting.join_url}
                     </span>
+                    {/* Before its start time a meeting is cancelled, not ended. */}
+                    {(!meeting.start_time || new Date(meeting.start_time).getTime() <= loadedAt) && (
+                      <Can permission="meetings.manage"><Button size="sm" variant="danger" onClick={() => void handleEndMeeting(meeting)}>
+                        {creator ? 'أنهِ البث الآن' : 'أنهِ المباشر الآن'}
+                      </Button></Can>
+                    )}
+                    </>)}
 
                     {!creator && (
                     <button
@@ -455,7 +485,7 @@ export default function TeacherMeetingsPage() {
                         ) : !attendance ? (
                           <p className="text-secondary">نجيب الحضور...</p>
                         ) : attendance.students.length === 0 ? (
-                          <p className="text-secondary">ما فيه طلاب مسجلين في المقرر.</p>
+                          <p className="text-secondary">ما فيه طلاب مسجلين في المادة.</p>
                         ) : (
                           <>
                             <p className="font-semibold text-foreground mb-2">

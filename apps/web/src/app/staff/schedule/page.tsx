@@ -2,7 +2,7 @@
 
 import { Can } from '../../../components/guards/Can';
 import React, { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, CalendarDays, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { AlertTriangle, CalendarDays, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/page-header';
 import { Card, CardHeader } from '../../../components/ui/card';
 import { Badge } from '../../../components/ui/badge';
@@ -20,6 +20,8 @@ import { partial } from '../../../lib/partial-failure';
 import { useCan } from '../../../hooks/useCan';
 import { formatDateTime, formatNumber } from '../../../lib/format';
 import type { SchoolClass } from '../../../types';
+import { ScheduleSlotModal } from '../../../features/schedule/schedule-slot-modal';
+import { academyToday, SESSION_STATUS } from '../../../features/attendance/labels';
 import { scheduleApi, type ClassScheduleItem, type WeeklyScheduleResponse } from '../../../features/schedule/api';
 
 const DAYS = [
@@ -67,11 +69,13 @@ export default function StaffWeeklySchedulePage() {
   const [dayOfWeek, setDayOfWeek] = useState('6');
   const [startTime, setStartTime] = useState('16:00');
   const [endTime, setEndTime] = useState('17:30');
-  const [effectiveFrom, setEffectiveFrom] = useState(() => new Date().toISOString().slice(0, 10));
+  const [effectiveFrom, setEffectiveFrom] = useState(academyToday);
   const [effectiveUntil, setEffectiveUntil] = useState('');
   const [title, setTitle] = useState('');
   const [generateWeeks, setGenerateWeeks] = useState('4');
   const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState<ClassScheduleItem | null>(null);
+  const [courseId, setCourseId] = useState('');
   const [generatingId, setGeneratingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -170,12 +174,16 @@ export default function StaffWeeklySchedulePage() {
     }
   };
 
+  const subjects = [...new Map(classes.flatMap((c) => (c.course?.id ? [[c.course.id, c.course.title] as const] : []))).entries()];
+  const weekSessions = (weekly?.sessions ?? []).filter((s) => !courseId || s.school_class?.course_id === courseId);
+  const shownSchedules = schedules.filter((sc) => !courseId || sc.school_class?.course?.id === courseId);
+
   if (failed) return <ErrorState onRetry={() => void load()} />;
 
   return (
     <div className="space-y-6 text-start">
       <PageHeader
-        title="الجدول الأسبوعي والمواعيد المتكررة"
+        title="الجدول الأسبوعي"
         subtitle="إدارة الجداول المتكررة للقاعات والمجموعات مع منع تعارض القاعة والمعلم تلقائياً."
         actions={
           <Can permission="schedules.create"><Button variant="primary" size="sm" onClick={() => setOpenCreate(true)} className="inline-flex items-center gap-1.5">
@@ -183,6 +191,16 @@ export default function StaffWeeklySchedulePage() {
           </Button></Can>
         }
       />
+
+      {subjects.length > 1 && (
+        <Select
+          className="sm:max-w-xs"
+          aria-label="تصفية حسب المادة"
+          value={courseId}
+          onValueChange={setCourseId}
+          options={[{ value: '', label: 'كل المواد' }, ...subjects.map(([value, label]) => ({ value, label }))]}
+        />
+      )}
 
       {weekly && weekly.warnings.length > 0 && (
         <div role="alert" className="space-y-2 rounded-xl border border-warning/30 bg-warning-subtle p-4 text-warning-subtle-fg">
@@ -207,7 +225,7 @@ export default function StaffWeeklySchedulePage() {
         />
         {loading ? (
           <div className="h-32 animate-pulse rounded-lg bg-surface-muted" />
-        ) : !weekly || weekly.sessions.length === 0 ? (
+        ) : weekSessions.length === 0 ? (
           <EmptyState
             compact
             icon={<CalendarDays size={22} aria-hidden />}
@@ -216,15 +234,14 @@ export default function StaffWeeklySchedulePage() {
           />
         ) : (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {weekly.sessions.map((s) => (
+            {weekSessions.map((s) => (
               <div key={s.id} className="rounded-lg border border-border bg-surface-raised p-3.5 space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-bold text-sm text-fg">{s.title || s.school_class?.name || 'حصة'}</p>
-                  <Badge variant="info" size="sm">
-                    {s.status === 'in_progress' ? 'جارية' : s.status === 'completed' ? 'مكتملة' : 'مجدولة'}
-                  </Badge>
+                  <Badge variant={SESSION_STATUS[s.status].variant} size="sm">{SESSION_STATUS[s.status].label}</Badge>
                 </div>
                 <p className="text-xs text-fg-muted">{formatDateTime(s.starts_at)}</p>
+                {s.school_class && <p className="text-xs text-fg-muted">{s.school_class.name}{s.school_class.course && ` · ${s.school_class.course.title}`}</p>}
                 {s.classroom && <p className="text-xs text-primary font-medium">القاعة: {s.classroom.name}</p>}
               </div>
             ))}
@@ -236,7 +253,7 @@ export default function StaffWeeklySchedulePage() {
         <CardHeader title="القواعد الأسبوعية المتكررة" description="يتم توليد الحصص منها بشكل آمن بدون تكرار أو تعارض." />
         {loading ? (
           <div className="h-28 animate-pulse rounded-lg bg-surface-muted" />
-        ) : schedules.length === 0 ? (
+        ) : shownSchedules.length === 0 ? (
           <EmptyState
             compact
             title="لا توجد جداول متكررة بعد"
@@ -244,7 +261,7 @@ export default function StaffWeeklySchedulePage() {
           />
         ) : (
           <ul className="divide-y divide-border-subtle">
-            {schedules.map((sc) => (
+            {shownSchedules.map((sc) => (
               <li key={sc.id} className="flex flex-col gap-3 py-3.5 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -257,11 +274,13 @@ export default function StaffWeeklySchedulePage() {
                     </span>
                   </div>
                   <p className="text-xs text-fg-muted">
+                    {sc.school_class?.course ? `${sc.school_class.course.title} · ` : ''}
                     {sc.classroom ? `القاعة: ${sc.classroom.name}` : 'بدون قاعة محددة'} · يبدأ من {sc.effective_from.slice(0, 10)}
                     {sc.effective_until ? ` حتى ${sc.effective_until.slice(0, 10)}` : ''}
                   </p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <Can permission="schedules.update"><Button size="sm" variant="ghost" icon={<Pencil size={14} aria-hidden />} onClick={() => setEditing(sc)}>عدّل</Button></Can>
                   <Can permission="schedules.update"><Button
                     size="sm"
                     variant="outline"
@@ -281,13 +300,24 @@ export default function StaffWeeklySchedulePage() {
         )}
       </Card>
 
+      <ScheduleSlotModal
+        slot={editing}
+        days={DAYS}
+        rooms={canListRooms ? classrooms.map((r) => ({ value: r.id, label: `${r.name} (سعة ${r.capacity})` })) : null}
+        onClose={() => setEditing(null)}
+        onSaved={() => {
+          setEditing(null);
+          void load();
+        }}
+      />
+
       <Modal isOpen={openCreate} onClose={() => !saving && setOpenCreate(false)} title="إضافة موعد أسبوعي متكرر" size="md">
         <form onSubmit={handleCreate} className="space-y-4">
           <Select
             label="المجموعة *"
             options={[
               { value: '', label: 'اختر المجموعة…' },
-              ...classes.map((c) => ({ value: c.id, label: c.name })),
+              ...classes.filter((c) => c.status !== 'archived').map((c) => ({ value: c.id, label: c.course ? `${c.name} · ${c.course.title}` : c.name })),
             ]}
             value={classId}
             onChange={(e) => setClassId(e.target.value)}

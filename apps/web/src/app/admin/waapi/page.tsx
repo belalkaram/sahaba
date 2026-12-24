@@ -426,7 +426,7 @@ export default function AdminWaapiPage() {
         title="ربط واتساب (WAAPI)"
         description="أدخل بيانات الربط لإرسال رسائل واتساب والتنبيهات مباشرة إلى المدرسين بدون الحاجة إلى Webhooks."
         breadcrumbs={[
-          { label: 'لوحة المؤسسة', href: '/admin' },
+          { label: 'الرئيسية', href: '/admin' },
           { label: 'التكاملات', href: '/admin/integrations' },
           { label: 'WAAPI' },
         ]}

@@ -23,7 +23,7 @@ export function BeaconHero({ academy, stats, showStats }: HeroProps) {
           )}
           <div className="flex flex-wrap gap-3">
             <Link href={links.courses} className="inline-flex h-12 items-center gap-2 bg-primary px-7 font-bold text-primary-fg transition-colors hover:bg-primary-hover">
-              تصفّح المقررات
+              تصفّح المواد
               <IconNext size={18} />
             </Link>
             <Link href={links.join.href} className="inline-flex h-12 items-center border-2 border-fg px-7 font-bold text-fg transition-colors hover:bg-fg hover:text-surface">

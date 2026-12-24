@@ -82,7 +82,7 @@ export function CourseCard({ course, canPublish, onTogglePublish }: { course: Co
             {canPublish ? 'رتّب المحتوى' : 'شوف المحتوى'}
           </Link>
           {canPublish && (
-            <Button size="sm" variant="secondary" onClick={() => onTogglePublish(course)} title={published ? 'وقّف النشر ورجّعه مسودة' : kind.t('انشر المقرر للطلاب')}>
+            <Button size="sm" variant="secondary" onClick={() => onTogglePublish(course)} title={published ? 'وقّف النشر ورجّعه مسودة' : kind.t('انشر المادة للطلاب')}>
               {published ? 'وقّف النشر' : 'انشر'}
             </Button>
           )}

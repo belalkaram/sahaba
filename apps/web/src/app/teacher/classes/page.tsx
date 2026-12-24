@@ -1,21 +1,21 @@
 'use client';
 
 import { Can } from '../../../components/guards/Can';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { attendanceApi } from '../../../lib/attendance-api';
 import { adminApi } from '../../../lib/admin-api';
 import type { Branch, SchoolClass } from '../../../types';
-import { CalendarIcon, PlusIcon, SearchIcon, BuildingIcon, UsersIcon, IconBack } from '../../../components/icons';
+import { BookOpenIcon, PlusIcon, SearchIcon, BuildingIcon, UsersIcon, IconBack } from '../../../components/icons';
 
-import { X } from 'lucide-react';
 import { partial } from '../../../lib/partial-failure';
 import { useAuth } from '../../../context/auth-context';
 import { Select } from '../../../components/ui/select';
-import { useToast } from '../../../components/ui/toast';
+import { Badge } from '../../../components/ui/badge';
+import { ClassFormModal } from '../../../features/classes/class-form-modal';
+import { formatNumber } from '../../../lib/format';
 import { apiMessage } from '../../../lib/api-message';
 export default function TeacherClassesPage() {
-  const toast = useToast();
   const { permissions } = useAuth();
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
@@ -25,21 +25,20 @@ export default function TeacherClassesPage() {
   // Search & Filter
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBranch, setSelectedBranch] = useState<string>('all');
+  const [selectedCourse, setSelectedCourse] = useState('');
+  const [showArchived, setShowArchived] = useState(false);
 
   // Modal State
   const [isCreating, setIsCreating] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [newCode, setNewCode] = useState('');
-  const [newBranchId, setNewBranchId] = useState('');
 
-  const loadData = async () => {
+  const canBranches = 'branches.view' in permissions;
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       const [classList, branchList] = await Promise.all([
         attendanceApi.getClasses(),
-        ('branches.view' in permissions ? adminApi.getBranches().catch(partial([])) : Promise.resolve([])),
+        (canBranches ? adminApi.getBranches().catch(partial([])) : Promise.resolve([])),
       ]);
       setClasses(classList);
       setBranches(branchList);
@@ -49,36 +48,11 @@ export default function TeacherClassesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [canBranches]);
 
   useEffect(() => {
-    loadData();
-  }, []);
-
-  const handleCreateClass = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newName.trim()) return;
-
-    try {
-      setSubmitting(true);
-      await attendanceApi.createClass({
-        name: newName.trim(),
-        code: newCode.trim() || undefined,
-        branch_id: newBranchId || undefined,
-        status: 'active',
-      });
-      setNewName('');
-      setNewCode('');
-      setNewBranchId('');
-      setIsCreating(false);
-      await loadData();
-      toast.success('تم إنشاء المجموعة بنجاح');
-    } catch (err: unknown) {
-      toast.fromError(err, 'ما قدرنا نسوّي المجموعة');
-    } finally {
-      setSubmitting(false);
-    }
-  };
+    void loadData();
+  }, [loadData]);
 
   const filteredClasses = classes.filter((c) => {
     const matchesSearch =
@@ -88,8 +62,10 @@ export default function TeacherClassesPage() {
     const matchesBranch =
       selectedBranch === 'all' || c.branch_id === selectedBranch;
 
-    return matchesSearch && matchesBranch;
+    return matchesSearch && matchesBranch && (!selectedCourse || c.course_id === selectedCourse) && (c.status === 'archived') === showArchived;
   });
+  const subjects = [...new Map(classes.flatMap((c) => (c.course?.id ? [[c.course.id, c.course.title] as const] : []))).entries()];
+  const archivedCount = classes.filter((c) => c.status === 'archived').length;
 
   return (
     <div className="space-y-6">
@@ -98,7 +74,7 @@ export default function TeacherClassesPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight flex items-center gap-2">
             <UsersIcon size={24} className="text-primary" />
-            المجموعات والفصول
+            الشعب
           </h1>
           <p className="text-sm text-secondary mt-1">
             سوّ مجموعاتك، حدد فروعها وقاعاتها، سجّل الطلاب فيها، وجدول الحصص.
@@ -127,6 +103,20 @@ export default function TeacherClassesPage() {
           />
         </div>
 
+        {subjects.length > 0 && (
+          <Select
+            className="sm:w-48"
+            aria-label="تصفية حسب المادة"
+            value={selectedCourse}
+            onValueChange={setSelectedCourse}
+            options={[{ value: '', label: 'كل المواد' }, ...subjects.map(([value, label]) => ({ value, label }))]}
+          />
+        )}
+        {(archivedCount > 0 || showArchived) && (
+          <button type="button" aria-pressed={showArchived} onClick={() => setShowArchived((v) => !v)} className="shrink-0 text-xs font-semibold text-primary hover:underline">
+            {showArchived ? 'ارجع للنشطة' : `المؤرشفة (${formatNumber(archivedCount)})`}
+          </button>
+        )}
         {branches.length > 0 && (
           <div className="w-full sm:w-auto">
             <Select className="w-full sm:w-48"
@@ -186,8 +176,7 @@ export default function TeacherClassesPage() {
       {!loading && !error && filteredClasses.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredClasses.map((cls) => {
-            const studentsCount = cls.students?.length ?? 0;
-            const sessionsCount = cls.sessions?.length ?? 0;
+            const studentsCount = cls.students_count ?? cls.students?.length ?? 0;
 
             return (
               <div
@@ -213,6 +202,8 @@ export default function TeacherClassesPage() {
                     {cls.name}
                   </h3>
 
+                  {cls.status === 'archived' && <Badge size="sm" variant="neutral" className="mt-2">مؤرشفة</Badge>}
+
                   {/* Teacher info */}
                   {cls.teacher?.user && (
                     <div className="mt-2 text-xs text-secondary">
@@ -224,11 +215,11 @@ export default function TeacherClassesPage() {
                   <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-border/60 text-xs text-secondary">
                     <div className="flex items-center gap-1.5">
                       <UsersIcon size={14} className="text-secondary/60" />
-                      <span>{studentsCount} طالب مسجّل</span>
+                      <span>{formatNumber(studentsCount)}{cls.capacity ? ` من ${formatNumber(cls.capacity)}` : ''} طالب</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <CalendarIcon size={14} className="text-secondary/60" />
-                      <span>{sessionsCount} حصة مجدولة</span>
+                      <BookOpenIcon size={14} className="shrink-0 text-secondary/60" />
+                      <span className="truncate">{cls.course?.title ?? 'بدون مادة'}</span>
                     </div>
                   </div>
                 </div>
@@ -249,87 +240,15 @@ export default function TeacherClassesPage() {
         </div>
       )}
 
-      {/* Create Class Modal */}
-      {isCreating && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl bg-card border border-border p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                <UsersIcon size={18} className="text-primary" />
-                مجموعة جديدة
-              </h2>
-              <button
-                onClick={() => setIsCreating(false)}
-                className="text-secondary hover:text-foreground text-sm font-semibold p-1"
-               aria-label="إغلاق">
-                
- <X size={16} strokeWidth={1.75} aria-hidden />
- </button>
-            </div>
-
-            <form onSubmit={handleCreateClass} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-secondary mb-1">
-                  اسم المجموعة <span className="text-danger">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="مثلاً: فيزياء - السبت والأربعاء ٤ العصر"
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  className="w-full bg-background border border-border rounded-lg px-3.5 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-secondary mb-1">كود المجموعة</label>
-                <input aria-label="كود المجموعة"
-                  type="text"
-                  placeholder="مثال: PHY-G12-SAT"
-                  value={newCode}
-                  onChange={(e) => setNewCode(e.target.value)}
-                  className="w-full bg-background border border-border rounded-lg px-3.5 py-2 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-              </div>
-
-              {branches.length > 0 && (
-                <div>
-                  <label className="block text-xs font-semibold text-secondary mb-1">الفرع / المركز</label>
-                  <Select className="w-full" aria-label="الفرع / المركز"
-                    value={newBranchId}
-                    onChange={(e) => setNewBranchId(e.target.value)}
-                  >
-                    <option className="bg-surface text-fg py-1.5" value="">بدون فرع</option>
-                    {branches.map((b) => (
-                      <option className="bg-surface text-fg py-1.5" key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
-              )}
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
-                <button
-                  type="button"
-                  onClick={() => setIsCreating(false)}
-                  className="px-4 py-2 rounded-lg border border-border text-xs text-secondary hover:text-foreground hover:bg-background transition-colors"
-                >
-                  إلغاء
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-5 py-2 rounded-lg bg-primary hover:opacity-90 text-primary-foreground font-semibold text-xs transition-opacity shadow-sm disabled:opacity-50"
-                >
-                  {submitting ? 'نسوّيها...' : 'احفظ'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <ClassFormModal
+        isOpen={isCreating}
+        item={null}
+        onClose={() => setIsCreating(false)}
+        onSaved={() => {
+          setIsCreating(false);
+          void loadData();
+        }}
+      />
     </div>
   );
 }

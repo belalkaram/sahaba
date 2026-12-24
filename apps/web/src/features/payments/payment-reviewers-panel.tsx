@@ -6,7 +6,7 @@ import { ApiError } from '../../lib/api-client';
 import { Card } from '../../components/ui/card';
 import { Select } from '../../components/ui/select';
 import { buttonClasses } from '../../components/ui/button-styles';
-import { paymentReviewersApi, type PaymentReviewers } from './payment-reviewers-api';
+import { paymentReviewersApi, registrationReviewersApi, type PaymentReviewers } from './payment-reviewers-api';
 
 function describeError(err: unknown, fallback: string): string {
   if (!(err instanceof ApiError)) return fallback;
@@ -15,11 +15,31 @@ function describeError(err: unknown, fallback: string): string {
   return fallback;
 }
 
+const JOBS = {
+  payments: {
+    api: paymentReviewersApi,
+    title: 'مين يعتمد الدفعات معك؟',
+    text: 'أنت تعتمد دفعات باقاتك. وإذا تبي، اختار من مساعدينك اللي يقدر يعتمد أو يرفض معك.',
+    empty: 'للحين محد غيرك يعتمد دفعاتك.',
+    add: 'خلّه يعتمد معي',
+    failed: 'ما قدرنا نحمّل المساعدين اللي يعتمدون الدفعات معك.',
+  },
+  registrations: {
+    api: registrationReviewersApi,
+    title: 'مين من مساعدينك يراجع طلبات التسجيل؟',
+    text: 'المساعد اللي تسمح له يشوف كل طلبات التسجيل، ويقدر يقبلها أو يرفضها.',
+    empty: 'للحين ما سمحت لأي مساعد.',
+    add: 'اسمح له',
+    failed: 'ما قدرنا نحمّل المساعدين اللي يراجعون الطلبات.',
+  },
+} as const;
+
 /**
- * PAY-REV-2: the teacher chooses which assistants may approve or reject the teacher's package payments.
- * Shown to teachers only; an allowed assistant sees and reviews those payments on this same page.
+ * The teacher chooses which assistants may do one of the teacher's jobs (PAY-REV-2 payments, OD-62 registrations).
+ * Shown to teachers only; an allowed assistant works on that job's own page.
  */
-export function PaymentReviewersPanel() {
+export function ReviewersPanel({ job }: { job: keyof typeof JOBS }) {
+  const { api, ...text } = JOBS[job];
   const [data, setData] = useState<PaymentReviewers | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [selected, setSelected] = useState('');
@@ -27,11 +47,11 @@ export function PaymentReviewersPanel() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    paymentReviewersApi
+    api
       .list()
       .then(setData)
       .catch(() => setLoadFailed(true));
-  }, []);
+  }, [api]);
 
   const run = async (action: () => Promise<PaymentReviewers>, fallback: string) => {
     setBusy(true);
@@ -49,7 +69,7 @@ export function PaymentReviewersPanel() {
   if (loadFailed) {
     return (
       <Card className="p-4 text-xs text-danger" role="alert">
-        ما قدرنا نحمّل المساعدين اللي يعتمدون الدفعات معك.
+        {text.failed}
       </Card>
     );
   }
@@ -62,16 +82,16 @@ export function PaymentReviewersPanel() {
           <UserCheck size={18} aria-hidden />
         </span>
         <div className="space-y-0.5">
-          <h2 className="text-sm font-bold text-fg">مين يعتمد الدفعات معك؟</h2>
+          <h2 className="text-sm font-bold text-fg">{text.title}</h2>
           <p className="text-xs leading-relaxed text-fg-muted">
-            أنت تعتمد دفعات باقاتك. وإذا تبي، اختار من مساعدينك اللي يقدر يعتمد أو يرفض معك.
+            {text.text}
           </p>
         </div>
       </div>
 
       {data.allowed.length === 0 ? (
         <p className="rounded-md border border-dashed border-border px-3 py-3 text-center text-xs text-fg-muted">
-          للحين محد غيرك يعتمد دفعاتك.
+          {text.empty}
         </p>
       ) : (
         <ul className="divide-y divide-border-subtle rounded-md border border-border">
@@ -81,7 +101,7 @@ export function PaymentReviewersPanel() {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => run(() => paymentReviewersApi.revoke(a.staff_id), 'ما قدرنا نشيل الصلاحية.')}
+                onClick={() => run(() => api.revoke(a.staff_id), 'ما قدرنا نشيل الصلاحية.')}
                 className={buttonClasses('ghost', 'sm', 'text-danger')}
               >
                 <UserMinus size={14} aria-hidden /> شيل الصلاحية
@@ -104,10 +124,10 @@ export function PaymentReviewersPanel() {
           <button
             type="button"
             disabled={busy || !selected}
-            onClick={() => run(() => paymentReviewersApi.allow(selected), 'ما قدرنا نضيف المساعد.')}
+            onClick={() => run(() => api.allow(selected), 'ما قدرنا نضيف المساعد.')}
             className={buttonClasses('secondary', 'md', 'shrink-0')}
           >
-            <UserPlus size={15} aria-hidden /> خلّه يعتمد معي
+            <UserPlus size={15} aria-hidden /> {text.add}
           </button>
         </div>
       ) : (

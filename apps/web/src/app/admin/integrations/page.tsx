@@ -18,7 +18,7 @@ export default function AdminIntegrationsPage() {
       <PageHeader
         title="التكاملات"
         description="الخدمات الخارجية المربوطة بمؤسستك."
-        breadcrumbs={[{ label: 'لوحة المؤسسة', href: '/admin' }, { label: 'التكاملات' }]}
+        breadcrumbs={[{ label: 'الرئيسية', href: '/admin' }, { label: 'التكاملات' }]}
       />
       <div className="grid gap-4 md:grid-cols-2">
         <GoogleConnectionCard />

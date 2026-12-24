@@ -7,6 +7,8 @@ use App\Models\AttendanceRecord;
 use App\Models\ClassSession;
 use App\Models\Course;
 use App\Models\Grade;
+use App\Models\Meeting;
+use App\Models\MeetingAttendance;
 use App\Models\PaymentRequest;
 use App\Models\SchoolClass;
 use App\Models\Student;
@@ -38,6 +40,7 @@ class ReportOverviewService
         return [
             'students' => $can('students.view') ? $this->students($user, $period) : null,
             'attendance' => $has('offline') && $can('attendance.view') ? $this->attendance($user, $period) : null,
+            'live' => $has('online') && $can('meetings.view') ? $this->live($user, $period) : null,
             'grades' => $has('assessment') && $can('grades.view') ? $this->grades($user, $period) : null,
             'payments' => $has('billing') && $can('payments.view') ? $this->payments($user, $period) : null,
             'courses' => $has('online') && $can('courses.view') ? $this->courses($user, $period) : null,
@@ -73,6 +76,24 @@ class ReportOverviewService
             'absent' => (int) $counts->get('absent', 0),
             'excused' => (int) $counts->get('excused', 0),
             'rate' => $total > 0 ? round(($attended / $total) * 100, 1) : null,
+        ];
+    }
+
+    /**
+     * Online lives in the period, apart from the hall attendance above.
+     *
+     * @return array{meetings: int, joins: int}
+     */
+    private function live(TenantUser $user, array $period): array
+    {
+        $meetings = Meeting::whereIn('course_id', ScopeResolver::scopeCourses(Course::query(), $user, 'meetings.view')->select('id'))
+            ->where('status', '!=', 'cancelled')
+            ->whereBetween('start_time', $period)
+            ->where('start_time', '<=', now());
+
+        return [
+            'meetings' => (clone $meetings)->count(),
+            'joins' => MeetingAttendance::whereIn('meeting_id', (clone $meetings)->select('id'))->count(),
         ];
     }
 

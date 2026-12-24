@@ -47,7 +47,7 @@ export function AcademyCard({ academy }: { academy: DirectoryAcademy }) {
   const w = tenantWording(academy);
   const Mark = w.isTeacher ? UserRound : Building2;
   const counts = [
-    { key: 'courses', icon: BookOpen, value: academy.courses_count, label: 'مقرر' },
+    { key: 'courses', icon: BookOpen, value: academy.courses_count, label: 'مادة' },
     { key: 'teachers', icon: Users, value: w.isTeacher ? null : academy.teachers_count, label: 'معلم' },
   ].filter((item) => Boolean(item.value));
 
@@ -93,7 +93,7 @@ export function AcademyCard({ academy }: { academy: DirectoryAcademy }) {
           )}
           {academy.services.includes('offline') && (
             <Badge variant="neutral" size="sm" icon={<Building2 size={12} aria-hidden />}>
-              حضوري
+              أوفلاين
             </Badge>
           )}
           {counts.map(({ key, icon: Icon, value, label }) => (
@@ -142,7 +142,7 @@ export function TeacherCard({ teacher }: { teacher: DirectoryTeacher }) {
         </Link>
         {Boolean(teacher.courses_count) && (
           <span className="inline-flex items-center gap-1.5">
-            <BookOpen size={14} className="shrink-0 text-primary" aria-hidden /> {formatNumber(teacher.courses_count ?? 0)} مقرر
+            <BookOpen size={14} className="shrink-0 text-primary" aria-hidden /> {formatNumber(teacher.courses_count ?? 0)} مادة
           </span>
         )}
       </div>
@@ -197,7 +197,7 @@ export function AcademiesSection({ initial }: { initial: DirectoryAcademy[] | nu
         <SectionHeading
           eyebrow="معنا على سحابة"
           title="أكاديميات ومراكز ومعلمين مستقلين يدرّسون عليها الحين"
-          description="ادخل صفحة أي واحد منهم وشوف مقرراته ومعلمينه وكيف تسجّل عنده."
+          description="ادخل صفحة أي واحد منهم وشوف مواده ومعلمينه وكيف تسجّل عنده."
         />
         <CardSlider label="الأكاديميات والمراكز">
           {academies.map((academy) => (
@@ -220,7 +220,7 @@ export function TeachersSection({ initial }: { initial: DirectoryTeacher[] | nul
         <SectionHeading
           eyebrow="نخبة المعلمين"
           title="معلمين اختاروا يطلعون للناس"
-          description="كل معلم هنا فعّل ملفه العام بنفسه، وصفحته فيها مقرراته المنشورة."
+          description="كل معلم هنا فعّل ملفه العام بنفسه، وصفحته فيها مواده المنشورة."
         />
         <CardSlider label="المعلمين">
           {teachers.map((teacher) => (

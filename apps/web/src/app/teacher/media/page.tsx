@@ -65,7 +65,7 @@ export default function TeacherMediaPage() {
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-fg">
             <VideoIcon size={24} className="text-info" />
-            مكتبة الفيديوهات
+            مكتبة الوسائط
           </h1>
           <p className="mt-1 text-sm text-fg-muted">ارفع فيديوهات دروسك على Google Drive حق المؤسسة، أو اربط فيديو موجود.</p>
         </div>

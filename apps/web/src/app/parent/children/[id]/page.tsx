@@ -164,8 +164,8 @@ export default function ParentChildDetailPage({ params }: PageProps) {
           { id: 'overview', label: 'نظرة عامة والملف' },
           { id: 'grades', label: 'كشف الدرجات والتقييمات', count: grades.length },
           { id: 'attendance', label: 'سجل الحضور والغياب' },
-          { id: 'progress', label: 'المقررات ونسب الإنجاز', count: studentEnrollments.length },
-          { id: 'teachers', label: 'معلمو المقررات' },
+          { id: 'progress', label: 'المواد ونسب الإنجاز', count: studentEnrollments.length },
+          { id: 'teachers', label: 'معلمو المواد' },
           { id: 'reports', label: 'التقرير الأكاديمي المطبوع' },
         ]}
         activeTab={activeTab}
@@ -264,7 +264,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
             {/* Quick KPI Strip */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Card className="p-4 bg-surface border border-border shadow-xs text-center space-y-1">
-                <div className="text-xs text-fg-muted">المقررات المسجلة</div>
+                <div className="text-xs text-fg-muted">المواد المسجلة</div>
                 <div className="text-2xl font-bold font-mono text-fg">{formatNumber(studentEnrollments.length)}</div>
               </Card>
               <Card className="p-4 bg-surface border border-border shadow-xs text-center space-y-1">
@@ -316,11 +316,11 @@ export default function ParentChildDetailPage({ params }: PageProps) {
                   </thead>
                   <tbody className="divide-y divide-border/60">
                     {grades.map((grade) => {
-                      const isAssignment = grade.gradable_type?.includes('Assignment');
+                      const isAssignment = grade.gradable_type?.toLowerCase().includes('assignment');
                       return (
                         <tr key={grade.id} className="hover:bg-surface-raised transition-colors">
                           <td className="py-3.5 px-4 font-semibold text-fg flex items-center gap-2">
-                            <span>{isAssignment ? <><NotebookPen size={16} strokeWidth={1.75} aria-hidden /> واجب دراسي</> : <><FileText size={16} strokeWidth={1.75} aria-hidden /> اختبار أكاديمي</>}</span>
+                            <span>{isAssignment ? <><NotebookPen size={16} strokeWidth={1.75} aria-hidden /> واجب دراسي</> : <><FileText size={16} strokeWidth={1.75} aria-hidden /> {grade.gradable_type === 'OfflineAssessment' ? 'اختبار ورقي' : 'اختبار أكاديمي'}</>}</span>
                           </td>
                           <td className="py-3.5 px-4 font-mono font-bold text-primary">
                             {grade.score}
@@ -400,20 +400,20 @@ export default function ParentChildDetailPage({ params }: PageProps) {
               <div>
                 <h3 className="text-sm font-bold text-fg flex items-center gap-2">
                   <BookOpenIcon size={16} className="text-primary" />
-                  <span>المقررات الدراسية ونسب الإنجاز</span>
+                  <span>المواد ونسب الإنجاز</span>
                 </h3>
                 <p className="text-xs text-fg-muted mt-0.5">
-                  وين وصل الطالب في دروس كل مقرر.
+                  وين وصل الطالب في دروس كل مادة.
                 </p>
               </div>
-              <Badge variant="neutral">{formatNumber(studentEnrollments.length)} مقررات</Badge>
+              <Badge variant="neutral">{formatNumber(studentEnrollments.length)} مواد</Badge>
             </div>
 
             {enrolledCoursesWithDetails.length === 0 ? (
               <EmptyState
                 icon={<BookOpen size={20} strokeWidth={1.75} aria-hidden />}
-                title="ما فيه مقررات مسجّل فيها"
-                description="للحين ما انسجّل الطالب في أي مقرر."
+                title="ما فيه مواد مسجّل فيها"
+                description="للحين ما انسجّل الطالب في أي مادة."
               />
             ) : (
               <div className="space-y-3">
@@ -427,7 +427,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
                         <BookOpenIcon size={18} />
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold text-fg">{course?.title || 'مقرر دراسي'}</h4>
+                        <h4 className="text-xs font-bold text-fg">{course?.title || 'مادة'}</h4>
                         <div className="flex items-center gap-2 text-xs text-fg-muted mt-0.5">
                           {course?.code && <span className="font-mono">{course.code}</span>}
                           <span>•</span>
@@ -454,7 +454,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
             <div className="border-b border-border pb-3">
               <h3 className="text-sm font-bold text-fg flex items-center gap-2">
                 <UserIcon size={16} className="text-primary" />
-                <span>معلمو المقررات المسجلة</span>
+                <span>معلمو المواد المسجلة</span>
               </h3>
               <p className="text-xs text-fg-muted mt-0.5">
                 المعلمين اللي يدرّسون ولدك أو بنتك.
@@ -465,7 +465,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
               <EmptyState
                 icon={<Presentation size={20} strokeWidth={1.75} aria-hidden />}
                 title="ما فيه معلمين"
-                description="ما فيه معلمين للحين لأن الطالب ما سجّل في مقررات."
+                description="ما فيه معلمين للحين لأن الطالب ما سجّل في مواد."
               />
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -475,7 +475,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
                     className="p-4 rounded-md bg-surface-sunken border border-border space-y-3"
                   >
                     <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-xs text-fg">{course?.title || 'المقرر الدراسي'}</h4>
+                      <h4 className="font-bold text-xs text-fg">{course?.title || 'المادة'}</h4>
                       <Badge variant="neutral">{course?.code || 'COURSE'}</Badge>
                     </div>
                     <div className="text-xs text-fg-muted space-y-1">
@@ -539,7 +539,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
                   {grades.map((g) => (
                     <tr key={g.id}>
                       <td className="p-3 font-semibold text-fg">
-                        {g.gradable_type?.includes('Assignment') ? 'واجب دراسي' : 'اختبار أكاديمي'}
+                        {g.gradable_type?.toLowerCase().includes('assignment') ? 'واجب دراسي' : g.gradable_type === 'OfflineAssessment' ? 'اختبار ورقي' : 'اختبار أكاديمي'}
                       </td>
                       <td className="p-3 font-mono font-bold text-primary">{g.score}</td>
                       <td className="p-3 font-mono text-fg-muted">{g.max_score}</td>

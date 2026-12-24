@@ -17,7 +17,7 @@ export function AssessmentTabs() {
   const tabs = [
     canViewExams && { href: '/teacher/exams', label: 'الاختبارات' },
     canViewAssignments && { href: '/teacher/assignments', label: 'الواجبات' },
-    canGradeExams && { href: '/teacher/grading', label: 'النتايج والتصحيح' },
+    canGradeExams && { href: '/teacher/grading', label: 'التصحيح والنتائج' },
   ].filter(Boolean) as { href: string; label: string }[];
 
   return (
@@ -69,7 +69,7 @@ export interface FunnelSegment {
 /** Share of the enrolled students in each state. Shows the plain fact when nobody is enrolled. */
 export function ParticipationBar({ total, segments }: { total: number; segments: FunnelSegment[] }) {
   if (total === 0) {
-    return <p className="text-xs text-fg-muted">ما فيه طلاب مسجلين في هذا المقرر.</p>;
+    return <p className="text-xs text-fg-muted">ما فيه طلاب مسجلين في هذا المادة.</p>;
   }
 
   return (

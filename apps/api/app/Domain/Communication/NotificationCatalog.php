@@ -2,6 +2,7 @@
 
 namespace App\Domain\Communication;
 
+use App\Support\AcademyTime;
 use Illuminate\Support\Carbon;
 
 /**
@@ -68,6 +69,13 @@ final class NotificationCatalog
 
     /** OD-37: an academy announcement sent as a normal (bell) notification. */
     public const ANNOUNCEMENT = 'announcement';
+
+    public const SESSION_RESCHEDULED = 'session_rescheduled';
+
+    public const SCHEDULE_CHANGED = 'schedule_changed';
+
+    /** A grade the student already saw was corrected. */
+    public const GRADE_UPDATED = 'grade_updated';
 
     /**
      * @return array<string, array{label: string, title: string, message: string, mail: bool, recipients: string, whatsapp_template?: string|null}>
@@ -191,6 +199,27 @@ final class NotificationCatalog
                 'mail' => false,
                 'recipients' => 'both',
             ],
+            self::SESSION_RESCHEDULED => [
+                'label' => 'تغيير موعد حصة',
+                'title' => 'تغيّر موعد الحصة',
+                'message' => 'حصة «:title» صارت يوم :date.',
+                'mail' => true,
+                'recipients' => 'both',
+            ],
+            self::SCHEDULE_CHANGED => [
+                'label' => 'تغيير الموعد الأسبوعي',
+                'title' => 'تغيّر الموعد الأسبوعي',
+                'message' => 'موعد شعبة «:title» الأسبوعي صار :slot.',
+                'mail' => true,
+                'recipients' => 'both',
+            ],
+            self::GRADE_UPDATED => [
+                'label' => 'تعديل الدرجات',
+                'title' => 'تم تعديل درجة',
+                'message' => 'تم تعديل نتيجة :title.',
+                'mail' => false,
+                'recipients' => 'both',
+            ],
             self::ATTENDANCE_ABSENT => [
                 'label' => 'غياب الأبناء',
                 'title' => 'تسجيل غياب',
@@ -292,7 +321,7 @@ final class NotificationCatalog
     /** Date and time as the app shows them (Saudi time). */
     public static function dateTime(mixed $value): string
     {
-        $local = Carbon::parse($value)->setTimezone('Asia/Riyadh');
+        $local = Carbon::parse($value)->setTimezone(AcademyTime::timezone());
         $time = strtr($local->format('g:i'), array_combine(range(0, 9), ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']));
 
         return self::date($local).' الساعة '.$time.($local->hour < 12 ? ' صباحاً' : ' مساءً');

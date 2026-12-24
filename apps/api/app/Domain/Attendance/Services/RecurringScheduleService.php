@@ -5,6 +5,7 @@ namespace App\Domain\Attendance\Services;
 use App\Models\ClassSchedule;
 use App\Models\ClassSession;
 use App\Models\SchoolClass;
+use App\Support\AcademyTime;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -29,8 +30,8 @@ class RecurringScheduleService
     public function createSchedule(SchoolClass $class, array $data): array
     {
         return $this->serialised(function () use ($class, $data): array {
-            $from = CarbonImmutable::parse($data['effective_from']);
-            $until = isset($data['effective_until']) ? CarbonImmutable::parse($data['effective_until']) : null;
+            $from = AcademyTime::date($data['effective_from']);
+            $until = isset($data['effective_until']) ? AcademyTime::date($data['effective_until']) : null;
             $classroomId = $data['classroom_id'] ?? null;
 
             $check = $this->conflicts->detectForSchedule(
@@ -81,7 +82,7 @@ class RecurringScheduleService
      * @param  callable(): T  $work
      * @return T
      */
-    private function serialised(callable $work): mixed
+    public function serialised(callable $work): mixed
     {
         $connection = DB::connection('tenant');
         $key = 'class_schedule:'.(TenantContext::getActiveTenant()?->id ?? 'none');
@@ -101,13 +102,16 @@ class RecurringScheduleService
     {
         $schedule->loadMissing(['schoolClass', 'classroom']);
 
-        $effectiveFrom = CarbonImmutable::parse($schedule->effective_from)->startOfDay();
-        $windowStart = $from->startOfDay()->greaterThan($effectiveFrom) ? $from->startOfDay() : $effectiveFrom;
+        // Days and hours are the academy's local time; only the stored moments are UTC.
+        $from = AcademyTime::date($from);
+        $until = AcademyTime::date($until);
+        $effectiveFrom = AcademyTime::date($schedule->effective_from);
+        $windowStart = $from->greaterThan($effectiveFrom) ? $from : $effectiveFrom;
 
         $maxUntil = $windowStart->addDays(self::MAX_WINDOW_DAYS);
-        $windowEnd = $until->startOfDay()->lessThan($maxUntil) ? $until->startOfDay() : $maxUntil;
+        $windowEnd = $until->lessThan($maxUntil) ? $until : $maxUntil;
         if ($schedule->effective_until) {
-            $effectiveUntil = CarbonImmutable::parse($schedule->effective_until)->startOfDay();
+            $effectiveUntil = AcademyTime::date($schedule->effective_until);
             if ($effectiveUntil->lessThan($windowEnd)) {
                 $windowEnd = $effectiveUntil;
             }
@@ -132,15 +136,12 @@ class RecurringScheduleService
         $delta = ($schedule->day_of_week - $cursor->dayOfWeek + 7) % 7;
         $cursor = $cursor->addDays($delta);
 
-        [$startH, $startM] = array_map('intval', explode(':', $schedule->start_time));
-        [$endH, $endM] = array_map('intval', explode(':', $schedule->end_time));
-
         while ($cursor->lessThanOrEqualTo($windowEnd)) {
-            $startsAt = $cursor->setTime($startH, $startM, 0);
-            $endsAt = $cursor->setTime($endH, $endM, 0);
+            $startsAt = AcademyTime::at($cursor, $schedule->start_time);
+            $endsAt = AcademyTime::at($cursor, $schedule->end_time);
 
             $exists = ClassSession::where('schedule_id', $schedule->id)
-                ->where('starts_at', $startsAt)
+                ->where(fn ($q) => $q->where('starts_at', $startsAt)->orWhere('schedule_slot_at', $startsAt))
                 ->exists();
 
             if ($exists) {

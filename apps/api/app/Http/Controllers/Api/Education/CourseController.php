@@ -6,19 +6,41 @@ use App\Domain\Billing\Services\ContentAccessPolicy;
 use App\Domain\Platform\Billing\TenantPlanService;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\Lesson;
 use App\Models\LessonProgress;
+use App\Models\SchoolClass;
+use App\Models\Staff;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\AbacEngine;
 use App\Support\Authorization\ScopeResolver;
 use App\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 class CourseController extends Controller
 {
+    /** ORG-5: the management creates a subject for a teacher or moves it to another one; a teacher cannot. */
+    private function chosenTeacher(TenantUser $user, ?string $staffId): ?string
+    {
+        if ($staffId === null || $staffId === $user->staff?->id) {
+            return $staffId;
+        }
+        if ($user->permissionScope('courses.update') !== 'tenant') {
+            throw new AuthorizationException('اختيار مدرس المادة لإدارة المؤسسة فقط.');
+        }
+        $teacher = Staff::find($staffId);
+        if (! $teacher || ! $teacher->isTeacher() || $teacher->status !== 'active') {
+            throw ValidationException::withMessages(['teacher_staff_id' => ['اختر مدرس حسابه مفعّل.']]);
+        }
+
+        return $teacher->id;
+    }
+
     /**
      * Authorize action on a course based on role scope.
      */
@@ -77,7 +99,7 @@ class CourseController extends Controller
         // For student, show enrolled courses and published courses
         if ($user->student) {
             $studentId = $user->student->id;
-            $courses = Course::with(['teacher.user', 'lessons'])
+            $courses = Course::with(['teacher.user', 'lessons' => fn ($q) => $q->where('status', 'published')])
                 ->where('status', 'published')
                 ->orWhereHas('enrollments', function ($query) use ($studentId) {
                     $query->where('student_id', $studentId)->where('status', 'active');
@@ -87,6 +109,7 @@ class CourseController extends Controller
             $policy->preloadForCourses($user, $courses);
             $coursesWithAccess = $courses->map(function ($course) use ($policy, $user) {
                 $courseArray = $course->toArray();
+                $courseArray['lessons'] = $course->lessons->map(fn (Lesson $lesson) => $policy->lessonFor($user, $lesson, $course));
                 $courseArray['access'] = $policy->canAccessCourse($user, $course)->toArray();
 
                 return $courseArray;
@@ -120,16 +143,19 @@ class CourseController extends Controller
             'level' => 'nullable|string|in:beginner,intermediate,advanced',
             'status' => 'nullable|string|in:draft,published,archived',
             'is_free' => 'nullable|boolean',
+            'units_in_order' => 'nullable|boolean',
+            'teacher_staff_id' => 'nullable|uuid',
         ]);
 
         $course = Course::create([
-            'teacher_staff_id' => $user->staff?->id,
+            'teacher_staff_id' => $this->chosenTeacher($user, $validated['teacher_staff_id'] ?? null) ?? $user->staff?->id,
             'title' => $validated['title'] ?? 'New Course',
             'code' => $validated['code'] ?? null,
             'description' => $validated['description'] ?? null,
             'level' => $validated['level'] ?? null,
             'status' => $validated['status'] ?? 'draft',
             'is_free' => $validated['is_free'] ?? false,
+            'units_in_order' => $validated['units_in_order'] ?? false,
             'published_at' => ($validated['status'] ?? 'draft') === 'published' ? now() : null,
         ]);
 
@@ -169,6 +195,11 @@ class CourseController extends Controller
         }
 
         $courseData = $course->toArray();
+        if ($user->student) {
+            $courseData['modules'] = $course->modules->where('status', 'published')->values()->map(fn ($module) => [
+                'lessons' => $module->lessons->where('status', 'published')->values()->map(fn (Lesson $lesson) => $policy->lessonFor($user, $lesson, $course)),
+            ] + $module->toArray());
+        }
         $courseData['access'] = $decision->toArray();
 
         return ApiResponse::success(['course' => $courseData]);
@@ -208,9 +239,8 @@ class CourseController extends Controller
         $courseDecision = $policy->canAccessCourse($user, $course);
 
         $mapLesson = function ($lesson) use ($policy, $user, $course, $isStudent, $progressMap) {
-            $lessonArray = $lesson->toArray();
+            $lessonArray = $isStudent ? $policy->lessonFor($user, $lesson, $course) : $lesson->toArray();
             if ($isStudent) {
-                $lessonArray['access'] = $policy->canAccessLesson($user, $lesson, $course)->toArray();
                 $prog = $progressMap->get($lesson->id);
                 $lessonArray['progress'] = $prog ? [
                     'percent' => $prog->percent,
@@ -228,16 +258,18 @@ class CourseController extends Controller
             return $lessonArray;
         };
 
-        $modulesData = $course->modules->map(function ($module) use ($mapLesson) {
-            $moduleArray = $module->toArray();
-            $moduleArray['lessons'] = $module->lessons->map($mapLesson);
+        $visible = fn ($item) => ! $isStudent || $item->status === 'published';
+        $modulesData = $course->modules->filter($visible)->values()->map(function ($module) use ($mapLesson, $visible) {
+            $lessons = $module->lessons->filter($visible)->values();
+            $moduleArray = $module->withoutRelations()->toArray();
+            $moduleArray['lessons'] = $lessons->map($mapLesson);
 
             return $moduleArray;
         });
 
         // A student only sees published module-less lessons; staff see drafts too.
         $unassigned = $course->lessons
-            ->filter(fn ($lesson) => ! $isStudent || $lesson->status === 'published')
+            ->filter($visible)
             ->values()
             ->map($mapLesson);
 
@@ -252,6 +284,7 @@ class CourseController extends Controller
                 'status' => $course->status,
                 'is_free' => (bool) $course->is_free,
                 'is_public' => (bool) $course->is_public,
+                'units_in_order' => (bool) $course->units_in_order,
                 'teacher' => $course->teacher,
                 'access' => $courseDecision->toArray(),
                 'modules' => $modulesData,
@@ -279,7 +312,16 @@ class CourseController extends Controller
             'status' => 'nullable|string|in:draft,published,archived',
             'is_free' => 'nullable|boolean',
             'is_public' => 'nullable|boolean',
+            'units_in_order' => 'nullable|boolean',
+            'teacher_staff_id' => 'nullable|uuid',
         ]);
+        if (($validated['teacher_staff_id'] ?? $course->teacher_staff_id) !== $course->teacher_staff_id) {
+            $this->chosenTeacher($user, $validated['teacher_staff_id']);
+            AuditLogger::log(action: 'course.teacher_changed', entityType: 'Course', entityId: $course->id, payload: ['from' => $course->teacher_staff_id, 'to' => $validated['teacher_staff_id']]);
+            // The subject's sections go with it, except those another teacher already takes.
+            SchoolClass::where('course_id', $course->id)->where('teacher_staff_id', $course->teacher_staff_id)
+                ->update(['teacher_staff_id' => $validated['teacher_staff_id']]);
+        }
 
         if (isset($validated['status']) && $validated['status'] === 'published' && ! $course->published_at) {
             $validated['published_at'] = now();

@@ -37,11 +37,11 @@ export const ExamBuilderHeader = memo(function ExamBuilderHeader({
       <div>
         <div className="flex items-center gap-2 text-xs text-secondary mb-1">
           <Link href="/teacher/courses" className="hover:text-primary">
-            المقررات
+            المواد
           </Link>
           <span>/</span>
           <Link href={`/teacher/courses/${courseId}`} className="hover:text-primary">
-            {courseTitle || 'المقرر'}
+            {courseTitle || 'المادة'}
           </Link>
           <span>/</span>
           <span className="text-foreground font-semibold">بناء الاختبار</span>

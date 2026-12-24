@@ -6,6 +6,10 @@ import { attendanceApi } from '../../../lib/attendance-api';
 import type { ClassSession } from '../../../types';
 import { CalendarIcon, ClockIcon, QrCodeIcon, PlusIcon, SearchIcon } from '../../../components/icons';
 
+import { Badge } from '../../../components/ui/badge';
+import { Select } from '../../../components/ui/select';
+import { SessionActions } from '../../../features/attendance/components/session-actions';
+import { SESSION_STATUS } from '../../../features/attendance/labels';
 import { formatDateTime } from '../../../lib/format';
 import { apiMessage } from '../../../lib/api-message';
 export default function TeacherSessionsPage() {
@@ -16,6 +20,7 @@ export default function TeacherSessionsPage() {
   // Filters
   const [statusFilter, setStatusFilter] = useState<'all' | 'scheduled' | 'in_progress' | 'completed' | 'cancelled'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [courseId, setCourseId] = useState('');
 
   const loadSessions = async () => {
     try {
@@ -43,8 +48,9 @@ export default function TeacherSessionsPage() {
       s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (s.school_class && s.school_class.name.toLowerCase().includes(searchQuery.toLowerCase()));
 
-    return matchesStatus && matchesSearch;
+    return matchesStatus && matchesSearch && (!courseId || s.school_class?.course_id === courseId);
   });
+  const subjects = [...new Map(sessions.flatMap((s) => (s.school_class?.course?.id ? [[s.school_class.course.id, s.school_class.course.title] as const] : []))).entries()];
 
   return (
     <div className="space-y-6">
@@ -53,7 +59,7 @@ export default function TeacherSessionsPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight flex items-center gap-2">
             <CalendarIcon size={24} className="text-primary" />
-            جدول الحصص
+            الحصص
           </h1>
           <p className="text-sm text-secondary mt-1">
             تابع مواعيد حصصك، ابدأ الحصة، وافتح كشف الحضور أو ماسح الـ QR.
@@ -81,6 +87,16 @@ export default function TeacherSessionsPage() {
             className="w-full bg-background border border-border rounded-lg ps-9 pe-3 py-2 text-xs text-foreground placeholder:text-secondary/60 focus:outline-none focus:ring-1 focus:ring-primary transition-all"
           />
         </div>
+
+        {subjects.length > 1 && (
+          <Select
+            className="sm:max-w-52"
+            aria-label="تصفية حسب المادة"
+            value={courseId}
+            onValueChange={setCourseId}
+            options={[{ value: '', label: 'كل المواد' }, ...subjects.map(([value, label]) => ({ value, label }))]}
+          />
+        )}
 
         <div tabIndex={0} className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
           {(
@@ -145,8 +161,7 @@ export default function TeacherSessionsPage() {
       {!loading && !error && filteredSessions.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredSessions.map((sess) => {
-            const isLive = sess.status === 'in_progress';
-            const isDone = sess.status === 'completed';
+            const closed = sess.status === 'completed' || sess.status === 'cancelled';
 
             return (
               <div
@@ -156,17 +171,7 @@ export default function TeacherSessionsPage() {
                 <div className="space-y-3">
                   {/* Status & Classroom Badge */}
                   <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                        isLive
-                          ? 'bg-primary/10 text-primary-subtle-fg border border-primary/20'
-                          : isDone
-                          ? 'bg-surface-muted/10 text-fg-muted border border-border-strong/20'
-                          : 'bg-primary/10 text-primary-subtle-fg border border-primary/20'
-                      }`}
-                    >
-                      {isLive ? 'شغّالة الحين' : isDone ? 'منتهية' : 'مجدولة'}
-                    </span>
+                    <Badge size="sm" variant={SESSION_STATUS[sess.status].variant}>{SESSION_STATUS[sess.status].label}</Badge>
 
                     {sess.classroom && (
                       <span className="text-xs text-secondary font-medium">
@@ -183,6 +188,7 @@ export default function TeacherSessionsPage() {
                     {sess.school_class && (
                       <span className="text-xs text-secondary font-medium block mt-1">
                         المجموعة: <strong className="text-foreground">{sess.school_class.name}</strong>
+                        {sess.school_class.course && ` · ${sess.school_class.course.title}`}
                       </span>
                     )}
                   </div>
@@ -197,7 +203,7 @@ export default function TeacherSessionsPage() {
                 </div>
 
                 {/* Actions */}
-                <div className="mt-5 pt-4 border-t border-border flex items-center justify-between gap-2">
+                <div className="mt-5 pt-4 border-t border-border flex flex-wrap items-center gap-2">
                   <Link
                     href={`/staff/sessions/${sess.id}`}
                     className="flex-1 inline-flex items-center justify-center gap-1.5 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-3 py-2 rounded-lg text-xs transition-opacity shadow-sm"
@@ -205,7 +211,7 @@ export default function TeacherSessionsPage() {
                     كشف الحضور
                   </Link>
 
-                  {sess.attendance_mode !== 'manual' && !isDone && (
+                  {sess.attendance_mode !== 'manual' && !closed && (
                     <Link
                       href={`/teacher/attendance/scan/${sess.id}`}
                       className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border text-secondary hover:text-foreground hover:bg-background text-xs font-semibold transition-colors"
@@ -215,6 +221,7 @@ export default function TeacherSessionsPage() {
                       الماسح
                     </Link>
                   )}
+                  <SessionActions session={sess} onChanged={() => void loadSessions()} />
                 </div>
               </div>
             );

@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers\Api\Attendance;
 
+use App\Domain\Attendance\Exceptions\AttendanceRefused;
+use App\Domain\Attendance\Services\ClassNotifier;
 use App\Domain\Attendance\Services\ScheduleConflictService;
-use App\Domain\Attendance\Services\SessionClosingService;
-use App\Domain\Communication\NotificationCatalog;
-use App\Domain\Communication\NotificationService;
+use App\Domain\Attendance\Services\SessionAttendanceWindow;
+use App\Domain\Attendance\Services\SessionLifecycle;
+use App\Domain\Attendance\Services\SessionRescheduler;
 use App\Http\Controllers\Controller;
 use App\Models\ClassSession;
 use App\Models\SchoolClass;
 use App\Models\TenantUser;
+use App\Support\AcademyTime;
 use App\Support\ApiResponse;
-use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\ScopeResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -29,19 +31,24 @@ class SessionController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
 
-        $query = ClassSession::with(['schoolClass.teacher.user', 'classroom']);
+        $filters = $request->validate([
+            'status' => 'nullable|string|in:scheduled,in_progress,completed,cancelled',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
+            'class_id' => 'nullable|uuid',
+            'course_id' => 'nullable|uuid',
+            'teacher_staff_id' => 'nullable|uuid',
+        ]);
+        $query = ClassSession::with(['schoolClass.teacher.user', 'schoolClass.course:id,title', 'classroom']);
         $query = ScopeResolver::scopeSessions($query, $user, 'sessions.view');
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->query('status'));
-        }
-
-        if ($request->filled('from')) {
-            $query->where('starts_at', '>=', $request->query('from'));
-        }
-
-        if ($request->filled('to')) {
-            $query->where('starts_at', '<=', $request->query('to'));
+        $query
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            ->when($filters['class_id'] ?? null, fn ($q, $classId) => $q->where('class_id', $classId))
+            ->when($filters['from'] ?? null, fn ($q, $from) => $q->where('starts_at', '>=', AcademyTime::bound($from)))
+            ->when($filters['to'] ?? null, fn ($q, $to) => $q->where('starts_at', '<=', AcademyTime::bound($to, end: true)));
+        foreach (['course_id', 'teacher_staff_id'] as $column) {
+            $query->when($filters[$column] ?? null, fn ($q, $value) => $q->whereHas('schoolClass', fn ($c) => $c->where($column, $value)));
         }
 
         $sessions = $query->orderBy('starts_at', 'desc')->get();
@@ -64,7 +71,7 @@ class SessionController extends Controller
     /**
      * Create a session for a class.
      */
-    public function store(Request $request, string $classId): JsonResponse
+    public function store(Request $request, string $classId, ScheduleConflictService $conflicts, ClassNotifier $notifier): JsonResponse
     {
         $class = SchoolClass::findOrFail($classId);
         ScopeResolver::authorize($request->user(), 'sessions.create', $class, 'لا يمكنك إنشاء حصة في فصل مدرس آخر.');
@@ -77,15 +84,19 @@ class SessionController extends Controller
             'attendance_mode' => 'nullable|string|in:manual,qr,both',
             'timing_mode' => 'nullable|string|in:scheduled,open',
             'grace_period_minutes' => 'nullable|integer|min:0|max:300',
-            'status' => 'nullable|string|in:scheduled,in_progress,completed,cancelled',
+            'status' => 'nullable|string|in:scheduled,in_progress',
         ]);
+        if ($class->status === 'archived') {
+            throw new AttendanceRefused('CLASS_ARCHIVED', 'الشعبة مؤرشفة ولا يمكن إضافة حصص لها.');
+        }
+        $conflicts->assertClassroomInReach($request->user(), $validated['classroom_id'] ?? null);
 
-        $startsAt = isset($validated['starts_at']) ? CarbonImmutable::parse($validated['starts_at']) : CarbonImmutable::now();
-        $endsAt = isset($validated['ends_at']) ? CarbonImmutable::parse($validated['ends_at']) : null;
+        $startsAt = isset($validated['starts_at']) ? AcademyTime::parse($validated['starts_at']) : CarbonImmutable::now();
+        $endsAt = isset($validated['ends_at']) ? AcademyTime::parse($validated['ends_at']) : null;
         $classroomId = $validated['classroom_id'] ?? null;
 
         // SEG-10 (P5): block hall/teacher/class double-booking when an explicit slot or classroom is requested.
-        $check = app(ScheduleConflictService::class)->detectForSlot($class, $classroomId, $startsAt, $endsAt);
+        $check = $conflicts->detectForSlot($class, $classroomId, $startsAt, $endsAt);
         if (($classroomId || isset($validated['ends_at'])) && $check['conflicts'] !== []) {
             return ApiResponse::error(
                 'SCHEDULE_CONFLICT',
@@ -107,10 +118,7 @@ class SessionController extends Controller
         ]);
 
         if ($session->status === 'scheduled') {
-            $this->notifyClass(NotificationCatalog::SESSION_SCHEDULED, $class, [
-                'title' => $session->title,
-                'date' => NotificationCatalog::date($session->starts_at),
-            ]);
+            $notifier->sessionScheduled($session);
         }
 
         return ApiResponse::success([
@@ -129,6 +137,7 @@ class SessionController extends Controller
         $session = ClassSession::with([
             'classroom',
             'schoolClass.teacher.user',
+            'schoolClass.course:id,title',
             'schoolClass.students.user',
             'attendanceRecords.student.user',
             'attendanceRecords.recordedBy',
@@ -137,7 +146,7 @@ class SessionController extends Controller
             ->where('class_id', $classId)
             ->findOrFail($id);
 
-        return ApiResponse::success(['session' => $session]);
+        return ApiResponse::success(['session' => $session, 'window' => app(SessionAttendanceWindow::class)->describe($session)]);
     }
 
     /**
@@ -150,92 +159,93 @@ class SessionController extends Controller
         $session = ClassSession::with([
             'classroom',
             'schoolClass.teacher.user',
+            'schoolClass.course:id,title',
             'schoolClass.students.user',
             'attendanceRecords.student.user',
             'attendanceRecords.recordedBy',
             'attendanceRecords.changes.changedBy',
         ])->findOrFail($id);
 
-        return ApiResponse::success(['session' => $session]);
+        return ApiResponse::success(['session' => $session, 'window' => app(SessionAttendanceWindow::class)->describe($session)]);
     }
 
     /**
      * Start session (R5-4).
      */
-    public function start(Request $request, string $id): JsonResponse
+    public function start(Request $request, string $id, SessionLifecycle $lifecycle): JsonResponse
     {
         $session = ClassSession::findOrFail($id);
         ScopeResolver::authorize($request->user(), 'sessions.update', $session, 'لا يمكنك بدء حصة في فصل مدرس آخر.');
-        $session->update([
-            'status' => 'in_progress',
-        ]);
 
-        AuditLogger::log(action: 'session.started', entityType: 'ClassSession', entityId: $session->id, payload: ['status' => 'in_progress']);
-
-        return ApiResponse::success([
-            'message' => 'تم بدء الجلسة بنجاح.',
-            'session' => $session->fresh()->load(['classroom', 'schoolClass']),
-        ]);
+        return $this->changed('تم بدء الجلسة بنجاح.', $lifecycle->start($session));
     }
 
     /**
      * End session (R5-4).
      */
-    public function end(Request $request, string $id, SessionClosingService $closing): JsonResponse
+    public function end(Request $request, string $id, SessionLifecycle $lifecycle): JsonResponse
     {
-        $session = ClassSession::with('schoolClass')->findOrFail($id);
+        $session = ClassSession::findOrFail($id);
         ScopeResolver::authorize($request->user(), 'sessions.update', $session, 'لا يمكنك إنهاء حصة في فصل مدرس آخر.');
 
-        $markedAbsentCount = $closing->end($session, $request->user(), $request->boolean('mark_absent_remaining'));
+        $result = $lifecycle->end($session, $request->user(), $request->boolean('mark_absent_remaining'));
+        $absent = $result['marked_absent'];
 
-        AuditLogger::log(
-            action: 'session.ended',
-            entityType: 'ClassSession',
-            entityId: $session->id,
-            payload: [
-                'status' => 'completed',
-                'marked_absent_count' => $markedAbsentCount,
-            ]
-        );
-
-        return ApiResponse::success([
-            'message' => 'تم إنهاء الجلسة بنجاح.'.($markedAbsentCount > 0 ? " ورصد {$markedAbsentCount} طالب كغائب." : ''),
-            'marked_absent_count' => $markedAbsentCount,
-            'session' => $session->fresh()->load(['classroom', 'schoolClass']),
-        ]);
+        return $this->changed('تم إنهاء الجلسة بنجاح.'.($absent > 0 ? " ورصد {$absent} طالب كغائب." : ''), $result['session'], ['marked_absent_count' => $absent]);
     }
 
     /**
      * Cancel session (R5-4).
      */
-    public function cancel(Request $request, string $id): JsonResponse
+    public function cancel(Request $request, string $id, SessionLifecycle $lifecycle): JsonResponse
     {
         $session = ClassSession::findOrFail($id);
         ScopeResolver::authorize($request->user(), 'sessions.update', $session, 'لا يمكنك إلغاء حصة في فصل مدرس آخر.');
-        $session->update([
-            'status' => 'cancelled',
-        ]);
 
-        AuditLogger::log(action: 'session.cancelled', entityType: 'ClassSession', entityId: $session->id, payload: ['status' => 'cancelled']);
-
-        if ($session->schoolClass) {
-            $this->notifyClass(NotificationCatalog::SESSION_CANCELLED, $session->schoolClass, ['title' => $session->title]);
-        }
-
-        return ApiResponse::success([
-            'message' => 'تم إلغاء الجلسة.',
-            'session' => $session->fresh()->load(['classroom', 'schoolClass']),
-        ]);
+        return $this->changed('تم إلغاء الجلسة.', $lifecycle->cancel($session));
     }
 
     /**
-     * @param  array<string, scalar|null>  $params
+     * Reopen a completed or cancelled session, with a reason. Its own permission (sessions.reopen).
      */
-    private function notifyClass(string $event, SchoolClass $class, array $params): void
+    public function reopen(Request $request, string $id, SessionLifecycle $lifecycle): JsonResponse
     {
-        $users = $class->students()->with('user')->get()->map(fn ($student) => $student->user);
+        $session = ClassSession::findOrFail($id);
+        ScopeResolver::authorize($request->user(), 'sessions.reopen', $session, 'لا يمكنك إعادة فتح حصة خارج نطاقك.');
+        $validated = $request->validate([
+            'reason' => 'required|string|min:3|max:500',
+            'minutes' => 'nullable|integer|min:5|max:1440',
+        ]);
 
-        app(NotificationService::class)->send($event, $users, $params, '/student/attendance');
+        return $this->changed('تمت إعادة فتح الحصة.', $lifecycle->reopen($session, trim($validated['reason']), isset($validated['minutes']) ? (int) $validated['minutes'] : null));
+    }
+
+    /**
+     * Move a session that has not started to another time or hall.
+     */
+    public function reschedule(Request $request, string $id, SessionRescheduler $rescheduler, ScheduleConflictService $conflicts): JsonResponse
+    {
+        $session = ClassSession::findOrFail($id);
+        ScopeResolver::authorize($request->user(), 'sessions.update', $session, 'لا يمكنك نقل حصة خارج نطاقك.');
+        $validated = $request->validate([
+            'starts_at' => 'required|date',
+            'ends_at' => 'nullable|date|after:starts_at',
+            'classroom_id' => 'nullable|uuid|exists:tenant.classrooms,id',
+        ]);
+        $conflicts->assertClassroomInReach($request->user(), $validated['classroom_id'] ?? null);
+
+        return $this->changed('تم نقل الحصة وإبلاغ الطلاب.', $rescheduler->move(
+            $session,
+            AcademyTime::parse($validated['starts_at']),
+            isset($validated['ends_at']) ? AcademyTime::parse($validated['ends_at']) : null,
+            array_key_exists('classroom_id', $validated) ? $validated['classroom_id'] : $session->classroom_id,
+        ));
+    }
+
+    /** @param  array<string, mixed>  $extra */
+    private function changed(string $message, ClassSession $session, array $extra = []): JsonResponse
+    {
+        return ApiResponse::success(['message' => $message] + $extra + ['session' => $session->fresh()->load(['classroom', 'schoolClass.course:id,title'])]);
     }
 
     /**

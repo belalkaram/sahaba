@@ -4,6 +4,7 @@ namespace App\Domain\Billing\Services;
 
 use App\Domain\Billing\ValueObjects\ContentAccessDecision;
 use App\Models\Course;
+use App\Models\CourseModule;
 use App\Models\Enrollment;
 use App\Models\Entitlement;
 use App\Models\Exam;
@@ -33,6 +34,9 @@ class ContentAccessPolicy
 
     /** @var Collection<int, PackageEntitlement>|null */
     private ?Collection $packageEntitlements = null;
+
+    /** @var array<string, array<string, true>> studentId|courseId => ids of the units still locked */
+    private array $lockedUnits = [];
 
     /** @var string[]|null */
     private ?array $activePackageIds = null;
@@ -65,7 +69,7 @@ class ContentAccessPolicy
     /** Drop preloaded state (use when the same instance outlives a data change). */
     public function flush(): void
     {
-        $this->decisions = $this->enrollments = $this->entitlements = [];
+        $this->decisions = $this->enrollments = $this->entitlements = $this->lockedUnits = [];
         $this->packageEntitlements = $this->activePackageIds = null;
     }
 
@@ -150,6 +154,14 @@ class ContentAccessPolicy
             return ContentAccessDecision::deny('not_found');
         }
 
+        // 0. A learner sees a lesson only while it is published and inside the dates the teacher chose (ORG-1).
+        if ($user === null || ! ($user->staff || $user->type === 'staff')) {
+            $schedule = $this->lessonSchedule($lesson);
+            if ($schedule !== null) {
+                return ContentAccessDecision::deny($schedule);
+            }
+        }
+
         // 1. A free preview lesson is open without a subscription, but only once its course is published:
         //    a draft course stays hidden from learners (staff still reach it through the course decision).
         if ($lesson->is_free_preview && $course->status === 'published') {
@@ -162,7 +174,75 @@ class ContentAccessPolicy
 
         // 2. Staff and learners alike follow the course decision (staff: course in scope — R-AUD-1).
 
-        return $this->canAccessCourse($user, $course);
+        $decision = $this->canAccessCourse($user, $course);
+        if ($decision->isAllowed() && $user->student && $lesson->module_id && $course->units_in_order
+            && isset($this->lockedUnitsOf($user->student->id, $course)[$lesson->module_id])) {
+            return ContentAccessDecision::deny('previous_unit');
+        }
+
+        return $decision;
+    }
+
+    private function lessonSchedule(Lesson $lesson): ?string
+    {
+        return match (true) {
+            $lesson->status !== null && $lesson->status !== 'published' => 'draft',
+            $lesson->available_from?->isFuture() ?? false => 'not_open_yet',
+            $lesson->available_until?->isPast() ?? false => 'closed',
+            default => null,
+        };
+    }
+
+    /**
+     * ORG-5: with `units_in_order`, a unit opens after every published lesson of the units before it is finished.
+     * A lesson whose dates are over holds nobody back. Two queries per course, whatever the number of lessons.
+     *
+     * @return array<string, true>
+     */
+    private function lockedUnitsOf(string $studentId, Course $course): array
+    {
+        return $this->lockedUnits[$studentId.'|'.$course->id] ??= (function () use ($studentId, $course) {
+            $open = CourseModule::query()->where('course_id', $course->id)->where('status', 'published')
+                ->orderBy('sort_order')->orderBy('created_at')->orderBy('id')->pluck('id');
+            $unfinished = Lesson::query()->where('course_id', $course->id)->where('status', 'published')->whereNotNull('module_id')
+                ->where(fn ($q) => $q->whereNull('available_until')->orWhere('available_until', '>', now()))
+                ->whereNotExists(fn ($q) => $q->from('lesson_progress')->whereColumn('lesson_progress.lesson_id', 'lessons.id')
+                    ->where('lesson_progress.student_id', $studentId)->whereNotNull('completed_at'))
+                ->distinct()->pluck('module_id')->flip();
+
+            $locked = [];
+            $held = false;
+            foreach ($open as $id) {
+                if ($held) {
+                    $locked[$id] = true;
+                }
+                $held = $held || $unfinished->has($id);
+            }
+
+            return $locked;
+        })();
+    }
+
+    /**
+     * What a learner may read of a lesson: without access, its title and its place in the plan only. A video's address
+     * is never here; `GET /media/{id}/embed` gives it after the same decision.
+     *
+     * @return array<string, mixed>
+     */
+    public function lessonFor(TenantUser $user, Lesson $lesson, Course $course): array
+    {
+        $decision = $this->canAccessLesson($user, $lesson, $course);
+        $data = $lesson->toArray();
+        if (! $decision->isAllowed() && ! $user->staff) {
+            $data = ['content' => null, 'ref_id' => null] + $data;
+            foreach (['materials', 'media_assets'] as $relation) {
+                if (array_key_exists($relation, $data)) {
+                    $data[$relation] = [];
+                }
+            }
+        }
+
+        return ['access' => $decision->toArray()] + $data;
     }
 
     /**

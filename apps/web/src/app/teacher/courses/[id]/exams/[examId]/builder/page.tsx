@@ -62,7 +62,7 @@ export default function ExamBuilderPage({ params }: PageProps) {
       <div className="p-8 text-center space-y-4">
         <p className="text-secondary">الاختبار هذا مو موجود أو انحذف.</p>
         <Link href={`/teacher/courses/${courseId}`} className="text-primary hover:underline font-bold">
-          ارجع للمقرر
+          ارجع للمادة
         </Link>
       </div>
     );

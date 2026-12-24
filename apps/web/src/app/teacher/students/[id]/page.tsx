@@ -8,6 +8,7 @@ import { credentialsApi, CredentialItem } from '../../../../lib/credentials-api'
 import type { Student, StudentAnalyticsSnapshot } from '../../../../types';
 import { DetailLayout } from '../../../../components/layout/detail-layout';
 import { Card } from '../../../../components/ui/card';
+import { EnrollmentModeSelect } from '../../../../features/classes/enrollment-mode-select';
 import { Badge } from '../../../../components/ui/badge';
 import { ProgressBar } from '../../../../components/ui/progress-bar';
 import { EmptyState } from '../../../../components/ui/empty-state';
@@ -190,7 +191,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
 
   const tabs = [
     { id: 'overview', label: creator ? 'الملف' : 'الملف الأكاديمي' },
-    { id: 'courses', label: creator ? 'محتواه' : 'مقرراته', count: student.enrollments?.length ?? 0 },
+    { id: 'courses', label: creator ? 'محتواه' : 'مواده', count: student.enrollments?.length ?? 0 },
     ...(creator ? [] : [{ id: 'credentials', label: 'أجهزته', count: credentials.length }]),
     ...(creator ? [] : [{ id: 'parents', label: 'أولياء الأمور', count: student.parents?.length ?? 0 }]),
     ...(canSeeAccess ? [{ id: 'access', label: 'الاشتراكات والوصول' }] : []),
@@ -251,7 +252,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-fg flex items-center gap-2">
                 <BookOpenIcon size={18} className="text-primary" />
-                <span>{creator ? 'آخر محتوى اشترك فيه' : 'آخر مقررات سجّل فيها'}</span>
+                <span>{creator ? 'آخر محتوى اشترك فيه' : 'آخر مواد سجّل فيها'}</span>
               </h3>
               <button
                 onClick={() => setActiveTab('courses')}
@@ -262,13 +263,13 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
             </div>
 
             {(!student.enrollments || student.enrollments.length === 0) ? (
-              <p className="text-xs text-fg-muted py-4 text-center">{creator ? 'المشترك ما اشترك في أي محتوى حالياً.' : 'الطالب مو مسجّل في أي مقرر حالياً.'}</p>
+              <p className="text-xs text-fg-muted py-4 text-center">{creator ? 'المشترك ما اشترك في أي محتوى حالياً.' : 'الطالب مو مسجّل في أي مادة حالياً.'}</p>
             ) : (
               <div className="divide-y divide-border">
                 {student.enrollments.slice(0, 3).map((enr) => (
                   <div key={enr.id} className="py-3 flex items-center justify-between">
                     <div>
-                      <span className="font-semibold text-xs text-fg">{enr.course?.title || 'مقرر دراسي'}</span>
+                      <span className="font-semibold text-xs text-fg">{enr.course?.title || 'مادة'}</span>
                       <span className="text-xs text-fg-muted block font-mono">
                         {enr.course?.code}
                       </span>
@@ -288,15 +289,15 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
       {activeTab === 'courses' && (
         <Card className="p-6 bg-surface border border-border shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-fg">مقررات الطالب</h3>
-            <span className="text-xs text-fg-muted font-mono">{student.enrollments?.length ?? 0} مقررات</span>
+            <h3 className="text-sm font-bold text-fg">مواد الطالب</h3>
+            <span className="text-xs text-fg-muted font-mono">{student.enrollments?.length ?? 0} مواد</span>
           </div>
 
           {(!student.enrollments || student.enrollments.length === 0) ? (
             <EmptyState
               icon={<BookOpen size={20} strokeWidth={1.75} aria-hidden />}
-              title="ما فيه مقررات"
-              description="للحين ما انسجّل هذا الطالب في أي مقرر."
+              title="ما فيه مواد"
+              description="للحين ما انسجّل هذا الطالب في أي مادة."
             />
           ) : (
             <div className="space-y-3">
@@ -310,7 +311,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
                       <BookOpenIcon size={18} />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-fg">{enr.course?.title || 'مقرر'}</h4>
+                      <h4 className="text-xs font-bold text-fg">{enr.course?.title || 'مادة'}</h4>
                       <div className="flex items-center gap-2 text-xs text-fg-muted mt-0.5">
                         <span className="font-mono">{enr.course?.code}</span>
                         <span>•</span>
@@ -319,7 +320,8 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <EnrollmentModeSelect enrollmentId={enr.id} mode={enr.mode} subject={enr.course?.title ?? 'المادة'} />
                     <Badge variant={enr.status === 'active' ? 'success' : 'neutral'}>
                       {enr.status === 'active' ? 'اشتراك نشط' : enr.status}
                     </Badge>
@@ -328,7 +330,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
                         href={`/teacher/courses/${enr.course.id}`}
                         className="px-3 py-1.5 rounded-sm border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-raised transition-colors"
                       >
-                        شوف المقرر
+                        شوف المادة
                       </Link>
                     )}
                   </div>

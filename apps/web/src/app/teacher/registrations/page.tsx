@@ -12,6 +12,7 @@ import { Modal } from '../../../components/ui/modal';
 import { Textarea } from '../../../components/ui/textarea';
 import { Button } from '../../../components/ui/button';
 import { RequestCard } from '../../../features/registration/request-card';
+import { usePermissionScope } from '../../../hooks/useCan';
 import { cn } from '../../../lib/cn';
 
 type Filter = 'pending' | 'approved' | 'rejected';
@@ -25,6 +26,7 @@ type Load = { s: 'loading' } | { s: 'forbidden' } | { s: 'error' } | { s: 'ready
 
 /** Student self-registration inbox for the tenant admin / independent teacher. */
 export default function RegistrationRequestsPage() {
+  const waitsForTeacher = usePermissionScope('registrations.review') === 'assigned';
   const [filter, setFilter] = useState<Filter>('pending');
   const [page, setPage] = useState(1);
   const [load, setLoad] = useState<Load>({ s: 'loading' });
@@ -70,7 +72,13 @@ export default function RegistrationRequestsPage() {
     }
   };
 
-  if (load.s === 'forbidden') return <Forbidden title="ما عندك صلاحية" description="قبول طلبات التسجيل يبي له صلاحية إدارة الطلاب في المؤسسة." />;
+  if (load.s === 'forbidden') {
+    return waitsForTeacher ? (
+      <Forbidden title="المدرس ما سمح لك للحين" description="طلبات التسجيل تطلع لك هنا أول ما يسمح لك المدرس من صفحة المدفوعات عنده." />
+    ) : (
+      <Forbidden title="ما عندك صلاحية" description="مراجعة طلبات التسجيل يبي لها صلاحية من إدارة المؤسسة." />
+    );
+  }
 
   return (
     <div className="space-y-6">

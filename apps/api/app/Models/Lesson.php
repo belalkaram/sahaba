@@ -22,12 +22,16 @@ class Lesson extends TenantModel
         'status',
         'is_free_preview',
         'published_at',
+        'available_from',
+        'available_until',
     ];
 
     protected $casts = [
         'is_free_preview' => 'boolean',
         'duration_seconds' => 'integer',
         'published_at' => 'datetime',
+        'available_from' => 'datetime',
+        'available_until' => 'datetime',
     ];
 
     public function course(): BelongsTo
@@ -48,6 +52,11 @@ class Lesson extends TenantModel
     public function mediaAssets(): HasMany
     {
         return $this->hasMany(MediaAsset::class, 'lesson_id');
+    }
+
+    public function questions(): HasMany
+    {
+        return $this->hasMany(LessonQuestion::class, 'lesson_id')->orderBy('at_seconds');
     }
 
     public function progress(): HasOne

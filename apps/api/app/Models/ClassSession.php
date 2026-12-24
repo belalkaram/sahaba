@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use DomainException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -20,12 +21,26 @@ class ClassSession extends TenantModel
         'timing_mode',
         'grace_period_minutes',
         'status',
+        'reopened_until',
+        'schedule_slot_at',
     ];
 
     protected $casts = [
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
+        'reopened_until' => 'datetime',
+        'schedule_slot_at' => 'datetime',
     ];
+
+    /** Deleting a session would cascade to its attendance: a session with history is cancelled or archived instead. */
+    protected static function booted(): void
+    {
+        static::deleting(function (self $session) {
+            if ($session->attendanceRecords()->exists() || $session->homeworkChecks()->exists() || $session->offlineAssessments()->exists()) {
+                throw new DomainException('SESSION_HAS_HISTORY');
+            }
+        });
+    }
 
     public function schoolClass(): BelongsTo
     {

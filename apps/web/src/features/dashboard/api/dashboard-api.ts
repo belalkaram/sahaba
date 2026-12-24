@@ -62,6 +62,23 @@ export interface GradingSummary {
   pending_attempts: number;
 }
 
+export interface UpcomingMeetingItem {
+  id: string;
+  title: string;
+  course_title: string | null;
+  starts_at: string | null;
+  duration_minutes: number | null;
+  status: string;
+}
+
+export interface UpcomingMeetingsSummary {
+  items: UpcomingMeetingItem[];
+}
+
+export interface RegistrationsSummary {
+  pending_count: number;
+}
+
 export interface DashboardSections {
   students?: StudentsSummary;
   courses?: CoursesSummary;
@@ -70,6 +87,8 @@ export interface DashboardSections {
   sessions?: SessionsSummary;
   upcoming_sessions?: UpcomingSessionsSummary;
   grading?: GradingSummary;
+  upcoming_meetings?: UpcomingMeetingsSummary;
+  registrations?: RegistrationsSummary;
 }
 
 export type DashboardSectionKey = keyof DashboardSections;

@@ -38,7 +38,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({ data
 
           <h3 className="text-lg font-bold text-fg mt-2">{data.lessonTitle}</h3>
           <p className="text-xs text-fg-muted">
-            مقرر: <strong className="font-semibold text-fg">{data.courseTitle}</strong> • المدة: {data.lessonDuration}
+            مادة: <strong className="font-semibold text-fg">{data.courseTitle}</strong> • المدة: {data.lessonDuration}
           </p>
 
           <div className="pt-3 max-w-md">

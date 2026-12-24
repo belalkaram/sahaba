@@ -28,12 +28,14 @@ class Meeting extends TenantModel
         'session_id',
         'host_staff_id',
         'metadata',
+        'ended_at',
     ];
 
     protected $casts = [
         'start_time' => 'datetime',
         'duration_minutes' => 'integer',
         'metadata' => 'array',
+        'ended_at' => 'datetime',
     ];
 
     public function course(): BelongsTo

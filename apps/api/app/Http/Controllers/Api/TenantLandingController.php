@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Domain\Access\AccessResolver;
 use App\Domain\Platform\Services\TenantLandingService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tenant\LandingSettingsRequest;
@@ -31,9 +32,12 @@ class TenantLandingController extends Controller
     public function show(): JsonResponse
     {
         $tenant = $this->context->getTenantOrFail();
-        $state = $this->landing->getState($tenant);
+        $page = AccessResolver::for($tenant)->state('public.academy');
 
-        return ApiResponse::success($state);
+        return ApiResponse::success($this->landing->getState($tenant) + [
+            // The page exists from day one with the default design; only the super admin can close it.
+            'public_page' => ['open' => $page['open'], 'message' => $page['message'], 'until' => $page['until']],
+        ]);
     }
 
     /**

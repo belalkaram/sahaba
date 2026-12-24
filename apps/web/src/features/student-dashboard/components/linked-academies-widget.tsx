@@ -60,7 +60,7 @@ export const LinkedAcademiesWidget: React.FC<LinkedAcademiesWidgetProps> = ({
               style={{ backgroundColor: acad.primary_color || 'var(--primary)' }}
             />
             <span>{acad.name}</span>
-            {acad.is_current && <span className="text-xs opacity-90 font-mono">(النشطة)</span>}
+            {acad.is_current && <span className="text-xs">(النشطة)</span>}
           </button>
         ))}
       </div>

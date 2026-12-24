@@ -254,6 +254,26 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /cash-payments:
+    post:
+      summary: "cash_payments.store"
+      description: "Auth: tenant.auth. Permission: payments.record_cash."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /cash-payments/students/{studentId}:
+    get:
+      summary: "cash_payments.options"
+      description: "Auth: tenant.auth. Permission: payments.record_cash."
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /classes:
     get:
       summary: "classes.index"
@@ -401,6 +421,17 @@ paths:
         default:
           description: Standard error envelope { error, meta }
   /classes/{id}/students/{studentId}:
+    put:
+      summary: "classes.students.update"
+      description: "Auth: tenant.auth. Permission: classes.manage_students."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
     delete:
       summary: "classes.students.remove"
       description: "Auth: tenant.auth. Permission: classes.manage_students."
@@ -1206,7 +1237,7 @@ paths:
   /courses/{id}/modules:
     get:
       summary: "modules.index"
-      description: "Auth: tenant.auth."
+      description: "Auth: tenant.auth. Permission: courses.view."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -1334,6 +1365,17 @@ paths:
     post:
       summary: "credentials.revoke"
       description: "Auth: tenant.auth. Permission: credentials.revoke."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /enrollments/{id}/mode:
+    put:
+      summary: "enrollments.mode"
+      description: "Auth: tenant.auth. Permission: enrollments.create."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
@@ -1572,6 +1614,38 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /lesson-questions/{id}:
+    put:
+      summary: "lesson_questions.update"
+      description: "Auth: tenant.auth. Permission: lessons.update."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    delete:
+      summary: "lesson_questions.destroy"
+      description: "Auth: tenant.auth. Permission: lessons.update."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /lesson-questions/{id}/answer:
+    post:
+      summary: "lesson_questions.answer"
+      description: "Auth: tenant.auth."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /lessons/{id}:
     put:
       summary: "lessons.update"
@@ -1643,6 +1717,38 @@ paths:
       description: "Auth: tenant.auth. Permission: lessons.update."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /lessons/{lessonId}/question-results:
+    get:
+      summary: "lesson_questions.results"
+      description: "Auth: tenant.auth. Permission: lessons.update."
+      parameters:
+        - { name: lessonId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /lessons/{lessonId}/questions:
+    get:
+      summary: "lesson_questions.index"
+      description: "Auth: tenant.auth."
+      parameters:
+        - { name: lessonId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    post:
+      summary: "lesson_questions.store"
+      description: "Auth: tenant.auth. Permission: lessons.update."
+      parameters:
+        - { name: lessonId, in: path, required: true, schema: { type: string } }
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -1819,6 +1925,34 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /me/registration-reviewers:
+    get:
+      summary: "registrations.reviewers.index"
+      description: "Auth: tenant.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+    post:
+      summary: "registrations.reviewers.store"
+      description: "Auth: tenant.auth."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /me/registration-reviewers/{staffId}:
+    delete:
+      summary: "registrations.reviewers.destroy"
+      description: "Auth: tenant.auth."
+      parameters:
+        - { name: staffId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /me/sessions:
     get:
       summary: "me.sessions"
@@ -1927,6 +2061,17 @@ paths:
   /meetings/{id}/cancel:
     post:
       summary: "meetings.cancel"
+      description: "Auth: tenant.auth. Permission: meetings.manage."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /meetings/{id}/end:
+    post:
+      summary: "meetings.end"
       description: "Auth: tenant.auth. Permission: meetings.manage."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -2072,6 +2217,15 @@ paths:
       description: "Auth: tenant.auth. Permission: offline_scores.record."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /offline/today:
+    get:
+      summary: "offline.today"
+      description: "Auth: tenant.auth. Permission: sessions.view,attendance.record,attendance.scan."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -3090,6 +3244,17 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /schedules/{id}:
+    put:
+      summary: "schedules.update"
+      description: "Auth: tenant.auth. Permission: schedules.update."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /sessions:
     get:
       summary: "sessions.index_all"
@@ -3132,6 +3297,28 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /sessions/{id}/reopen:
+    post:
+      summary: "sessions.reopen"
+      description: "Auth: tenant.auth. Permission: sessions.reopen."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /sessions/{id}/schedule:
+    put:
+      summary: "sessions.reschedule"
+      description: "Auth: tenant.auth. Permission: sessions.update."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /sessions/{id}/start:
     post:
       summary: "sessions.start"
@@ -3154,10 +3341,21 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /sessions/{sessionId}/attendance/bulk:
+    post:
+      summary: "attendance.bulk"
+      description: "Auth: tenant.auth. Permission: attendance.record."
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /sessions/{sessionId}/attendance/report:
     get:
       summary: "attendance.report"
-      description: "Auth: tenant.auth. Permission: attendance.view."
+      description: "Auth: tenant.auth. Permission: attendance.view,attendance.record,attendance.scan,sessions.view."
       parameters:
         - { name: sessionId, in: path, required: true, schema: { type: string } }
       responses:
@@ -3168,7 +3366,7 @@ paths:
   /sessions/{sessionId}/attendance/scan:
     post:
       summary: "attendance.scan"
-      description: "Auth: tenant.auth. Permission: attendance.record."
+      description: "Auth: tenant.auth. Permission: attendance.scan,attendance.record."
       parameters:
         - { name: sessionId, in: path, required: true, schema: { type: string } }
       responses:
@@ -3502,6 +3700,15 @@ paths:
       description: "Auth: tenant.auth. Permission: students.view."
       parameters:
         - { name: studentId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /teachers:
+    get:
+      summary: "teachers.index"
+      description: "Auth: tenant.auth. Permission: teachers.view."
       responses:
         '200':
           description: Standard success envelope { data, meta }
@@ -4070,7 +4277,9 @@ paths:
       tags: [Tenant Landing]
       responses:
         '200':
-          description: Landing state (published, draft, version, templates, presets)
+          description: >-
+            Landing state (published, draft, version, templates, presets) and `public_page` {open, message, until}:
+            whether visitors can open the academy page now, or the super admin closed it
         '401':
           description: Unauthenticated
         '403':
@@ -4584,7 +4793,9 @@ paths:
         may not see is omitted from `data.sections`, never returned as zeros.
         Sections — students: students.view (core); courses: courses.view (online);
         payments: payments.view, PAY-REV-2 review scope (billing); packages: packages.view (billing);
-        sessions and upcoming_sessions: sessions.view (offline); grading: assignments.grade or exams.grade (assessment).
+        sessions and upcoming_sessions: sessions.view (offline); grading: assignments.grade or exams.grade (assessment);
+        upcoming_meetings: meetings.view (online), at most 5 not yet over, without join links;
+        registrations: registrations.review (core), omitted for an assistant no teacher has allowed (OD-62).
       tags: [Dashboard]
       parameters:
         - $ref: '#/components/parameters/TenantHeader'
@@ -4667,6 +4878,25 @@ paths:
                               pending_count: { type: integer }
                               pending_submissions: { type: integer }
                               pending_attempts: { type: integer }
+                          upcoming_meetings:
+                            type: object
+                            properties:
+                              items:
+                                type: array
+                                maxItems: 5
+                                items:
+                                  type: object
+                                  properties:
+                                    id: { type: string, format: uuid }
+                                    title: { type: string }
+                                    course_title: { type: string, nullable: true }
+                                    starts_at: { type: string, format: date-time, nullable: true }
+                                    duration_minutes: { type: integer, nullable: true }
+                                    status: { type: string }
+                          registrations:
+                            type: object
+                            properties:
+                              pending_count: { type: integer }
                   meta: { type: object }
         '401':
           description: UNAUTHENTICATED

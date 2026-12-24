@@ -34,9 +34,9 @@ class EnrollmentController extends Controller
             // Enrolling someone else is a staff action: a student's "self" scope never covers another student.
             $scope = $user->permissionScope('enrollments.create');
             if ($scope === null || ScopeResolver::isLearnerScope($scope)) {
-                throw new AuthorizationException('لا يمكنك تسجيل طالب آخر في مقرر.');
+                throw new AuthorizationException('لا يمكنك تسجيل طالب آخر في مادة.');
             }
-            ScopeResolver::authorize($user, 'enrollments.create', $course, 'لا يمكنك التسجيل في مقرر خارج نطاقك.');
+            ScopeResolver::authorize($user, 'enrollments.create', $course, 'لا يمكنك التسجيل في مادة خارج نطاقك.');
 
             $validated = $request->validate([
                 'student_id' => 'required|uuid|exists:tenant.students,id',
@@ -56,7 +56,7 @@ class EnrollmentController extends Controller
             if ($course->status !== 'published') {
                 return ApiResponse::error(
                     'COURSE_NOT_PUBLISHED',
-                    'هذا المقرر غير منشور بعد.',
+                    'هذه المادة غير منشورة بعد.',
                     Response::HTTP_UNPROCESSABLE_ENTITY
                 );
             }
@@ -109,9 +109,9 @@ class EnrollmentController extends Controller
         /** @var TenantUser $user */
         $user = $request->user();
         if (ScopeResolver::isLearnerScope($user->permissionScope('enrollments.view'))) {
-            throw new AuthorizationException('قائمة طلاب المقرر متاحة للمدرسين فقط.');
+            throw new AuthorizationException('قائمة طلاب المادة متاحة للمدرسين فقط.');
         }
-        ScopeResolver::authorize($user, 'enrollments.view', $course, 'لا يمكنك عرض طلاب مقرر خارج نطاقك.');
+        ScopeResolver::authorize($user, 'enrollments.view', $course, 'لا يمكنك عرض طلاب مادة خارج نطاقك.');
 
         $enrollments = $course->enrollments()->with('student.user')->get();
 

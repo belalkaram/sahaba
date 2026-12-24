@@ -3,10 +3,11 @@
 /**
  * R7-1 — Unified AppShell (all experiences: admin, staff, student, parent, platform).
  *
- * - Sidebar on the inline-start edge (right in RTL): brand, tenant, grouped navigation from the
- *   navigation registry, collapsible to an icon rail (persisted), active indicator that slides.
+ * - Sidebar on the inline-start edge (right in RTL): brand, tenant, the sections of the navigation
+ *   registry, collapsible to an icon rail (persisted), active indicator that slides.
+ * - The pages of the open section are tabs above the page (section-tabs.tsx).
  * - Top bar: quick navigation search (Ctrl/⌘+K), theme switcher, notifications slot, user menu.
- * - Mobile: compact top bar + bottom navigation (registry `primary` items) + "More" sheet.
+ * - Mobile: compact top bar + bottom navigation (4 sections) + "More" sheet.
  * - Page entry animation on route change (GSAP, reduced-motion aware).
  * - No hardcoded identity fallbacks: names come from the auth session only.
  */
@@ -14,12 +15,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Building2, ChevronsLeft, Clock, LogOut, MoreHorizontal, Search, UserRound, X } from 'lucide-react';
+import { Building2, ChevronsLeft, Clock, LogOut, MoreHorizontal, Search } from 'lucide-react';
 import { homePathFor, useAuth } from '../../context/auth-context';
 import { PageGuard } from '../guards/page-guard';
 import type { SessionAccess } from '../../lib/access';
 import { publicApi } from '../../lib/public-api';
-import { filterNavItems, NAV_GROUP_LABELS, type NavGroup, type NavItem } from '../../config/navigation-registry';
+import { activeNav, navSections, phoneSections, sectionCount, tabbedSection, userMenuItems, type NavContext, type NavItem, type OpenSection } from '../../config/navigation-registry';
 import { navIcon } from '../../config/nav-icons';
 import { BRAND } from '../../config/brand';
 import { SupportSessionBanner } from './support-session-banner';
@@ -29,10 +30,13 @@ import { MobileSheet } from './mobile-sheet';
 import { WelcomeBanner } from './welcome-banner';
 import { ThemeSwitcher } from './theme-switcher';
 import { CommandPalette } from './command-palette';
+import { SectionTabs } from './section-tabs';
+import { useNavCounts } from '../../hooks/use-nav-counts';
 import { NotificationBell } from './notification-bell';
 import { Avatar, avatarKindFor, type AvatarKind } from '../ui/avatar';
 import { BrandMark } from '../brand/brand-mark';
 import { cn } from '../../lib/cn';
+import { formatNumber } from '../../lib/format';
 import { readableBrandColor } from '../../lib/brand-color';
 import { onPartialFailure } from '../../lib/partial-failure';
 import { gsap, useGSAP, MOTION, prefersReducedMotion } from '../../lib/motion';
@@ -45,17 +49,8 @@ const experienceLabels: Record<Experience, string> = {
   parent: 'ولي أمر',
 };
 
-const GROUP_ORDER: NavGroup[] = ['home', 'learning', 'teaching', 'finance', 'management', 'account', 'platform'];
 const NO_MODULES: string[] = [];
 const COLLAPSE_KEY = 'sahaba_sidebar_collapsed';
-
-function isActivePath(pathname: string, href: string) {
-  return pathname === href || (href !== '/' && pathname.startsWith(href + '/'));
-}
-
-function groupItems(items: NavItem[]) {
-  return GROUP_ORDER.map((group) => ({ group, items: items.filter((i) => i.group === group) })).filter((g) => g.items.length);
-}
 
 export interface AppShellProps {
   children: React.ReactNode;
@@ -163,9 +158,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
   // OD-37: academy announcements reach students and parents (support sessions do not trigger receipts).
   const receivesAnnouncements = area === 'tenant' && (authExp === 'student' || authExp === 'parent') && activeExperience === authExp && !session?.support_session;
   // The wide "somebody signed up" pop-up, for whoever manages students in this workspace.
-  const receivesSignUps = area === 'tenant' && (authExp === 'admin' || authExp === 'staff') && 'students.create' in permissions && !session?.support_session;
-  const navItems = useMemo(
-    () => filterNavItems({
+  const receivesSignUps = area === 'tenant' && (authExp === 'admin' || authExp === 'staff') && ('registrations.review' in permissions || 'students.create' in permissions) && !session?.support_session;
+  const navContext = useMemo<NavContext>(
+    () => ({
       experience: activeExperience,
       area,
       modules: tenant?.modules ?? NO_MODULES,
@@ -173,11 +168,17 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
       access: identity ? identity.access : session?.access,
       studyMode,
       learnerProfile: tenant?.profile?.learner_profile,
+      staffProfile: Boolean(session?.profiles?.staff),
     }),
-    [activeExperience, area, tenant?.modules, permissions, identity?.permissions, identity?.access, identity, session?.access, studyMode, tenant?.profile?.learner_profile],
+    [activeExperience, area, tenant?.modules, permissions, identity, session?.access, studyMode, tenant?.profile?.learner_profile, session?.profiles?.staff],
   );
-  const groups = useMemo(() => groupItems(navItems), [navItems]);
-  const mobilePrimary = useMemo(() => navItems.filter((i) => i.primary).slice(0, 4), [navItems]);
+  const sections = useMemo(() => navSections(navContext), [navContext]);
+  const menuItems = useMemo(() => userMenuItems(navContext), [navContext]);
+  const phoneBar = useMemo(() => phoneSections(sections), [sections]);
+  const openPages = useMemo(() => sections.flatMap((s) => s.items.map((i) => i.page)), [sections]);
+  const counts = useNavCounts(area === 'tenant' ? session?.user?.id : undefined, openPages);
+  const active = activeNav(pathname ?? '', sections, navContext);
+  const tabbed = tabbedSection(sections, active);
 
   const user = session?.user;
   const displayName = identity?.name ?? (user?.name || user?.email || '');
@@ -238,7 +239,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
   const mainRef = useRef<HTMLElement>(null);
   useGSAP(
     () => {
-      const wrapper = mainRef.current?.firstElementChild;
+      // The section's tabs stay still: only the page below them enters.
+      const wrapper = mainRef.current?.querySelector('[data-page-body]');
       if (!wrapper) return;
       // Pages usually render one root element; animate its sections rather than the root.
       const root = wrapper.children.length === 1 ? (wrapper.firstElementChild ?? wrapper) : wrapper;
@@ -263,7 +265,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
     const nav = navRef.current;
     const indicator = indicatorRef.current;
     if (!nav || !indicator) return;
-    const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    const active = nav.querySelector<HTMLElement>('[aria-current]');
     if (!active) {
       gsap.set(indicator, { autoAlpha: 0 });
       return;
@@ -276,26 +278,32 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
   useEffect(() => {
     placeIndicator(indicatorPlaced.current);
     indicatorPlaced.current = true;
-  }, [pathname, collapsed, navItems, placeIndicator]);
+  }, [active.section, collapsed, sections, placeIndicator]);
 
-  const renderNavLink = (item: NavItem, opts: { compact?: boolean; onClick?: () => void } = {}) => {
-    const Icon = navIcon(item.iconName);
-    const active = isActivePath(pathname, item.href);
+  /** `page` on the section's own link target, `true` on any other page inside it. */
+  const currentOf = (section: OpenSection) => (section.id === active.section ? (pathname === section.href ? 'page' : 'true') : undefined);
+
+  const renderSectionLink = (section: OpenSection, opts: { compact?: boolean; onClick?: () => void } = {}) => {
+    const Icon = navIcon(section.iconName);
+    const isActive = section.id === active.section;
+    const count = sectionCount(section, counts);
     return (
       <Link
-        key={item.id}
-        href={item.href}
+        key={section.id}
+        href={section.href}
         onClick={opts.onClick}
-        aria-current={active ? 'page' : undefined}
-        title={opts.compact ? item.label : undefined}
+        data-nav-section={section.id}
+        aria-current={currentOf(section)}
+        title={opts.compact ? section.label : undefined}
         className={cn(
           'group relative flex items-center gap-3 rounded-md text-sm font-medium transition-colors duration-150',
-          opts.compact ? 'h-11 justify-center' : 'h-10 px-3',
-          active ? 'bg-primary-subtle text-primary-subtle-fg font-semibold' : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+          opts.compact ? 'h-11 justify-center' : 'h-11 px-3',
+          isActive ? 'bg-primary-subtle text-primary-subtle-fg font-semibold' : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
         )}
       >
-        <Icon size={18} strokeWidth={active ? 2 : 1.75} className="shrink-0" aria-hidden />
-        {!opts.compact && <span className="truncate">{item.label}</span>}
+        <Icon size={18} strokeWidth={isActive ? 2 : 1.75} className="shrink-0" aria-hidden />
+        <span className={opts.compact ? 'sr-only' : 'min-w-0 flex-1 truncate'}>{section.label}</span>
+        {count > 0 && <NavBadge count={count} className={opts.compact ? 'absolute end-0 top-0.5' : undefined} />}
       </Link>
     );
   };
@@ -393,15 +401,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
               aria-hidden
               className="pointer-events-none absolute start-1 top-0 w-[3px] rounded-full bg-primary opacity-0"
             />
-            {groups.map(({ group, items }) => (
-              <div key={group} className="mb-4 last:mb-0">
-                {!collapsed && items.length > 0 && group !== 'home' && (
-                  <p className="mb-1.5 px-3 text-[0.6875rem] font-bold uppercase tracking-wide text-fg-subtle">{NAV_GROUP_LABELS[group]}</p>
-                )}
-                {collapsed && group !== 'home' && <div className="mx-3 mb-2 border-t border-border-subtle" aria-hidden />}
-                <div className="space-y-0.5">{items.map((item) => renderNavLink(item, { compact: collapsed }))}</div>
-              </div>
-            ))}
+            <div className="space-y-1">{sections.map((section) => renderSectionLink(section, { compact: collapsed }))}</div>
           </nav>
 
           {/* Saudi Date & Time Footer (بدلاً من زر طي القائمة تحت) */}
@@ -446,7 +446,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
                 avatarSeed={user?.id ?? null}
                 avatarKind={area === 'platform' ? 'formal' : avatarKindFor(activeExperience)}
                 role={roleLabel}
-                profileHref={activeExperience === 'student' && area === 'tenant' ? '/student/profile' : undefined}
+                items={menuItems}
                 switchHref={area === 'tenant' && identityOpen ? '/workspaces' : undefined}
                 onLogout={handleLogout}
               />
@@ -454,7 +454,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
           </header>
 
           <main ref={mainRef} className="flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-10 lg:px-8 lg:pt-8">
-            <div className="mx-auto w-full max-w-[var(--content-max)] space-y-6">
+            {/* Above the guard: a closed page still shows the pages beside it. */}
+            {tabbed && <SectionTabs section={tabbed} active={active} pathname={pathname ?? ''} counts={counts} />}
+            <div data-page-body className="mx-auto w-full max-w-[var(--content-max)] space-y-6">
               {partialFailure && (
                 <div role="alert" className="flex items-center justify-between gap-3 rounded-md border border-warning/30 bg-warning-subtle px-4 py-3 text-sm text-warning-subtle-fg">
                   <span>ما قدرنا نحمّل جزء من بيانات الصفحة، فممكن بعض الأقسام تطلع فاضية.</span>
@@ -486,22 +488,26 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
         className="chrome-surface fixed inset-x-3 bottom-3 z-40 flex items-stretch overflow-hidden rounded-full border border-[var(--glass-border)] shadow-[var(--glass-shadow)] mb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="التنقل السفلي"
       >
-        {mobilePrimary.map((item) => {
-          const Icon = navIcon(item.iconName);
-          const active = isActivePath(pathname, item.href);
+        {phoneBar.map((section) => {
+          const Icon = navIcon(section.iconName);
+          const isActive = section.id === active.section;
+          const count = sectionCount(section, counts);
           return (
             <Link
-              key={item.id}
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
+              key={section.id}
+              href={section.href}
+              aria-current={currentOf(section)}
               className={cn(
-                'relative flex min-h-[60px] flex-1 flex-col items-center justify-center gap-1 text-xs font-medium',
-                active ? 'text-primary' : 'text-fg-muted',
+                'relative flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium',
+                isActive ? 'text-primary' : 'text-fg-muted',
               )}
             >
-              {active && <span className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-primary" aria-hidden />}
-              <Icon size={20} strokeWidth={active ? 2 : 1.75} aria-hidden />
-              <span className="max-w-[72px] truncate">{item.label}</span>
+              {isActive && <span className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-primary" aria-hidden />}
+              <span className="relative">
+                <Icon size={20} strokeWidth={isActive ? 2 : 1.75} aria-hidden />
+                {count > 0 && <NavBadge count={count} className="absolute -top-2 start-3" />}
+              </span>
+              <span className="max-w-[72px] truncate">{section.label}</span>
             </Link>
           );
         })}
@@ -534,18 +540,16 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
           </button>
         }
       >
-        {groups.map(({ group, items }) => (
-          <div key={group} className="mb-4">
-            <p className="mb-1.5 px-3 text-xs font-semibold text-fg-subtle">{NAV_GROUP_LABELS[group] ?? group}</p>
-            <div className="space-y-0.5">{items.map((item) => renderNavLink(item, { onClick: closeMore }))}</div>
-          </div>
-        ))}
+        <nav aria-label="كل الأقسام" className="mb-4 space-y-1">
+          {sections.map((section) => renderSectionLink(section, { onClick: closeMore }))}
+        </nav>
       </MobileSheet>
 
       <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
-        items={navItems}
+        sections={sections}
+        extra={menuItems}
         onSelect={(href) => {
           setPaletteOpen(false);
           router.push(href);
@@ -557,10 +561,22 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
 
 /* ------------------------------------------------------------------------- */
 
+/** Waiting work inside a section. */
+function NavBadge({ count, className }: { count: number; className?: string }) {
+  return (
+    <span className={cn('grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1 text-xs font-bold leading-none text-primary-fg', className)}>
+      <span>
+        {count > 99 ? `${formatNumber(99)}+` : formatNumber(count)}
+        <span className="sr-only"> تنتظر</span>
+      </span>
+    </span>
+  );
+}
+
 function UserMenu({
   name,
   role,
-  profileHref,
+  items,
   switchHref,
   onLogout,
   avatarSeed,
@@ -570,7 +586,8 @@ function UserMenu({
   role: string;
   avatarSeed: string | null;
   avatarKind: AvatarKind;
-  profileHref?: string;
+  /** The person's own pages (profile). */
+  items: NavItem[];
   /** ADR-003: link to the workspace switcher, present only while the feature is open. */
   switchHref?: string;
   onLogout: () => void;
@@ -612,17 +629,21 @@ function UserMenu({
             <p className="truncate text-sm font-semibold text-fg">{name}</p>
             <p className="text-xs text-fg-muted">{role}</p>
           </div>
-          {profileHref && (
-            <Link
-              href={profileHref}
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="mt-1 flex items-center gap-2.5 rounded-sm px-3 py-2 text-sm text-fg hover:bg-surface-muted"
-            >
-              <UserRound size={16} strokeWidth={1.75} aria-hidden />
-              ملفي وجهازي
-            </Link>
-          )}
+          {items.map((item) => {
+            const Icon = navIcon(item.iconName);
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="mt-1 flex items-center gap-2.5 rounded-sm px-3 py-2 text-sm text-fg hover:bg-surface-muted"
+              >
+                <Icon size={16} strokeWidth={1.75} aria-hidden />
+                {item.label}
+              </Link>
+            );
+          })}
           {switchHref && (
             <Link
               href={switchHref}

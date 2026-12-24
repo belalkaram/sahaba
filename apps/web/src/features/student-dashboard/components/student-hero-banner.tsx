@@ -2,7 +2,7 @@
 
 import { useTenantKind } from '../../../hooks/useTenantKind';
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { PageLink } from '../../../components/guards/PageLink';
 import { VideoIcon, BookOpenIcon } from '../../../components/icons';
 import { integrationApi } from '../../../lib/integration-api';
 import type { Meeting } from '../../../types';
@@ -104,10 +104,10 @@ export const StudentHeroBanner: React.FC<StudentHeroBannerProps> = ({
               {joining ? (creator ? 'نفتح البث…' : 'نفتح الحصة…') : creator ? 'ادخل البث المباشر' : 'ادخل الحصة المباشرة'}
             </button>
           )}
-          <Link href="/student/courses" className="flex h-[var(--control-h-lg)] items-center justify-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-7 font-semibold text-sm text-fg shadow-[var(--glass-highlight)] hover:bg-surface-raised transition-colors">
+          <PageLink page="student.courses" href="/student/courses" className="flex h-[var(--control-h-lg)] items-center justify-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-7 font-semibold text-sm text-fg shadow-[var(--glass-highlight)] hover:bg-surface-raised transition-colors">
               <BookOpenIcon size={16} />
-              {creator ? 'شوف محتواي' : 'شوف مقرراتي'}
-            </Link>
+              {creator ? 'شوف محتواي' : 'شوف موادي'}
+            </PageLink>
           {joinError && (
             <p role="alert" className="w-full text-sm text-danger">
               {joinError}

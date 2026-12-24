@@ -387,10 +387,10 @@ class GoogleDriveConnectionTest extends TestCase
             'playback_url' => 'https://drive.google.com/file/d/'.self::FILE_ID.'/view', 'status' => 'ready',
         ]);
 
-        $this->as($this->studentToken)->getJson('/api/v1/media')
-            ->assertOk()->assertJsonMissingPath('data.media_assets.0.embed_url')->assertJsonMissingPath('data.media_assets.0.playback_url');
+        // The library is for staff; a student gets a video through its lesson only.
+        $this->as($this->studentToken)->getJson('/api/v1/media')->assertForbidden()->assertDontSee(self::FILE_ID);
         $id = MediaAsset::value('id');
-        $this->as($this->studentToken)->getJson("/api/v1/media/{$id}")->assertOk()->assertJsonMissingPath('data.media_asset.embed_url');
+        $this->as($this->studentToken)->getJson("/api/v1/media/{$id}")->assertForbidden()->assertDontSee(self::FILE_ID);
 
         $this->as($this->teacherToken)->getJson('/api/v1/media')->assertOk()->assertJsonPath('data.media_assets.0.external_media_id', self::FILE_ID)
             ->assertJsonStructure(['data' => ['media_assets' => [['embed_url']]]]);

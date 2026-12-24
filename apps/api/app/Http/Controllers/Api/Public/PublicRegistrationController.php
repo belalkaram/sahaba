@@ -124,6 +124,9 @@ class PublicRegistrationController extends Controller
 
         $mobile = SaudiRules::normalizeMobile($validated['phone']);
         $tenant = Tenant::where('slug', $validated['tenant'])->where('status', 'active')->first();
+        if ($tenant && ! StudentRegistrationService::pageOpen($tenant, 'public.register.status')) {
+            return ApiResponse::error('PAGE_CLOSED', 'هذه الصفحة مقفولة حالياً من إدارة المنصة.', Response::HTTP_FORBIDDEN);
+        }
         $status = ($tenant && $mobile) ? $this->service->status($tenant, $validated['reference'], $mobile) : null;
 
         // Same answer for "no such reference" and "wrong phone": nothing to enumerate.

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Education;
 
 use App\Domain\Billing\Services\ContentAccessPolicy;
+use App\Domain\Education\Services\LessonQuestionService;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseModule;
@@ -10,11 +11,13 @@ use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
 use App\Models\TenantUser;
+use App\Support\AcademyTime;
 use App\Support\ApiResponse;
 use App\Support\Authorization\ScopeResolver;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 class LessonController extends Controller
@@ -53,18 +56,15 @@ class LessonController extends Controller
             if ($enrollment && $enrollment->mode === 'offline') {
                 return ApiResponse::error(
                     'OFFLINE_STUDENT_RESTRICTED',
-                    'المحتوى الإلكتروني غير متاح لطلاب النمط الحضوري (أوفلاين).',
+                    'المحتوى الإلكتروني غير متاح لطلاب الأوفلاين.',
                     Response::HTTP_FORBIDDEN
                 );
             }
         }
 
-        $lessonsWithAccess = $course->lessons()->with(['materials', 'mediaAssets'])->get()->map(function ($lesson) use ($policy, $user, $course) {
-            $lessonArray = $lesson->toArray();
-            $lessonArray['access'] = $policy->canAccessLesson($user, $lesson, $course)->toArray();
-
-            return $lessonArray;
-        });
+        $lessonsWithAccess = $course->lessons()->with(['materials', 'mediaAssets'])
+            ->when(! $user?->staff, fn ($q) => $q->where('status', 'published'))
+            ->get()->map(fn (Lesson $lesson) => $policy->lessonFor($user, $lesson, $course));
 
         return ApiResponse::success(['lessons' => $lessonsWithAccess]);
     }
@@ -98,7 +98,11 @@ class LessonController extends Controller
             'sort_order' => 'nullable|integer',
             'status' => 'nullable|string|in:draft,published',
             'is_free_preview' => 'nullable|boolean',
+            'available_from' => 'nullable|date',
+            'available_until' => ['nullable', 'date', $request->filled('available_from') ? 'after:available_from' : 'date'],
         ]);
+
+        $this->assertModuleOf($course, $validated['module_id'] ?? null);
 
         $maxOrder = $course->lessons()
             ->when(! empty($validated['module_id']), fn ($q) => $q->where('module_id', $validated['module_id']))
@@ -114,6 +118,8 @@ class LessonController extends Controller
             'sort_order' => $validated['sort_order'] ?? ($maxOrder + 1),
             'status' => $validated['status'] ?? 'published',
             'is_free_preview' => $validated['is_free_preview'] ?? false,
+            'available_from' => isset($validated['available_from']) ? AcademyTime::parse($validated['available_from']) : null,
+            'available_until' => isset($validated['available_until']) ? AcademyTime::parse($validated['available_until']) : null,
             'published_at' => ($validated['status'] ?? 'published') === 'published' ? now() : null,
         ]);
 
@@ -135,8 +141,8 @@ class LessonController extends Controller
 
         if (! $decision->isAllowed() && $user->student) {
             return ApiResponse::error(
-                'ACCESS_REQUIRES_SUBSCRIPTION',
-                'Access to this lesson requires an active subscription.',
+                $decision->errorCode(),
+                $decision->message(),
                 Response::HTTP_FORBIDDEN,
                 [
                     'access' => $decision->toArray(),
@@ -150,7 +156,7 @@ class LessonController extends Controller
             if ($decision->reason === 'offline_mode_restricted') {
                 return ApiResponse::error(
                     'OFFLINE_STUDENT_RESTRICTED',
-                    'المحتوى الإلكتروني غير متاح لطلاب النمط الحضوري (أوفلاين).',
+                    'المحتوى الإلكتروني غير متاح لطلاب الأوفلاين.',
                     Response::HTTP_FORBIDDEN
                 );
             }
@@ -203,9 +209,20 @@ class LessonController extends Controller
             'sort_order' => 'nullable|integer',
             'status' => 'nullable|string|in:draft,published',
             'is_free_preview' => 'nullable|boolean',
+            'available_from' => 'nullable|date',
+            'available_until' => ['nullable', 'date', $request->filled('available_from') ? 'after:available_from' : 'date'],
         ]);
 
-        $lesson->update(array_filter($validated, fn ($val) => $val !== null));
+        $this->assertModuleOf($lesson->course, $validated['module_id'] ?? null);
+
+        // The dates may be emptied; for the rest an empty value means "leave it".
+        $dates = array_map(fn ($value) => $value === null ? null : AcademyTime::parse($value), array_intersect_key($validated, ['available_from' => 1, 'available_until' => 1]));
+        $from = array_key_exists('available_from', $dates) ? $dates['available_from'] : $lesson->available_from;
+        $until = array_key_exists('available_until', $dates) ? $dates['available_until'] : $lesson->available_until;
+        if ($from && $until && $until->lte($from)) {
+            throw ValidationException::withMessages(['available_until' => ['نهاية الإتاحة لازم تكون بعد بدايتها.']]);
+        }
+        $lesson->update($dates + array_filter($validated, fn ($val) => $val !== null));
 
         return ApiResponse::success(['lesson' => $lesson->fresh()->load(['materials', 'mediaAssets'])]);
     }
@@ -333,6 +350,10 @@ class LessonController extends Controller
             );
         }
 
+        if (app(LessonQuestionService::class)->hasUnansweredRequired($lesson, $user->student)) {
+            return ApiResponse::error('QUESTIONS_UNANSWERED', 'جاوب أسئلة الدرس الإجبارية أول.', Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
         $progress = LessonProgress::firstOrCreate(
             [
                 'student_id' => $user->student->id,
@@ -358,5 +379,12 @@ class LessonController extends Controller
             'message' => 'Lesson marked as completed.',
             'progress' => $progress->fresh(),
         ]);
+    }
+
+    private function assertModuleOf(?Course $course, ?string $moduleId): void
+    {
+        if ($moduleId !== null && ! CourseModule::where('id', $moduleId)->where('course_id', $course?->id)->exists()) {
+            throw ValidationException::withMessages(['module_id' => ['هذه الوحدة ليست من هذه المادة.']]);
+        }
     }
 }

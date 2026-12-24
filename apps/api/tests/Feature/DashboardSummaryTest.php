@@ -8,6 +8,7 @@ use App\Models\Assignment;
 use App\Models\AssignmentSubmission;
 use App\Models\ClassSession;
 use App\Models\Course;
+use App\Models\Meeting;
 use App\Models\Package;
 use App\Models\PackageEntitlement;
 use App\Models\PaymentRequest;
@@ -15,6 +16,7 @@ use App\Models\Role;
 use App\Models\SchoolClass;
 use App\Models\Staff;
 use App\Models\Student;
+use App\Models\StudentRegistrationRequest;
 use App\Models\Tenant;
 use App\Models\TenantDatabase;
 use App\Models\TenantDomain;
@@ -38,7 +40,7 @@ class DashboardSummaryTest extends TestCase
 
     private const SLUG = 'dash-academy';
 
-    private const ALL_SECTIONS = ['students', 'courses', 'payments', 'packages', 'sessions', 'upcoming_sessions', 'grading'];
+    private const ALL_SECTIONS = ['students', 'courses', 'payments', 'packages', 'sessions', 'upcoming_sessions', 'grading', 'upcoming_meetings', 'registrations'];
 
     private Tenant $tenant;
 
@@ -130,7 +132,7 @@ class DashboardSummaryTest extends TestCase
         $sections = $this->summary('teacher')->assertOk()->json('data.sections');
 
         // A teacher holds no packages.view: that section is absent, not zero.
-        $this->assertSame(['students', 'courses', 'payments', 'sessions', 'upcoming_sessions', 'grading'], array_keys($sections));
+        $this->assertSame(['students', 'courses', 'payments', 'sessions', 'upcoming_sessions', 'grading', 'upcoming_meetings'], array_keys($sections));
         $this->assertSame(['total' => 2, 'active' => 1], $sections['students']);
         $this->assertSame(['total' => 2, 'published' => 1], $sections['courses']);
         $this->assertEquals(['pending_count' => 1, 'pending_amount' => 100, 'approved_count' => 1, 'approved_amount' => 50], $sections['payments']);
@@ -192,6 +194,34 @@ class DashboardSummaryTest extends TestCase
         $this->assertArrayNotHasKey('payments', $sections);
         $this->assertArrayNotHasKey('packages', $sections);
         $this->assertArrayHasKey('students', $sections);
+    }
+
+    public function test_upcoming_meetings_are_the_callers_own_and_not_over_and_carry_no_link(): void
+    {
+        $meeting = fn (string $title, Course $course, $start, string $status = 'scheduled') => Meeting::create(['title' => $title, 'provider' => 'google_meet', 'course_id' => $course->id, 'start_time' => $start, 'duration_minutes' => 60, 'status' => $status, 'join_url' => 'https://meet.test/'.Str::random(6), 'external_meeting_id' => 'mt-'.Str::random(8)]);
+        $meeting('Later A', $this->courseA, now()->addHours(3));
+        $meeting('Running A', $this->courseA, now()->subMinutes(30));
+        $meeting('Over A', $this->courseA, now()->subHours(3));
+        $meeting('Cancelled A', $this->courseA, now()->addHour(), 'cancelled');
+        $meeting('Later B', $this->courseB, now()->addHours(4));
+
+        $items = $this->summary('teacher', 'upcoming_meetings')->assertOk()->json('data.sections.upcoming_meetings.items');
+        $this->assertSame(['Running A', 'Later A'], array_column($items, 'title'));
+        $this->assertSame(['id', 'title', 'course_title', 'starts_at', 'duration_minutes', 'status'], array_keys($items[0]));
+        $this->assertSame(['Running A', 'Later A', 'Later B'], array_column($this->summary('center_admin', 'upcoming_meetings')->json('data.sections.upcoming_meetings.items'), 'title'));
+    }
+
+    public function test_registrations_count_only_for_who_may_decide_on_them(): void
+    {
+        foreach (['pending', 'pending', 'approved'] as $i => $status) {
+            StudentRegistrationRequest::create(['reference_code' => "R-$i", 'full_name' => "Student $i", 'national_id' => "1000$i", 'national_id_hash' => hash('sha256', "1000$i"), 'region' => 'r', 'governorate' => 'g', 'address' => 'a',
+                'education_stage' => 'secondary', 'grade' => 1, 'student_phone' => "05000000$i", 'guardian_name' => 'g', 'guardian_phone' => '0511111111', 'email' => "r$i@dash.test", 'password_hash' => 'x', 'status' => $status]);
+        }
+
+        $this->summary('center_admin', 'registrations')->assertOk()->assertJsonPath('data.sections.registrations.pending_count', 2);
+        // The assistant holds the permission, but no teacher allowed them yet: absent, not zero.
+        $this->assertSame([], $this->summary('assistant', 'registrations')->assertOk()->json('data.sections'));
+        $this->assertSame([], $this->summary('teacher', 'registrations')->assertOk()->json('data.sections'));
     }
 
     public function test_unauthenticated_request_is_rejected(): void

@@ -222,7 +222,7 @@ class MediaUploadService
             'upload_url' => $resumable ? $upload->session_url : null,
             'expires_at' => $upload->expires_at?->toIso8601String(),
             'failure_reason' => $upload->failure_reason,
-            'media_asset' => $upload->media_asset_id ? MediaAsset::query()->find($upload->media_asset_id) : null,
+            'media_asset' => $upload->media_asset_id ? MediaAsset::query()->find($upload->media_asset_id)?->makeVisible(MediaAsset::ADDRESS) : null,
         ], fn ($v) => $v !== null);
     }
 }

@@ -64,7 +64,7 @@ export default function StudentCardPage() {
       <div className="text-center space-y-1">
         <h1 className="text-xl font-bold text-fg flex items-center justify-center gap-2">
           <QrCodeIcon size={24} className="text-primary" />
-          بطاقتي
+          بطاقتي الرقمية
         </h1>
         <p className="text-xs text-fg-muted">
           طلّع هذا الكود وأنت داخل القاعة عشان ينسجّل حضورك.
@@ -244,7 +244,7 @@ export default function StudentCardPage() {
           className="text-xs font-semibold text-primary hover:underline"
         >
           
- شوف سجل حضوري وغيابي <IconNext size={16} />
+ شوف سجل الحضور <IconNext size={16} />
  </Link>
       </div>
     </div>

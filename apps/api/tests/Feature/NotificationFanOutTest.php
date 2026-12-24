@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Domain\Attendance\Services\SessionClosingService;
+use App\Domain\Attendance\Services\SessionLifecycle;
 use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Domain\Communication\FanOut\AudienceType;
 use App\Domain\Communication\FanOut\NotificationFanOut;
@@ -146,13 +146,13 @@ class NotificationFanOutTest extends TestCase
     public function test_ending_a_session_bulk_records_absences_and_only_queues_the_notifications(): void
     {
         Queue::fake();
-        $closing = app(SessionClosingService::class);
+        $closing = app(SessionLifecycle::class);
 
         $small = $this->sessionWithStudents(2);
-        $smallQueries = $this->countQueries(fn () => $this->assertSame(2, $closing->end($small, null, true)));
+        $smallQueries = $this->countQueries(fn () => $this->assertSame(2, $closing->end($small, null, true)['marked_absent']));
 
         $large = $this->sessionWithStudents(20);
-        $largeQueries = $this->countQueries(fn () => $this->assertSame(20, $closing->end($large, null, true)));
+        $largeQueries = $this->countQueries(fn () => $this->assertSame(20, $closing->end($large, null, true)['marked_absent']));
 
         $this->assertSame($smallQueries, $largeQueries);
         $this->assertSame(20, AttendanceRecord::where('session_id', $large->id)->where('status', 'absent')->where('attendance_mode', 'system')->count());

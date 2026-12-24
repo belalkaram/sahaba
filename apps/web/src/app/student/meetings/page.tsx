@@ -33,8 +33,8 @@ const STATE_LABEL: Record<MeetingState, { label: string; variant: BadgeVariant }
 
 function meetingState(meeting: Meeting, now: number): MeetingState {
   if (meeting.status === 'cancelled') return 'cancelled';
-  if (meeting.status === 'completed') return 'ended';
-  if (!meeting.start_time) return 'live';
+  // Without a start time there is no join window, so it is never open.
+  if (meeting.status === 'completed' || meeting.status === 'ended' || !meeting.start_time) return 'ended';
   const start = new Date(meeting.start_time).getTime();
   const end = start + (meeting.duration_minutes ?? 60) * 60_000;
   if (now < start) return 'upcoming';
@@ -96,7 +96,7 @@ export default function StudentMeetingsPage() {
         <EmptyState
           icon={<Video size={24} strokeWidth={1.75} aria-hidden />}
           title={kind.t('ما فيه حصص مباشرة')}
-          description={kind.t('أول ما يجدول معلمك حصة مباشرة في مقرراتك بتطلع لك هنا.')}
+          description={kind.t('أول ما يجدول معلمك حصة مباشرة في موادك بتطلع لك هنا.')}
         />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">

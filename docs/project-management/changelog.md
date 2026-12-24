@@ -2,6 +2,44 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Lessons, questions, teachers and the academic assistant] - 2026-12-24 [permissions] [migration]
+
+- **Questions inside a lesson:** the teacher puts them at chosen moments, optional or required. The video stops, the student answers once, then sees the right answer. The teacher sees counts and results per student. Exact on YouTube, Vimeo and uploaded files; approximate on Google Drive, which gives no playback time.
+- **Lesson times:** an optional opening and closing moment per lesson, kept by the server, also for free previews.
+- **Units in order:** the teacher chooses per subject.
+- **Content links:** lists and details give content only to who may open it.
+- **Teachers page `/admin/teachers`** (academies): each teacher with subjects, sections and students. The management makes a subject for a teacher, or moves it with its sections.
+- **Academic assistant** (new name): decides on registration requests after a teacher allows it (`registrations.review`). Package payments stay delegated by the teacher only.
+- Fixed: lessons without a unit did not reach the student; a click inside the player hid a paid video.
+
+## [Attendance and the offline section] - 2026-12-24 [permissions] [migration]
+
+- **One attendance window** for manual, scan and bulk recording. A finished, cancelled or archived one refuses in every timing mode, with a stable code and an Arabic reason.
+- **No silent replacement:** a second record answers `409 ATTENDANCE_EXISTS`; changes go through a correction with a reason. Undo is for the recorder, for 45 seconds, while the session is open.
+- **Sessions:** scheduled, in progress, completed. Reopening needs a reason and the new `sessions.reopen` (owner, center admin, branch manager, teacher). `lms:sessions:close-due` runs every five minutes, closes sessions past their end and marks the missing students absent.
+- **Times:** weekly slots are Riyadh time (`config/attendance.php`). The migration moves only future, untouched sessions made from a slot.
+- **Classes:** a subject (`classes.course_id`), a capacity, and online / offline / both per student. Deleting a class with history archives it.
+- **Make-up attendance** in another class of the same subject, linked to the missed session.
+- **New pages:** `/staff/offline` (sessions of the day) and `/staff/offline/assessments` (paper homework and tests). A session can be moved and a weekly slot edited; the class is told.
+- **Cash at the desk:** new `payments.record_cash` (owner, center admin, finance), through the existing payment, subscription and entitlement services, one idempotency key per payment.
+- **Live classes:** can be ended now; nobody joins afterwards. Live attendance is a separate line in the student's attendance and the reports, never part of the exam attendance rule.
+- **Present and late** both count as attended everywhere. A made-up absence leaves the student's rate, not the class's.
+- Checked: see `docs/recovery-reports/ORG.md`.
+
+## [Menu sections, homes per account type, public page link] - 2026-12-24
+
+- **Menu:** the sidebar lists sections; the pages of the open section are tabs above the page, with the look of the sign-in switch. A section has no closure or permission of its own: with nothing open it disappears, with one page it is a direct link. All addresses and page keys stay. The super admin's names and order still apply.
+- **Home `/admin`:** an independent teacher sees today's sessions and live classes, what waits, quick add and their students in numbers. An academy sees the totals and a table of its teachers. A creator keeps their own. A shortcut to a closed page is not shown, for students too.
+- **Public page:** whoever may edit it finds its full link on their home (open, copy, WhatsApp, edit), with a window the first time. When the super admin closed the page, the card says so instead.
+- `GET /dashboard/summary`: new sections `upcoming_meetings` and `registrations`. `GET /tenant/landing`: new `public_page` (`open`, `message`, `until`).
+- **Wording:** «أوفلاين» instead of «حضوري» for in-person teaching, «المواد» instead of «المقررات», one name per page in the menu, tab and title. `lms:sync-roles` (part of every deploy) updates the stored permission texts and the built-in roles.
+- Checked: see `docs/recovery-reports/ORG.md`.
+
+## [Registration follows the page switch] - 2026-12-24
+
+- Closing the student registration page for one academy or one account type now also refuses requests sent straight to the API; before, only a platform-wide closure did. The academy leaves the registration list, its public page hides the sign-up button, and following a request answers `PAGE_CLOSED`.
+- The rules of all listed academies are read in one query.
+
 ## [Dynamic access control, DAC-2 to DAC-9] - 2026-12-24 [permissions] [migration]
 
 - **Super admin console `/platform/access`:** open or close any page or service for the whole platform, one account type or one academy; a message and a schedule per page; page names and order; a review of what the change does before it is applied; a reason and the password on saving; history and undo; copy one academy's settings to another.

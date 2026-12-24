@@ -18,7 +18,7 @@ export default function PlatformPlansPage() {
       <PageHeader
         title="خطط وفواتير المنصة"
         description="تحديد باقة كل مشترك (شهري أو دفعة واحدة / مدى الحياة) ومراجعة إيصالات سداد فواتير المنصة (ADR-012 §5)."
-        breadcrumbs={[{ label: 'لوحة المنصة', href: '/platform/dashboard' }, { label: 'خطط وفواتير المنصة' }]}
+        breadcrumbs={[{ label: 'نظرة عامة', href: '/platform/dashboard' }, { label: 'خطط وفواتير المنصة' }]}
       />
 
       <Tabs

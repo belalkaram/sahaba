@@ -471,7 +471,19 @@ class SecureAttendanceQrAndLifecycleTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('data.session.status', 'completed');
 
-        // Cancel
+        // A finished session cannot be cancelled; another one can.
+        $this->withHeaders([
+            'X-Tenant-Slug' => $this->tenantA->slug,
+            'Authorization' => "Bearer {$this->teacherToken}",
+        ])->postJson("/api/v1/sessions/{$session->id}/cancel")
+            ->assertStatus(409)
+            ->assertJsonPath('error.code', 'SESSION_STATE_INVALID');
+        $session = ClassSession::create([
+            'class_id' => $this->classA->id,
+            'title' => 'Session to cancel',
+            'starts_at' => now()->addHour(),
+            'status' => 'scheduled',
+        ]);
         $this->withHeaders([
             'X-Tenant-Slug' => $this->tenantA->slug,
             'Authorization' => "Bearer {$this->teacherToken}",
