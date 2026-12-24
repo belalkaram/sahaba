@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Modules of an academy in one place] - 2026-12-24
+
+- **`/platform/tenants`:** the modules button is now «الصفحات والصلاحيات» and opens `/platform/access` on that academy. Every module change is previewed, needs a reason and the password, is kept in the history and can be undone.
+- **Removed:** the old modules window, `PUT /tenants/{id}/modules` and `GET /platform/modules` (OD-68).
+- **Upgrade to an organization** has its own button, for independent teachers only.
+- Fixed: picking two academies quickly in the console could show the first one's settings.
+- Checked: see `docs/recovery-reports/ORG.md`.
+
 ## [Lessons, questions, teachers and the academic assistant] - 2026-12-24 [permissions] [migration]
 
 - **Questions inside a lesson:** the teacher puts them at chosen moments, optional or required. The video stops, the student answers once, then sees the right answer. The teacher sees counts and results per student. Exact on YouTube, Vimeo and uploaded files; approximate on Google Drive, which gives no playback time.

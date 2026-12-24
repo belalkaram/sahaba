@@ -263,14 +263,6 @@ class TenantProvisioningTest extends TestCase
         $activateRes->assertOk();
         $this->assertEquals('active', $activateRes->json('data.tenant.status'));
 
-        // Update modules
-        $moduleRes = $this->withHeaders([
-            'Authorization' => "Bearer {$this->platformToken}",
-        ])->putJson("/api/v1/tenants/{$tenantId}/modules", [
-            'modules' => ['core', 'online'],
-        ]);
-        $moduleRes->assertOk();
-
         // Metrics are read from snapshots computed by the scheduled job (R8-7)
         $this->artisan('lms:refresh-platform-metrics')->assertSuccessful();
 

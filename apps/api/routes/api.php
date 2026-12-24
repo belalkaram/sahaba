@@ -188,8 +188,6 @@ Route::middleware(['platform.auth', 'access.gate'])->group(function () {
     Route::post('/platform/support-sessions', [SupportAccessController::class, 'generateToken'])->middleware('platform.can:support.access')->name('api.platform.support_sessions.create');
     Route::get('/platform/metrics', [TenantController::class, 'metrics'])->middleware('platform.can:tenants.view')->name('api.platform.metrics');
     Route::post('/platform/metrics/refresh', [TenantController::class, 'refreshMetrics'])->middleware('platform.can:tenants.view')->name('api.platform.metrics.refresh');
-    // DAC-1: the module catalog behind PUT /tenants/{id}/modules
-    Route::get('/platform/modules', [TenantController::class, 'modules'])->middleware('platform.can:access.view')->name('api.platform.modules.index');
     // DAC-4 (ADR-014): the super admin's console. A named account; saving also needs the password typed recently.
     Route::post('/platform/auth/confirm', [PlatformAuthController::class, 'confirm'])->middleware(['platform.person', 'throttle:10,1'])->name('api.platform.auth.confirm');
     Route::prefix('platform/access')->middleware('platform.person')->group(function () {
@@ -227,7 +225,6 @@ Route::middleware(['platform.auth', 'access.gate'])->group(function () {
         Route::put('/{id}', [TenantController::class, 'update'])->middleware('platform.can:tenants.manage')->name('api.platform.tenants.update');
         Route::post('/{id}/suspend', [TenantController::class, 'suspend'])->middleware('platform.can:tenants.manage')->name('api.platform.tenants.suspend');
         Route::post('/{id}/activate', [TenantController::class, 'activate'])->middleware('platform.can:tenants.manage')->name('api.platform.tenants.activate');
-        Route::put('/{id}/modules', [TenantController::class, 'updateModules'])->middleware('platform.can:access.manage')->name('api.platform.tenants.update_modules');
         Route::post('/{id}/convert-to-organization', [TenantController::class, 'convertToOrganization'])->middleware('platform.can:tenants.manage')->name('api.platform.tenants.convert_to_organization');
 
         // Support Access — returns a one-time exchange code (R0-5), not the token directly

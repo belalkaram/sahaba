@@ -325,6 +325,7 @@ Plan: `docs/plans/2026-12-24-organization-simplification-plan.md`.
 | ORG-4 | Attendance rules, session states, times, classes `[migration]` | VERIFIED locally | `docs/recovery-reports/ORG.md` |
 | ORG-5 | Offline section, paper homework and tests, cash, make-up | VERIFIED locally | `docs/recovery-reports/ORG.md` |
 | ORG-6 | Live attendance and reports | VERIFIED locally | `docs/recovery-reports/ORG.md` |
+| ORG-7 | Modules of an academy switched in one place (OD-68) | VERIFIED locally | `docs/recovery-reports/ORG.md` |
 
 ## External prerequisites (owner action)
 

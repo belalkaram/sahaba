@@ -2,18 +2,20 @@
 
 import React from 'react';
 import { Badge } from '../../../components/ui/badge';
-import { Button } from '../../../components/ui/button';
+import { Button, buttonClasses } from '../../../components/ui/button';
 import { EmptyState } from '../../../components/ui/empty-state';
 import type { Tenant } from '../../../types';
 
-import { Link, School, ShieldCheck, Layers } from 'lucide-react';
+import { ArrowUpRight, Link, School, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import NextLink from 'next/link';
+import { usePlatformCan } from '../platform-session';
 export interface TenantTableProps {
   tenants: Tenant[];
   onToggleStatus: (id: string, status: string) => void;
   onCopyLoginUrl: (slug: string) => void;
   onOpenSupportModal: (tenant: Tenant) => void;
   onOpenCreateModal: () => void;
-  onOpenModulesModal: (tenant: Tenant) => void;
+  onOpenConvertModal: (tenant: Tenant) => void;
 }
 
 export const TenantTable: React.FC<TenantTableProps> = ({
@@ -22,8 +24,11 @@ export const TenantTable: React.FC<TenantTableProps> = ({
   onCopyLoginUrl,
   onOpenSupportModal,
   onOpenCreateModal,
-  onOpenModulesModal,
+  onOpenConvertModal,
 }) => {
+  const canSeeAccess = usePlatformCan('access.view');
+  const canManage = usePlatformCan('tenants.manage');
+
   if (tenants.length === 0) {
     return (
       <EmptyState
@@ -121,14 +126,19 @@ export const TenantTable: React.FC<TenantTableProps> = ({
                   >
                     <ShieldCheck size={16} strokeWidth={1.75} aria-hidden /> دعم فني
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onOpenModulesModal(t)}
-                    title="إدارة الوحدات والخدمات والترقية"
-                  >
-                    <Layers size={16} strokeWidth={1.75} aria-hidden /> الوحدات
-                  </Button>
+                  {canSeeAccess && (
+                    <NextLink
+                      href={`/platform/access?tenant=${t.id}`}
+                      className={buttonClasses('ghost', 'sm')}
+                    >
+                      <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden /> الصفحات والصلاحيات
+                    </NextLink>
+                  )}
+                  {canManage && t.type === 'individual_teacher' && (
+                    <Button variant="ghost" size="sm" onClick={() => onOpenConvertModal(t)}>
+                      <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden /> ترقية لمؤسسة
+                    </Button>
+                  )}
                 </div>
               </td>
             </tr>

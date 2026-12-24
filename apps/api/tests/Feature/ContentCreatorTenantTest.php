@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Platform\Services\TenantModuleService;
 use App\Models\PlatformRole;
 use App\Models\PlatformToken;
 use App\Models\PlatformUser;
@@ -13,6 +14,7 @@ use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\TestResponse;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 /**
@@ -101,14 +103,13 @@ class ContentCreatorTenantTest extends TestCase
     {
         $id = $this->createCreator()->json('data.tenant.id');
 
-        $this->platform()->putJson("/api/v1/tenants/{$id}/modules", [
-            'modules' => ['core', 'online', 'assessment', 'billing', 'analytics', 'parents'],
-        ])->assertStatus(422)->assertJsonPath('error.code', 'VALIDATION_FAILED');
+        $modules = app(TenantModuleService::class);
 
-        $this->platform()->putJson("/api/v1/tenants/{$id}/modules", [
-            'modules' => ['core', 'online', 'billing', 'analytics'],
-        ])->assertOk();
+        $modules->update($id, ['core', 'online', 'billing', 'analytics']);
         $this->assertFalse(Tenant::find($id)->hasFeature('assessment'));
+
+        $this->expectException(ValidationException::class);
+        $modules->update($id, ['core', 'online', 'assessment', 'billing', 'analytics', 'parents']);
     }
 
     public function test_creator_type_cannot_be_changed_or_converted(): void

@@ -60,5 +60,10 @@ control all of this from the super admin console, for every portal, with no adde
 - `student.grades` needs one of `assessment` or `offline` (`any_module`), because results come from either.
 - The console needs a named platform account; saving also needs the password typed in the last 15 minutes.
 
+- One place for modules (OD-68): the modules window of `/platform/tenants` and its routes `PUT /tenants/{id}/modules` and
+  `GET /platform/modules` were removed. The window saved without a preview, reason, password or history, and showed a
+  module as on while the platform or the account type closed it. `/platform/access?tenant=<id>` opens one academy.
+  Choosing the services of a new academy is unchanged, and stored settings were not touched.
+
 ## Implementation tasks
 DAC-0 to DAC-9 in `prompts/recovery/03-PROGRESS-TRACKER.md`.

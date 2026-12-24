@@ -45,7 +45,7 @@ export interface DriveAccountsResponse {
   accounts: DriveAccount[];
 }
 
-/** One switchable module (`GET /platform/modules`), as the backend defines and enforces it. */
+/** One switchable module (from the access registry), as the backend defines and enforces it. */
 export interface PlatformModule {
   key: string;
   label: string;
@@ -349,26 +349,7 @@ export const platformApi = {
     return res.data.tenant;
   },
 
-  /** The module catalog the API enforces. */
-  async getModules(): Promise<PlatformModule[]> {
-    const res = await apiClient.get<{ modules: PlatformModule[] }>('/platform/modules', {
-      headers: platformAuthHeader(),
-      skipUnauthorizedHandler: true,
-    });
-    return res.data.modules;
-  },
-
-  /**
-   * Update enabled modules for tenant.
-   */
-  async updateModules(id: string, modules: string[]): Promise<Tenant> {
-    const res = await apiClient.put<{ tenant: Tenant }>(`/tenants/${id}/modules`, { modules }, {
-      headers: platformAuthHeader(),
-      skipUnauthorizedHandler: true,
-    });
-    return res.data.tenant;
-  },
-
+  /** Upgrades an independent teacher; the data stays and there is no way back from the console. */
   async convertToOrganization(id: string, organizationKind: string): Promise<Tenant> {
     const res = await apiClient.post<{ tenant: Tenant }>(
       `/tenants/${id}/convert-to-organization`,
