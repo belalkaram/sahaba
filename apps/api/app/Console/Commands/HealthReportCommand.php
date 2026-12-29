@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Throwable;
 
 /**
@@ -87,17 +88,55 @@ class HealthReportCommand extends Command
 
     protected function checkQueueDepth(): array
     {
+        $connection = (string) config('queue.default', 'database');
+        $driver = (string) config("queue.connections.{$connection}.driver", $connection);
+
         try {
-            // Works with database queue driver; other drivers may differ
-            $depth = DB::table('jobs')->count();
-            $failed = DB::table('failed_jobs')->count();
+            $depth = match ($driver) {
+                'database' => DB::connection(config("queue.connections.{$connection}.connection"))
+                    ->table((string) config("queue.connections.{$connection}.table", 'jobs'))
+                    ->count(),
+                'sync', 'null', 'deferred' => 0,
+                default => $this->measureQueueConnectionDepth($connection),
+            };
+
+            $failed = $this->countFailedJobs();
             $status = $failed > 0 ? 'warn' : 'ok';
 
-            return ['status' => $status, 'detail' => "pending={$depth} failed={$failed}"];
-        } catch (Throwable) {
-            // Queue table may not exist with redis driver — not an error
-            return ['status' => 'ok', 'detail' => 'queue table not applicable'];
+            return ['status' => $status, 'detail' => "pending={$depth} failed={$failed} ({$driver})"];
+        } catch (Throwable $e) {
+            return ['status' => 'error', 'detail' => "{$driver}: {$e->getMessage()}"];
         }
+    }
+
+    protected function measureQueueConnectionDepth(string $connection): int
+    {
+        $defaultQueue = (string) config("queue.connections.{$connection}.queue", 'default');
+        $queues = array_values(array_unique(array_filter(
+            [$defaultQueue, 'media'],
+            static fn (string $name): bool => $name !== ''
+        )));
+        $queueConnection = Queue::connection($connection);
+
+        $depth = 0;
+        foreach ($queues as $name) {
+            $depth += (int) $queueConnection->size($name);
+        }
+
+        return $depth;
+    }
+
+    protected function countFailedJobs(): int
+    {
+        $failedDriver = (string) config('queue.failed.driver', 'database-uuids');
+        if (! in_array($failedDriver, ['database', 'database-uuids'], true)) {
+            return 0;
+        }
+
+        $table = (string) config('queue.failed.table', 'failed_jobs');
+        $dbConnection = config('queue.failed.database');
+
+        return DB::connection($dbConnection)->table($table)->count();
     }
 
     protected function checkTenantCount(): array

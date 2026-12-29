@@ -60,6 +60,7 @@ jobs:
             chown -R www:www /www/wwwroot/api.sahabaplatform.com 2>/dev/null || true
             chmod -R 755 /www/wwwroot/api.sahabaplatform.com 2>/dev/null || true
             chmod -R 775 /www/wwwroot/api.sahabaplatform.com/storage /www/wwwroot/api.sahabaplatform.com/bootstrap/cache 2>/dev/null || true
+            [ -f /www/wwwroot/api.sahabaplatform.com/.env ] && chmod 640 /www/wwwroot/api.sahabaplatform.com/.env || true
             cd /www/wwwroot/api.sahabaplatform.com
             # The server's default `php` is 8.1; composer.lock needs >= 8.4.1. Use the first PHP that qualifies
             # (aaPanel installs, php8.4, then the default) and fail the deploy instead of skipping artisan steps.
@@ -127,6 +128,7 @@ jobs:
           SCRIPT_AFTER: |
             chown -R www:www /www/wwwroot/sahabaplatform.com 2>/dev/null || true
             chmod -R 755 /www/wwwroot/sahabaplatform.com 2>/dev/null || true
+            for f in /www/wwwroot/sahabaplatform.com/.env /www/wwwroot/sahabaplatform.com/.env.local; do [ -f "$f" ] && chmod 640 "$f"; done || true
 
       - name: Restart web app
         # Its own step with plain ssh: the deploy action above can report success even when its
