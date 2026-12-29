@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Deploy .env permissions & Redis queue health reporting] - 2026-12-29
+
+- **Deploy workflow (`.github/workflows/deploy.yml`):** restore `chmod 640` on the API `.env` and Web `.env` / `.env.local` after `chmod -R 755` so deploys no longer leave `.env` world-readable.
+- **`lms:health-report`:** measure pending queue depth through the active queue driver (including `redis` across `default` and `media` queues via O(1) `Queue::connection()->size()`), show the active driver in the report, and fail closed (`error` / `degraded`) when the queue backend is unreachable.
+
 ## [Modules of an academy in one place] - 2026-12-24
 
 - **`/platform/tenants`:** the modules button is now «الصفحات والصلاحيات» and opens `/platform/access` on that academy. Every module change is previewed, needs a reason and the password, is kept in the history and can be undone.
