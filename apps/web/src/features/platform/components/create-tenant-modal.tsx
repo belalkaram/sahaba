@@ -19,7 +19,7 @@ const TYPES = [
   { value: 'content_creator', label: 'صانع محتوى' },
 ];
 
-const EMPTY = { name: '', slug: '', type: 'organization', kind: 'center', domain: '', ownerName: '', ownerEmail: '', ownerPassword: '' };
+const EMPTY = { name: '', slug: '', type: 'organization', kind: 'center', domain: '', ownerName: '', ownerEmail: '', ownerPassword: '', phone: '' };
 type Form = typeof EMPTY;
 
 function problemsOf(form: Form): Partial<Record<keyof Form, string>> {
@@ -56,6 +56,7 @@ export function CreateTenantModal({ onClose, onCreated }: { onClose: () => void;
         type: form.type,
         organization_kind: form.type === 'organization' ? form.kind : undefined,
         domain: form.domain.trim() || undefined,
+        contact_phone: form.phone.replace(/[\s-]/g, '') || undefined,
         owner: { name: form.ownerName.trim(), email: form.ownerEmail.trim(), password: form.ownerPassword },
       });
       setCreated(tenant);
@@ -87,6 +88,8 @@ export function CreateTenantModal({ onClose, onCreated }: { onClose: () => void;
             <Input label="اسم المالك" required value={form.ownerName} error={problems.ownerName} autoComplete="off" onChange={(e) => set({ ownerName: e.target.value })} />
             <Input label="البريد الإلكتروني" type="email" required dir="ltr" value={form.ownerEmail} error={problems.ownerEmail} autoComplete="off" placeholder="name@example.com" onChange={(e) => set({ ownerEmail: e.target.value })} />
           </div>
+          <Input label="رقم التواصل (اختياري)" type="tel" dir="ltr" value={form.phone} placeholder="+966500000000" autoComplete="off"
+            helperText="بمفتاح الدولة. يظهر هو والبريد في الصفحة العامة للحساب." onChange={(e) => set({ phone: e.target.value })} />
           {/* new-password: the browser must not fill in the super admin's own password here. */}
           <Input label="كلمة المرور" type="password" required dir="ltr" value={form.ownerPassword} error={problems.ownerPassword} autoComplete="new-password"
             helperText="٨ أحرف على الأقل. اضغط العين لتتأكد منها، فما تظهر مرة ثانية." onChange={(e) => set({ ownerPassword: e.target.value })} />

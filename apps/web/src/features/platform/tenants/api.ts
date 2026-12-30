@@ -1,5 +1,6 @@
 import { apiClient } from '../../../lib/api-client';
 import { platformAuthHeader } from '../../../lib/platform-api';
+import type { Tenant } from '../../../types';
 
 export interface TenantOwner {
   id: string;
@@ -9,7 +10,17 @@ export interface TenantOwner {
   status: string;
 }
 
+export interface TenantContact {
+  phone: string | null;
+  phone_published: boolean;
+  whatsapp: string | null;
+  whatsapp_published: boolean;
+  email: string | null;
+  email_published: boolean;
+}
+
 export interface TenantOverview {
+  contact: TenantContact;
   owners: TenantOwner[];
   counts: Record<'students' | 'staff' | 'parents' | 'courses' | 'payments', number>;
 }
@@ -27,6 +38,10 @@ const options = () => ({ headers: platformAuthHeader(), skipUnauthorizedHandler:
 export const tenantControlApi = {
   async overview(id: string): Promise<TenantOverview> {
     return (await apiClient.get<TenantOverview>(`/tenants/${id}/overview`, options())).data;
+  },
+  /** OD-74: the phone, WhatsApp and email on the account's public page. */
+  async saveContact(id: string, contact: TenantContact): Promise<Tenant> {
+    return (await apiClient.put<{ tenant: Tenant }>(`/tenants/${id}`, { contact }, options())).data.tenant;
   },
   async addOwner(id: string, data: OwnerInput): Promise<TenantOwner> {
     return (await apiClient.post<{ owner: TenantOwner }>(`/tenants/${id}/owners`, data, options())).data.owner;

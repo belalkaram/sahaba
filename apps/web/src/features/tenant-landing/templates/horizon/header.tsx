@@ -98,7 +98,7 @@ export function HorizonHeader() {
           <ThemeSwitcher />
           <Link
             href={loginHref}
-            className={cn(buttonClasses('secondary', 'sm'), 'rounded')}
+            className={buttonClasses('secondary', 'sm')}
           >
             دخول
           </Link>
@@ -147,7 +147,7 @@ export function HorizonHeader() {
           <Link
             href={loginHref}
             onClick={() => setOpen(false)}
-            className={cn(buttonClasses('secondary', 'lg'), 'mt-5 w-full justify-center rounded')}
+            className={cn(buttonClasses('secondary', 'lg'), 'mt-5 w-full justify-center')}
           >
             تسجيل الدخول
           </Link>

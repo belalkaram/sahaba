@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import React, { useEffect, useState } from 'react';
 import { Card } from '../../../components/ui/card';
 import { Badge } from '../../../components/ui/badge';
@@ -477,7 +478,7 @@ export default function TenantSettingsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-2.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-primary-fg transition-all shadow-lg shadow-primary/30 disabled:opacity-50"
+            className={buttonClasses('primary', 'md')}
           >
             {saving ? 'نحفظ الإعدادات...' : 'احفظ التعديلات'}
           </button>

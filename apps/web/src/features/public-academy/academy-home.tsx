@@ -118,12 +118,12 @@ export function AcademyHome({ courses, teachers }: { courses: PublicResult<Publi
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
             {academy.accepts_registrations && (
-              <Link href={`/register?academy=${encodeURIComponent(academy.slug)}`} className={buttonClasses('primary', 'lg', 'tl-btn w-full sm:w-auto')}>
+              <Link href={`/register?academy=${encodeURIComponent(academy.slug)}`} className={buttonClasses('primary', 'lg', 'w-full sm:w-auto')}>
                 أرسل طلب التسجيل
                 <IconNext size={18} />
               </Link>
             )}
-            <Link href="/academies" className={buttonClasses('secondary', 'lg', 'tl-btn w-full whitespace-normal text-center sm:w-auto')}>
+            <Link href="/academies" className={buttonClasses('secondary', 'lg', 'w-full whitespace-normal text-center sm:w-auto')}>
               شوف أكاديميات ومعلمين غيرهم
             </Link>
           </div>

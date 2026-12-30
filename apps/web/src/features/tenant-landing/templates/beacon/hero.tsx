@@ -5,6 +5,7 @@
  * corners and a solid brand block carrying numbered stats like a magazine index.
  */
 import React from 'react';
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import { IconNext } from '../../../../components/icons/directional';
 import { HeroLogo, HeroMeta, JoinNote, Link, heroLinks, statItems, statValue } from '../hero-parts';
 import type { HeroProps } from '../hero-parts';
@@ -22,11 +23,11 @@ export function BeaconHero({ academy, stats, showStats }: HeroProps) {
             <p className="max-w-xl border-s-4 border-primary ps-4 text-xl leading-relaxed text-fg-muted">{academy.brand_tagline}</p>
           )}
           <div className="flex flex-wrap gap-3">
-            <Link href={links.courses} className="inline-flex h-12 items-center gap-2 bg-primary px-7 font-bold text-primary-fg transition-colors hover:bg-primary-hover">
+            <Link href={links.courses} className={buttonClasses('primary', 'lg', 'w-full sm:w-auto')}>
               تصفّح المواد
               <IconNext size={18} />
             </Link>
-            <Link href={links.join.href} className="inline-flex h-12 items-center border-2 border-fg px-7 font-bold text-fg transition-colors hover:bg-fg hover:text-surface">
+            <Link href={links.join.href} className={buttonClasses('outline', 'lg', 'w-full sm:w-auto')}>
               {links.join.label}
             </Link>
           </div>

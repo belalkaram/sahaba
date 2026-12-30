@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import { relationLabel } from '../../../../lib/user-links';
 import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
@@ -197,7 +198,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                 navigator.clipboard?.writeText(tempPassword);
                 toast.success('انتسخت كلمة المرور');
               }}
-              className="text-xs px-2.5 py-1 bg-card border border-border rounded-xs text-secondary hover:text-fg"
+              className={buttonClasses('secondary', 'sm')}
             >
               نسخ
             </button>
@@ -318,7 +319,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
               {canAssignRoles && <button
                 onClick={handleSaveRoles}
                 disabled={savingRoles}
-                className="px-4 py-2 bg-primary hover:bg-primary-hover text-primary-fg rounded-md text-xs font-semibold shadow-md transition-all disabled:opacity-50"
+                className={buttonClasses('primary', 'sm')}
               >
                 {savingRoles ? 'نحفظ...' : 'احفظ الأدوار'}
               </button>}

@@ -5,6 +5,7 @@
  * Built using Design System Primitives and Semantic Tokens.
  */
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { educationApi } from '../../../lib/education-api';
@@ -284,7 +285,7 @@ export default function StudentCoursesPage() {
                 <div className="mt-5 pt-4 border-t border-border">
                   <Link
                     href={`/student/courses/${course.id}`}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-semibold px-4 py-2.5 rounded-md text-xs transition-colors shadow-xs"
+                    className={buttonClasses('primary', 'md', 'w-full inline-flex')}
                   >
                     <PlayIcon size={14} />
                     <span>

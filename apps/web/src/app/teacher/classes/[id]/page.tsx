@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import { Can } from '../../../../components/guards/Can';
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
@@ -171,7 +172,7 @@ export default function TeacherClassDetailPage() {
         <p className="text-xs text-secondary">{error || 'المجموعة هذي مو موجودة.'}</p>
         <Link
           href="/teacher/classes"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
+          className={buttonClasses('primary', 'sm', 'inline-flex')}
         >
           <IconBack size={14} />
           ارجع للمجموعات
@@ -230,14 +231,14 @@ export default function TeacherClassDetailPage() {
           {classData.status !== 'archived' && <>
           <Can permission="classes.manage_students"><button
             onClick={() => setIsAddingStudent(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-background transition-colors"
+            className={buttonClasses('secondary', 'md', 'inline-flex')}
           >
             <PlusIcon size={14} />
             ضيف طالب
           </button></Can>
           <Can permission="sessions.create"><button
             onClick={() => setIsSchedulingSession(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity shadow-sm"
+            className={buttonClasses('primary', 'md', 'inline-flex')}
           >
             <CalendarIcon size={14} />
             جدول حصة
@@ -288,7 +289,7 @@ export default function TeacherClassDetailPage() {
               </p>
               <Can permission="classes.manage_students"><button
                 onClick={() => setIsAddingStudent(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90"
+                className={buttonClasses('primary', 'sm', 'inline-flex')}
               >
                 <PlusIcon size={14} />
                 ضيف أول طالب
@@ -362,7 +363,7 @@ export default function TeacherClassDetailPage() {
               </p>
               <Can permission="sessions.create"><button
                 onClick={() => setIsSchedulingSession(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90"
+                className={buttonClasses('primary', 'sm', 'inline-flex')}
               >
                 <PlusIcon size={14} />
                 جدول أول حصة
@@ -399,14 +400,14 @@ export default function TeacherClassDetailPage() {
                   <div className="pt-3 border-t border-border/80 flex items-center justify-between gap-2">
                     <Link
                       href={`/staff/sessions/${sess.id}`}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-primary hover:opacity-90 text-primary-foreground font-semibold text-xs shadow-sm"
+                      className={buttonClasses('primary', 'sm', 'flex-1 inline-flex')}
                     >
                       كشف الحضور
                     </Link>
 
                     <Link
                       href={`/teacher/attendance/scan/${sess.id}`}
-                      className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-md border border-border text-secondary hover:text-foreground hover:bg-background text-xs font-semibold"
+                      className={buttonClasses('secondary', 'sm', 'inline-flex')}
                       title="افتح الماسح"
                     >
                       <QrCodeIcon size={14} />
@@ -526,14 +527,14 @@ export default function TeacherClassDetailPage() {
                 <button
                   type="button"
                   onClick={() => setIsSchedulingSession(false)}
-                  className="px-4 py-2 rounded-lg border border-border text-xs text-secondary hover:text-foreground"
+                  className={buttonClasses('secondary', 'sm')}
                 >
                   إلغاء
                 </button>
                 <button
                   type="submit"
                   disabled={sessionSubmitting}
-                  className="px-5 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:opacity-90 disabled:opacity-50 shadow-sm"
+                  className={buttonClasses('primary', 'sm')}
                 >
                   {sessionSubmitting ? 'نحفظ...' : 'جدول الحصة'}
                 </button>

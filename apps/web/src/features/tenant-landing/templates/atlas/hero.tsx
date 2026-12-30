@@ -5,6 +5,7 @@
  * one side, the numbers as an outlined tile grid on the other. Small radius, organised.
  */
 import React from 'react';
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import { IconNext } from '../../../../components/icons/directional';
 import { HeroLogo, HeroMeta, JoinNote, Link, heroLinks, statItems, statValue } from '../hero-parts';
 import type { HeroProps } from '../hero-parts';
@@ -27,11 +28,11 @@ export function AtlasHero({ academy, stats, showStats }: HeroProps) {
           <h1 className="break-words font-display text-4xl leading-tight sm:text-5xl">{academy.name}</h1>
           {academy.brand_tagline && <p className="max-w-xl text-lg text-white/80">{academy.brand_tagline}</p>}
           <div className="flex flex-wrap gap-3 pt-2">
-            <Link href={links.courses} className="inline-flex h-11 items-center gap-2 rounded-sm bg-white px-6 font-semibold text-primary transition-colors hover:bg-white/90">
+            <Link href={links.courses} className={buttonClasses('secondary', 'lg', 'border-transparent bg-white text-primary hover:bg-white/90 w-full sm:w-auto')}>
               تصفّح المواد
               <IconNext size={18} />
             </Link>
-            <Link href={links.join.href} className="inline-flex h-11 items-center rounded-sm border border-white/50 px-6 font-semibold text-white transition-colors hover:bg-white/10">
+            <Link href={links.join.href} className={buttonClasses('outline', 'lg', 'border-white/50 text-white hover:bg-white/10 w-full sm:w-auto')}>
               {links.join.label}
             </Link>
           </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import { Can } from '../../../components/guards/Can';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -83,7 +84,7 @@ export default function TeacherClassesPage() {
 
         <Can permission="classes.create"><button
           onClick={() => setIsCreating(true)}
-          className="inline-flex items-center gap-2 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-4 py-2.5 rounded-lg text-xs transition-opacity shadow-md shadow-primary/20 shrink-0"
+          className={buttonClasses('primary', 'md', 'inline-flex shrink-0')}
         >
           <PlusIcon size={16} />
           مجموعة جديدة
@@ -163,7 +164,7 @@ export default function TeacherClassesPage() {
           {!searchQuery && selectedBranch === 'all' && (
             <Can permission="classes.create"><button
               onClick={() => setIsCreating(true)}
-              className="mt-4 inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-4 py-2 rounded-lg text-xs hover:opacity-90"
+              className={buttonClasses('primary', 'sm', 'mt-4 inline-flex')}
             >
               <PlusIcon size={14} />
               مجموعة جديدة
@@ -228,7 +229,7 @@ export default function TeacherClassesPage() {
                 <div className="mt-5 pt-4 border-t border-border">
                   <Link
                     href={`/teacher/classes/${cls.id}`}
-                    className="w-full inline-flex items-center justify-center gap-1.5 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-3 py-2 rounded-lg text-xs transition-opacity shadow-sm"
+                    className={buttonClasses('primary', 'sm', 'w-full inline-flex')}
                   >
                     المجموعة وطلابها
                     <IconBack size={13} />

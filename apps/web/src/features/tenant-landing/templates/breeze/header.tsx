@@ -59,7 +59,7 @@ export function BreezeHeader() {
             href={loginHref}
             className={cn(
               buttonClasses('primary', 'sm'),
-              'rounded-full max-sm:hidden',
+              'max-sm:hidden',
             )}
           >
             دخول
@@ -127,7 +127,7 @@ export function BreezeHeader() {
             <Link
               href={loginHref}
               onClick={() => setOpen(false)}
-              className={cn(buttonClasses('primary', 'md'), 'mt-1 rounded-full w-full justify-center')}
+              className={cn(buttonClasses('primary', 'md'), 'mt-1 w-full justify-center')}
             >
               تسجيل الدخول
             </Link>

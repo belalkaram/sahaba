@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
@@ -252,7 +253,7 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
                   <Link href={`/student/courses/${course.id}`} className="flex-1">
                     <button
                       type="button"
-                      className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-md text-xs font-semibold bg-primary text-primary-fg hover:bg-primary-hover transition-colors shadow-2xs"
+                      className={buttonClasses('primary', 'sm', 'w-full inline-flex')}
                     >
                       {info.isCompleted ? (
                         <>
@@ -323,7 +324,7 @@ export const StudentCoursesSection: React.FC<StudentCoursesSectionProps> = ({
             <Link href="/student/courses">
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors"
+                className={buttonClasses('primary', 'sm', 'inline-flex')}
               >
                 <BookOpenIcon size={14} />
                 <span>تصفّح المواد</span>

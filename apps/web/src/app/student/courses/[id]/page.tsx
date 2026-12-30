@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -133,7 +134,7 @@ export default function StudentCourseDetailPage() {
         <p className="text-xs text-fg-muted mt-1.5">{error || kind.t('هذي المادة مو موجودة.')}</p>
         <Link
           href="/student/courses"
-          className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors"
+          className={buttonClasses('primary', 'md', 'mt-6 inline-flex')}
         >
           <IconBack size={14} />
           {kind.t('ارجع للمواد')}
@@ -190,7 +191,7 @@ export default function StudentCourseDetailPage() {
         {nextLesson ? (
           <Link
             href={`/student/courses/${course.id}/lessons/${nextLesson.id}`}
-            className="w-full inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-semibold px-4 py-2.5 rounded-md text-xs transition-colors shadow-xs"
+            className={buttonClasses('primary', 'md', 'w-full inline-flex')}
           >
             <PlayIcon size={14} />
             {completedLessons > 0 ? 'كمّل الدرس الجاي' : 'ابدأ الدرس الأول'}

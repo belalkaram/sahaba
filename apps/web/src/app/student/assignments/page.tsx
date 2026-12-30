@@ -170,13 +170,13 @@ export default function StudentAssignmentsPage() {
                     <div className="flex items-center gap-2 justify-end">
                       <button
                         onClick={() => setSubmittingId(null)}
-                        className="px-3 py-1.5 rounded-sm border border-border text-xs text-fg-muted hover:bg-surface-raised transition-colors"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         إلغاء
                       </button>
                       <button
                         onClick={() => handleSubmit(course.id, item.id)}
-                        className="px-4 py-1.5 rounded-sm bg-primary hover:bg-primary-hover text-primary-fg text-xs font-semibold transition-colors"
+                        className={buttonClasses('primary', 'sm')}
                       >
                         إرسال الإجابة
                       </button>

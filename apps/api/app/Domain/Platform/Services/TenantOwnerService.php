@@ -21,6 +21,7 @@ class TenantOwnerService
     public function __construct(
         private readonly TenantRunner $runner,
         private readonly SessionRevoker $sessions,
+        private readonly TenantLandingService $landing,
     ) {}
 
     /** @return array{owners: list<array<string, mixed>>, counts: array<string, int>} */
@@ -53,8 +54,10 @@ class TenantOwnerService
     /** @param array{name?: string, email?: string, password?: ?string, status?: string} $data */
     public function update(Tenant $tenant, string $ownerId, array $data, ?string $actorId): array
     {
-        return $this->runner->run($tenant, function () use ($tenant, $ownerId, $data, $actorId) {
+        $oldEmail = null;
+        $result = $this->runner->run($tenant, function () use ($tenant, $ownerId, $data, $actorId, &$oldEmail) {
             $owner = $this->owners()->findOrFail($ownerId);
+            $oldEmail = $owner->email;
             if (isset($data['email'])) {
                 $data['email'] = $this->freeEmail($data['email'], $owner->id);
             }
@@ -71,6 +74,14 @@ class TenantOwnerService
 
             return $this->present($owner);
         });
+
+        // OD-74: a public contact email that was the owner's follows the owner's new one.
+        $current = $this->landing->platformContact($tenant)['email'];
+        if ($oldEmail && $current && $result['email'] !== $oldEmail && strcasecmp($current, $oldEmail) === 0) {
+            $this->landing->setContact($tenant, ['email' => $result['email']]);
+        }
+
+        return $result;
     }
 
     private function owners()

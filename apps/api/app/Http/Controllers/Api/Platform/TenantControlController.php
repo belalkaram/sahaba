@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Platform;
 
+use App\Domain\Platform\Services\TenantLandingService;
 use App\Domain\Platform\Services\TenantOwnerService;
 use App\Domain\Platform\Services\TenantRemovalService;
 use App\Http\Controllers\Controller;
@@ -26,11 +27,14 @@ class TenantControlController extends Controller
     public function __construct(
         private readonly TenantOwnerService $owners,
         private readonly TenantRemovalService $removal,
+        private readonly TenantLandingService $landing,
     ) {}
 
     public function overview(string $id): JsonResponse
     {
-        return ApiResponse::success($this->owners->overview(Tenant::findOrFail($id)));
+        $tenant = Tenant::findOrFail($id);
+
+        return ApiResponse::success($this->owners->overview($tenant) + ['contact' => $this->landing->platformContact($tenant)]);
     }
 
     public function storeOwner(Request $request, string $id): JsonResponse

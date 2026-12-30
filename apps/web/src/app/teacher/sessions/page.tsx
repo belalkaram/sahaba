@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { attendanceApi } from '../../../lib/attendance-api';
@@ -68,7 +69,7 @@ export default function TeacherSessionsPage() {
 
         <Link
           href="/teacher/classes"
-          className="inline-flex items-center gap-2 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-4 py-2.5 rounded-lg text-xs transition-opacity shadow-md shadow-primary/20 shrink-0"
+          className={buttonClasses('primary', 'md', 'inline-flex shrink-0')}
         >
           <PlusIcon size={16} />
           المجموعات وجدولة الحصص
@@ -150,7 +151,7 @@ export default function TeacherSessionsPage() {
           </p>
           <Link
             href="/teacher/classes"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90"
+            className={buttonClasses('primary', 'sm', 'inline-flex')}
           >
             روح للمجموعات
           </Link>
@@ -206,7 +207,7 @@ export default function TeacherSessionsPage() {
                 <div className="mt-5 pt-4 border-t border-border flex flex-wrap items-center gap-2">
                   <Link
                     href={`/staff/sessions/${sess.id}`}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-3 py-2 rounded-lg text-xs transition-opacity shadow-sm"
+                    className={buttonClasses('primary', 'sm', 'flex-1 inline-flex')}
                   >
                     كشف الحضور
                   </Link>
@@ -214,7 +215,7 @@ export default function TeacherSessionsPage() {
                   {sess.attendance_mode !== 'manual' && !closed && (
                     <Link
                       href={`/teacher/attendance/scan/${sess.id}`}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border text-secondary hover:text-foreground hover:bg-background text-xs font-semibold transition-colors"
+                      className={buttonClasses('secondary', 'sm', 'inline-flex')}
                       title="افتح الماسح"
                     >
                       <QrCodeIcon size={14} />

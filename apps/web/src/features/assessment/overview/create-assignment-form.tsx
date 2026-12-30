@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import React, { useState } from 'react';
 import { assessmentApi } from '../../../lib/assessment-api';
 import type { CourseOption } from '../../../lib/assessment-overview-api';
@@ -94,10 +95,10 @@ export function CreateAssignmentForm({ courses, onCancel, onCreated }: CreateAss
         )}
 
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button type="button" onClick={onCancel} className="px-4 py-2 rounded-md border border-border text-xs text-fg-muted hover:bg-surface-raised">
+          <button type="button" onClick={onCancel} className={buttonClasses('secondary', 'sm')}>
             إلغاء
           </button>
-          <button type="submit" disabled={saving} className="px-5 py-2 rounded-md bg-primary hover:bg-primary-hover text-primary-fg font-semibold text-xs transition-colors shadow-xs disabled:opacity-60">
+          <button type="submit" disabled={saving} className={buttonClasses('primary', 'sm')}>
             {saving ? 'ننشر...' : 'انشر الواجب للطلاب'}
           </button>
         </div>

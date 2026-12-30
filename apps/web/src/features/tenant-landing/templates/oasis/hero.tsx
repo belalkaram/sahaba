@@ -41,11 +41,11 @@ export function OasisHero({ academy, stats, showStats }: HeroProps) {
           )}
 
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:justify-center">
-            <Link href={links.courses} className={buttonClasses('secondary', 'lg', 'w-full border-transparent bg-white text-primary hover:bg-white/90 sm:w-auto')}>
+            <Link href={links.courses} className={buttonClasses('secondary', 'lg', 'border-transparent bg-white text-primary hover:bg-white/90 w-full sm:w-auto')}>
               تصفّح المواد
               <IconNext size={18} />
             </Link>
-            <Link href={links.join.href} className="inline-flex h-12 w-full items-center justify-center rounded-md border sm:w-auto border-white/40 px-6 font-semibold text-white transition-colors hover:bg-white/10">
+            <Link href={links.join.href} className={buttonClasses('outline', 'lg', 'border-white/40 text-white hover:bg-white/10 w-full sm:w-auto')}>
               {links.join.label}
             </Link>
           </div>

@@ -6,6 +6,7 @@
  * Zero mock setTimeout, handles real validation errors.
  */
 
+import { buttonClasses } from '../../components/ui/button-styles';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Card } from '../../components/ui/card';
@@ -340,7 +341,7 @@ export default function RegisterSchoolPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-primary hover:bg-primary-hover text-primary-fg font-bold text-xs shadow-lg shadow-primary/30 transition-all active:scale-95 disabled:opacity-50"
+                  className={buttonClasses('primary', 'lg', 'w-full')}
                 >
                   {isSubmitting ? (
                     <>
@@ -410,7 +411,7 @@ export default function RegisterSchoolPage() {
                     <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                       <Link
                         href={`/login?tenant=${successData.tenant.slug}`}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-lg bg-primary hover:bg-primary text-primary-fg font-bold text-xs shadow-lg shadow-primary/30 transition-all"
+                        className={buttonClasses('primary', 'lg', 'w-full sm:w-auto inline-flex')}
                       >
                         <span>ادخل حسابك الحين</span>
                         <span><IconNext size={16} /></span>

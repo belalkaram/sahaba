@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
+use App\Domain\Platform\Services\TenantLandingService;
 use App\Models\AccessPolicy;
 use App\Models\AuditLog;
 use App\Models\PlatformRole;
@@ -274,5 +275,26 @@ class PlatformTenantControlTest extends TestCase
     private function assertNoSchemaLeftAside(): void
     {
         $this->assertSame(0, (int) DB::connection('tenant')->selectOne("select count(*) c from pg_namespace where nspname like '\\_aside\\_%' or nspname like '\\_done\\_%'")->c);
+    }
+
+    public function test_the_platform_controls_the_contact_shown_on_an_accounts_public_page(): void
+    {
+        $landing = app(TenantLandingService::class);
+
+        // OD-74: the email typed for a new account is the one on its public page.
+        $this->assertSame('owner@example.com', $landing->resolvePublic($this->mariam)['content']['contact']['email']);
+
+        $url = "/api/v1/tenants/{$this->mariam->id}";
+        $headers = ['Authorization' => "Bearer {$this->token}"];
+        $this->putJson($url, ['contact' => ['phone' => '0100']], $headers)->assertStatus(422);
+        $this->putJson($url, ['contact' => ['phone' => '+201001234567', 'phone_published' => true,
+            'whatsapp' => '+201007654321', 'whatsapp_published' => false]], $headers)->assertOk();
+
+        $public = $landing->resolvePublic($this->mariam->fresh())['content']['contact'];
+        $this->assertSame('+201001234567', $public['phone']);
+        $this->assertArrayNotHasKey('whatsapp', $public);
+        $this->assertSame('+201001234567', $this->mariam->fresh()->contact_phone);
+        $this->getJson("{$url}/overview", $headers)->assertOk()->assertJsonPath('data.contact.whatsapp', '+201007654321');
+        $this->assertSame('owner@example.com', $landing->resolvePublic($this->other)['content']['contact']['email']);
     }
 }

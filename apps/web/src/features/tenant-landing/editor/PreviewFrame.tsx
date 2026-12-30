@@ -4,6 +4,7 @@
  * TL-5 (ADR-007): Preview iframe with responsive size buttons and dark/light toggle.
  * Shows the real /a/{slug} page with the preview token so the draft is visible.
  */
+import { buttonClasses } from '../../../components/ui/button-styles';
 import React, { useState, useRef } from 'react';
 import { Monitor, Tablet, Smartphone, Sun, Moon, ExternalLink, Loader2 } from 'lucide-react';
 import { cn } from '../../../lib/cn';
@@ -105,7 +106,7 @@ export function PreviewFrame({ slug, previewToken, onRequestToken, loadingToken,
               type="button"
               onClick={onRequestToken}
               disabled={loadingToken}
-              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-fg hover:bg-primary-hover"
+              className={buttonClasses('primary', 'sm', 'inline-flex')}
             >
               {loadingToken && <Loader2 size={14} className="animate-spin" aria-hidden />}
               معاينة المسودة (15 دقيقة)

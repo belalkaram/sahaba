@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { educationApi } from '../../../../lib/education-api';
@@ -91,7 +92,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
         <p className="text-xs text-fg-muted mt-1.5">{error || `${kind.learner === 'مشترك' ? 'المشترك' : 'الطالب'} مو موجود، أو ما عندك صلاحية تشوفه.`}</p>
         <Link
           href="/teacher/students"
-          className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors"
+          className={buttonClasses('primary', 'md', 'mt-6 inline-flex')}
         >
           <IconBack size={14} />
           ارجع إلى {kind.learners}
@@ -180,7 +181,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
       <div className="border-t border-border pt-3 space-y-2">
         <Link
           href={`/teacher/analytics`}
-          className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-md bg-surface border border-border hover:bg-surface-raised text-fg text-xs font-semibold transition-colors"
+          className={buttonClasses('secondary', 'sm', 'w-full inline-flex')}
         >
           <FileTextIcon size={14} />
           <span>افتح التحليلات</span>
@@ -328,7 +329,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
                     {enr.course?.id && (
                       <Link
                         href={`/teacher/courses/${enr.course.id}`}
-                        className="px-3 py-1.5 rounded-sm border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-raised transition-colors"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         شوف المادة
                       </Link>
@@ -353,7 +354,7 @@ export default function TeacherStudentDetailPage({ params }: PageProps) {
             </div>
             <Link
               href="/teacher/credentials"
-              className="px-3 py-1.5 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors shadow-xs"
+              className={buttonClasses('primary', 'sm')}
             >
               الأكواد والأجهزة
             </Link>

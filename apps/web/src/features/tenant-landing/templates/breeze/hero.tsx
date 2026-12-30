@@ -5,6 +5,7 @@
  * and the stats as floating rounded cards.
  */
 import React from 'react';
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import { IconNext } from '../../../../components/icons/directional';
 import { HeroLogo, HeroMeta, JoinNote, Link, heroLinks, statItems, statValue } from '../hero-parts';
 import type { HeroProps } from '../hero-parts';
@@ -42,11 +43,11 @@ export function BreezeHero({ academy, stats, showStats }: HeroProps) {
           )}
 
           <div className="mt-2 flex flex-wrap justify-center gap-3">
-            <Link href={links.courses} className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 font-semibold text-primary-fg shadow-md transition-transform hover:-translate-y-0.5">
+            <Link href={links.courses} className={buttonClasses('primary', 'lg', 'w-full sm:w-auto')}>
               تصفّح المواد
               <IconNext size={18} />
             </Link>
-            <Link href={links.join.href} className="inline-flex h-12 items-center rounded-full bg-surface px-7 font-semibold text-primary shadow-xs transition-transform hover:-translate-y-0.5">
+            <Link href={links.join.href} className={buttonClasses('secondary', 'lg', 'w-full sm:w-auto')}>
               {links.join.label}
             </Link>
           </div>

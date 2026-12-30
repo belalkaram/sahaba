@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../components/ui/button-styles';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Card } from '../../components/ui/card';
@@ -146,7 +147,7 @@ export default function ContactPage() {
             </p>
             <Link
               href="/"
-              className="inline-block mt-4 px-6 py-2.5 rounded-lg bg-card border-border border hover:bg-background hover:border-border hover:border text-fg text-xs font-semibold transition-colors"
+              className={buttonClasses('secondary', 'md', 'mt-4')}
             >
               ارجع للرئيسية
             </Link>

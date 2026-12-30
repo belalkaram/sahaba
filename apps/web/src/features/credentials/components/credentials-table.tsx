@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import { useCan } from '../../../hooks/useCan';
 import { Can } from '../../../components/guards/Can';
 import React from 'react';
@@ -70,7 +71,7 @@ export const CredentialsTable: React.FC<CredentialsTableProps> = ({
                   </span>
                   <button
                     onClick={() => onCopyCode(cred.credential_code)}
-                    className="text-xs text-fg-muted hover:text-fg px-2.5 py-1 rounded-xs bg-surface-raised border border-border transition-colors"
+                    className={buttonClasses('secondary', 'sm')}
                   >
                     انسخ الكود
                   </button>

@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import { Can } from '../../../../components/guards/Can';
 import { memo } from 'react';
 import Link from 'next/link';
@@ -86,7 +87,7 @@ export const ExamBuilderHeader = memo(function ExamBuilderHeader({
 
         <Link
           href={`/teacher/courses/${courseId}`}
-          className="px-3 py-1.5 rounded-md text-xs font-bold border border-border text-secondary hover:text-foreground"
+          className={buttonClasses('secondary', 'sm')}
         >
           خروج
         </Link>

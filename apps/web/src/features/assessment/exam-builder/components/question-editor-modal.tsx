@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import { useState, type FormEvent } from 'react';
 import { Card } from '@/components/ui/card';
 import { Select } from '@/components/ui/select';
@@ -112,10 +113,10 @@ export function QuestionEditorModal({ question, onCancel, onSave }: Props) {
           />
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
-            <button type="button" onClick={onCancel} className="px-4 py-2 rounded-md border border-border text-secondary hover:text-foreground font-bold">
+            <button type="button" onClick={onCancel} className={buttonClasses('secondary', 'sm')}>
               إلغاء
             </button>
-            <button type="submit" className="px-5 py-2 rounded-md bg-primary text-primary-fg font-bold hover:bg-primary/90">
+            <button type="submit" className={buttonClasses('primary', 'sm')}>
               احفظ السؤال
             </button>
           </div>

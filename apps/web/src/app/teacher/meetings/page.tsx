@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import { Can } from '../../../components/guards/Can';
 import React, { useEffect, useState } from 'react';
 import { integrationApi } from '../../../lib/integration-api';
@@ -199,7 +200,7 @@ export default function TeacherMeetingsPage() {
             setIsCreating((v) => !v);
             setFeedbackMsg(null);
           }}
-          className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-semibold px-4 py-2.5 rounded-md text-xs transition-all shadow-xs"
+          className={buttonClasses('primary', 'md', 'inline-flex')}
         >
           <VideoIcon size={16} />
           {isCreating ? 'سكّر النموذج' : creator ? '+ بث مباشر جديد' : '+ حصة مباشرة جديدة'}
@@ -329,14 +330,14 @@ export default function TeacherMeetingsPage() {
               <button
                 type="button"
                 onClick={() => setIsCreating(false)}
-                className="px-4 py-2 rounded-lg border border-border text-xs text-secondary hover:text-foreground transition-colors"
+                className={buttonClasses('secondary', 'sm')}
               >
                 إلغاء
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-6 py-2.5 rounded-md bg-primary hover:bg-primary-hover text-primary-fg font-semibold text-xs shadow-xs transition-all disabled:opacity-50"
+                className={buttonClasses('primary', 'md')}
               >
                 {isSubmitting ? 'نحفظ...' : <><Check size={16} strokeWidth={1.75} aria-hidden /> {creator ? 'احفظ البث' : 'احفظ الحصة'}</>}
               </button>
@@ -433,7 +434,7 @@ export default function TeacherMeetingsPage() {
                       {/* Copy Link */}
                       <button
                         onClick={() => handleCopyLink(meeting.join_url ?? '', meeting.id)}
-                        className="px-3.5 py-2.5 rounded-lg border border-border hover:bg-background text-xs font-medium text-secondary hover:text-foreground transition-colors"
+                        className={buttonClasses('secondary', 'md')}
                         title={creator ? 'انسخ رابط المشترك' : 'انسخ رابط الطالب'}
                       >
                         {copiedId === meeting.id ? (

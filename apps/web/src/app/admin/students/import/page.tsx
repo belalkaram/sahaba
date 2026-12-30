@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { Card } from '../../../../components/ui/card';
@@ -203,7 +204,7 @@ export default function StudentImportPage() {
             <button
               type="submit"
               disabled={uploading || !file}
-              className="px-6 py-2.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-primary-fg transition-all shadow-lg shadow-primary/30 disabled:opacity-50"
+              className={buttonClasses('primary', 'md')}
             >
               {uploading ? 'نرفع الملف ونعالجه...' : 'ابدأ الاستيراد'}
             </button>
