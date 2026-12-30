@@ -56,15 +56,15 @@ export function AcademyCard({ academy }: { academy: DirectoryAcademy }) {
   return (
     <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xs transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md">
       {/* The academy's own colour is decoration only: no text sits on it, so its contrast never matters. */}
-      <div className="relative h-20 shrink-0 bg-gradient-brand" style={academy.primary_color ? { background: academy.primary_color } : undefined} aria-hidden>
+      <div className="relative h-28 shrink-0 bg-gradient-brand" style={academy.primary_color ? { background: academy.primary_color } : undefined} aria-hidden>
         <span className="pattern-overlay opacity-60 [background-color:rgba(255,255,255,0.18)]" />
       </div>
 
       <div className="flex flex-1 flex-col px-5 pb-5">
         <div className="mb-3 flex items-end justify-between gap-3">
-          <span className="relative -mt-9 grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center overflow-hidden rounded-xl border-4 border-surface-raised bg-surface-raised text-primary shadow-sm">
-            <SafeImage src={academy.logo_url} width={72} height={72} className="h-full w-full object-contain p-1">
-              <Mark size={28} strokeWidth={1.75} aria-hidden />
+          <span className="relative -mt-20 grid h-40 w-40 shrink-0 place-items-center overflow-hidden rounded-xl border-4 border-surface-raised bg-surface-raised text-primary shadow-sm">
+            <SafeImage src={academy.logo_url} width={160} height={160} className="h-full w-full object-contain p-2">
+              <Mark size={64} strokeWidth={1.75} aria-hidden />
             </SafeImage>
           </span>
           {academy.is_featured && (
@@ -118,7 +118,7 @@ export function AcademyCard({ academy }: { academy: DirectoryAcademy }) {
 export function TeacherCard({ teacher }: { teacher: DirectoryTeacher }) {
   return (
     <article className="group relative flex h-full min-w-0 flex-col items-center overflow-hidden rounded-xl border border-border bg-surface p-5 text-center shadow-xs transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md">
-      <span className="absolute inset-x-0 top-0 h-20 bg-primary-subtle" aria-hidden />
+      <span className="absolute inset-x-0 top-0 h-36 bg-primary-subtle" aria-hidden />
       {teacher.is_featured && (
         <span className="absolute end-4 top-4">
           <Badge variant="accent" size="sm" icon={<Sparkles size={11} aria-hidden />}>
@@ -127,9 +127,9 @@ export function TeacherCard({ teacher }: { teacher: DirectoryTeacher }) {
         </span>
       )}
 
-      <span className="arch relative mb-4 h-32 w-28 shrink-0 overflow-hidden border-4 border-surface-raised bg-surface-raised shadow-sm">
-        <SafeImage src={teacher.photo_url} width={112} height={128} className="h-full w-full object-cover">
-          <span className="grid h-full w-full place-items-center font-display text-4xl text-primary">{teacher.name.slice(0, 1)}</span>
+      <span className="arch relative mb-5 h-60 w-52 max-w-full shrink-0 overflow-hidden border-4 border-surface-raised bg-surface-raised shadow-sm">
+        <SafeImage src={teacher.photo_url} width={208} height={240} className="h-full w-full object-cover">
+          <span className="grid h-full w-full place-items-center font-display text-7xl text-primary">{teacher.name.slice(0, 1)}</span>
         </SafeImage>
       </span>
 

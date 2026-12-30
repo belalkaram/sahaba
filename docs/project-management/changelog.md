@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Larger logos and photos on the landing page] - 2026-12-30 [migration: none]
+
+- Academy logos and teacher photos are much larger: the logo strip is now square cards (it was 40 px pills), and the academy and teacher cards have a bigger logo and photo. The full directory uses the same cards.
+- An independent teacher without a logo shows a person icon in the strip, not a building.
+
 ## [Colours and logo in one place] - 2026-12-30 [migration: none]
 
 - **Added:** the super admin controls the phone, WhatsApp and email on an academy's or teacher's public page; a new account shows the email typed for it (OD-74).

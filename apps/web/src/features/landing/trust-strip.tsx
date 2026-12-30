@@ -2,11 +2,12 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Building2, GraduationCap, Library, MapPin, type LucideIcon } from 'lucide-react';
+import { Building2, GraduationCap, Library, MapPin, UserRound, type LucideIcon } from 'lucide-react';
 import type { DirectoryAcademy, PublicStats } from '../../lib/public-api';
 import { SafeImage } from './showcase';
 import { useCountUp } from '../../lib/motion/count-up';
 import { formatNumber } from '../../lib/format';
+import { tenantWording } from '../../lib/tenant-wording';
 
 /** Below this many academies the platform's numbers are not shown: small counts read as an empty platform. */
 const MIN_ACADEMIES_FOR_STATS = 10;
@@ -70,19 +71,19 @@ export function TrustStrip({ stats, academies }: { stats: PublicStats | null; ac
         {academies.length > 0 && (
           <div className="flex w-full flex-col items-center gap-4" data-reveal>
             <p className="text-center text-sm font-semibold text-fg-muted">أكاديميات ومراكز شغّالة على سحابة</p>
-            <ul className="flex max-w-full flex-wrap items-center justify-center gap-3">
+            <ul className="flex w-full flex-wrap justify-center gap-3 sm:gap-5">
               {academies.map((a) => (
-                <li key={a.slug} className="min-w-0 max-w-full">
+                <li key={a.slug} className="w-[calc((100%-0.75rem)/2)] min-w-0 sm:w-56">
                   <Link
                     href={a.academy_url}
-                    className="flex min-h-14 items-center gap-3 rounded-full border border-border bg-surface-muted/50 py-2 pe-5 ps-2 transition-colors hover:border-primary/40 hover:bg-primary-subtle"
+                    className="flex h-full flex-col items-center gap-3 rounded-xl border border-border bg-surface-muted/50 p-3 text-center transition-colors sm:p-4 hover:border-primary/40 hover:bg-primary-subtle"
                   >
-                    <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-subtle text-primary">
-                      <SafeImage src={a.logo_url} width={40} height={40} className="h-full w-full bg-surface object-contain p-1">
-                        <Building2 size={20} strokeWidth={1.75} aria-hidden />
+                    <span className="grid aspect-square w-full shrink-0 place-items-center overflow-hidden rounded-lg bg-primary-subtle text-primary">
+                      <SafeImage src={a.logo_url} width={192} height={192} className="h-full w-full bg-surface object-contain p-2">
+                        {tenantWording(a).isTeacher ? <UserRound size={64} strokeWidth={1.5} aria-hidden /> : <Building2 size={64} strokeWidth={1.5} aria-hidden />}
                       </SafeImage>
                     </span>
-                    <span className="min-w-0 truncate text-sm font-bold text-fg sm:text-base">{a.name}</span>
+                    <span className="line-clamp-2 max-w-full break-words text-sm font-bold text-fg sm:text-base">{a.name}</span>
                   </Link>
                 </li>
               ))}
