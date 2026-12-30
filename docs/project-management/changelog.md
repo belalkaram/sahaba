@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Public teachers page and parent sign-in open again] - 2026-12-30 [migration: none]
+
+- **Fixed:** signed-out visitors of `/teachers` and `/parent-login` were sent to `/login`, because the guard treated any address starting with `/teacher` or `/parent` as protected. It now compares whole address parts; the signed-in areas stay protected.
+
 ## [Larger logos and photos on the landing page] - 2026-12-30 [migration: none]
 
 - Academy logos and teacher photos are much larger: the logo strip is now square cards (it was 40 px pills), and the academy and teacher cards have a bigger logo and photo. The full directory uses the same cards.
