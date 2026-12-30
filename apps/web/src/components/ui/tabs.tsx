@@ -72,7 +72,7 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className
               underline
                 ? cn('relative z-10 flex shrink-0 items-center gap-2 whitespace-nowrap pb-3 text-sm font-semibold transition-colors', isActive ? 'text-primary' : 'text-fg-muted hover:text-fg')
                 : segmentPart(isActive, fullWidth ? 'px-2' : 'px-4'),
-              fullWidth && 'min-w-0 flex-1 justify-center',
+              fullWidth && 'flex-1 justify-center',
             )}
           >
             {tab.icon && <span className="shrink-0">{tab.icon}</span>}

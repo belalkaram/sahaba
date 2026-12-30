@@ -14,6 +14,8 @@ import { EmptyState } from '../../../components/ui/empty-state';
 import { ErrorState } from '../../../components/ui/error-state';
 import { Pagination } from '../../../components/ui/pagination';
 import { useToast } from '../../../components/ui/toast';
+import { platformCountsChanged } from '../hooks/use-platform-counts';
+import { usePlatformCan } from '../platform-session';
 import { formatDateTime, formatNumber, normalizeDigits } from '../../../lib/format';
 
 const STATUS: Record<CapacityRequestStatus, { label: string; variant: 'warning' | 'success' | 'danger' }> = {
@@ -27,6 +29,7 @@ type Decision = { kind: 'approve' | 'reject'; item: PlatformCapacityRequest } | 
 /** ADR-006: capacity requests from academies; the super admin approves (adds seats) or rejects with a reason. */
 export function CapacityRequestsPanel({ onChanged }: { onChanged: () => void }) {
   const toast = useToast();
+  const canManage = usePlatformCan('capacity.manage');
   const [status, setStatus] = useState<CapacityRequestStatus>('pending');
   const [page, setPage] = useState(1);
   const [data, setData] = useState<{ items: PlatformCapacityRequest[]; total: number; lastPage: number } | null>(null);
@@ -78,6 +81,7 @@ export function CapacityRequestsPanel({ onChanged }: { onChanged: () => void }) 
       }
       setDecision(null);
       void load();
+      platformCountsChanged();
       onChanged();
     } catch (err) {
       toast.danger('تعذّر حفظ القرار', err instanceof ApiError ? err.message : undefined);
@@ -139,7 +143,7 @@ export function CapacityRequestsPanel({ onChanged }: { onChanged: () => void }) 
                       <FileText size={15} aria-hidden /> عرض الإثبات
                     </Button>
                   )}
-                  {r.status === 'pending' && (
+                  {r.status === 'pending' && canManage && (
                     <>
                       <Button size="sm" variant="ghost" onClick={() => { setDecision({ kind: 'reject', item: r }); setText(''); }}>
                         رفض

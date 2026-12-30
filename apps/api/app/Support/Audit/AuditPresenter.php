@@ -16,6 +16,7 @@ use App\Models\Student;
 use App\Models\StudentRegistrationRequest;
 use App\Models\Tenant;
 use App\Models\TenantUser;
+use App\Tenancy\TenantRunner;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -72,10 +73,32 @@ class AuditPresenter
         $names = [];
         if ($inTenant && $uuids->isNotEmpty()) {
             $names = TenantUser::whereIn('id', $uuids)->pluck('name', 'id')->all();
+        } elseif (! $inTenant) {
+            $names = $this->academyActors($rows);
         }
 
         // Platform ids may be numeric or UUIDs depending on the actor: compare as text.
         return $names + PlatformUser::whereIn(PlatformUser::query()->raw('id::text'), $ids->values())->pluck('name', 'id')->all();
+    }
+
+    /**
+     * The platform's log holds what people did inside their academies, whose accounts live in each academy's own schema.
+     * Staff are named; a student or parent is only said to be from the academy. Somebody who is in neither was deleted.
+     *
+     * @return array<string, string>
+     */
+    private function academyActors(Collection $rows): array
+    {
+        $byTenant = $rows->filter(fn (AuditLog $log) => $log->tenant_id && Str::isUuid((string) $log->actor_id))->groupBy('tenant_id');
+        $names = [];
+        foreach (Tenant::whereIn('id', $byTenant->keys())->get() as $tenant) {
+            $ids = $byTenant[$tenant->id]->pluck('actor_id')->unique()->values();
+            // An academy whose schema is not ready leaves its people unnamed instead of failing the page.
+            $names += rescue(fn () => app(TenantRunner::class)->run($tenant, fn () => TenantUser::whereIn('id', $ids)->get(['id', 'name', 'type'])
+                ->mapWithKeys(fn (TenantUser $user) => [$user->id => $user->type === 'staff' ? $user->name : 'مستخدم من المؤسسة'])->all()), [], false);
+        }
+
+        return $names;
     }
 
     /** @return array<string, string|null> entity id => its name */

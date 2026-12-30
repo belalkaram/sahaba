@@ -53,7 +53,16 @@ The owner created two accounts from `/platform/tenants` and could not sign in to
 
 - **Checks:** `HomeworkFileStorageTest` (5) passes, and failed before the fix. Full API suite: 811 of 812 passed; the one failure was the support session above, and that test passes since its fix. Pint passes on the changed files. Not tried in the browser.
 
+## Seats and capacity requests (TEN-3, OD-71)
+
+- **Requests did reach the console** (`/platform/capacity`), but nothing pointed to them. The menu now shows how many wait, and the platform's main email is told when one is set.
+- **Seats without a request:** add to the present number or set the whole number. The row is locked, so seats added here and by an approval at the same moment are both kept.
+- **«مستخدم محذوف»:** academy accounts live in each academy's own schema, and the platform's log never looked there. It now does, for the page of entries shown. Staff are named; students and parents show as «مستخدم من المؤسسة», so their names stay in the academy. If an academy's schema cannot be read, its people still show as «مستخدم محذوف».
+- **Checks:** `CapacityTest` (9) passes, with web types, 149 unit tests and the design check. Browser, on a separate local database: a school's request showed on the menu and the page; 50 seats added directly, then 20 by approval, gave 70; the school got both notices; the log named its owner. The notice mail was checked by test only.
+- **Full API suite:** 815 of 815 passed. Production build passes.
+
 ## Known limits
+
 
 - Videos already uploaded to Google Drive are not deleted. Their folder ids are kept in the audit entry.
 - Deleting one assignment or course leaves its homework files on the disk until the academy is emptied or deleted.

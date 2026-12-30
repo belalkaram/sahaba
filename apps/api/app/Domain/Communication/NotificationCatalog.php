@@ -67,6 +67,9 @@ final class NotificationCatalog
 
     public const SUPPORT_SESSION_STARTED = 'support_session_started';
 
+    /** ADR-006: the platform changed the academy's seats, or refused its request. */
+    public const CAPACITY_UPDATED = 'capacity_updated';
+
     /** OD-37: an academy announcement sent as a normal (bell) notification. */
     public const ANNOUNCEMENT = 'announcement';
 
@@ -272,6 +275,13 @@ final class NotificationCatalog
                 'message' => 'تم فك ربط جهازك بكود الدخول. سيرتبط الكود بالجهاز التالي الذي تسجّل الدخول منه.',
                 'mail' => true,
                 'recipients' => 'student',
+            ],
+            self::CAPACITY_UPDATED => [
+                'label' => 'السعة والمقاعد',
+                'title' => 'تحديث على السعة',
+                'message' => ':text',
+                'mail' => true,
+                'recipients' => 'staff',
             ],
             self::SUPPORT_SESSION_STARTED => [
                 'label' => 'جلسات الدعم الفني',

@@ -8,13 +8,14 @@ import { Tabs } from '../../../components/ui/tabs';
 import { getErrorMessage } from '../../../lib/error-message';
 import type { Tenant } from '../../../types';
 import { useConfirmed } from '../access/use-confirmed';
+import { SeatsEditor } from '../capacity/seats-editor';
 import { usePlatformCan } from '../platform-session';
 import { tenantControlApi, type TenantOverview } from './api';
 import { TenantDetailsForm } from './tenant-details-form';
 import { TenantOwnersPanel } from './tenant-owners-panel';
 import { TenantRemovalPanel } from './tenant-removal-panel';
 
-type Tab = 'details' | 'owners' | 'removal';
+type Tab = 'details' | 'seats' | 'owners' | 'removal';
 
 /** OD-70: everything the super admin controls about one account. */
 export function ManageTenantModal({ tenant, onClose, onUpdated, onDeleted }: {
@@ -24,6 +25,7 @@ export function ManageTenantModal({ tenant, onClose, onUpdated, onDeleted }: {
   onDeleted: (id: string) => void;
 }) {
   const canDelete = usePlatformCan('tenants.delete');
+  const canSeats = usePlatformCan('capacity.manage');
   const [tab, setTab] = useState<Tab>('details');
   const [busy, setBusy] = useState(false);
   const [overview, setOverview] = useState<TenantOverview | null>(null);
@@ -45,6 +47,7 @@ export function ManageTenantModal({ tenant, onClose, onUpdated, onDeleted }: {
 
   const tabs = [
     { id: 'details', label: 'البيانات' },
+    ...(canSeats ? [{ id: 'seats', label: 'المقاعد' }] : []),
     { id: 'owners', label: 'حسابات الدخول' },
     ...(canDelete ? [{ id: 'removal', label: 'المسح والحذف' }] : []),
   ];
@@ -56,6 +59,8 @@ export function ManageTenantModal({ tenant, onClose, onUpdated, onDeleted }: {
           <Tabs fullWidth tabs={tabs} activeTab={tab} onChange={(id) => !busy && setTab(id as Tab)} />
           {tab === 'details' ? (
             <TenantDetailsForm tenant={tenant} onUpdated={onUpdated} onBusy={setBusy} />
+          ) : tab === 'seats' ? (
+            <SeatsEditor tenantId={tenant.id} onBusy={setBusy} />
           ) : failed ? (
             <ErrorState title="ما قدرنا نقرأ بيانات المؤسسة" description={failed} onRetry={() => void load()} />
           ) : !overview ? (

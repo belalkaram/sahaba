@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { AppShell } from '../../components/layout/app-shell';
 import { clearPlatformToken, getPlatformToken, platformApi, type PlatformUserInfo } from '../../lib/platform-api';
 import { pagesOf } from '../../lib/access';
+import { usePlatformCounts } from './hooks/use-platform-counts';
 import { ApiError } from '../../lib/api-client';
 import { getErrorMessage } from '../../lib/error-message';
 import { ErrorState } from '../../components/ui/error-state';
@@ -74,6 +75,7 @@ export function PlatformSessionGate({ children }: { children: React.ReactNode })
     router.replace(LOGIN_PATH);
   }, [router]);
 
+  const counts = usePlatformCounts({ capacity: platformCan(user, 'capacity.view'), applications: platformCan(user, 'applications.view') });
   const identity = useMemo(
     () =>
       user && {
@@ -81,8 +83,9 @@ export function PlatformSessionGate({ children }: { children: React.ReactNode })
         onLogout: logout,
         permissions: Object.fromEntries(PLATFORM_PERMISSIONS.filter((p) => platformCan(user, p)).map((p) => [p, 'tenant'])),
         access: { version: '', closed: user.closed_pages ?? {}, hidden: [], labels: {}, order: {} },
+        counts,
       },
-    [user, logout],
+    [user, logout, counts],
   );
 
   if (isLogin) return <>{children}</>;

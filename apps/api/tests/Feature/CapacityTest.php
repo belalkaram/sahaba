@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Domain\Platform\Capacity\TenantCapacityService;
+use App\Jobs\SendNotificationEmail;
 use App\Models\AccessCredential;
 use App\Models\CapacityRequest;
 use App\Models\PlatformRole;
+use App\Models\PlatformSetting;
 use App\Models\PlatformUser;
 use App\Models\Role;
 use App\Models\Student;
@@ -14,11 +16,13 @@ use App\Models\Tenant;
 use App\Models\TenantDatabase;
 use App\Models\TenantToken;
 use App\Models\TenantUser;
+use App\Support\Audit\AuditLogger;
 use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -183,5 +187,56 @@ class CapacityTest extends TestCase
         $this->assertSame(75, $this->tenant->fresh()->seat_quota);
 
         $this->asPlatform()->getJson('/api/v1/platform/capacity/tenants')->assertOk()->assertJsonPath('data.default_seat_quota', 30);
+    }
+
+    public function test_super_admin_adds_seats_at_will_and_the_academy_can_use_them_at_once(): void
+    {
+        $this->setQuota(1);
+        $this->createStudent('a')->assertCreated();
+        $this->createStudent('b')->assertStatus(409);
+        $url = "/api/v1/platform/capacity/tenants/{$this->tenant->id}";
+
+        $this->asPlatform()->putJson($url, ['add' => 10])->assertOk()->assertJsonPath('data.tenant.seat_quota', 11);
+        $this->asPlatform()->getJson($url)->assertOk()->assertJsonPath('data.used', 1)->assertJsonPath('data.pending_request', null);
+        foreach ([[], ['add' => 0], ['add' => 5, 'seat_quota' => 5], ['seat_quota' => -1]] as $bad) {
+            $this->asPlatform()->putJson($url, $bad)->assertStatus(422);
+        }
+
+        app(TenantContext::class)->setTenant($this->tenant->fresh());
+        $this->createStudent('b')->assertCreated();
+        $this->asOwner()->getJson('/api/v1/tenant/capacity')->assertOk()->assertJsonPath('data.capacity.quota', 11);
+        $this->assertSame(1, $this->owner->notifications()->count(), 'the academy is told');
+    }
+
+    public function test_a_request_reaches_the_platform_and_the_decision_reaches_the_academy(): void
+    {
+        Queue::fake([SendNotificationEmail::class]);
+        PlatformSetting::setValue(PlatformSetting::NOTIFICATION_EMAIL, 'desk@platform.test');
+        $this->setQuota(5);
+        $send = fn () => $this->asOwner()->post('/api/v1/tenant/capacity-requests', ['seats' => 5, 'amount' => 50, 'proof' => UploadedFile::fake()->create('t.pdf', 10, 'application/pdf')], ['Accept' => 'application/json'])
+            ->assertCreated()->json('data.request.id');
+
+        $first = $send();
+        Queue::assertPushed(SendNotificationEmail::class, fn ($job) => $job->email === 'desk@platform.test' && str_contains($job->body, 'Cap Academy') && str_ends_with($job->actionUrl, '/platform/capacity'));
+        $this->asPlatform()->getJson("/api/v1/platform/capacity/tenants/{$this->tenant->id}")->assertJsonPath('data.pending_request.id', $first);
+        $this->asPlatform()->postJson("/api/v1/platform/capacity/requests/{$first}/approve")->assertOk();
+        $this->asPlatform()->postJson("/api/v1/platform/capacity/requests/{$first}/approve")->assertOk();
+        $this->assertSame(1, $this->owner->notifications()->count(), 'told once');
+
+        $second = $send();
+        $this->asPlatform()->postJson("/api/v1/platform/capacity/requests/{$second}/reject", ['reason' => 'الإثبات غير واضح'])->assertOk();
+        $this->assertSame(2, $this->owner->notifications()->count());
+    }
+
+    public function test_the_platform_log_names_academy_staff_and_only_calls_deleted_who_is_deleted(): void
+    {
+        $student = TenantUser::create(['name' => 'Private Student', 'email' => 's@cap.test', 'password' => bcrypt('x'), 'type' => 'student', 'status' => 'active']);
+        foreach (['staff' => $this->owner->id, 'student' => $student->id, 'user' => (string) Str::uuid()] as $type => $id) {
+            AuditLogger::log(action: 'tenant.capacity.requested', tenantId: $this->tenant->id, actorType: $type, actorId: $id);
+        }
+        app(TenantContext::class)->clear();
+
+        $names = collect($this->asPlatform()->getJson('/api/v1/platform/audit-logs?action=tenant.capacity.requested')->assertOk()->json('data.audit_logs'))->pluck('actor_name', 'actor_type');
+        $this->assertSame(['staff' => 'Owner', 'student' => 'مستخدم من المؤسسة', 'user' => null], ['staff' => $names['staff'], 'student' => $names['student'], 'user' => $names['user']]);
     }
 }

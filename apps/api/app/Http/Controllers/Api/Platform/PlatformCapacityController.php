@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Platform;
 
+use App\Domain\Platform\Capacity\CapacityNotices;
 use App\Domain\Platform\Capacity\TenantCapacityService;
 use App\Http\Controllers\Controller;
 use App\Models\CapacityRequest;
@@ -22,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class PlatformCapacityController extends Controller
 {
-    public function __construct(private readonly TenantRunner $runner) {}
+    public function __construct(private readonly TenantRunner $runner, private readonly CapacityNotices $notices) {}
 
     /** GET /platform/capacity/requests?status= */
     public function requests(Request $request): JsonResponse
@@ -87,6 +88,10 @@ class PlatformCapacityController extends Controller
 
             return $capacityRequest;
         });
+        $result->load('tenant');
+        if ($result->wasChanged('status')) {
+            $this->notices->quotaChanged($result->tenant, (int) $result->quota_after);
+        }
 
         return ApiResponse::success(['request' => $this->present($result->load('tenant:id,name,slug,type,seat_quota'))]);
     }
@@ -109,6 +114,7 @@ class PlatformCapacityController extends Controller
             'decision_note' => $validated['reason'],
         ]);
         AuditLogger::log(action: 'platform.capacity.rejected', tenantId: $capacityRequest->tenant_id, entityType: 'CapacityRequest', entityId: $capacityRequest->id, payload: ['reason' => $validated['reason']], actorType: 'platform_user', actorId: $actorId);
+        $this->notices->rejected($capacityRequest->tenant, $validated['reason']);
 
         return ApiResponse::success(['request' => $this->present($capacityRequest->load('tenant:id,name,slug,type,seat_quota'))]);
     }
@@ -141,15 +147,39 @@ class PlatformCapacityController extends Controller
         );
     }
 
-    /** PUT /platform/capacity/tenants/{id} {seat_quota, reason} — direct correction by the super admin. */
+    /** GET /platform/capacity/tenants/{id} — one academy's seats and its waiting request. */
+    public function tenant(string $id): JsonResponse
+    {
+        $tenant = Tenant::findOrFail($id);
+        $pending = CapacityRequest::with('tenant')->where('tenant_id', $tenant->id)->where('status', 'pending')->latest()->first();
+
+        return ApiResponse::success(['seat_quota' => $tenant->seat_quota, 'used' => $this->usageOf($tenant), 'pending_request' => $pending ? $this->present($pending) : null]);
+    }
+
+    /** PUT /platform/capacity/tenants/{id} {seat_quota | add, reason?} — the super admin's own decision, no request needed. */
     public function setQuota(Request $request, string $id): JsonResponse
     {
-        $validated = $request->validate(['seat_quota' => 'required|integer|min:0|max:1000000', 'reason' => 'required|string|max:500']);
+        $validated = $request->validate([
+            'seat_quota' => 'required_without:add|prohibits:add|integer|min:0|max:1000000',
+            'add' => 'required_without:seat_quota|integer|min:1|max:100000',
+            'reason' => 'nullable|string|max:500',
+        ]);
         [$actorId] = $this->actor($request);
-        $tenant = Tenant::findOrFail($id);
-        $before = $tenant->seat_quota;
-        $tenant->forceFill(['seat_quota' => (int) $validated['seat_quota']])->save();
-        AuditLogger::log(action: 'platform.capacity.quota_set', tenantId: $tenant->id, entityType: 'Tenant', entityId: $tenant->id, payload: ['before' => $before, 'after' => $tenant->seat_quota, 'reason' => $validated['reason']], actorType: 'platform_user', actorId: $actorId);
+
+        // Locked, so seats added here and by an approval at the same moment are both kept.
+        $tenant = DB::transaction(function () use ($id, $validated, $actorId) {
+            /** @var Tenant $tenant */
+            $tenant = Tenant::lockForUpdate()->findOrFail($id);
+            $before = $tenant->seat_quota;
+            $after = isset($validated['add']) ? ($before ?? $this->usageOf($tenant)) + (int) $validated['add'] : (int) $validated['seat_quota'];
+            $tenant->forceFill(['seat_quota' => $after])->save();
+            AuditLogger::log(action: 'platform.capacity.quota_set', tenantId: $tenant->id, entityType: 'Tenant', entityId: $tenant->id, payload: ['before' => $before, 'after' => $after, 'reason' => $validated['reason'] ?? null], actorType: 'platform_user', actorId: $actorId);
+
+            return $tenant;
+        });
+        if ($tenant->wasChanged('seat_quota')) {
+            $this->notices->quotaChanged($tenant, (int) $tenant->seat_quota);
+        }
 
         return ApiResponse::success(['tenant' => ['id' => $tenant->id, 'seat_quota' => $tenant->seat_quota]]);
     }

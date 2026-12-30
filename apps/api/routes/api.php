@@ -274,6 +274,7 @@ Route::middleware(['platform.auth', 'access.gate'])->group(function () {
     Route::post('/platform/capacity/requests/{id}/approve', [PlatformCapacityController::class, 'approve'])->middleware('platform.can:capacity.manage')->name('api.platform.capacity.approve');
     Route::post('/platform/capacity/requests/{id}/reject', [PlatformCapacityController::class, 'reject'])->middleware('platform.can:capacity.manage')->name('api.platform.capacity.reject');
     Route::get('/platform/capacity/tenants', [PlatformCapacityController::class, 'tenants'])->middleware('platform.can:capacity.view')->name('api.platform.capacity.tenants');
+    Route::get('/platform/capacity/tenants/{id}', [PlatformCapacityController::class, 'tenant'])->whereUuid('id')->middleware('platform.can:capacity.view')->name('api.platform.capacity.tenant');
     Route::put('/platform/capacity/tenants/{id}', [PlatformCapacityController::class, 'setQuota'])->middleware('platform.can:capacity.manage')->name('api.platform.capacity.set_quota');
     Route::put('/platform/capacity/default', [PlatformCapacityController::class, 'setDefault'])->middleware('platform.can:capacity.manage')->name('api.platform.capacity.default');
 

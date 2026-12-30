@@ -656,10 +656,7 @@ paths:
         - { name: submissionId, in: path, required: true, schema: { type: string } }
       responses:
         '200':
-          description: The file as an attachment
-          content:
-            application/octet-stream:
-              schema: { type: string, format: binary }
+          description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
   /courses/{courseId}/assignments/{id}/submissions/{submissionId}/grade:
@@ -678,7 +675,7 @@ paths:
   /courses/{courseId}/assignments/{id}/submit:
     post:
       summary: "assignments.submit"
-      description: "Auth: tenant.auth. JSON, or multipart with `file`. FILE_NOT_SAVED (500) when the file could not be stored; nothing is submitted then."
+      description: "Auth: tenant.auth."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -2640,6 +2637,16 @@ paths:
         default:
           description: Standard error envelope { error, meta }
   /platform/capacity/tenants/{id}:
+    get:
+      summary: "platform.capacity.tenant"
+      description: "Auth: platform.auth."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
     put:
       summary: "platform.capacity.set_quota"
       description: "Auth: platform.auth."
