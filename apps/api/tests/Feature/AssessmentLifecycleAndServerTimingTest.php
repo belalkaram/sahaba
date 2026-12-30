@@ -32,7 +32,7 @@ class AssessmentLifecycleAndServerTimingTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Storage::fake('tenant_private');
+        Storage::fake('local');
     }
 
     private function createTenantEnvironment(?string $slug = null): array
@@ -542,9 +542,9 @@ class AssessmentLifecycleAndServerTimingTest extends TestCase
 
         $submissionId = $submitResp->json('data.submission.id');
 
-        // File must exist on tenant_private storage
+        // File must exist on the private disk
         $storedPath = $submitResp->json('data.submission.file_path');
-        Storage::disk('tenant_private')->assertExists($storedPath);
+        Storage::disk('local')->assertExists($storedPath);
 
         // 3. Download file as Student (Owner)
         $dlStudent = $this->withHeaders([

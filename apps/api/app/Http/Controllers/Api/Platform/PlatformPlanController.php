@@ -27,7 +27,7 @@ class PlatformPlanController extends Controller
         $query = Tenant::query()->orderBy('name');
         if ($request->filled('search')) {
             $term = '%'.$request->input('search').'%';
-            $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('slug', 'like', $term));
+            $query->where(fn ($q) => $q->where('name', 'ilike', $term)->orWhere('slug', 'ilike', $term));
         }
         if ($request->filled('type')) {
             $query->where('type', $request->input('type'));

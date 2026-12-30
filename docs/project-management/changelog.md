@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Homework files] - 2026-12-30 [migration: none]
+
+- **Fixed:** sending homework with an attached file failed with a server error, because the storage disk it used (`tenant_private`) was never configured. Written answers were not affected.
+- Files are now kept on the private disk in the academy's own folder (`tenants/{slug}/assignments/{assignment}`), like lesson materials. A path outside that folder is never served.
+- Emptying or deleting an academy removes its homework files.
+- A file that could not be saved answers `FILE_NOT_SAVED` and records no submission.
+- Checked: see `docs/recovery-reports/PLATFORM-TENANTS.md`.
+
+## [Full control over an academy] - 2026-12-30 [permissions] [migration: none]
+
+- **Sign-in:** an account created from the console can sign in at once; the owner's email no longer depends on letter case, and passwords are kept exactly as typed. The sign-in page says in Arabic why it refused (wrong details, suspended, unknown academy).
+- **`/platform/tenants`:** «إدارة» on every row changes the academy's details and its owners' email and password, empties its data, or deletes it (OD-70). Emptying and deleting are for the super admin only (`tenants.delete`), with the code and the password typed. Compact table.
+- **Security:** a support code works only in its own academy, and ending a support session ends its token.
+- **Console:** payments shows only real values and opens proofs; each settings part follows its own permission; a temporary fault no longer signs the admin out.
+- Checked: see `docs/recovery-reports/PLATFORM-TENANTS.md`.
+
 ## [Egypt and Saudi Arabia] - 2026-12-30 [migration: none]
 
 - **Wording by country:** visitors from Egypt read Egyptian Arabic, everyone else Saudi Arabic (ADR-015, OD-69). `?dialect=eg|sa` checks either side. Egyptian strings that were in the Saudi text were rewritten in Saudi.

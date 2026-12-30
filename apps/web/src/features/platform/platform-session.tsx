@@ -5,6 +5,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { AppShell } from '../../components/layout/app-shell';
 import { clearPlatformToken, getPlatformToken, platformApi, type PlatformUserInfo } from '../../lib/platform-api';
 import { pagesOf } from '../../lib/access';
+import { ApiError } from '../../lib/api-client';
+import { getErrorMessage } from '../../lib/error-message';
+import { ErrorState } from '../../components/ui/error-state';
 import { Skeleton } from '../../components/ui/skeleton';
 
 const LOGIN_PATH = '/platform/login';
@@ -33,6 +36,8 @@ export function PlatformSessionGate({ children }: { children: React.ReactNode })
   const isLogin = pathname === LOGIN_PATH;
   const [user, setUser] = useState<PlatformUserInfo | null>(null);
   const [checking, setChecking] = useState(!isLogin);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (isLogin) return;
@@ -46,9 +51,14 @@ export function PlatformSessionGate({ children }: { children: React.ReactNode })
       .then((me) => {
         if (!cancelled) setUser(me);
       })
-      .catch(() => {
-        clearPlatformToken();
-        if (!cancelled) router.replace(LOGIN_PATH);
+      .catch((err) => {
+        // Only a refused token ends the session; a network cut or a busy server does not.
+        if (err instanceof ApiError && err.status === 401) {
+          clearPlatformToken();
+          if (!cancelled) router.replace(LOGIN_PATH);
+        } else if (!cancelled) {
+          setFailed(getErrorMessage(err, 'جرّب مرة ثانية بعد شوي.'));
+        }
       })
       .finally(() => {
         if (!cancelled) setChecking(false);
@@ -56,7 +66,7 @@ export function PlatformSessionGate({ children }: { children: React.ReactNode })
     return () => {
       cancelled = true;
     };
-  }, [isLogin, router]);
+  }, [isLogin, router, attempt]);
 
   const logout = useCallback(async () => {
     await platformApi.logout().catch(() => undefined);
@@ -76,6 +86,14 @@ export function PlatformSessionGate({ children }: { children: React.ReactNode })
   );
 
   if (isLogin) return <>{children}</>;
+
+  if (failed && !user) {
+    return (
+      <div className="mx-auto max-w-[var(--content-max)] p-8">
+        <ErrorState title="ما قدرنا نفتح لوحة المنصة" description={failed} onRetry={() => { setFailed(null); setChecking(true); setAttempt((n) => n + 1); }} />
+      </div>
+    );
+  }
 
   if (checking || !user) {
     return (

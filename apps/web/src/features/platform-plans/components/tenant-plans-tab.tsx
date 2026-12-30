@@ -86,7 +86,8 @@ export function TenantPlansTab() {
         billing_cycle: cycle,
         amount: Number(amount) || 0,
         currency: currency.trim().toUpperCase() || defaultCurrency(),
-        grace_days: Number(graceDays) || 7,
+        // 0 is a real choice: no grace at all. Only an empty field means the usual 7.
+        grace_days: graceDays.trim() === '' ? 7 : Number(graceDays),
         starts_at: startsAt || undefined,
         notes: notes.trim() || undefined,
       });

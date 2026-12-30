@@ -41,7 +41,6 @@ class AssessmentV2Test extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        Storage::fake('tenant_private');
         $this->env = $this->makeEnvironment();
     }
 

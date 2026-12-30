@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 // @ts-ignore - node --test needs the .ts extension
-import { accountCodeProblem, childIdentifierProblem, emailProblem, identifierProblem, phoneProblem } from '../src/lib/validation.ts';
+import { accountCodeProblem, childIdentifierProblem, emailProblem, identifierProblem, newAccountCodeProblem, phoneProblem, typedAccountCode } from '../src/lib/validation.ts';
 
 test('email', () => {
   assert.equal(emailProblem('a@b.co'), null);
@@ -38,4 +38,20 @@ test('account code', () => {
   assert.equal(accountCodeProblem(' Creator-Demo '), null);
   assert.ok(accountCodeProblem(''));
   assert.ok(accountCodeProblem('أكاديمية'));
+});
+
+test('an older account code still signs in', () => {
+  assert.equal(accountCodeProblem('mariam_1'), null);
+  assert.equal(accountCodeProblem('mariam-'), null);
+  assert.ok(accountCodeProblem('ma riam'));
+});
+
+test('a new account code is one the API accepts', () => {
+  assert.equal(typedAccountCode('مريم'), '');
+  assert.equal(typedAccountCode('Mariam Academy_1'), 'mariam-academy-1');
+  assert.equal(typedAccountCode('--mariam'), 'mariam');
+  assert.equal(newAccountCodeProblem('mariam1'), null);
+  assert.ok(newAccountCodeProblem(''));
+  assert.ok(newAccountCodeProblem('ab'));
+  assert.ok(newAccountCodeProblem('mariam-'));
 });

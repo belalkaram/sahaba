@@ -1555,7 +1555,8 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
             "convert_to_organization": [],
             "update": [],
             "support_access": [],
-            "suspend": []
+            "suspend": [],
+            "delete": []
         }
     },
     "platform.access": {
@@ -1684,7 +1685,8 @@ export const ACCESS_PAGES: Record<string, AccessPage> = {
             "platform"
         ],
         "view": [
-            "settings.manage"
+            "settings.manage",
+            "inbox.manage"
         ],
         "actions": {
             "handled": [],

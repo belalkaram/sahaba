@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Assessment;
 
 use App\Domain\Assessment\Services\AssignmentAnswerService;
+use App\Domain\Assessment\Services\HomeworkFileStorage;
 use App\Domain\Communication\NotificationService;
 use App\Http\Controllers\Controller;
 use App\Models\Assignment;
@@ -14,10 +15,8 @@ use App\Support\ApiResponse;
 use App\Support\Authorization\ScopeResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AssignmentController extends Controller
 {
@@ -272,9 +271,10 @@ class AssignmentController extends Controller
             $fileSize = $file->getSize();
             $mimeType = $file->getClientMimeType();
 
-            $storageDir = 'assignments/'.$assignment->id;
-            $safeName = Str::uuid().'.'.$ext;
-            $filePath = $file->storeAs($storageDir, $safeName, 'tenant_private');
+            $filePath = app(HomeworkFileStorage::class)->store($file, $assignment, $ext);
+            if ($filePath === null) {
+                return ApiResponse::error('FILE_NOT_SAVED', 'The file could not be saved. Please try again.', Response::HTTP_INTERNAL_SERVER_ERROR);
+            }
         }
 
         $attemptNumber = $existing ? ($existing->attempt_number + 1) : 1;
@@ -306,7 +306,7 @@ class AssignmentController extends Controller
     /**
      * Download or stream attached submission file (signed/scoped).
      */
-    public function downloadFile(Request $request, string $courseId, string $id, string $submissionId): BinaryFileResponse|JsonResponse
+    public function downloadFile(Request $request, string $courseId, string $id, string $submissionId): StreamedResponse|JsonResponse
     {
         $assignment = Assignment::where('course_id', $courseId)->findOrFail($id);
         $submission = AssignmentSubmission::where('assignment_id', $assignment->id)->findOrFail($submissionId);
@@ -319,13 +319,8 @@ class AssignmentController extends Controller
             return ApiResponse::error('FORBIDDEN', 'You do not have permission to view this submission file.', Response::HTTP_FORBIDDEN);
         }
 
-        if (empty($submission->file_path) || ! Storage::disk('tenant_private')->exists($submission->file_path)) {
-            return ApiResponse::error('FILE_NOT_FOUND', 'The requested file could not be found.', Response::HTTP_NOT_FOUND);
-        }
-
-        $fullPath = Storage::disk('tenant_private')->path($submission->file_path);
-
-        return response()->download($fullPath, $submission->file_name ?: 'submission-file');
+        return app(HomeworkFileStorage::class)->download($submission)
+            ?? ApiResponse::error('FILE_NOT_FOUND', 'The requested file could not be found.', Response::HTTP_NOT_FOUND);
     }
 
     /**

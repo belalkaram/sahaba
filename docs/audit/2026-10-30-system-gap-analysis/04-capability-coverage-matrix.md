@@ -15,6 +15,7 @@
 | Req | الوصف | Backend | Frontend | الحالة | Findings |
 |---|---|---|---|---|---|
 | FR-TEN-001 | إنشاء مؤسسة | TenantProvisioningService خدمة متكاملة ذرية (R2-4) | واجهة تهيئة فورية حقيقية بالمنصة (R2-6) | **REAL** | T-SEC-01, T-RBAC-03, T-FEAT-25 (مغلق ومفحوص) |
+| FR-TEN-006 | إدارة المؤسسة ومسح بياناتها وحذفها | TenantOwnerService + TenantRemovalService، صلاحية `tenants.delete` وتأكيد كلمة المرور وتدقيق (OD-70) | نافذة «إدارة» في /platform/tenants | **REAL** | PlatformTenantLoginTest، PlatformTenantControlTest |
 | FR-TEN-002/003 | نوع المؤسسة والإعدادات | TenantCurrentController::update + API (R2-7) | شاشة إعدادات المؤسسة /admin/settings (R2-7) | **REAL** | مغلق ومفحوص |
 | FR-TEN-004 | الهوية البصرية | API تحديث الهوية والألوان (R2-7) | محدد ألوان ومعاينة حية لشعار وألوان المنصة (R2-7) | **REAL** | مغلق ومفحوص |
 | FR-TEN-005 | تفعيل الأقسام online/offline | TenantModuleMiddleware يفرض التفعيل بمستوى المؤسسة (R1-A5)، والقائمة من `GET /platform/modules` (DAC-1)، وقفل وفتح كل صفحة وخدمة على مستوى المنصة أو النوع أو المؤسسة (DAC-3، DAC-4) | يقرأ من عقد /auth/me | **REAL** | T-RBAC-12 (مغلق بالـ Backend) |
@@ -52,7 +53,7 @@
 | FR-ONLINE-006 | تقدم المشاهدة | `video_events` + `ProgressAggregator` (R4-4) | مشغل يرسل heartbeat ويستكمل من آخر موضع | **REAL** | T-FEAT-03 (مغلق؛ سيناريو E2E موجود لم يُشغَّل في هذه المراجعة) |
 | FR-ONLINE-007 | كشف إساءة الاستخدام | إشارات abuse تُسجَّل (R4-4) | لا واجهة مراجعة | PARTIAL | — |
 | FR-ONLINE-008 | علامة مائية | — | تعمل (متحركة) | REAL | — |
-| FR-ONLINE-009 | واجبات | إنشاء/تسليم نصي وملفات/تصحيح/نشر (R6-4) | إنشاء + تصحيح `/teacher/grading` | PARTIAL (لا E2E) | T-FEAT-18, 19 |
+| FR-ONLINE-009 | واجبات | إنشاء/تسليم نصي وملفات/تصحيح/نشر (R6-4؛ تخزين الملفات أُصلح في TEN-2، HomeworkFileStorageTest) | إنشاء + تصحيح `/teacher/grading` | PARTIAL (لا E2E) | T-FEAT-18, 19 |
 | FR-ONLINE-010 | امتحانات | lifecycle + توقيت سيرفر + بنك أسئلة (R6-1..3) + حجب الإجابات (R0-2) | Builder (1162 سطر) + تقديم ونتيجة | PARTIAL (لا E2E للبناء) | T-SEC-11, T-FEAT-17 |
 | FR-ONLINE-011 | التصحيح والنشر | API موجود | `/teacher/grading` | PARTIAL (لا E2E) | T-FEAT-19 |
 | FR-ONLINE-012 / BR-026 | Google Meet | روابط يدوية معلّمة + فرض الانضمام؛ إنشاء Google الحقيقي **غير منفذ** | الفصل الوهمي أُزيل؛ `/student/meetings` يفتح الرابط | PARTIAL (BLOCKED: بيانات Google Cloud، OD-5) | T-FEAT-10, 11 |

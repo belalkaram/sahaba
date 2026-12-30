@@ -145,6 +145,7 @@ function LoginForm() {
                     <span className="min-w-0">
                       <span className="block text-xs text-fg-muted">الأكاديمية</span>
                       <span className={cn('block truncate text-sm font-semibold text-fg', !academyName && 'ltr-isolate')}>{academyName ?? tenantSlug}</span>
+                      {academyName && <span className="block truncate text-xs text-fg-muted ltr-isolate">{tenantSlug}</span>}
                     </span>
                   </span>
                   <button type="button" onClick={() => setEditTenant(true)} className="text-sm font-semibold text-primary hover:underline">

@@ -25,19 +25,19 @@ export const TenantStats: React.FC<TenantStatsProps> = ({ tenants, metrics }) =>
       <StatCard
         title="المؤسسات النشطة"
         value={activeCount}
-        subtitle="مستأجرين في بيئة معزولة ونشطة"
+        subtitle="تقدر تدخل الآن"
         icon={<Check size={20} strokeWidth={1.75} aria-hidden />}
       />
       <StatCard
         title="إجمالي الطلبة"
-        value={metrics?.summary?.total_students ?? 0}
-        subtitle="عبر جميع المؤسسات المسجلة"
+        value={metrics?.summary?.total_students ?? '—'}
+        subtitle={metrics?.summary?.total_students == null ? 'ما انحسبت بعد' : 'في كل المؤسسات'}
         icon={<Users size={20} strokeWidth={1.75} aria-hidden />}
       />
       <StatCard
         title="إجمالي المواد"
-        value={metrics?.summary?.total_courses ?? 0}
-        subtitle="مناهج وفصول دراسية نشطة"
+        value={metrics?.summary?.total_courses ?? '—'}
+        subtitle={metrics?.summary?.total_courses == null ? 'ما انحسبت بعد' : 'في كل المؤسسات'}
         icon={<BookOpen size={20} strokeWidth={1.75} aria-hidden />}
       />
     </div>

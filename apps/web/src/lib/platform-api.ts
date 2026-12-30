@@ -546,8 +546,9 @@ export const platformApi = {
     return res.data.payment_request;
   },
 
-  getPaymentProofUrl(tenantId: string, paymentId: string): string {
-    return `${apiClient.baseUrl}/platform/payments/${tenantId}/${paymentId}/proof`;
+  /** The private receipt. `tenant: ''` keeps the last academy signed in to on this device out of the request. */
+  getPaymentProof(tenantId: string, paymentId: string): Promise<Blob> {
+    return apiClient.blob(`/platform/payments/${tenantId}/${paymentId}/proof`, { token: getPlatformToken() ?? undefined, tenant: '' });
   },
 
   async approvePayment(

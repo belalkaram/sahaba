@@ -8,8 +8,11 @@ use App\Http\Controllers\Controller;
 use App\Models\PlatformToken;
 use App\Models\PlatformUser;
 use App\Models\SupportAccessLog;
+use App\Models\SupportExchangeCode;
+use App\Models\TenantToken;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
+use App\Tenancy\TenantRunner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -161,6 +164,13 @@ class PlatformAuthController extends Controller
         $session = SupportAccessLog::findOrFail($id);
 
         $session->end();
+
+        // The token opened with this session's code (valid 60 s after the session starts) stops working now.
+        if ($session->tenant && $session->accessed_at) {
+            app(TenantRunner::class)->run($session->tenant, fn () => TenantToken::where('name', 'support_token')
+                ->whereBetween('created_at', [$session->accessed_at->copy()->subSecond(), $session->accessed_at->copy()->addSeconds(65)])->delete());
+            SupportExchangeCode::where('tenant_id', $session->tenant_id)->whereNull('used_at')->update(['used_at' => now()]);
+        }
 
         AuditLogger::log(
             action: 'platform.support_session_ended',

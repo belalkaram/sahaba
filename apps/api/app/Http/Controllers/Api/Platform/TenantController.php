@@ -331,7 +331,9 @@ class TenantController extends Controller
         $sessions = SupportAccessLog::with(['tenant', 'user'])
             ->orderBy('created_at', 'desc')
             ->limit(100)
-            ->get();
+            ->get()
+            // Nothing runs when two hours pass, so a session that ran out still says `active` in its row.
+            ->each(fn (SupportAccessLog $log) => $log->status === 'active' && ! $log->isActive() ? $log->status = 'expired' : null);
 
         return ApiResponse::success(['support_sessions' => $sessions]);
     }

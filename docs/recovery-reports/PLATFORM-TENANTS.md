@@ -1,0 +1,60 @@
+# TEN: full control over an academy from the platform console
+
+Date: 2026-12-30. Decision: OD-70. Branch: `belal`.
+
+## Why
+
+The owner created two accounts from `/platform/tenants` and could not sign in to either.
+
+| Account | What was found |
+|---|---|
+| `mariam` | Suspended: the API answers `403 TENANT_INACTIVE`, and the sign-in page did not say so in Arabic. It has to be activated |
+| `mariam1` | Active. The exact reason cannot be proven from outside. The faults below could each cause it, and are fixed |
+
+## Faults found and fixed
+
+| Fault | Effect |
+|---|---|
+| Owner's email stored as typed, compared by letter case | Right details refused |
+| Spaces at the edge of a password removed on creation, not on sign-in | Right details refused |
+| A wrong password made the page forget the chosen academy | The next try could go to another academy |
+| Refusals shown in English, or as a general error | Nobody could tell a suspended academy from a wrong password |
+| No way to see or change an owner's sign-in details | A lost password had no way back |
+| A support code of one academy was accepted in another; ending a support session left its token alive | Security. Both closed |
+| Searches in capacity, directory and plans depended on letter case | Missing results |
+| Payments page showed made-up fallback values and could not open a proof | Wrong information |
+| A signed-in person of a deleted or suspended academy stayed on "could not load your session" | No way out. Now back to sign-in |
+
+## What was added
+
+- **«إدارة» on every row:** details, sign-in accounts (change email or password, add an owner), and removal.
+- **Empty the data:** students, staff, subjects, exams, payments, files and the Google link go. Name, code, logo, plan, invoices and the owners' sign-in stay.
+- **Delete the academy:** everything goes and its code is free again. The audit log stays.
+- Both need the permission `tenants.delete` (super admin only), the academy's code typed by hand, and the password typed again. Both are audited. If emptying fails, the data is put back.
+- After creating an account the console shows its sign-in link, code and email, ready to copy.
+- The table is compact and fits a 1366 px screen without scrolling sideways.
+
+## Checks
+
+- New API tests: `PlatformTenantLoginTest` (8) and `PlatformTenantControlTest` (11) pass.
+- Web: types, 149 unit tests and the design check pass.
+- The full API suite had not finished when this was released, at the owner's request. A first run stopped at PHP's 128 MB memory limit, so it gave no result.
+
+- Browser, against a separate local database: created an independent teacher (mixed-case email) and a school; signed in as the teacher in the browser, and as both owners through the API after emptying the teacher's account; wrong password; emptied and deleted the teacher's account; suspended the school and read the message; opened every console page.
+- Every console read address was called as super admin and as support staff: support staff is refused what it has no permission for. `waapi/devices` answers 502 while WhatsApp is not set up.
+
+## Homework files (TEN-2)
+
+- **Fault:** `AssignmentController` stored and read files on the disk `tenant_private`, which `config/filesystems.php` never defined, so every upload answered 500. Older tests passed because `Storage::fake()` creates any disk it is asked for.
+- **Fix:** `HomeworkFileStorage` keeps them on the private `local` disk in `tenants/{slug}/assignments/{assignment}`. No old files need moving: none could be saved.
+- **Removal:** `TenantRemovalService` already removes every folder under `tenants/{slug}` except the logo, so it needed no code change; the test proves it with uploaded files.
+- **Test:** `HomeworkFileStorageTest` does not fake a disk. It covers upload, download by the student and the teacher, refusal of a classmate, an outsider, another teacher and another academy, a failed save, emptying and deleting.
+
+HOMEWORK_CHECKS
+
+## Known limits
+
+- Videos already uploaded to Google Drive are not deleted. Their folder ids are kept in the audit entry.
+- Deleting one assignment or course leaves its homework files on the disk until the academy is emptied or deleted.
+- Part of the API side (creation and sign-in fixes, owners' details, emptying and deleting) reached production inside commit `3746dfc` (PR 53) before this verification ended. The console screens, the support-access fixes and the clear sign-in messages were not in it.
+- No production data was changed by this work.
