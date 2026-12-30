@@ -16,7 +16,7 @@
  * `<academy>.<root domain>` at `/` is sent to `/a/<academy>` on the main domain (lib/tenant-host.ts).
  *
  * Public routes (no token required):
- *   /login, /parent-login, /register-school, /, /about, /pricing, /contact, /privacy, /terms
+ *   /login, /parent-login, /register-school, /, /about, /academies, /teachers, /pricing, /contact, /privacy, /terms
  *
  * `/` (LANDING-V2 L0): a signed-in visitor is sent to their dashboard before the landing renders,
  * so the landing can stay a static page and never flashes for them.
@@ -24,6 +24,7 @@
 
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { isProtectedPath } from './lib/protected-path';
 import { tenantSlugFromHost } from './lib/tenant-host';
 
 /** Cookie / localStorage key used by token-store.ts */
@@ -33,17 +34,6 @@ const HOME_COOKIE_KEY = 'lms_home';
 
 /** The cookie is client-written, so only these exact targets are honoured (no open redirect). */
 const HOME_PATHS = ['/admin', '/teacher/dashboard', '/parent/dashboard', '/student/dashboard'];
-
-const PROTECTED_PREFIXES = [
-  '/teacher',
-  '/staff',
-  '/student',
-  '/parent',
-  '/admin',
-  '/notifications',
-  // Secure exam runner: signed-out visitors are sent to /login at the edge, not only by the client guard.
-  '/exam',
-];
 
 /** The platform's own domain; an academy lives at `<slug>.<this>`. */
 const ROOT_DOMAIN = process.env.PLATFORM_ROOT_DOMAIN || 'sahabaplatform.com';
@@ -93,11 +83,7 @@ function route(request: NextRequest): NextResponse {
     return NextResponse.next();
   }
 
-  const isProtected = PROTECTED_PREFIXES.some((prefix) =>
-    pathname.startsWith(prefix)
-  );
-
-  if (!isProtected) {
+  if (!isProtectedPath(pathname)) {
     return NextResponse.next();
   }
 
