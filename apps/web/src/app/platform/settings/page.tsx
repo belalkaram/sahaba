@@ -14,11 +14,14 @@ import { Skeleton } from '../../../components/ui/skeleton';
 import { platformApi, type ContactMessagesResponse, type PlatformSettings } from '../../../lib/platform-api';
 import { formatDateTime } from '../../../lib/format';
 import { useToast } from '../../../components/ui/toast';
+import { usePlatformCan } from '../../../features/platform/platform-session';
 import { NotificationEmailCard } from '../../../features/notifications/notification-email-card';
 
 /** R7F / SEG-8 — platform settings (OD-20 demo login switch, ADR-012 creator sign-up switch) and contact form messages. */
 export default function PlatformSettingsPage() {
   const toast = useToast();
+  const canSettings = usePlatformCan('settings.manage');
+  const canInbox = usePlatformCan('inbox.manage');
   const [settings, setSettings] = useState<PlatformSettings | null>(null);
   const [messages, setMessages] = useState<ContactMessagesResponse | null>(null);
   const [page, setPage] = useState(1);
@@ -29,13 +32,17 @@ export default function PlatformSettingsPage() {
   const load = useCallback(async () => {
     setFailed(false);
     try {
-      const [s, m] = await Promise.all([platformApi.getSettings(), platformApi.getContactMessages(page)]);
+      // Two permissions: an account that holds one of them still gets its own part of the page.
+      const [s, m] = await Promise.all([
+        canSettings ? platformApi.getSettings() : null,
+        canInbox ? platformApi.getContactMessages(page) : null,
+      ]);
       setSettings(s);
       setMessages(m);
     } catch {
       setFailed(true);
     }
-  }, [page]);
+  }, [page, canSettings, canInbox]);
 
   useEffect(() => {
     load();
@@ -56,8 +63,12 @@ export default function PlatformSettingsPage() {
   };
 
   const markHandled = async (id: number) => {
-    await platformApi.markContactMessageHandled(id);
-    await load();
+    try {
+      await platformApi.markContactMessageHandled(id);
+      await load();
+    } catch (err) {
+      toast.fromError(err, 'ما قدرنا نحدّث الرسالة');
+    }
   };
 
   if (failed) return <ErrorState onRetry={load} />;
@@ -70,7 +81,7 @@ export default function PlatformSettingsPage() {
         breadcrumbs={[{ label: 'نظرة عامة', href: '/platform/dashboard' }, { label: 'الإعدادات' }]}
       />
 
-      <Card>
+      {canSettings && <Card>
         <CardHeader
           title="تسجيل صناع المحتوى (ADR-012)"
           description="يتحكم في إتاحة خيار تسجيل صناع المحتوى والمستقلين من صفحة التسجيل العامة. الطلبات تمر على قائمة المراجعة قبل الإنشاء."
@@ -91,7 +102,7 @@ export default function PlatformSettingsPage() {
         ) : (
           <Skeleton className="h-10 w-full" />
         )}
-      </Card>
+      </Card>}
 
       {settings && (
         <NotificationEmailCard
@@ -103,7 +114,7 @@ export default function PlatformSettingsPage() {
         />
       )}
 
-      <Card>
+      {canSettings && <Card>
         <CardHeader title="الدخول التجريبي" description="يتحكم في ظهور الحسابات التجريبية بصفحة تسجيل الدخول في بيئة الإنتاج." />
         {settings ? (
           <Switch
@@ -126,9 +137,9 @@ export default function PlatformSettingsPage() {
             {saveError}
           </p>
         )}
-      </Card>
+      </Card>}
 
-      <Card>
+      {canInbox && <Card>
         <CardHeader title="رسائل التواصل" description="ما أرسله الزوار عبر صفحة «تواصل معنا»." />
         {!messages ? (
           <Skeleton className="h-40 w-full" />
@@ -176,7 +187,7 @@ export default function PlatformSettingsPage() {
             <Pagination currentPage={page} totalPages={messages.pagination.last_page} onPageChange={setPage} />
           </div>
         )}
-      </Card>
+      </Card>}
     </div>
   );
 }

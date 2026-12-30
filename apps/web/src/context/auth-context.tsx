@@ -28,11 +28,12 @@ import type {
   SupportSession,
   UserRole,
 } from '../types/auth';
-import { apiClient, ApiError } from '../lib/api-client';
+import { apiClient } from '../lib/api-client';
 import { tokenStore } from '../lib/token-store';
 import { exchangeSupportCode, fetchAuthSession, login as apiLogin, loginAsParent, loginWithCoupon, logout as apiLogout } from '../lib/auth-api';
 import { getDeviceIdentity } from '../lib/device-identity';
 import { getErrorMessage } from '../lib/error-message';
+import { sessionIsOver, signInError } from '../lib/sign-in-error';
 
 export type { UserRole };
 
@@ -169,12 +170,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const authSession = await fetchAuthSession(storedToken, storedTenant);
         setSession(authSession);
       } catch (err) {
-        // A 401, or the academy closed the parent portal (G-7): back to /login, where signing in says why.
-        if (err instanceof ApiError && (err.status === 401 || (err.status === 403 && err.code === 'MODULE_DISABLED'))) {
+        if (sessionIsOver(err)) {
           handleUnauthenticated();
         } else {
-          // Only a 401 ends the session. A network error, 429 or 5xx is temporary: keep the
-          // token so the user is not logged out, and let them retry.
+          // Temporary: keep the token so the user is not logged out, and let them retry.
           setSession(null);
           setSessionUnavailable(true);
         }
@@ -203,8 +202,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Navigate by backend-computed experience
       router.push(postLoginPath(authSession.experience));
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'فشل تسجيل الدخول';
-      setError(msg);
+      setError(signInError(err, tenantSlug));
     } finally {
       setIsLoading(false);
     }
@@ -230,7 +228,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSession(authSession);
       router.push(postLoginPath(authSession.experience));
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'فشل تسجيل الدخول بالكود');
+      setError(signInError(err, tenantSlug));
     } finally {
       setIsLoading(false);
     }
@@ -265,8 +263,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSession(authSession);
       router.push(postLoginPath(authSession.experience));
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'فشل تسجيل الدخول كدعم فني';
-      setError(msg);
+      setError(signInError(err, tenantSlug));
       tokenStore.clearAll();
     } finally {
       setIsLoading(false);
@@ -285,7 +282,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const authSession = await fetchAuthSession(storedToken, storedTenant);
       setSession(authSession);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
+      if (sessionIsOver(err)) {
         handleUnauthenticated();
       }
     }

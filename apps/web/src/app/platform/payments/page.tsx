@@ -4,6 +4,7 @@ import React, { useState, useCallback } from 'react';
 import type { PlatformPaymentItem } from '../../../lib/platform-api';
 import { usePlatformPayments } from '../../../features/platform/hooks/use-platform-payments';
 import { usePlatformTenants } from '../../../features/platform/hooks/use-platform-tenants';
+import { PaymentProofModal } from '../../../features/platform/components/payment-proof-modal';
 import { SearchInput } from '../../../components/ui/search-input';
 import { Card } from '../../../components/ui/card';
 import { Badge } from '../../../components/ui/badge';
@@ -27,7 +28,7 @@ import {
   X,
   Eye,
 } from 'lucide-react';
-import { currencyLabel, currentDialect } from '../../../lib/dialect';
+import { currencyLabel } from '../../../lib/dialect';
 
 export default function PlatformPaymentsPage() {
   // Filters
@@ -148,7 +149,7 @@ export default function PlatformPaymentsPage() {
           <div className="text-2xl font-bold text-warning font-mono">
             {formatNumber(metrics?.pending_count ?? 0)}
           </div>
-          <div className="text-xs text-warning">تتطلب تدقيق وموافقة فورية</div>
+          <div className="text-xs text-warning">تراجعها كل أكاديمية عندها</div>
         </Card>
 
         <Card className="p-4 space-y-1 bg-surface border-border">
@@ -159,7 +160,7 @@ export default function PlatformPaymentsPage() {
           <div className="text-2xl font-bold text-success font-mono">
             {formatNumber(metrics?.approved_count ?? 0)}
           </div>
-          <div className="text-xs text-fg-muted">اشتراكات شهرية نشطة</div>
+          <div className="text-xs text-fg-muted">قبلتها الأكاديميات</div>
         </Card>
 
         <Card className="p-4 space-y-1 bg-surface border-border">
@@ -170,7 +171,7 @@ export default function PlatformPaymentsPage() {
           <div className="text-2xl font-bold text-primary font-mono">
             {formatNumber(metrics?.total_amount_collected ?? 0)} {currencyLabel()}
           </div>
-          <div className="text-xs text-fg-muted">رسوم الطلاب الشهرية ({currentDialect() === 'eg' ? 15 : 10} {currencyLabel()})</div>
+          <div className="text-xs text-fg-muted">دفعات معتمدة وصلت للأكاديميات</div>
         </Card>
       </div>
 
@@ -272,16 +273,16 @@ export default function PlatformPaymentsPage() {
                   </td>
                   <td className="py-3.5 px-4">
                     <div className="font-semibold text-fg">
-                      {p.student?.user?.name || 'طالب مسجل'}
+                      {p.student?.user?.name || 'بدون اسم'}
                     </div>
                     <div className="text-xs text-fg-muted">
                       {p.student?.user?.phone || p.sender_phone || p.student?.user?.email || 'بدون هاتف'}
                     </div>
                   </td>
                   <td className="py-3.5 px-4 font-mono font-medium text-fg">
-                    {p.period_month || (p.submitted_at ? p.submitted_at.slice(0, 7) : '2026-11')}
+                    {p.period_month || '—'}
                     <div className="text-xs text-fg-muted font-sans">
-                      {p.submitted_at ? formatDate(p.submitted_at) : 'الآن'}
+                      {p.submitted_at ? formatDate(p.submitted_at) : 'بدون تاريخ'}
                     </div>
                   </td>
                   <td className="py-3.5 px-4">
@@ -397,7 +398,7 @@ export default function PlatformPaymentsPage() {
                   بيانات الطالب
                 </h4>
                 <div className="text-sm font-semibold text-fg">
-                  {inspectingPayment.student?.user?.name || 'طالب مسجل'}
+                  {inspectingPayment.student?.user?.name || 'بدون اسم'}
                 </div>
                 <div className="text-xs text-fg-muted">
                   البريد: {inspectingPayment.student?.user?.email || 'غير متوفر'}
@@ -416,7 +417,7 @@ export default function PlatformPaymentsPage() {
                 <div>
                   <span className="text-fg-muted">الشهر المطلوب:</span>{' '}
                   <span className="font-mono font-bold text-fg">
-                    {inspectingPayment.period_month || '2026-11'}
+                    {inspectingPayment.period_month || '—'}
                   </span>
                 </div>
                 <div>
@@ -434,7 +435,7 @@ export default function PlatformPaymentsPage() {
                   <span className="text-fg">
                     {inspectingPayment.submitted_at
                       ? formatDateTime(inspectingPayment.submitted_at)
-                      : 'الآن'}
+                      : 'بدون تاريخ'}
                   </span>
                 </div>
               </div>
@@ -471,43 +472,7 @@ export default function PlatformPaymentsPage() {
       </Drawer>
 
       {/* Proof Preview Modal */}
-      {previewProofPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <Card className="max-w-2xl w-full p-5 space-y-4 bg-surface border-border">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <h3 className="text-sm font-bold text-fg">
-                إشعار التحويل للطالب {previewProofPayment.student?.user?.name}
-              </h3>
-              <button
-                onClick={() => setPreviewProofPayment(null)}
-                className="text-fg-muted hover:text-fg text-sm"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <div className="flex justify-center p-2 bg-surface-sunken rounded-md max-h-[60vh] overflow-auto">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewProofPayment.proof_url || ''}
-                alt="إيصال التحويل"
-                className="max-h-[55vh] object-contain rounded-md"
-              />
-            </div>
-            <div className="flex items-center justify-between text-xs text-fg-muted pt-2 border-t border-border">
-              <span>المبلغ: {previewProofPayment.amount} {currencyLabel(previewProofPayment.currency)}</span>
-              <a
-                href={previewProofPayment.proof_url || ''}
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary hover:underline"
-              >
-                فتح في علامة تبويب مستقلة
-              </a>
-            </div>
-          </Card>
-        </div>
-      )}
-
+      {previewProofPayment && <PaymentProofModal payment={previewProofPayment} onClose={() => setPreviewProofPayment(null)} />}
     </div>
   );
 }

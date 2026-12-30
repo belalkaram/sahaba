@@ -15,7 +15,7 @@ export class ConfirmationCancelled extends Error {}
  * Saving access rules needs the password typed in the last minutes. The server says when; this asks for it, then sends
  * the same request again, so nothing the admin wrote is lost.
  */
-export function useConfirmed() {
+export function useConfirmed(why = 'هذا التغيير يأثر على مؤسسات كثيرة، فنحتاج كلمة مرورك مرة ثانية.') {
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +64,7 @@ export function useConfirmed() {
   };
 
   const dialog = (
-    <Modal isOpen={open} onClose={close} size="sm" title="تأكيد إنك أنت" subtitle="هذا التغيير يأثر على مؤسسات كثيرة، فنحتاج كلمة مرورك مرة ثانية.">
+    <Modal isOpen={open} onClose={close} size="sm" title="تأكيد إنك أنت" subtitle={why}>
       <form onSubmit={(e) => void submit(e)} className="space-y-4">
         <Input label="كلمة المرور" type="password" autoComplete="current-password" autoFocus value={password} error={error ?? undefined} onChange={(e) => setPassword(e.target.value)} />
         <div className="flex justify-end gap-2">

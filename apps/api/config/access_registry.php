@@ -1003,7 +1003,7 @@ return [
             'path' => '/platform/settings',
             'portals' => ['platform'],
             'module' => null,
-            'view' => ['settings.manage'],
+            'view' => ['settings.manage', 'inbox.manage'],
             'locked' => false,
             'nav' => true,
             'actions' => ['handled' => [], 'update' => []],

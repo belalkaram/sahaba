@@ -12,6 +12,7 @@ import { School, ShieldCheck, X } from 'lucide-react';
 import { IconBack } from '../../../components/icons/directional';
 import { formatDateTime, formatNumber } from '../../../lib/format';
 import { Select } from '../../../components/ui/select';
+import { getErrorMessage } from '../../../lib/error-message';
 import { useToast } from '../../../components/ui/toast';
 import { useConfirm } from '../../../components/ui/confirm-dialog';
 export default function SupportSessionsPage() {
@@ -39,7 +40,7 @@ export default function SupportSessionsPage() {
       setSessions(sessionsData);
       setTenants(tenantsData);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'تعذر تحميل جلسات الدعم الفني');
+      setError(getErrorMessage(err, 'تعذر تحميل جلسات الدعم الفني'));
     } finally {
       setLoading(false);
     }
@@ -298,7 +299,7 @@ export default function SupportSessionsPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={isStarting || !selectedTenantId || !reason.trim()}
+                  disabled={isStarting || !selectedTenantId || reason.trim().length < 5}
                   className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-warning hover:bg-warning-hover text-warning-fg transition-all shadow-lg disabled:opacity-50"
                 >
                   {isStarting ? 'جاري التحويل...' : 'بدء الجلسة وفتح المنظومة'}

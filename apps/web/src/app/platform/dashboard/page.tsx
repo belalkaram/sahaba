@@ -16,6 +16,8 @@ import { DataState } from '../../../components/ui/data-state';
 import { IconNext } from '../../../components/icons/directional';
 import { formatNumber, formatRelative } from '../../../lib/format';
 import { Button } from '../../../components/ui/button';
+import { useToast } from '../../../components/ui/toast';
+import { getErrorMessage } from '../../../lib/error-message';
 import { partial } from '../../../lib/partial-failure';
 interface HealthData {
   status: string;
@@ -28,6 +30,7 @@ interface HealthData {
 }
 
 export default function PlatformDashboardPage() {
+  const toast = useToast();
   const [health, setHealth] = useState<HealthData | null>(null);
   const [metrics, setMetrics] = useState<PlatformMetricsResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,7 +45,7 @@ export default function PlatformDashboardPage() {
       const [healthRes, metricsData] = await Promise.all([
         apiClient.get<HealthData>('/health').catch(partial(null)),
         platformApi.getMetrics().catch((e) => {
-          throw new Error(e?.message || 'تعذر جلب إحصائيات المنصة. تأكد من صلاحية حساب المدير.');
+          throw new Error(getErrorMessage(e, 'تعذر جلب إحصائيات المنصة. تأكد من صلاحية حساب المدير.'));
         }),
       ]);
 
@@ -118,8 +121,8 @@ export default function PlatformDashboardPage() {
             setRefreshing(true);
             try {
               setMetrics(await platformApi.refreshMetrics());
-            } catch {
-              setError('تعذّر تحديث الإحصائيات.');
+            } catch (err) {
+              toast.fromError(err, 'تعذّر تحديث الإحصائيات');
             } finally {
               setRefreshing(false);
             }

@@ -119,7 +119,7 @@ class PlatformCapacityController extends Controller
         $query = Tenant::query()->orderBy('name');
         if ($request->filled('search')) {
             $term = '%'.$request->input('search').'%';
-            $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('slug', 'like', $term));
+            $query->where(fn ($q) => $q->where('name', 'ilike', $term)->orWhere('slug', 'ilike', $term));
         }
         $page = $query->paginate(min(50, max(1, (int) $request->input('per_page', 20))));
 

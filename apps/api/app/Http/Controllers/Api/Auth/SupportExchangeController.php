@@ -10,6 +10,7 @@ use App\Models\TenantToken;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
+use App\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -58,8 +59,7 @@ class SupportExchangeController extends Controller
         }
 
         // Verify tenant matches the current request tenant
-        $currentTenant = $request->attributes->get('tenant');
-        if ($currentTenant && $currentTenant->id !== $exchangeCode->tenant_id) {
+        if (app(TenantContext::class)->getTenantOrFail()->id !== $exchangeCode->tenant_id) {
             return ApiResponse::error(
                 'SUPPORT_CODE_TENANT_MISMATCH',
                 'Support code does not match this tenant.',

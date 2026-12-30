@@ -41,5 +41,18 @@ export function childIdentifierProblem(value: string): string | null {
 export function accountCodeProblem(value: string): string | null {
   const v = value.trim().toLowerCase();
   if (!v) return 'اختار مؤسستك أو اكتب رمز الحساب.';
-  return /^[a-z0-9][a-z0-9-]*$/.test(v) ? null : 'اختار مؤسستك من القائمة، أو اكتب رمز الحساب بالإنجليزي مثل almustaqbal.';
+  // Older accounts may hold a code new ones may not (an underscore, a dash at the start): they still sign in.
+  return /^[a-z0-9_-]+$/.test(v) ? null : 'اختار مؤسستك من القائمة، أو اكتب رمز الحساب بالإنجليزي مثل almustaqbal.';
+}
+
+/** What the account-code field keeps while someone types: only what the API accepts, nothing turned into dashes. */
+export function typedAccountCode(value: string): string {
+  return value.toLowerCase().replace(/[\s_]+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-{2,}/g, '-').replace(/^-/, '').slice(0, 40);
+}
+
+/** The same rule as the API (TenantSlug) for a new account's code. */
+export function newAccountCodeProblem(value: string): string | null {
+  if (!value) return 'اكتب كود الحساب بحروف إنجليزية وأرقام، مثل mariam-academy.';
+  if (value.length < 3) return 'الكود لا يقل عن ٣ حروف.';
+  return /^[a-z0-9][a-z0-9-]*[a-z0-9]$/.test(value) ? null : 'الكود ينتهي بحرف أو رقم، مو بشرطة.';
 }

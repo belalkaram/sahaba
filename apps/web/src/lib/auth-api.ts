@@ -7,6 +7,9 @@ import { tokenStore } from './token-store';
 import { getDeviceIdentity } from './device-identity';
 import type { AuthSession } from '../types/auth';
 
+/** A refused sign-in is not an ended session: the global 401 handler would forget the chosen academy and leave the page. */
+const SHOWN_ON_THE_FORM = { skipUnauthorizedHandler: true };
+
 export interface LoginCredentials {
   email: string;
   password: string;
@@ -30,7 +33,7 @@ export async function login(credentials: LoginCredentials): Promise<LoginResult>
     email: credentials.email,
     password: credentials.password,
     device_id: device.id,
-  });
+  }, SHOWN_ON_THE_FORM);
 
   const { token } = response.data;
 
@@ -60,7 +63,7 @@ export async function loginWithCoupon(credentials: CouponCredentials): Promise<L
     secret: credentials.secret,
     device_id: credentials.deviceId,
     device_fingerprint: credentials.deviceFingerprint,
-  });
+  }, SHOWN_ON_THE_FORM);
 
   const { token } = response.data;
   tokenStore.setToken(token);
@@ -91,7 +94,7 @@ export async function loginAsParent(parentPhone: string, childIdentifier: string
 export async function exchangeSupportCode(code: string, tenantSlug: string): Promise<LoginResult> {
   apiClient.setTenant(tenantSlug);
 
-  const response = await apiClient.post<{ token: string }>('/auth/support/exchange', { code });
+  const response = await apiClient.post<{ token: string }>('/auth/support/exchange', { code }, SHOWN_ON_THE_FORM);
   const { token } = response.data;
 
   tokenStore.setToken(token);

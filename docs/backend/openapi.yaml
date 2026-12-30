@@ -656,7 +656,10 @@ paths:
         - { name: submissionId, in: path, required: true, schema: { type: string } }
       responses:
         '200':
-          description: Standard success envelope { data, meta }
+          description: The file as an attachment
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
         default:
           description: Standard error envelope { error, meta }
   /courses/{courseId}/assignments/{id}/submissions/{submissionId}/grade:
@@ -675,7 +678,7 @@ paths:
   /courses/{courseId}/assignments/{id}/submit:
     post:
       summary: "assignments.submit"
-      description: "Auth: tenant.auth."
+      description: "Auth: tenant.auth. JSON, or multipart with `file`. FILE_NOT_SAVED (500) when the file could not be stored; nothing is submitted then."
       parameters:
         - { name: courseId, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
@@ -3813,6 +3816,16 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+    delete:
+      summary: "platform.tenants.destroy"
+      description: "Auth: platform.auth."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /tenants/{id}/activate:
     post:
       summary: "platform.tenants.activate"
@@ -3835,9 +3848,54 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /tenants/{id}/overview:
+    get:
+      summary: "platform.tenants.overview"
+      description: "Auth: platform.auth."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /tenants/{id}/owners:
+    post:
+      summary: "platform.tenants.owners.store"
+      description: "Auth: platform.auth."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /tenants/{id}/owners/{ownerId}:
+    put:
+      summary: "platform.tenants.owners.update"
+      description: "Auth: platform.auth."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: ownerId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /tenants/{id}/suspend:
     post:
       summary: "platform.tenants.suspend"
+      description: "Auth: platform.auth."
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
+  /tenants/{id}/wipe-data:
+    post:
+      summary: "platform.tenants.wipe"
       description: "Auth: platform.auth."
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }

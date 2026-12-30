@@ -28,10 +28,10 @@ class PlatformDirectoryController extends Controller
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('headline', 'like', "%{$search}%")
-                    ->orWhere('tenant_name', 'like', "%{$search}%")
-                    ->orWhere('tenant_slug', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%")
+                    ->orWhere('headline', 'ilike', "%{$search}%")
+                    ->orWhere('tenant_name', 'ilike', "%{$search}%")
+                    ->orWhere('tenant_slug', 'ilike', "%{$search}%");
             });
         }
 
@@ -49,7 +49,7 @@ class PlatformDirectoryController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('slug', 'like', "%{$search}%"));
+            $query->where(fn ($q) => $q->where('name', 'ilike', "%{$search}%")->orWhere('slug', 'ilike', "%{$search}%"));
         }
 
         $page = $query->paginate(20);
