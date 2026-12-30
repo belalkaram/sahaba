@@ -51,7 +51,7 @@ The owner created two accounts from `/platform/tenants` and could not sign in to
 - **Removal:** `TenantRemovalService` already removes every folder under `tenants/{slug}` except the logo, so it needed no code change; the test proves it with uploaded files.
 - **Test:** `HomeworkFileStorageTest` does not fake a disk. It covers upload, download by the student and the teacher, refusal of a classmate, an outsider, another teacher and another academy, a failed save, emptying and deleting.
 
-HOMEWORK_CHECKS
+- **Checks:** `HomeworkFileStorageTest` (5) passes, and failed before the fix. Full API suite: 811 of 812 passed; the one failure was the support session above, and that test passes since its fix. Pint passes on the changed files. Not tried in the browser.
 
 ## Known limits
 

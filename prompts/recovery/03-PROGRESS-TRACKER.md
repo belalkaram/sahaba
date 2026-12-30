@@ -327,6 +327,7 @@ Plan: `docs/plans/2026-12-24-organization-simplification-plan.md`.
 | ORG-6 | Live attendance and reports | VERIFIED locally | `docs/recovery-reports/ORG.md` |
 | ORG-7 | Modules of an academy switched in one place (OD-68) | VERIFIED locally | `docs/recovery-reports/ORG.md` |
 | TEN-1 | Console: working sign-in after creation, owners' details, empty and delete an academy, compact table (OD-70) | VERIFIED locally | `docs/recovery-reports/PLATFORM-TENANTS.md` |
+| TEN-2 | Homework files: stored privately per academy, downloadable, removed with the academy | VERIFIED locally | `docs/recovery-reports/PLATFORM-TENANTS.md` |
 
 ## External prerequisites (owner action)
 
