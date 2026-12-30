@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../../../components/ui/button-styles';
 import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { assessmentApi } from '@/lib/assessment-api';
@@ -120,7 +121,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
         <p className="text-xs text-secondary leading-relaxed">{error || 'ما لقينا الواجب هذا.'}</p>
         <Link
           href={`/student/courses/${courseId}`}
-          className="inline-block px-5 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors"
+          className={buttonClasses('primary', 'sm')}
         >
           ارجع للمادة
         </Link>
@@ -148,7 +149,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
 
         <Link
           href={`/student/courses/${courseId}`}
-          className="px-4 py-2 rounded-md border border-border text-xs font-bold hover:bg-background"
+          className={buttonClasses('secondary', 'sm')}
         >
           ارجع للمادة
         </Link>
@@ -315,7 +316,7 @@ export default function StudentAssignmentDetailPage({ params }: PageProps) {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-6 py-2.5 rounded-md bg-primary text-primary-fg font-bold text-xs hover:bg-primary-hover transition-colors shadow-sm disabled:opacity-50 flex items-center gap-1.5"
+                  className={buttonClasses('primary', 'md')}
                 >
                   {isSubmitting ? 'نرفع الواجب ونسلّمه...' : 'أكّد التسليم'}
                 </button>

@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Colours and logo in one place] - 2026-12-30 [migration: none]
 
+- **Added:** the super admin controls the phone, WhatsApp and email on an academy's or teacher's public page; a new account shows the email typed for it (OD-74).
+- **Changed:** buttons have one shape across the public pages and the workspace (OD-74).
 - **Fixed:** colours saved in the settings now change the public page, and publishing the public page updates the settings (OD-73).
 - **Fixed:** the dashboard's buttons and the public page's gradient follow the academy's colours. A light colour is shown in a readable shade.
 - **Fixed:** the uploaded logo shows in the dashboard, on the public page and in the directory, whole and uncropped.

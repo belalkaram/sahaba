@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { educationApi } from '../../../../lib/education-api';
@@ -85,7 +86,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
           action={
             <Link
               href="/parent/children"
-              className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-semibold"
+              className={buttonClasses('primary', 'sm')}
             >
               ارجع لعيالي
             </Link>
@@ -148,13 +149,13 @@ export default function ParentChildDetailPage({ params }: PageProps) {
           <div className="flex items-center gap-2">
             <button
               onClick={() => window.print()}
-              className="px-3.5 py-1.5 rounded-md border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-raised transition-colors flex items-center gap-1.5"
+              className={buttonClasses('secondary', 'sm')}
             >
               <span><Printer size={16} strokeWidth={1.75} aria-hidden /> اطبع التقرير</span>
             </button>
             <Link
               href="/parent/children"
-              className="px-3.5 py-1.5 rounded-md bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors shadow-xs"
+              className={buttonClasses('primary', 'sm')}
             >
               سجل الأبناء
             </Link>
@@ -559,7 +560,7 @@ export default function ParentChildDetailPage({ params }: PageProps) {
             <div className="pt-4 flex justify-end print:hidden">
               <button
                 onClick={() => window.print()}
-                className="px-5 py-2.5 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors shadow-xs"
+                className={buttonClasses('primary', 'md')}
               >
                 
  <Printer size={16} strokeWidth={1.75} aria-hidden /> اطبع التقرير الحين

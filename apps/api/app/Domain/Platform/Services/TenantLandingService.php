@@ -127,6 +127,65 @@ class TenantLandingService
     }
 
     /**
+     * OD-74: the contact details as visitors see them, for the platform's account screen.
+     *
+     * @return array<string, string|bool|null>
+     */
+    public function platformContact(Tenant $tenant): array
+    {
+        $settings = TenantLandingSettings::where('tenant_id', $tenant->id)->first()?->published ?? self::defaultsFor($tenant);
+        $contact = $settings['content']['contact'] ?? [];
+        $shown = ! empty($settings['sections']['contact']);
+
+        $result = [];
+        foreach (['phone', 'whatsapp', 'email'] as $field) {
+            $result[$field] = $contact[$field] ?? null;
+            $result["{$field}_published"] = $shown && ! empty($contact["{$field}_published"]);
+        }
+
+        return $result;
+    }
+
+    /**
+     * OD-74: the platform sets an account's phone, WhatsApp and email. They reach the public page at once,
+     * and a waiting draft too, so publishing it later does not undo them.
+     *
+     * @param  array<string, mixed>  $fields  any of phone, whatsapp, email and their `_published` flags
+     */
+    public function setContact(Tenant $tenant, array $fields): void
+    {
+        DB::transaction(function () use ($tenant, $fields) {
+            $row = TenantLandingSettings::where('tenant_id', $tenant->id)->lockForUpdate()->first()
+                ?? new TenantLandingSettings(['tenant_id' => $tenant->id]);
+
+            $row->published = self::withContact($row->published ?? self::defaultsFor($tenant), $fields);
+            if ($row->draft) {
+                $row->draft = self::withContact($row->draft, $fields);
+            }
+            $row->save();
+
+            $contact = $row->published['content']['contact'];
+            $tenant->update(['contact_phone' => ($contact['phone'] ?? null) ?: ($contact['whatsapp'] ?? null)]);
+        });
+
+        $this->revalidatePublicPages($tenant->slug);
+    }
+
+    private static function withContact(array $settings, array $fields): array
+    {
+        $contact = array_merge($settings['content']['contact'] ?? [], $fields);
+        $settings['content']['contact'] = $contact;
+
+        foreach (['phone', 'whatsapp', 'email'] as $field) {
+            if (! empty($contact[$field]) && ! empty($contact["{$field}_published"])) {
+                $settings['sections']['contact'] = true;
+            }
+        }
+
+        return $settings;
+    }
+
+    /**
      * Get the current state: published record (or defaults) + draft (or null) + available templates + presets.
      */
     public function getState(Tenant $tenant): array

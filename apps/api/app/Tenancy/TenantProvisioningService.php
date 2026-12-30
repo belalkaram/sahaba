@@ -4,6 +4,7 @@ namespace App\Tenancy;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Domain\Platform\Capacity\TenantCapacityService;
+use App\Domain\Platform\Services\TenantLandingService;
 use App\Domain\Platform\Services\TenantModuleService;
 use App\Models\Role;
 use App\Models\Staff;
@@ -11,6 +12,7 @@ use App\Models\Tenant;
 use App\Models\TenantDatabase;
 use App\Models\TenantDomain;
 use App\Models\TenantFeature;
+use App\Models\TenantLandingSettings;
 use App\Models\TenantUser;
 use App\Support\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
@@ -184,6 +186,22 @@ class TenantProvisioningService
                 }
             }
 
+            // OD-74: what the platform typed for a new account is the contact on its own public page. A person who
+            // registered themselves did not choose to publish it (OD-43), so theirs stays private.
+            if ($actorType === 'platform_admin' && $onboardingSource === 'direct') {
+                $contact = [];
+                if (! empty($data['owner']['email'])) {
+                    $contact += ['email' => strtolower(trim($data['owner']['email'])), 'email_published' => true];
+                }
+                if (! empty($data['contact_phone'])) {
+                    $contact += ['phone' => $data['contact_phone'], 'phone_published' => true,
+                        'whatsapp' => $data['contact_phone'], 'whatsapp_published' => true];
+                }
+                if ($contact !== []) {
+                    app(TenantLandingService::class)->setContact($tenant, $contact);
+                }
+            }
+
             // 6. Audit log
             AuditLogger::log(
                 action: 'tenant.created',
@@ -229,6 +247,7 @@ class TenantProvisioningService
             TenantFeature::where('tenant_id', $tenant->id)->delete();
             TenantDomain::where('tenant_id', $tenant->id)->delete();
             TenantDatabase::where('tenant_id', $tenant->id)->delete();
+            TenantLandingSettings::where('tenant_id', $tenant->id)->delete();
             $tenant->delete();
         } catch (Throwable) {
             // Best-effort cleanup

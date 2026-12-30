@@ -12,6 +12,7 @@
  * - No hardcoded identity fallbacks: names come from the auth session only.
  */
 
+import { buttonClasses } from '../ui/button-styles';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -648,7 +649,7 @@ function UserMenu({
                 href={item.href}
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className="mt-1 flex items-center gap-2.5 rounded-sm px-3 py-2 text-sm text-fg hover:bg-surface-muted"
+                className={buttonClasses('secondary', 'sm', 'mt-1')}
               >
                 <Icon size={16} strokeWidth={1.75} aria-hidden />
                 {item.label}
@@ -660,7 +661,7 @@ function UserMenu({
               href={switchHref}
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="mt-1 flex items-center gap-2.5 rounded-sm px-3 py-2 text-sm text-fg hover:bg-surface-muted"
+              className={buttonClasses('secondary', 'sm', 'mt-1')}
             >
               <Building2 size={16} strokeWidth={1.75} aria-hidden />
               تبديل المؤسسة

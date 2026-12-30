@@ -21,7 +21,6 @@ export function TenantDetailsForm({ tenant, onUpdated, onBusy }: { tenant: Tenan
   const [form, setForm] = useState({
     name: tenant.name,
     city: tenant.city ?? '',
-    contact_phone: tenant.contact_phone ?? '',
     brand_tagline: tenant.brand_tagline ?? '',
     auth_mode: tenant.auth_mode ?? 'hybrid',
     organization_kind: tenant.organization_kind ?? 'center',
@@ -60,7 +59,6 @@ export function TenantDetailsForm({ tenant, onUpdated, onBusy }: { tenant: Tenan
           <Select label="تصنيف المؤسسة" options={ORGANIZATION_KINDS} value={form.organization_kind} onValueChange={(v) => set({ organization_kind: v as typeof form.organization_kind })} />
         )}
         <Input label="المدينة" maxLength={100} value={form.city} onChange={(e) => set({ city: e.target.value })} />
-        <Input label="جوال التواصل" dir="ltr" maxLength={50} value={form.contact_phone} onChange={(e) => set({ contact_phone: e.target.value })} />
         <Select label="طريقة الدخول" options={AUTH_MODES} value={form.auth_mode} onValueChange={(v) => set({ auth_mode: v as typeof form.auth_mode })} />
       </div>
       <Input label="الوصف القصير" maxLength={255} value={form.brand_tagline} onChange={(e) => set({ brand_tagline: e.target.value })} />

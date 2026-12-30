@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import { Card } from '@/components/ui/card';
 import { Select } from '@/components/ui/select';
 import { formatNumber } from '@/lib/format';
@@ -18,7 +19,7 @@ export function BankImportModal({ state }: { state: BankImportState }) {
         {banks.length === 0 ? (
           <div className="p-8 text-center text-secondary space-y-3">
             <p>للحين ما فيه بنوك أسئلة لهذي المادة.</p>
-            <button onClick={close} className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold">
+            <button onClick={close} className={buttonClasses('primary', 'sm')}>
               إغلاق
             </button>
           </div>
@@ -69,14 +70,14 @@ export function BankImportModal({ state }: { state: BankImportState }) {
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
-              <button type="button" onClick={close} className="px-4 py-2 rounded-md border border-border text-secondary hover:text-foreground font-bold">
+              <button type="button" onClick={close} className={buttonClasses('secondary', 'sm')}>
                 إلغاء
               </button>
               <button
                 type="button"
                 onClick={importSelected}
                 disabled={importing || selectedIds.length === 0}
-                className="px-5 py-2 rounded-md bg-primary text-primary-fg font-bold hover:bg-primary/90 disabled:opacity-50"
+                className={buttonClasses('primary', 'sm')}
               >
                 {importing ? 'نستورد...' : `استيراد (${selectedIds.length}) سؤال للاختبار`}
               </button>

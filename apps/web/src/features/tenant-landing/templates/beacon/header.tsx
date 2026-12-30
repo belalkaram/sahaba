@@ -89,7 +89,7 @@ export function BeaconHeader() {
             href={loginHref}
             className={cn(
               buttonClasses('primary', 'md'),
-              'rounded-none max-sm:hidden',
+              'max-sm:hidden',
             )}
           >
             <ArrowLeft size={16} aria-hidden />
@@ -129,7 +129,7 @@ export function BeaconHeader() {
           <Link
             href={loginHref}
             onClick={() => setOpen(false)}
-            className={cn(buttonClasses('primary', 'lg'), 'mt-4 w-full rounded-none justify-center')}
+            className={cn(buttonClasses('primary', 'lg'), 'mt-4 w-full justify-center')}
           >
             تسجيل الدخول
           </Link>

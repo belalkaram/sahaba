@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../../../../components/ui/button-styles';
 import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -75,7 +76,7 @@ export default function StudentExamResultsPage({ params }: PageProps) {
         <p className="text-xs text-secondary leading-relaxed">{error || 'النتيجة مو متاحة حالياً.'}</p>
         <Link
           href={`/student/courses/${courseId}`}
-          className="inline-block px-5 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors"
+          className={buttonClasses('primary', 'sm')}
         >
           ارجع للمادة
         </Link>
@@ -106,7 +107,7 @@ export default function StudentExamResultsPage({ params }: PageProps) {
 
         <Link
           href={`/student/courses/${courseId}`}
-          className="px-4 py-2 rounded-md border border-border text-xs font-bold hover:bg-background transition-colors"
+          className={buttonClasses('secondary', 'sm')}
         >
           ارجع للمادة
         </Link>

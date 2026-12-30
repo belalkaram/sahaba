@@ -243,6 +243,7 @@ export interface ProvisionTenantPayload {
   domain?: string;
   auth_mode?: string;
   modules?: string[];
+  contact_phone?: string;
   owner?: {
     name: string;
     email: string;

@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import { Can } from '../../../components/guards/Can';
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -316,7 +317,7 @@ function GradingInbox() {
               <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
                 <button
                   onClick={() => handleOpenAssignGrade(sub)}
-                  className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors shadow-sm"
+                  className={buttonClasses('primary', 'sm')}
                 >
                   صحّح وارصد الدرجة
                 </button>
@@ -349,7 +350,7 @@ function GradingInbox() {
               <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
                 <button
                   onClick={() => handleOpenExamGrade(att)}
-                  className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors shadow-sm"
+                  className={buttonClasses('primary', 'sm')}
                 >
                   صحّح الأسئلة المقالية
                 </button>
@@ -462,14 +463,14 @@ function GradingInbox() {
                 <button
                   type="button"
                   onClick={() => setActiveSubmission(null)}
-                  className="px-4 py-2 rounded-md border border-border text-secondary hover:text-foreground font-bold"
+                  className={buttonClasses('secondary', 'sm')}
                 >
                   إلغاء
                 </button>
                 <Can permission="assignments.grade"><button
                   type="submit"
                   disabled={submittingAssignGrade}
-                  className="px-5 py-2 rounded-md bg-primary text-primary-fg font-bold hover:bg-primary-hover disabled:opacity-50"
+                  className={buttonClasses('primary', 'sm')}
                 >
                   {submittingAssignGrade ? 'نحفظ...' : 'ارصد الدرجة'}
                 </button></Can>
@@ -601,14 +602,14 @@ function GradingInbox() {
                 <button
                   type="button"
                   onClick={() => setActiveAttempt(null)}
-                  className="px-4 py-2 rounded-md border border-border text-secondary hover:text-foreground font-bold"
+                  className={buttonClasses('secondary', 'sm')}
                 >
                   إلغاء
                 </button>
                 <Can permission="exams.grade"><button
                   type="submit"
                   disabled={submittingExamGrade}
-                  className="px-5 py-2 rounded-md bg-primary text-primary-fg font-bold hover:bg-primary-hover disabled:opacity-50"
+                  className={buttonClasses('primary', 'sm')}
                 >
                   {submittingExamGrade ? 'نحفظ...' : 'ارصد درجات الاختبار'}
                 </button></Can>

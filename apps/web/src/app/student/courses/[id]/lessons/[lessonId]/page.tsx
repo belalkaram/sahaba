@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../../../components/ui/button-styles';
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -321,14 +322,14 @@ export default function StudentLessonPlayerPage() {
         <div className="flex items-center justify-center gap-3 pt-2">
           <Link
             href={`/student/courses/${courseId}`}
-            className="px-4 py-2 rounded-md border border-border text-xs text-fg-muted hover:text-fg hover:bg-surface-raised transition-colors"
+            className={buttonClasses('secondary', 'sm')}
           >
             نظرة على المادة
           </Link>
           {needsPackage && (
             <Link
               href="/student/plans"
-              className="px-5 py-2 rounded-md bg-primary text-primary-fg font-semibold text-xs hover:bg-primary-hover transition-colors shadow-xs"
+              className={buttonClasses('primary', 'sm')}
             >
               شوف الباقات
             </Link>
@@ -408,7 +409,7 @@ export default function StudentLessonPlayerPage() {
 
           <button
             onClick={() => setSidebarOpen((v) => !v)}
-            className="px-3 py-1.5 rounded-md border border-border text-xs font-medium text-fg-muted hover:text-fg hover:bg-surface-raised transition-colors"
+            className={buttonClasses('secondary', 'sm')}
           >
             {sidebarOpen ? 'خبّ المنهج' : 'طلّع المنهج'}
           </button>
@@ -567,7 +568,7 @@ export default function StudentLessonPlayerPage() {
                       type="button"
                       onClick={handleCompleteManual}
                       disabled={completing}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-semibold text-primary-fg shadow-xs transition-colors hover:bg-primary-hover disabled:opacity-50"
+                      className={buttonClasses('primary', 'md', 'inline-flex')}
                     >
                       <CheckCircleIcon size={14} />
                       {completing ? 'نحفظ...' : 'خلّصت الدرس'}
@@ -610,7 +611,7 @@ export default function StudentLessonPlayerPage() {
                             href={mat.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-primary-subtle text-primary hover:bg-primary hover:text-primary-fg font-semibold text-xs transition-colors shrink-0"
+                            className={buttonClasses('subtle', 'sm', 'inline-flex shrink-0')}
                           >
                             <DownloadIcon size={13} />
                             تحميل
@@ -650,7 +651,7 @@ export default function StudentLessonPlayerPage() {
             {nextLesson ? (
               <Link
                 href={`/student/courses/${courseId}/lessons/${nextLesson.id}`}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-fg font-semibold text-xs hover:bg-primary-hover shadow-xs transition-colors"
+                className={buttonClasses('primary', 'sm', 'inline-flex')}
               >
                 الدرس التالي: {nextLesson.title}
                 <PlayIcon size={12} />

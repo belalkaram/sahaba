@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
@@ -86,7 +87,7 @@ export default function StudentCardPage() {
           <div className="mt-2">
             <button
               onClick={refresh}
-              className="px-4 py-1.5 rounded-xs bg-danger text-danger-fg text-xs font-bold hover:bg-danger-hover transition-colors"
+              className={buttonClasses('danger', 'sm')}
             >
               جرّب مرة ثانية
             </button>
@@ -178,7 +179,7 @@ export default function StudentCardPage() {
           <button
             onClick={refresh}
             disabled={refreshing}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xs bg-primary text-primary-fg font-semibold text-xs hover:bg-primary-hover transition-colors shadow-xs disabled:opacity-50"
+            className={buttonClasses('primary', 'md', 'w-full inline-flex')}
           >
             <RefreshCwIcon size={14} className={refreshing ? 'animate-spin' : ''} />
             {refreshing ? 'نحدّث...' : 'جدّد الكود الحين'}
@@ -187,7 +188,7 @@ export default function StudentCardPage() {
           <button
             type="button"
             onClick={() => setShowPrintCard(true)}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xs bg-surface-raised border border-border text-fg font-semibold text-xs hover:bg-surface-sunken transition-colors"
+            className={buttonClasses('secondary', 'sm', 'w-full inline-flex')}
           >
             <Printer size={14} />
             <span>شوف بطاقتك الورقية واطبعها</span>
@@ -220,14 +221,14 @@ export default function StudentCardPage() {
               <button
                 type="button"
                 onClick={() => setShowPrintCard(false)}
-                className="px-4 py-2 rounded-md text-xs font-bold text-fg-subtle hover:bg-surface-muted"
+                className={buttonClasses('secondary', 'sm')}
               >
                 إغلاق
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="px-4 py-2 bg-primary text-primary-fg rounded-md text-xs font-bold hover:bg-primary flex items-center gap-1.5 shadow-sm"
+                className={buttonClasses('primary', 'sm')}
               >
                 <Printer size={14} />
                 <span>اطبع البطاقة</span>

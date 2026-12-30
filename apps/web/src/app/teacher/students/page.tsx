@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { educationApi } from '../../../lib/education-api';
@@ -221,13 +222,13 @@ export default function TeacherStudentsPage() {
                       <div className="flex items-center justify-center gap-2">
                         <Link
                           href={`/teacher/students/${student.id}`}
-                          className="px-3 py-1.5 rounded-sm bg-primary hover:bg-primary-hover text-primary-fg text-xs font-semibold transition-colors shadow-xs"
+                          className={buttonClasses('primary', 'sm')}
                         >
                           الملف كامل
                         </Link>
                         <button
                           onClick={() => setSelectedStudent(student)}
-                          className="px-2.5 py-1.5 rounded-sm border border-border bg-surface hover:bg-surface-raised text-fg-muted text-xs font-medium transition-colors"
+                          className={buttonClasses('secondary', 'sm')}
                         >
                           نظرة سريعة
                         </button>
@@ -246,7 +247,7 @@ export default function TeacherStudentsPage() {
                   type="button"
                   onClick={list.loadMore}
                   disabled={list.loadingMore}
-                  className="rounded-md border border-border bg-surface px-5 py-2 text-sm font-semibold text-fg transition-colors hover:bg-surface-muted disabled:opacity-60"
+                  className={buttonClasses('secondary', 'sm')}
                 >
                   {list.loadingMore ? 'لحظات…' : 'حمّل أكثر'}
                 </button>
@@ -276,7 +277,7 @@ export default function TeacherStudentsPage() {
             </span>
             <button
               onClick={() => setSelectedStudent(null)}
-              className="px-4 py-2 rounded-md bg-surface border border-border hover:bg-surface-raised text-fg text-xs font-semibold"
+              className={buttonClasses('secondary', 'sm')}
             >
               إغلاق
             </button>

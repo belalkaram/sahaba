@@ -331,6 +331,7 @@ Plan: `docs/plans/2026-12-24-organization-simplification-plan.md`.
 | TEN-3 | Seats added directly by the super admin, waiting requests counted on the menu, real names in the platform log (OD-71) | VERIFIED locally | `docs/recovery-reports/PLATFORM-TENANTS.md` |
 | TEN-4 | Switch to show an academy on the platform's home page, seats bought in the top bar, transfer number for Egypt, two-dialect rule (OD-72) | VERIFIED locally | `docs/recovery-reports/PLATFORM-TENANTS.md` |
 | TEN-5 | Settings colours follow to the public page and the dashboard; the uploaded logo shows everywhere (OD-73) | VERIFIED locally | `docs/recovery-reports/PLATFORM-TENANTS.md` |
+| TEN-6 | Platform controls the public contact of an account; one button shape (OD-74) | IMPLEMENTED | `docs/recovery-reports/PLATFORM-TENANTS.md` |
 
 ## External prerequisites (owner action)
 

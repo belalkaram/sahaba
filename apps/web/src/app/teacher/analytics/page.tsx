@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import { Can } from '../../../components/guards/Can';
 import React, { useEffect, useState, useMemo } from 'react';
 import { analyticsApi } from '../../../lib/analytics-api';
@@ -106,7 +107,7 @@ export default function TeacherAnalyticsPage() {
             <Can permission="analytics.manage"><button
               onClick={handleRefresh}
               disabled={isRefreshing || loadingSnapshot}
-              className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-fg font-medium px-4 py-2 rounded-md text-xs transition-colors shadow-xs"
+              className={buttonClasses('primary', 'sm', 'inline-flex')}
             >
               <RefreshCwIcon size={14} className={isRefreshing ? 'animate-spin' : ''} />
               <span>{isRefreshing ? 'نعيد الحساب...' : 'احسب المؤشرات من جديد'}</span>

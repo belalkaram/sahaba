@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../components/ui/button-styles';
 import React from 'react';
 import { TriangleAlert } from 'lucide-react';
 import type { RegistrationRequestItem } from '../../lib/admin-api';
@@ -64,7 +65,7 @@ export function RequestCard({ item, busy, onApprove, onReject }: { item: Registr
             <button type="button" onClick={onReject} disabled={busy} className="rounded-md border border-danger/30 px-4 py-2 text-sm font-semibold text-danger hover:bg-danger-subtle disabled:opacity-50">
               ارفض
             </button>
-            <button type="button" onClick={onApprove} disabled={busy} className="rounded-md bg-primary px-5 py-2 text-sm font-semibold text-primary-fg hover:bg-primary-hover disabled:opacity-50">
+            <button type="button" onClick={onApprove} disabled={busy} className={buttonClasses('primary', 'sm')}>
               اقبل وافتح الحساب
             </button>
           </div>

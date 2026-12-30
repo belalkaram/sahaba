@@ -5,6 +5,7 @@
  * hairline and the numbers as a quiet inline row. Content first.
  */
 import React from 'react';
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import { IconNext } from '../../../../components/icons/directional';
 import { HeroLogo, HeroMeta, JoinNote, Link, heroLinks, statItems, statValue } from '../hero-parts';
 import type { HeroProps } from '../hero-parts';
@@ -33,11 +34,11 @@ export function HorizonHero({ academy, stats, showStats }: HeroProps) {
         )}
 
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-          <Link href={links.courses} className="inline-flex items-center gap-2 border-b-2 border-primary pb-1 font-semibold text-primary">
+          <Link href={links.courses} className={buttonClasses('primary', 'lg', 'w-full sm:w-auto')}>
             تصفّح المواد
             <IconNext size={16} />
           </Link>
-          <Link href={links.join.href} className="text-fg-muted underline-offset-4 hover:text-fg hover:underline">
+          <Link href={links.join.href} className={buttonClasses('outline', 'lg', 'w-full sm:w-auto')}>
             {links.join.label}
           </Link>
         </div>

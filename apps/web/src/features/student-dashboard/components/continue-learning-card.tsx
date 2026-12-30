@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import React from 'react';
 import Link from 'next/link';
 import { PlayIcon } from '../../../components/icons';
@@ -52,7 +53,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({ data
 
         <div className="shrink-0">
           <Link href="/student/courses">
-            <button className="flex items-center gap-2 rounded-md bg-primary text-primary-fg px-6 py-3 font-semibold text-xs hover:bg-primary-hover transition-colors">
+            <button className={buttonClasses('primary', 'lg')}>
               <PlayIcon size={16} />
               كمّل المشاهدة
             </button>

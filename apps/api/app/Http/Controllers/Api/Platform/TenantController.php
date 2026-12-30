@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Platform;
 
 use App\Domain\Authorization\Services\RoleSynchronizer;
 use App\Domain\Platform\PlatformMetricsService;
+use App\Domain\Platform\Services\TenantLandingService;
 use App\Domain\Platform\Services\TenantModuleService;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
@@ -19,6 +20,7 @@ use App\Tenancy\TenantProvisioningService;
 use App\Tenancy\TenantSlug;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -38,6 +40,11 @@ class TenantController extends Controller
         'educational_center',
         'university',
     ];
+
+    /** The same shape the public page asks for (ADR-007): + and the country code. */
+    private const PHONE = '/^\+[1-9]\d{6,14}$/';
+
+    private const PHONE_MESSAGE = 'اكتب الرقم بمفتاح الدولة، مثل ‎+201001234567.';
 
     public const ALLOWED_ORGANIZATION_KINDS = [
         'center',
@@ -78,7 +85,7 @@ class TenantController extends Controller
             'type' => ['required', 'string', Rule::in(self::ALLOWED_TYPES)],
             'organization_kind' => ['nullable', 'string', Rule::in(self::ALLOWED_ORGANIZATION_KINDS)],
             'city' => 'nullable|string|max:100',
-            'contact_phone' => 'nullable|string|max:50',
+            'contact_phone' => ['nullable', 'string', 'regex:'.self::PHONE],
             'services' => 'nullable|array',
             'services.*' => 'string|in:online,offline',
             'auth_mode' => 'nullable|string|in:password,coupon,hybrid',
@@ -86,8 +93,6 @@ class TenantController extends Controller
             'primary_color' => 'nullable|string|max:30',
             'secondary_color' => 'nullable|string|max:30',
             'brand_tagline' => 'nullable|string|max:255',
-            'city' => 'nullable|string|max:100',
-            'contact_phone' => 'nullable|string|max:50',
             'brand_settings' => 'nullable|array',
             'modules' => 'nullable|array',
             'modules.*' => 'string',
@@ -99,6 +104,7 @@ class TenantController extends Controller
         ], [
             'name.required' => 'اكتب اسم الحساب.',
             'slug.*' => TenantSlug::FORMAT_MESSAGE,
+            'contact_phone.regex' => self::PHONE_MESSAGE,
             'domain.unique' => 'هذا الدومين مربوط بحساب آخر.',
             'owner.name.*' => 'اكتب اسم صاحب الحساب.',
             'owner.email.*' => 'اكتب بريد صاحب الحساب بشكل صحيح.',
@@ -147,7 +153,7 @@ class TenantController extends Controller
     /**
      * Update tenant metadata or white-label branding.
      */
-    public function update(Request $request, string $id, TenantModuleService $modules): JsonResponse
+    public function update(Request $request, string $id, TenantModuleService $modules, TenantLandingService $landing): JsonResponse
     {
         $tenant = Tenant::findOrFail($id);
 
@@ -170,6 +176,18 @@ class TenantController extends Controller
             'public_labels.city' => 'nullable|string|max:40',
             'public_labels.online' => 'nullable|string|max:40',
             'public_labels.offline' => 'nullable|string|max:40',
+            // OD-74: the contact shown on the account's public page.
+            'contact' => 'sometimes|array',
+            'contact.phone' => ['nullable', 'string', 'regex:'.self::PHONE],
+            'contact.whatsapp' => ['nullable', 'string', 'regex:'.self::PHONE],
+            'contact.email' => 'nullable|email|max:255',
+            'contact.phone_published' => 'sometimes|boolean',
+            'contact.whatsapp_published' => 'sometimes|boolean',
+            'contact.email_published' => 'sometimes|boolean',
+        ], [
+            'contact.phone.regex' => self::PHONE_MESSAGE,
+            'contact.whatsapp.regex' => self::PHONE_MESSAGE,
+            'contact.email.email' => 'اكتب البريد بشكل صحيح.',
         ]);
 
         if (array_key_exists('public_labels', $validated)) {
@@ -187,7 +205,10 @@ class TenantController extends Controller
             return ApiResponse::error(TenantModuleService::REQUIRED_BY_AUTH_MODE, TenantModuleService::COUPON_NEEDS_CREDENTIALS_MESSAGE, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $tenant->update($validated);
+        $tenant->update(Arr::except($validated, 'contact'));
+        if (isset($validated['contact'])) {
+            $landing->setContact($tenant, $validated['contact']);
+        }
         $tenant->load(['domains', 'databaseConfig', 'features']);
 
         AuditLogger::log(

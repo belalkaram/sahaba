@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import { Can } from '../../../components/guards/Can';
 import React, { useState, useCallback } from 'react';
 import Link from 'next/link';
@@ -287,14 +288,14 @@ export default function AdminUsersPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/students/import"
-            className="inline-flex items-center gap-2 bg-card border border-border hover:bg-card/80 text-fg font-medium px-4 py-2.5 rounded-lg text-xs transition-all"
+            className={buttonClasses('secondary', 'md', 'inline-flex')}
           >
             <Import size={16} strokeWidth={1.75} aria-hidden />
             <span>{creator ? 'استيراد مشتركين (CSV)' : 'استيراد من ملف (CSV)'}</span>
           </Link>
           <Can permission={['students.create', 'staff.create', 'parents.create']}><Link
             href="/admin/users/new"
-            className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-medium px-4 py-2.5 rounded-lg text-xs transition-all shadow-lg shadow-primary/30 active:scale-95"
+            className={buttonClasses('primary', 'md', 'inline-flex')}
           >
             <Plus size={16} strokeWidth={1.75} aria-hidden />
             <span>{creator ? 'مشترك جديد' : 'مستخدم جديد'}</span>
@@ -469,7 +470,7 @@ export default function AdminUsersPage() {
                         <td className="py-3 px-3 text-center">
                           <Can permission="parents.update"><button
                             onClick={() => openLinkParentModal(st.id, st.user?.name || st.student_code)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-primary hover:bg-primary-hover text-primary-fg font-medium transition-colors"
+                            className={buttonClasses('primary', 'sm', 'inline-flex')}
                           >
                             <UserPlus size={14} />
                             <span>ربط ولي أمر</span>
@@ -649,7 +650,7 @@ export default function AdminUsersPage() {
                         <div className="flex items-center justify-center gap-2">
                           <Link
                             href={`/admin/users/${user.id}`}
-                            className="px-2.5 py-1 bg-card border border-border hover:bg-background text-secondary hover:text-fg rounded-sm text-xs font-medium transition-colors"
+                            className={buttonClasses('secondary', 'sm')}
                           >
                             شوف الملف
                           </Link>
@@ -697,14 +698,14 @@ export default function AdminUsersPage() {
               <button
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1.5 rounded-sm border border-border bg-card text-fg disabled:opacity-40"
+                className={buttonClasses('secondary', 'sm')}
               >
                 السابق
               </button>
               <button
                 disabled={currentPage >= meta.pagination.last_page}
                 onClick={() => setCurrentPage((p) => p + 1)}
-                className="px-3 py-1.5 rounded-sm border border-border bg-card text-fg disabled:opacity-40"
+                className={buttonClasses('secondary', 'sm')}
               >
                 التالي
               </button>
@@ -788,7 +789,7 @@ export default function AdminUsersPage() {
                 <button
                   type="submit"
                   disabled={isLinkingChild || !selectedStudentId}
-                  className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-primary-fg transition-all disabled:opacity-50"
+                  className={buttonClasses('primary', 'md')}
                 >
                   {isLinkingChild ? 'نربط...' : 'أكّد الربط'}
                 </button>
@@ -933,7 +934,7 @@ export default function AdminUsersPage() {
                 <button
                   type="submit"
                   disabled={isLinkingParent}
-                  className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-primary-fg transition-all disabled:opacity-50"
+                  className={buttonClasses('primary', 'md')}
                 >
                   {isLinkingParent ? 'نحفظ...' : 'احفظ واربط ولي الأمر'}
                 </button>
@@ -1031,7 +1032,7 @@ export default function AdminUsersPage() {
                     setResetModalUser(null);
                     setResetResult(null);
                   }}
-                  className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-primary text-primary-fg"
+                  className={buttonClasses('primary', 'md')}
                 >
                   تم
                 </button>

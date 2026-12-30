@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import { useCan } from '../../../../hooks/useCan';
 import React, { useEffect, useState } from 'react';
 import { Input } from '../../../../components/ui/input';
@@ -693,7 +694,7 @@ export default function NewUserPage() {
             <button
               type="submit"
               disabled={submitting || !name.trim()}
-              className="px-6 py-2.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-primary-fg transition-all shadow-lg shadow-primary/30 disabled:opacity-50"
+              className={buttonClasses('primary', 'md')}
             >
               {submitting ? 'نفتح الحساب...' : 'احفظ وافتح الحساب'}
             </button>

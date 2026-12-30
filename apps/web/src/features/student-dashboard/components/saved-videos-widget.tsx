@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import React from 'react';
 import Link from 'next/link';
 import { BookmarkIcon, BookmarkCheckIcon, PlayIcon, TrashIcon, ClockIcon } from '../../../components/icons';
@@ -104,7 +105,7 @@ export const SavedVideosWidget: React.FC<SavedVideosWidgetProps> = ({ userId, co
                 <Link href={`/student/courses/${item.courseId}/lessons/${item.lessonId}`}>
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary text-primary-fg text-xs font-semibold hover:bg-primary-hover transition-colors shadow-2xs"
+                    className={buttonClasses('primary', 'sm', 'inline-flex')}
                   >
                     <PlayIcon size={12} />
                     <span>مشاهدة</span>

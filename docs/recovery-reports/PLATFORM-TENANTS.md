@@ -85,3 +85,9 @@ The owner created two accounts from `/platform/tenants` and could not sign in to
 - **The settings page crashed after a logo upload or delete.** Both answered with the raw tenant row. Every answer of `TenantCurrentController` now has one shape. Found by the browser trial after the first release, fixed in a second one.
 - **Checked:** 819 API tests on the first release, then the 30 related ones on the fix; 153 web tests; `tsc`; design and dialect checks. In the browser: a wide logo uploaded, both colours saved, and the result seen in the dashboard (light and dark) and on the public page (desktop and phone).
 - **Limit:** without `WEB_REVALIDATE_URL` and `REVALIDATE_SECRET` on the server, the public page shows a change after about a minute.
+
+## Public contact and one button shape (TEN-6, OD-74)
+
+- `PUT /platform/tenants/{id}` accepts `contact`; the overview returns it. No migration, no new setting.
+- Accounts that already exist show nothing new until the super admin saves their contact once.
+- About a hundred hand-styled buttons now use `buttonClasses`; chips, navigation items and choice cards were left as they are.

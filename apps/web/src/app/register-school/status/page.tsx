@@ -5,6 +5,7 @@
  * The link (slug + tracking code) comes from the sign-up confirmation and the email; no sign-in exists yet.
  */
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -57,7 +58,7 @@ function StatusBody() {
             <p className="rounded-lg bg-surface-muted p-3 text-sm text-fg">السبب: {result.decision_note}</p>
           )}
           {result.status === 'approved' && result.tenant_slug && (
-            <Link href={`/login?tenant=${result.tenant_slug}`} className="inline-flex rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-primary-fg">
+            <Link href={`/login?tenant=${result.tenant_slug}`} className={buttonClasses('primary', 'md', 'inline-flex')}>
               ادخل حسابك
             </Link>
           )}

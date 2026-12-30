@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../../components/ui/button-styles';
 import { Can } from '../../../../components/guards/Can';
 import { memo } from 'react';
 import { Card } from '@/components/ui/card';
@@ -50,7 +51,7 @@ export const QuestionsPanel = memo(function QuestionsPanel({
           </button></Can>
           <Can permission="exams.update"><button
             onClick={onAddQuestion}
-            className="px-3.5 py-1.5 rounded-md text-xs font-bold bg-primary text-primary-fg hover:bg-primary/90 flex items-center gap-1.5 transition-colors shadow-sm"
+            className={buttonClasses('primary', 'sm')}
           >
             <PlusIcon className="w-4 h-4" />
             سؤال جديد
@@ -68,10 +69,10 @@ export const QuestionsPanel = memo(function QuestionsPanel({
             <p className="text-xs text-secondary mt-1">ضيف أسئلة جديدة أو استورد من بنك أسئلة المادة وابدأ.</p>
           </div>
           <div className="flex items-center justify-center gap-3">
-            <Can permission="exams.update"><button onClick={onAddQuestion} className="px-4 py-2 rounded-md bg-primary text-primary-fg text-xs font-bold">
+            <Can permission="exams.update"><button onClick={onAddQuestion} className={buttonClasses('primary', 'sm')}>
               ضيف أول سؤال
             </button></Can>
-            <Can permission="exams.update"><button onClick={onImportFromBank} className="px-4 py-2 rounded-md border border-border text-xs font-bold hover:bg-background">
+            <Can permission="exams.update"><button onClick={onImportFromBank} className={buttonClasses('secondary', 'sm')}>
               استيراد من البنك
             </button></Can>
           </div>

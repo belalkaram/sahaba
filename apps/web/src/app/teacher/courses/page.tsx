@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '../../../components/ui/button-styles';
 import { Can } from '../../../components/guards/Can';
 import React, { useEffect, useState, useMemo } from 'react';
 import { educationApi } from '../../../lib/education-api';
@@ -142,7 +143,7 @@ export default function TeacherCoursesPage() {
         </div>
         <Can permission="courses.create"><button
           onClick={() => setIsCreating(true)}
-          className="inline-flex items-center gap-2 bg-primary hover:opacity-90 text-primary-foreground font-semibold px-4 py-2.5 rounded-lg text-xs transition-opacity shadow-md shadow-primary/20 shrink-0"
+          className={buttonClasses('primary', 'md', 'inline-flex shrink-0')}
         >
           <PlusIcon size={16} />
           مادة جديدة
@@ -214,7 +215,7 @@ export default function TeacherCoursesPage() {
           {(!searchQuery && statusFilter === 'all') && (
             <Can permission="courses.create"><button
               onClick={() => setIsCreating(true)}
-              className="mt-4 inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-4 py-2 rounded-lg text-xs hover:opacity-90"
+              className={buttonClasses('primary', 'sm', 'mt-4 inline-flex')}
             >
               <PlusIcon size={14} />
               ضيف مادة
@@ -321,14 +322,14 @@ export default function TeacherCoursesPage() {
                 <button
                   type="button"
                   onClick={() => setIsCreating(false)}
-                  className="px-4 py-2 rounded-lg border border-border text-xs text-secondary hover:text-foreground hover:bg-background transition-colors"
+                  className={buttonClasses('secondary', 'sm')}
                 >
                   إلغاء
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-lg bg-primary hover:opacity-90 text-primary-foreground font-semibold text-xs transition-opacity shadow-sm disabled:opacity-50"
+                  className={buttonClasses('primary', 'sm')}
                 >
                   {submitting ? 'نسوّيه...' : 'احفظ'}
                 </button>

@@ -111,7 +111,7 @@ export function AtlasHeader() {
           <ThemeSwitcher />
           <Link
             href={loginHref}
-            className={cn(buttonClasses('primary', 'md'), 'rounded-md max-sm:hidden')}
+            className={cn(buttonClasses('primary', 'md'), 'max-sm:hidden')}
           >
             تسجيل الدخول
           </Link>

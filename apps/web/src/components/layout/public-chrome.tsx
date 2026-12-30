@@ -142,10 +142,10 @@ export function PublicHeader() {
         <div className="flex items-center justify-self-end gap-2">
           <ThemeSwitcher />
           <span className="hidden items-center gap-2 sm:flex">
-            <Link href="/login" className={buttonClasses('ghost', 'md', 'rounded-full!')}>
+            <Link href="/login" className={buttonClasses('ghost', 'md')}>
               تسجيل الدخول
             </Link>
-            <Link href="/register-school" className={buttonClasses('primary', 'md', 'rounded-full!')}>
+            <Link href="/register-school" className={buttonClasses('primary', 'md')}>
               سجّل أكاديميتك
             </Link>
           </span>

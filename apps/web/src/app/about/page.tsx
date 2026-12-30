@@ -1,3 +1,4 @@
+import { buttonClasses } from '../../components/ui/button-styles';
 import React from 'react';
 import Link from 'next/link';
 import { Card } from '../../components/ui/card';
@@ -54,13 +55,13 @@ export default function AboutPage() {
           <div className="pt-2 flex justify-center gap-3">
             <Link
               href="/register-school"
-              className="px-6 py-2.5 rounded-lg bg-primary hover:bg-primary text-primary-fg font-bold text-xs shadow-lg shadow-primary/30 transition-all"
+              className={buttonClasses('primary', 'md')}
             >
               سجّل أكاديميتك
             </Link>
             <Link
               href="/contact"
-              className="px-6 py-2.5 rounded-lg bg-card border-border border hover:bg-background hover:border-border hover:border text-fg font-semibold text-xs border border-border transition-all"
+              className={buttonClasses('secondary', 'md')}
             >
               كلّم فريق المبيعات
             </Link>
