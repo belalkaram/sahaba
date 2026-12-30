@@ -65,7 +65,7 @@ The owner created two accounts from `/platform/tenants` and could not sign in to
 
 - **Fault:** `tenants.is_listed` decides who shows on the home page, but no screen could change it, so no academy could appear.
 - **Checks:** `CapacityTest`, `TenantLandingSettingsTest` and `PublicShowcaseDirectoryTest` pass, with web types, 149 unit tests and the design check (now with the dialect check). Browser, on a separate local database: a teacher switched the page on and the super admin switched a school on, and both showed on the home page once its five-minute cache ended; the number showed with the Egyptian wording and not with the Saudi one; computer and phone widths.
-- **Full API suite:** not run for this change. It was released before the suite finished, at the owner's request (2026-12-30).
+- **Full API suite:** 819 of 819 pass, run just after the release (2026-12-30).
 - **Limit:** an academy hidden by the super admin can show itself again. To stop that, close its public page in «الصفحات والصلاحيات».
 
 ## Known limits
@@ -82,6 +82,6 @@ The owner created two accounts from `/platform/tenants` and could not sign in to
 - **Colours were partly ignored.** The dashboard's buttons kept the platform green, and the public gradient never used the secondary colour (`deriveWorkspaceTheme`, `gradientBrand`).
 - **The logo did not show.** Its address had no API host, so the browser asked the website for it. `Tenant::logo_url` is now the one source and `mediaSrc` completes it.
 - **After an upload the settings form could be blocked** by the logo link field, which held a path that is not a link. The field now shows only when no file is uploaded.
-- **Checked:** 45 related API tests and 27 theme tests pass; `tsc` clean; no text without Egyptian wording.
-- **Not checked before release, at the owner's request:** the full API suite, the full web tests, and a logo upload in the browser.
+- **The settings page crashed after a logo upload or delete.** Both answered with the raw tenant row. Every answer of `TenantCurrentController` now has one shape. Found by the browser trial after the first release, fixed in a second one.
+- **Checked:** 819 API tests on the first release, then the 30 related ones on the fix; 153 web tests; `tsc`; design and dialect checks. In the browser: a wide logo uploaded, both colours saved, and the result seen in the dashboard (light and dark) and on the public page (desktop and phone).
 - **Limit:** without `WEB_REVALIDATE_URL` and `REVALIDATE_SECRET` on the server, the public page shows a change after about a minute.

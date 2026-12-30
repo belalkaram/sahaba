@@ -285,6 +285,15 @@ export function deriveTenantTheme(palette: TenantPalette): DeriveResult {
     '--primary-glow': primaryGlow(oklchToHex({ ...hexToOklch(primary), l: Math.min(0.90, hexToOklch(primary).l + 0.12) })),
   };
 
+  // The public header reads its own copies of these, set for the platform at :root.
+  for (const tokens of [light, dark]) {
+    tokens['--chrome-primary'] = tokens['--primary'];
+    tokens['--chrome-primary-hover'] = tokens['--primary-hover'];
+    tokens['--chrome-primary-fg'] = tokens['--primary-fg'];
+    tokens['--chrome-active-bg'] = tokens['--primary-subtle'];
+    tokens['--chrome-active-fg'] = tokens['--primary-subtle-fg'];
+  }
+
   const block = (sel: string, tokens: Record<string, string>) =>
     `${sel} {\n${Object.entries(tokens).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}`;
 
@@ -325,7 +334,7 @@ export function deriveWorkspaceTheme(primaryHex: string | null | undefined): str
   };
   return [
     block(':root:root', readableOn('#FFFFFF', primaryHex), false),
-    block(':root[data-theme="dark"][data-theme]', readableOn('#1A2422', primaryHex), true),
+    block(':root[data-theme="dark"][data-theme], :root:not([data-theme="dark"]) .rail-surface.rail-surface, :root:root [data-tone="dark"]', readableOn('#1A2422', primaryHex), true),
   ].join('\n');
 }
 

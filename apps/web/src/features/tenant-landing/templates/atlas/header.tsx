@@ -72,7 +72,7 @@ export function AtlasHeader() {
             <img
               src={academy.logo_url}
               alt=""
-              className="h-9 min-w-9 w-auto max-w-20 sm:max-w-28 shrink-0 rounded-md border border-border bg-white object-contain p-1"
+              className="h-9 min-w-9 w-auto max-w-20 sm:max-w-28 shrink-0 rounded border border-border bg-white object-contain p-1"
             />
           ) : (
             <span className="grid h-9 w-9 place-items-center rounded-md border-2 border-primary bg-transparent text-primary text-sm font-bold">

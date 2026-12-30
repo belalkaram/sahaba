@@ -6,6 +6,7 @@ use App\Domain\Media\Services\ProfileImageService;
 use App\Domain\Platform\Services\TenantLandingService;
 use App\Domain\Platform\Services\TenantModuleService;
 use App\Http\Controllers\Controller;
+use App\Models\Tenant;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
 use App\Tenancy\TenantContext;
@@ -23,10 +24,15 @@ class TenantCurrentController extends Controller
      */
     public function show(TenantContext $context): JsonResponse
     {
-        $tenant = $context->getTenantOrFail();
+        return ApiResponse::success($this->payload($context->getTenantOrFail()));
+    }
+
+    /** The one shape of the tenant in every answer here; the settings page swaps one for another. */
+    private function payload(Tenant $tenant): array
+    {
         $colours = $this->landing->brandColors($tenant);
 
-        return ApiResponse::success([
+        return [
             'id' => $tenant->id,
             'name' => $tenant->name,
             'slug' => $tenant->slug,
@@ -45,7 +51,7 @@ class TenantCurrentController extends Controller
             'brand_settings' => $tenant->brand_settings ?? [],
             'domains' => $tenant->domains->pluck('domain')->values()->all(),
             'features' => $tenant->features->where('enabled', true)->pluck('feature_key')->values()->all(),
-        ]);
+        ];
     }
 
     public function __invoke(TenantContext $context): JsonResponse
@@ -102,26 +108,7 @@ class TenantCurrentController extends Controller
         );
 
         return ApiResponse::success([
-            'tenant' => [
-                'id' => $tenant->id,
-                'name' => $tenant->name,
-                'slug' => $tenant->slug,
-                'type' => $tenant->type,
-                'organization_kind' => $tenant->organization_kind,
-                'city' => $tenant->city,
-                'contact_phone' => $tenant->contact_phone,
-                'services' => $tenant->services(),
-                'auth_mode' => $tenant->auth_mode,
-                'status' => $tenant->status,
-                'logo_url' => $tenant->logo_url,
-                'primary_color' => $tenant->primary_color,
-                'secondary_color' => $tenant->secondary_color,
-                'brand_tagline' => $tenant->brand_tagline,
-                'accepts_registrations' => (bool) $tenant->accepts_registrations,
-                'brand_settings' => $tenant->brand_settings ?? [],
-                'domains' => $tenant->domains->pluck('domain')->values()->all(),
-                'features' => $tenant->features->where('enabled', true)->pluck('feature_key')->values()->all(),
-            ],
+            'tenant' => $this->payload($tenant),
             'message' => 'تم تحديث إعدادات المؤسسة بنجاح',
         ]);
     }
@@ -157,7 +144,7 @@ class TenantCurrentController extends Controller
         );
 
         return ApiResponse::success([
-            'tenant' => $tenant->fresh(),
+            'tenant' => $this->payload($tenant),
             'logo_url' => $tenant->logo_url,
             'message' => 'تم رفع وتحديث شعار المؤسسة بنجاح',
         ]);
@@ -192,7 +179,7 @@ class TenantCurrentController extends Controller
         );
 
         return ApiResponse::success([
-            'tenant' => $tenant->fresh(),
+            'tenant' => $this->payload($tenant),
             'message' => 'تم حذف شعار المؤسسة بنجاح',
         ]);
     }

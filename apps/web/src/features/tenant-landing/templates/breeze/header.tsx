@@ -43,7 +43,7 @@ export function BreezeHeader() {
             <img
               src={academy.logo_url}
               alt=""
-              className="h-9 min-w-9 w-auto max-w-20 sm:max-w-28 rounded-xl border border-border bg-white object-contain p-1"
+              className="h-9 min-w-9 w-auto max-w-20 sm:max-w-28 rounded border border-border bg-white object-contain p-1"
             />
           ) : (
             <span className="grid h-9 w-9 place-items-center rounded-full bg-accent-subtle text-accent text-sm font-bold">
