@@ -12,6 +12,7 @@ use App\Models\SupportExchangeCode;
 use App\Models\TenantToken;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
+use App\Tenancy\TenantDatabaseManager;
 use App\Tenancy\TenantRunner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -165,11 +166,12 @@ class PlatformAuthController extends Controller
 
         $session->end();
 
-        // The token opened with this session's code (valid 60 s after the session starts) stops working now.
-        if ($session->tenant && $session->accessed_at) {
+        SupportExchangeCode::where('tenant_id', $session->tenant_id)->whereNull('used_at')->update(['used_at' => now()]);
+        // The token opened with this session's code (valid 60 s after the session starts) stops working now. An academy
+        // whose schema was never made, or is gone, holds no tokens.
+        if ($session->tenant && $session->accessed_at && app(TenantDatabaseManager::class)->schemaExists(app(TenantDatabaseManager::class)->getSchemaName($session->tenant))) {
             app(TenantRunner::class)->run($session->tenant, fn () => TenantToken::where('name', 'support_token')
                 ->whereBetween('created_at', [$session->accessed_at->copy()->subSecond(), $session->accessed_at->copy()->addSeconds(65)])->delete());
-            SupportExchangeCode::where('tenant_id', $session->tenant_id)->whereNull('used_at')->update(['used_at' => now()]);
         }
 
         AuditLogger::log(

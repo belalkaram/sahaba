@@ -38,7 +38,8 @@ The owner created two accounts from `/platform/tenants` and could not sign in to
 
 - New API tests: `PlatformTenantLoginTest` (8) and `PlatformTenantControlTest` (11) pass.
 - Web: types, 149 unit tests and the design check pass.
-- The full API suite had not finished when this was released, at the owner's request. A first run stopped at PHP's 128 MB memory limit, so it gave no result.
+- Full API suite: 811 of 812 passed; it finished after the release (PR 54). The one failure: ending a support session answered 500 for an academy without a database schema. Fixed after it; the 18 related tests pass, the full suite was not run again.
+- Production build passes.
 
 - Browser, against a separate local database: created an independent teacher (mixed-case email) and a school; signed in as the teacher in the browser, and as both owners through the API after emptying the teacher's account; wrong password; emptied and deleted the teacher's account; suspended the school and read the message; opened every console page.
 - Every console read address was called as super admin and as support staff: support staff is refused what it has no permission for. `waapi/devices` answers 502 while WhatsApp is not set up.
