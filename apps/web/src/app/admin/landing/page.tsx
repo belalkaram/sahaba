@@ -6,6 +6,7 @@
  * Requires tenant.branding — the API enforces this; no frontend gate needed.
  */
 import React from 'react';
+import { ListingCard } from '../../../features/tenant-landing/listing-switch';
 import { LandingEditor } from '../../../features/tenant-landing/editor/LandingEditor';
 
 export default function AdminLandingPage() {
@@ -16,6 +17,7 @@ export default function AdminLandingPage() {
         <p className="mt-1 text-sm text-fg-muted">
           عدّل شكل صفحتك العامة وانشرها — التغييرات توصل لزوارك خلال دقيقة.
         </p>
+        <div className="mt-4 max-w-2xl"><ListingCard /></div>
       </div>
       <LandingEditor />
     </div>

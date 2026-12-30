@@ -32,6 +32,8 @@ export interface TransferDetails {
   iban: string | null;
   instructions: string | null;
   currency: string;
+  /** Number that receives transfers from Egypt; null for visitors from anywhere else. */
+  phone: string | null;
 }
 
 export interface PlatformCapacityRequest extends Omit<TenantCapacityRequest, 'requested_by_name'> {

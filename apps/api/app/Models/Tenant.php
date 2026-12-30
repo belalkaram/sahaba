@@ -50,6 +50,17 @@ class Tenant extends Model
     ];
 
     /**
+     * The logo as every page reads it (OD-73). An uploaded file wins over a pasted link, and its `v`
+     * changes with each upload so browsers never keep the old one. The path is relative to the API.
+     */
+    public function getLogoUrlAttribute(?string $value): ?string
+    {
+        $path = $this->brand_settings['logo_path'] ?? null;
+
+        return $path ? '/api/v1/public/academy/logo?tenant='.$this->slug.'&v='.substr(md5($path), 0, 8) : $value;
+    }
+
+    /**
      * Check if tenant allows a specific authentication mode.
      */
     public function allowsAuthMode(string $mode): bool

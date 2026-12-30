@@ -43,8 +43,6 @@ class PublicAcademyController extends Controller
     public function profile(Request $request): JsonResponse
     {
         $tenant = $this->context->getTenantOrFail();
-        $logoPath = $tenant->brand_settings['logo_path'] ?? null;
-
         $previewToken = $request->query('preview');
         $landing = $this->landingService->resolvePublic($tenant, $previewToken ?: null);
 
@@ -55,9 +53,7 @@ class PublicAcademyController extends Controller
             'organization_kind' => $tenant->organization_kind,
             'city' => $tenant->city,
             'brand_tagline' => $tenant->brand_tagline,
-            'logo_url' => $logoPath
-                ? '/api/v1/public/academy/logo?tenant='.$tenant->slug.'&v='.substr(md5($logoPath), 0, 8)
-                : $tenant->logo_url,
+            'logo_url' => $tenant->logo_url,
             'primary_color' => $tenant->primary_color,
             'services' => $tenant->services,
             // The sign-up buttons go when the super admin closes the page they lead to.

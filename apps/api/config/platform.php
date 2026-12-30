@@ -34,6 +34,12 @@ return [
     'capacity_enforced' => (bool) env('CAPACITY_ENFORCED', true),
 
     /*
+    | Number that receives seat transfers from Egypt. Shown on /admin/capacity to visitors from Egypt only (OD-72);
+    | the bank details of the platform's pricing are shown to everyone. Empty = not shown.
+    */
+    'egypt_transfer_phone' => (string) env('PLATFORM_EGYPT_TRANSFER_PHONE', '+201019033661'),
+
+    /*
     | Sign-in / public-form rate limit (the `auth` limiter), per minute. Production keeps the defaults; only
     | the e2e CI job raises them, because its suite signs the same seeded users in from one IP many times.
     */

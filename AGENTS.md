@@ -35,6 +35,20 @@ Approved documentation is authoritative.
 - Avoid unnecessary abstractions.
 - Do not make unrelated refactors.
 
+### Arabic text: always in both dialects
+
+Every Arabic text a person can see (page, button, message, API error, mail, notification) is written twice, in the same change:
+
+1. **Saudi** in the source code. It is the key.
+2. **Egyptian** in the catalog. Never write Egyptian in the source.
+
+This applies to new text and to every edit of old text, because an edited text is a new key. In `apps/web`:
+
+- `node scripts/dialect/extract.mjs missing` lists the texts that have no reviewed Egyptian wording.
+- `node scripts/dialect/extract.mjs add <file.json>` adds them: `{"Saudi text": "Egyptian text"}`, or `null` when both dialects say it the same way.
+
+A task is not done until `missing` reports 0. `npm run lint:design` fails otherwise. Something that differs by country (currency, a transfer number) follows the visitor's country as well. See ADR-015.
+
 ## 4. After Coding
 
 - Run the required tests.

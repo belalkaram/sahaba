@@ -30,6 +30,7 @@ import { MobileSheet } from './mobile-sheet';
 import { WelcomeBanner } from './welcome-banner';
 import { ThemeSwitcher } from './theme-switcher';
 import { CommandPalette } from './command-palette';
+import { SeatsBadge } from './seats-badge';
 import { SectionTabs } from './section-tabs';
 import { useNavCounts } from '../../hooks/use-nav-counts';
 import { NotificationBell } from './notification-bell';
@@ -37,7 +38,8 @@ import { Avatar, avatarKindFor, type AvatarKind } from '../ui/avatar';
 import { BrandMark } from '../brand/brand-mark';
 import { cn } from '../../lib/cn';
 import { formatNumber } from '../../lib/format';
-import { readableBrandColor } from '../../lib/brand-color';
+import { mediaSrc } from '../../lib/media-src';
+import { deriveWorkspaceTheme } from '../../lib/theme/derive-tenant-theme';
 import { onPartialFailure } from '../../lib/partial-failure';
 import { gsap, useGSAP, MOTION, prefersReducedMotion } from '../../lib/motion';
 import type { Experience } from '../../types/auth';
@@ -213,10 +215,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
 
   // Tenant brand color (the academy's own color) applies inside its workspace only.
   useEffect(() => {
-    const root = document.documentElement;
-    const color = area === 'tenant' ? readableBrandColor(tenant?.branding?.primary_color) : null;
-    if (color) root.style.setProperty('--brand-primary', color);
-    else root.style.removeProperty('--brand-primary');
+    const css = area === 'tenant' ? deriveWorkspaceTheme(tenant?.branding?.primary_color) : '';
+    if (!css) return;
+    const style = document.createElement('style');
+    style.id = 'workspace-theme';
+    style.textContent = css;
+    document.head.appendChild(style);
+    return () => style.remove();
   }, [tenant?.branding?.primary_color, area]);
 
   // Ctrl/⌘+K opens quick navigation
@@ -380,7 +385,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
             <div className="shrink-0 px-3 pt-3">
               <div className="flex items-center gap-2.5 rounded-md border border-border bg-surface-raised px-3 py-2.5">
                 {tenant?.branding?.logo_url && area === 'tenant' ? (
-                  <img src={tenant.branding.logo_url} alt="" className="h-8 w-8 shrink-0 rounded-sm border border-border bg-white object-contain p-0.5" />
+                  <img src={mediaSrc(tenant.branding.logo_url) ?? undefined} alt="" className="h-8 w-auto min-w-8 max-w-20 shrink-0 rounded-sm border border-border bg-white object-contain p-0.5" />
                 ) : (
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-sm bg-primary-subtle text-sm font-bold text-primary-subtle-fg" aria-hidden>
                     {(contextName ?? BRAND.nameAr).slice(0, 1)}
@@ -416,11 +421,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Top bar */}
-          <header className="chrome-surface sticky top-3 z-40 mx-3 mt-3 flex h-[64px] items-center gap-3 rounded-full border border-[var(--glass-border)] px-3 shadow-[var(--glass-shadow)] sm:px-4">
+          <header className="group/bar chrome-surface sticky top-3 z-40 mx-3 mt-3 flex h-[64px] items-center gap-3 rounded-full border border-[var(--glass-border)] px-3 shadow-[var(--glass-shadow)] sm:px-4">
             {/* Mobile: the menu opens only from "المزيد" in the bottom bar. */}
             <Link href="/" className="flex items-center gap-2 md:hidden">
               <BrandMark size={40} decorative />
-              <span className="font-display text-lg text-fg">{BRAND.nameAr}</span>
+              {/* On a narrow phone the seats take the place of the name; the mark stays. */}
+              <span className="font-display text-lg text-fg max-[430px]:group-has-data-seats/bar:hidden">{BRAND.nameAr}</span>
             </Link>
 
             {/* Quick navigation */}
@@ -443,6 +449,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
               >
                 <Search size={18} strokeWidth={1.75} aria-hidden />
               </button>
+              {area === 'tenant' && <SeatsBadge />}
               <ThemeSwitcher />
               {area === 'tenant' && <NotificationBell />}
               <UserMenu

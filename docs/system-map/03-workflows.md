@@ -307,7 +307,7 @@ sequenceDiagram
 
 - المالك يعدّل من `/admin/landing`: مسودة `PUT /tenant/landing/draft` → معاينة `preview-token` → نشر `POST /tenant/landing/publish` (5 قوالب + 4 ألوان، ADR-007).
 - الزوار: `/a/{slug}` و `/a/{slug}/courses` و `/a/{slug}/teachers` ← `GET /public/academy/*` (بالـ slug).
-- الدليل العام `/teachers` و `/academies`: المدرس بيظهر لو فعّل ملفه العام من `/teacher/profile`، والأكاديمية لو السوبر أدمن فعّل `is_listed` (OD-40).
+- الدليل العام `/teachers` و `/academies`: المدرس بيظهر لو فعّل ملفه العام من `/teacher/profile`، والأكاديمية لو فعّلت المفتاح من `/admin/landing` أو السوبر أدمن فعّله (OD-40، OD-72).
 
 ## W14. التحليلات والتقارير
 

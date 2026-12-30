@@ -10,6 +10,7 @@ import { Badge } from '../../components/ui/badge';
 import { buttonClasses } from '../../components/ui/button-styles';
 import { IconNext } from '../../components/icons/directional';
 import { formatNumber } from '../../lib/format';
+import { mediaSrc } from '../../lib/media-src';
 import { tenantWording } from '../../lib/tenant-wording';
 
 /** Remote image that falls back to `children` if the file is missing or fails to load. */
@@ -31,10 +32,11 @@ export function SafeImage({
   const checkLoaded = useCallback((img: HTMLImageElement | null) => {
     if (img?.complete && img.naturalWidth === 0) setFailed(true);
   }, []);
-  if (!src || failed) return <>{children}</>;
+  const url = mediaSrc(src);
+  if (!url || failed) return <>{children}</>;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- tenant-served image in a fixed box
-    <img ref={checkLoaded} src={src} alt="" width={width} height={height} loading="lazy" decoding="async" onError={() => setFailed(true)} className={className} />
+    <img ref={checkLoaded} src={url} alt="" width={width} height={height} loading="lazy" decoding="async" onError={() => setFailed(true)} className={className} />
   );
 }
 

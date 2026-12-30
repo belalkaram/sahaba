@@ -10,10 +10,14 @@ import { useAuth } from '../../../context/auth-context';
 import { usePageLabel } from '../../../hooks/use-page-access';
 import { useTenantKind } from '../../../hooks/useTenantKind';
 import { ImageUploader } from '../../../components/ui/image-uploader';
+import { mediaSrc } from '../../../lib/media-src';
 import { Switch } from '../../../components/ui/switch';
 
 import { Check } from 'lucide-react';
 import { TenantNotificationEmail } from '../../../features/notifications/tenant-notification-email';
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
 export default function TenantSettingsPage() {
   const { refreshSession } = useAuth();
   const kind = useTenantKind();
@@ -21,7 +25,6 @@ export default function TenantSettingsPage() {
   // ADR-012: a creator's subscribers sign in with email/mobile + password; there are no access codes.
   const creator = kind.isCreator;
   const [tenant, setTenant] = useState<TenantCurrentInfo | null>(null);
-  const [logoVersion, setLogoVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +63,9 @@ export default function TenantSettingsPage() {
     loadSettings();
   }, []);
 
+  // An uploaded logo is changed by its own buttons; only a pasted link belongs to the form.
+  const uploadedLogo = logoUrl.includes('/public/academy/logo');
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -70,7 +76,7 @@ export default function TenantSettingsPage() {
       const res = await adminApi.updateTenantSettings({
         name,
         brand_tagline: tagline.trim() || null,
-        logo_url: logoUrl.trim() || null,
+        logo_url: uploadedLogo ? undefined : logoUrl.trim() || null,
         primary_color: primaryColor,
         secondary_color: secondaryColor,
         auth_mode: authMode,
@@ -185,32 +191,30 @@ export default function TenantSettingsPage() {
                     {creator ? 'شعار صفحتك' : 'شعار المؤسسة'}
                   </label>
                   <ImageUploader
-                    shape="avatar"
+                    shape="logo"
                     label="ارفع الشعار"
                     hint="الشعار يطلع في القائمة الجانبية وفي صفحتك العامة (JPG أو PNG أو WebP، لين ٣ ميجابايت)"
                     hasImage={Boolean(logoUrl)}
-                    version={logoVersion}
-                    loadCurrent={() => adminApi.tenantLogoBlob()}
+                    src={mediaSrc(logoUrl)}
                     onUpload={async (file) => {
                       const res = await adminApi.uploadTenantLogo(file);
                       setTenant(res.tenant);
                       setLogoUrl(res.logo_url);
-                      setLogoVersion((v) => v + 1);
                       await refreshSession();
                     }}
                     onRemove={async () => {
                       const res = await adminApi.deleteTenantLogo();
                       setTenant(res.tenant);
                       setLogoUrl('');
-                      setLogoVersion((v) => v + 1);
                       await refreshSession();
                     }}
                   />
                 </div>
 
+                {!uploadedLogo && (
                 <div>
                   <label className="block text-xs font-semibold text-secondary mb-1.5">
-                    رابط الشعار
+                    أو حط رابط الشعار
                   </label>
                   <input aria-label="رابط الشعار"
                     type="url"
@@ -221,6 +225,7 @@ export default function TenantSettingsPage() {
                     dir="ltr"
                   />
                 </div>
+                )}
               </div>
             </Card>
 
@@ -229,6 +234,14 @@ export default function TenantSettingsPage() {
               <h2 className="text-base font-bold text-fg border-b border-border pb-3">
                 ٢. الألوان
               </h2>
+              <p className="text-xs text-fg-muted">
+                هذي الألوان تطلع في لوحتك وفي صفحتك العامة مع بعض.{' '}
+                {tenant && (
+                  <a href={`/a/${tenant.slug}`} target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">
+                    شوف صفحتك العامة
+                  </a>
+                )}
+              </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -239,13 +252,16 @@ export default function TenantSettingsPage() {
                     <input
                       aria-label="اللون الأساسي"
                       type="color"
-                      value={primaryColor}
+                      value={HEX.test(primaryColor) ? primaryColor : '#000000'}
                       onChange={(e) => setPrimaryColor(e.target.value)}
                       className="h-10 w-12 rounded-sm cursor-pointer bg-transparent border-0"
                     />
                     <input
                       aria-label="كود اللون الأساسي"
                       type="text"
+                      required
+                      pattern="#[0-9a-fA-F]{6}"
+                      title="اكتب اللون كذا: ‎#0C7F6D"
                       value={primaryColor}
                       onChange={(e) => setPrimaryColor(e.target.value)}
                       className="w-full bg-background border border-border rounded-md px-3 py-2 text-xs text-fg font-mono focus:outline-none focus:border-primary"
@@ -262,13 +278,16 @@ export default function TenantSettingsPage() {
                     <input
                       aria-label="اللون الثانوي"
                       type="color"
-                      value={secondaryColor}
+                      value={HEX.test(secondaryColor) ? secondaryColor : '#000000'}
                       onChange={(e) => setSecondaryColor(e.target.value)}
                       className="h-10 w-12 rounded-sm cursor-pointer bg-transparent border-0"
                     />
                     <input
                       aria-label="كود اللون الثانوي"
                       type="text"
+                      required
+                      pattern="#[0-9a-fA-F]{6}"
+                      title="اكتب اللون كذا: ‎#0C7F6D"
                       value={secondaryColor}
                       onChange={(e) => setSecondaryColor(e.target.value)}
                       className="w-full bg-background border border-border rounded-md px-3 py-2 text-xs text-fg font-mono focus:outline-none focus:border-primary"

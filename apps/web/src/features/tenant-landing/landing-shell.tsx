@@ -16,6 +16,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AcademyProvider } from '../public-academy/academy-context';
 import { deriveTenantTheme, isValidPalette, DEFAULT_PALETTE } from '../../lib/theme/derive-tenant-theme';
 import { publicAcademyApi } from '../../lib/public-api';
+import { mediaSrc } from '../../lib/media-src';
 import type { AcademyProfile } from '../../lib/public-api';
 import { TemplateHeader } from './template-components';
 
@@ -48,6 +49,8 @@ export function LandingShell({ profile: initial, children, footer }: Props) {
 
   const palette = isValidPalette(profile.landing?.palette) ? profile.landing!.palette : DEFAULT_PALETTE;
   const themeCSS = useMemo(() => deriveTenantTheme(palette).css, [palette]);
+  // Every template reads the logo from this value, so the address is completed once, here.
+  const academy = useMemo(() => ({ ...profile, logo_url: mediaSrc(profile.logo_url) }), [profile]);
   const templateId = profile.landing?.template ?? 'oasis';
 
   return (
@@ -57,7 +60,7 @@ export function LandingShell({ profile: initial, children, footer }: Props) {
         // leaving the published ones behind. [data-tenant-theme] outranks the global :root tokens.
         <style id="tenant-theme" dangerouslySetInnerHTML={{ __html: themeCSS }} />
       )}
-      <AcademyProvider value={profile}>
+      <AcademyProvider value={academy}>
         {/*
          * data-tenant-theme  → CSS variables scope (ADR-007 §3.2)
          * data-template       → template identifier for template-specific styling

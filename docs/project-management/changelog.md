@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Colours and logo in one place] - 2026-12-30 [migration: none]
+
+- **Fixed:** colours saved in the settings now change the public page, and publishing the public page updates the settings (OD-73).
+- **Fixed:** the dashboard's buttons and the public page's gradient follow the academy's colours. A light colour is shown in a readable shade.
+- **Fixed:** the uploaded logo shows in the dashboard, on the public page and in the directory, whole and uncropped.
+- **Fixed:** the settings form saves again after a logo upload.
+- API: `PUT /tenant/settings` accepts colours as `#RRGGBB` only.
+
+## [Showing on Sahaba, seats in the bar] - 2026-12-30 [migration: none]
+
+- **Added:** one switch shows or hides the academy on the platform's home page and in `/academies`: in «صفحتي العامة» and on the academy's home. Until now the setting existed only in the API, with no button anywhere (OD-72, changes OD-40). It cannot be switched on while the platform has closed the public page.
+- **Added:** the super admin has the same switch, and «مميزة», in «إدارة» ← «البيانات». The table marks the accounts that show.
+- **Added:** the number of seats bought is in the top bar for whoever may buy more. It opens the capacity page.
+- **Added:** visitors from Egypt see the transfer number on the capacity page (`PLATFORM_EGYPT_TRANSFER_PHONE`). Everything else on the page is the same for all.
+- **Rule:** every Arabic text is written in both dialects in the same change (`AGENTS.md`). `npm run lint:design` fails while a text has no reviewed Egyptian wording; `extract.mjs add` adds it.
+- API: `PUT /tenant/landing/listing`; `listed` in `GET /tenant/landing`; `transfer.phone` in `GET /tenant/capacity`.
+
 ## [Seats from the console] - 2026-12-30 [migration: none]
 
 - **Added:** the super admin adds seats to an academy, or sets its whole number, without a request: «المقاعد» in «إدارة», and «تعديل المقاعد» in `/platform/capacity` (OD-71). The reason is optional.

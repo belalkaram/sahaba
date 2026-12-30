@@ -239,4 +239,12 @@ class CapacityTest extends TestCase
         $names = collect($this->asPlatform()->getJson('/api/v1/platform/audit-logs?action=tenant.capacity.requested')->assertOk()->json('data.audit_logs'))->pluck('actor_name', 'actor_type');
         $this->assertSame(['staff' => 'Owner', 'student' => 'مستخدم من المؤسسة', 'user' => null], ['staff' => $names['staff'], 'student' => $names['student'], 'user' => $names['user']]);
     }
+
+    public function test_the_transfer_number_is_shown_to_visitors_from_egypt_only(): void
+    {
+        $phone = fn (string $country) => $this->asOwner()->getJson('/api/v1/tenant/capacity', ['CF-IPCountry' => $country])->assertOk()->json('data.transfer.phone');
+        $this->assertSame('+201019033661', $phone('EG'));
+        $this->assertNull($phone('SA'));
+        $this->assertNull($phone('AE'));
+    }
 }

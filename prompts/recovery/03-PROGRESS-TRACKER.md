@@ -329,6 +329,8 @@ Plan: `docs/plans/2026-12-24-organization-simplification-plan.md`.
 | TEN-1 | Console: working sign-in after creation, owners' details, empty and delete an academy, compact table (OD-70) | VERIFIED locally | `docs/recovery-reports/PLATFORM-TENANTS.md` |
 | TEN-2 | Homework files: stored privately per academy, downloadable, removed with the academy | VERIFIED locally | `docs/recovery-reports/PLATFORM-TENANTS.md` |
 | TEN-3 | Seats added directly by the super admin, waiting requests counted on the menu, real names in the platform log (OD-71) | VERIFIED locally | `docs/recovery-reports/PLATFORM-TENANTS.md` |
+| TEN-4 | Switch to show an academy on the platform's home page, seats bought in the top bar, transfer number for Egypt, two-dialect rule (OD-72) | VERIFIED locally | `docs/recovery-reports/PLATFORM-TENANTS.md` |
+| TEN-5 | Settings colours follow to the public page and the dashboard; the uploaded logo shows everywhere (OD-73) | IMPLEMENTED (related tests pass; full suite and browser upload not run) | `docs/recovery-reports/PLATFORM-TENANTS.md` |
 
 ## External prerequisites (owner action)
 

@@ -1,4 +1,5 @@
 import { apiClient } from './api-client';
+import { mediaSrc } from './media-src';
 
 export interface PublicConfig {
   demo_login_enabled: boolean;
@@ -294,7 +295,7 @@ export const publicAcademyApi = {
   },
   /** Absolute image URL (server adds ?tenant= so a bare <img> can load it). */
   imageSrc(path: string | null): string | null {
-    return path ? apiClient.url(path) : null;
+    return mediaSrc(path);
   },
 };
 

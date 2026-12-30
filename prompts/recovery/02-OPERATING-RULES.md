@@ -65,6 +65,10 @@ Every task must end with the relevant commands run and their real output summari
 5. Write/append the phase report `docs/recovery-reports/<PHASE>.md` using `templates/TASK-REPORT.md`.
 6. Do **not** change `current-state.md` "Current Mode" away from `RECOVERY` — only R9 may do that.
 
+## 8b. Arabic text in both dialects
+
+Every new or edited Arabic text a person can see is written in Saudi in the source and in Egyptian in the catalog, in the same change. `node scripts/dialect/extract.mjs missing` (in `apps/web`) must report 0 before a task is done. How: root `AGENTS.md`, section 3.
+
 ## 9. When to stop and ask
 
 Stop and ask the user (do not guess) when:

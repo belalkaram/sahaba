@@ -173,7 +173,6 @@ class PublicDirectoryController extends Controller
     /** @return array<string, mixed> */
     private function academyCard(Tenant $tenant): array
     {
-        $logoPath = $tenant->brand_settings['logo_path'] ?? null;
 
         return [
             'slug' => $tenant->slug,
@@ -182,9 +181,7 @@ class PublicDirectoryController extends Controller
             'organization_kind' => $tenant->organization_kind,
             'city' => $tenant->city,
             'tagline' => $tenant->brand_tagline,
-            'logo_url' => $logoPath
-                ? '/api/v1/public/academy/logo?tenant='.$tenant->slug.'&v='.substr(md5($logoPath), 0, 8)
-                : $tenant->logo_url,
+            'logo_url' => $tenant->logo_url,
             'primary_color' => $tenant->primary_color,
             'services' => $tenant->services,
             'courses_count' => $tenant->public_courses_count !== null ? (int) $tenant->public_courses_count : null,

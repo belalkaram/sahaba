@@ -13,6 +13,7 @@ import { useAuth } from '../../context/auth-context';
 import { useOpenPage } from '../../hooks/use-page-access';
 import { formatDate } from '../../lib/format';
 import { landingApi, type LandingStateResponse } from '../tenant-landing/api';
+import { ListingSwitch } from '../tenant-landing/listing-switch';
 import { noticeKey, publicPageUrl, readNotice, saveNotice, whatsappShareUrl, type PublicPageNotice } from './public-page';
 
 /** «صفحتك العامة جاهزة»: the link of the public page, on the home of whoever may edit it (`admin.landing`). */
@@ -93,6 +94,7 @@ function CardBody({ name, slug, storageKey }: { name: string; slug: string; stor
             <ChevronDown size={18} className={`shrink-0 text-fg-muted transition-transform ${notice.collapsed ? '' : 'rotate-180'}`} aria-hidden />
           </button>
         </h2>
+        <ListingSwitch className="mt-3" listed={state.listed} pageOpen onChange={(listed) => setState({ ...state, listed })} />
         {!notice.collapsed && (
           <div className="mt-3 space-y-3">
             <p className="text-sm text-fg-muted">

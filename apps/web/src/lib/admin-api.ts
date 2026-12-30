@@ -486,10 +486,6 @@ export const adminApi = {
     return res.data;
   },
 
-  tenantLogoBlob(): Promise<Blob> {
-    return apiClient.blob('/public/academy/logo');
-  },
-
   /** The main email that hears about new sign-ups, and who is mailed while it is empty. */
   async getNotificationSettings(): Promise<NotificationSettings> {
     return (await apiClient.get<NotificationSettings>('/tenant/notification-settings')).data;

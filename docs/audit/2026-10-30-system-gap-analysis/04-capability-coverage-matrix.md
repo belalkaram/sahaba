@@ -17,6 +17,7 @@
 | FR-TEN-001 | إنشاء مؤسسة | TenantProvisioningService خدمة متكاملة ذرية (R2-4) | واجهة تهيئة فورية حقيقية بالمنصة (R2-6) | **REAL** | T-SEC-01, T-RBAC-03, T-FEAT-25 (مغلق ومفحوص) |
 | FR-TEN-006 | إدارة المؤسسة ومسح بياناتها وحذفها | TenantOwnerService + TenantRemovalService، صلاحية `tenants.delete` وتأكيد كلمة المرور وتدقيق (OD-70) | نافذة «إدارة» في /platform/tenants | **REAL** | PlatformTenantLoginTest، PlatformTenantControlTest |
 | FR-TEN-007 | مقاعد المؤسسة وطلبات زيادتها | PlatformCapacityController + CapacityNotices، صلاحية `capacity.manage` وتدقيق (ADR-006، OD-71) | /platform/capacity وتبويب «المقاعد» في «إدارة»، و/admin/capacity عند المؤسسة | **REAL** | CapacityTest |
+| FR-TEN-008 | ظهور المؤسسة في صفحة المنصة الرئيسية | `PUT /tenant/landing/listing` و`/platform/directory/academies/{id}/toggle` (OD-40، OD-72) | مفتاح في /admin/landing والرئيسية، وفي «إدارة» عند المنصة | **REAL** | TenantLandingSettingsTest، PublicShowcaseDirectoryTest |
 | FR-TEN-002/003 | نوع المؤسسة والإعدادات | TenantCurrentController::update + API (R2-7) | شاشة إعدادات المؤسسة /admin/settings (R2-7) | **REAL** | مغلق ومفحوص |
 | FR-TEN-004 | الهوية البصرية | API تحديث الهوية والألوان (R2-7) | محدد ألوان ومعاينة حية لشعار وألوان المنصة (R2-7) | **REAL** | مغلق ومفحوص |
 | FR-TEN-005 | تفعيل الأقسام online/offline | TenantModuleMiddleware يفرض التفعيل بمستوى المؤسسة (R1-A5)، والقائمة من `GET /platform/modules` (DAC-1)، وقفل وفتح كل صفحة وخدمة على مستوى المنصة أو النوع أو المؤسسة (DAC-3، DAC-4) | يقرأ من عقد /auth/me | **REAL** | T-RBAC-12 (مغلق بالـ Backend) |

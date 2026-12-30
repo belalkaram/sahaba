@@ -5,7 +5,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
 // @ts-ignore - Node 24 native test runner requires .ts extension for ESM resolution
-import { deriveTenantTheme, isValidPalette, DEFAULT_PALETTE, type TenantPalette } from '../src/lib/theme/derive-tenant-theme.ts';
+import { deriveTenantTheme, deriveWorkspaceTheme, isValidPalette, DEFAULT_PALETTE, type TenantPalette } from '../src/lib/theme/derive-tenant-theme.ts';
 
 const PLATFORM_PALETTE: TenantPalette = DEFAULT_PALETTE;
 
@@ -189,5 +189,28 @@ describe('deriveTenantTheme — button brand tokens', () => {
     const light = deriveTenantTheme(CUSTOM).css.split('[data-tenant-theme][data-theme')[0];
     assert.match(light, new RegExp(`--primary-gradient: linear-gradient\\(180deg, #[0-9a-f]{6}, ${CUSTOM.primary.toLowerCase()}\\);`));
     assert.doesNotMatch(light, /#0A7363|#149C84/i);
+  });
+});
+
+describe('owner colours are used, not ignored', () => {
+  test('the secondary colour starts the brand gradient', () => {
+    assert.match(deriveTenantTheme({ ...PLATFORM_PALETTE, secondary: '#9333EA' }).css, /--gradient-brand: linear-gradient\(135deg, #9333ea 0%/);
+  });
+
+  test('the workspace buttons follow the academy colour, in light and dark', () => {
+    const css = deriveWorkspaceTheme('#1D4ED8');
+    assert.match(css, /:root:root \{ --primary: #1D4ED8;/);
+    assert.match(css, /--primary-gradient: linear-gradient\(180deg, #[0-9a-f]{6}, #1D4ED8\)/);
+    assert.match(css, /data-theme="dark"/);
+  });
+
+  test('a light colour becomes a readable shade of itself, not the platform green', () => {
+    const shade = /--primary: (#[0-9a-f]{6});/.exec(deriveWorkspaceTheme('#F59E0B'))?.[1] ?? '';
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(shade.slice(i, i + 2), 16));
+    assert.ok(r > g && g > b, shade);
+  });
+
+  test('no colour, an invalid one and the platform default keep the platform tokens', () => {
+    for (const c of [null, 'red', DEFAULT_PALETTE.primary]) assert.strictEqual(deriveWorkspaceTheme(c), '');
   });
 });

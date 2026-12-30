@@ -59,6 +59,8 @@ export interface LandingStateResponse {
   version: number;
   /** Whether visitors can open the page now; only the super admin closes it. */
   public_page: { open: boolean; message: string | null; until: string | null };
+  /** Shown on the platform's home page and in /academies (OD-72). */
+  listed: boolean;
   templates: Array<{
     id: TemplateId;
     name_ar: string;
@@ -108,6 +110,11 @@ export const landingApi = {
   /** GET /tenant/landing — fetch published + draft + template list + presets */
   getState(): Promise<{ data: LandingStateResponse }> {
     return apiClient.get('/tenant/landing');
+  },
+
+  /** PUT /tenant/landing/listing — show or hide the academy on the platform's own pages */
+  setListed(listed: boolean): Promise<{ data: { listed: boolean } }> {
+    return apiClient.put('/tenant/landing/listing', { listed });
   },
 
   /** PUT /tenant/landing/draft — save full draft (idempotent) */
