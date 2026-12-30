@@ -1469,6 +1469,7 @@ return [
         'api.platform.capacity.proof' => ['pages' => ['platform.capacity']],
         'api.platform.capacity.reject' => ['pages' => ['platform.capacity']],
         'api.platform.capacity.tenants' => ['pages' => ['platform.capacity']],
+        'api.platform.capacity.tenant' => ['pages' => ['platform.capacity']],
         'api.platform.capacity.set_quota' => ['pages' => ['platform.capacity']],
         'api.platform.contact_messages.index' => ['pages' => ['platform.settings']],
         'api.platform.contact_messages.handled' => ['pages' => ['platform.settings']],

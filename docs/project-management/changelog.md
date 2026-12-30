@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Seats from the console] - 2026-12-30 [migration: none]
+
+- **Added:** the super admin adds seats to an academy, or sets its whole number, without a request: «المقاعد» in «إدارة», and «تعديل المقاعد» in `/platform/capacity` (OD-71). The reason is optional.
+- **Added:** waiting capacity requests and academy applications are counted on the console's menu, read again every minute. A capacity request is also mailed to the platform's main email, when one is set.
+- **Added:** the academy is told when its seats change or its request is refused (`capacity_updated`).
+- **Fixed:** the platform's audit log called every academy user «مستخدم محذوف». Staff now show by name, also in old entries; only somebody who was really deleted is called deleted.
+- **Fixed:** four or more tabs no longer overlap on a phone; the row scrolls.
+- API: `GET /platform/capacity/tenants/{id}`; `PUT` on the same address takes `add` or `seat_quota`.
+
 ## [Homework files] - 2026-12-30 [migration: none]
 
 - **Fixed:** sending homework with an attached file failed with a server error, because the storage disk it used (`tenant_private`) was never configured. Written answers were not affected.

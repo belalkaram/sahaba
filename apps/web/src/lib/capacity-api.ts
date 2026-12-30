@@ -53,6 +53,13 @@ export interface PlatformTenantCapacity {
   used: number | null;
 }
 
+/** One academy's seats, as the platform sees them. */
+export interface TenantSeats {
+  seat_quota: number | null;
+  used: number;
+  pending_request: PlatformCapacityRequest | null;
+}
+
 interface Paged<T> {
   items: T[];
   total: number;
@@ -102,8 +109,13 @@ export const platformCapacityApi = {
     const p = res.meta.pagination;
     return { items: res.data.tenants, total: p?.total ?? 0, lastPage: p?.last_page ?? 1, defaultQuota: res.data.default_seat_quota };
   },
-  async setQuota(tenantId: string, seat_quota: number, reason: string): Promise<void> {
-    await apiClient.put(`/platform/capacity/tenants/${tenantId}`, { seat_quota, reason }, platformOptions());
+  async tenant(tenantId: string): Promise<TenantSeats> {
+    return (await apiClient.get<TenantSeats>(`/platform/capacity/tenants/${tenantId}`, platformOptions())).data;
+  },
+  /** Adds seats to what the academy has now, or sets the whole number. Returns the new limit. */
+  async changeSeats(tenantId: string, change: { add: number } | { seat_quota: number }, reason: string): Promise<number> {
+    const body = { ...change, reason: reason || undefined };
+    return (await apiClient.put<{ tenant: { seat_quota: number } }>(`/platform/capacity/tenants/${tenantId}`, body, platformOptions())).data.tenant.seat_quota;
   },
   async setDefault(default_seat_quota: number): Promise<number> {
     return (await apiClient.put<{ default_seat_quota: number }>('/platform/capacity/default', { default_seat_quota }, platformOptions())).data.default_seat_quota;

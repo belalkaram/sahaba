@@ -22,6 +22,7 @@ import { useToast } from '../../../components/ui/toast';
 import { ApiError } from '../../../lib/api-client';
 import { formatDateTime } from '../../../lib/format';
 import { platformApi } from '../../../lib/platform-api';
+import { platformCountsChanged } from '../../../features/platform/hooks/use-platform-counts';
 import {
   organizationApplicationApi,
   type OrganizationApplication,
@@ -115,6 +116,7 @@ export default function PlatformApplicationsPage() {
       }
       setDecision(null);
       void load();
+      platformCountsChanged();
     } catch (err) {
       toast.danger('ما قدرنا نحفظ القرار', err instanceof ApiError ? err.message : undefined);
     } finally {

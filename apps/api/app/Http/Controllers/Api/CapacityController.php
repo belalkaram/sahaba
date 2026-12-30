@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Domain\Platform\Capacity\CapacityNotices;
 use App\Domain\Platform\Capacity\TenantCapacityService;
 use App\Http\Controllers\Controller;
 use App\Models\CapacityRequest;
@@ -55,7 +56,7 @@ class CapacityController extends Controller
     }
 
     /** POST /tenant/capacity-requests (multipart: seats, amount, proof, note) */
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, CapacityNotices $notices): JsonResponse
     {
         $validated = $request->validate([
             'seats' => 'required|integer|min:1|max:100000',
@@ -98,6 +99,8 @@ class CapacityController extends Controller
             actorType: 'staff',
             actorId: $user->id,
         );
+
+        $notices->requested($this->context->getTenantOrFail(), $capacityRequest);
 
         return ApiResponse::success(['request' => $this->present($capacityRequest)], Response::HTTP_CREATED);
     }

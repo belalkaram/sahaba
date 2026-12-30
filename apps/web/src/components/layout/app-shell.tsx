@@ -20,7 +20,7 @@ import { homePathFor, useAuth } from '../../context/auth-context';
 import { PageGuard } from '../guards/page-guard';
 import type { SessionAccess } from '../../lib/access';
 import { publicApi } from '../../lib/public-api';
-import { activeNav, navSections, phoneSections, sectionCount, tabbedSection, userMenuItems, type NavContext, type NavItem, type OpenSection } from '../../config/navigation-registry';
+import { activeNav, navSections, phoneSections, sectionCount, tabbedSection, userMenuItems, type NavContext, type NavCounts, type NavItem, type OpenSection } from '../../config/navigation-registry';
 import { navIcon } from '../../config/nav-icons';
 import { BRAND } from '../../config/brand';
 import { SupportSessionBanner } from './support-session-banner';
@@ -58,7 +58,7 @@ export interface AppShellProps {
   experienceOverride?: Experience;
   area?: 'tenant' | 'platform';
   /** Platform staff are not tenant users: their identity comes from the platform session. */
-  identity?: { name: string; onLogout: () => void; permissions: Record<string, string>; access?: SessionAccess };
+  identity?: { name: string; onLogout: () => void; permissions: Record<string, string>; access?: SessionAccess; counts?: NavCounts };
 }
 
 /* -------------------------------------------------------------------------
@@ -179,7 +179,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
   const menuItems = useMemo(() => userMenuItems(navContext), [navContext]);
   const phoneBar = useMemo(() => phoneSections(sections), [sections]);
   const openPages = useMemo(() => sections.flatMap((s) => s.items.map((i) => i.page)), [sections]);
-  const counts = useNavCounts(area === 'tenant' ? session?.user?.id : undefined, openPages);
+  const tenantCounts = useNavCounts(area === 'tenant' ? session?.user?.id : undefined, openPages);
+  const counts = identity?.counts ?? tenantCounts;
   const active = activeNav(pathname ?? '', sections, navContext);
   const tabbed = tabbedSection(sections, active);
 
