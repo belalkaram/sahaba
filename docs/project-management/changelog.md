@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 - **Fixed:** the dashboard's buttons and the public page's gradient follow the academy's colours. A light colour is shown in a readable shade.
 - **Fixed:** the uploaded logo shows in the dashboard, on the public page and in the directory, whole and uncropped.
 - **Fixed:** the settings form saves again after a logo upload.
+- **Fixed:** the settings page no longer crashes after the logo is uploaded or deleted.
 - API: `PUT /tenant/settings` accepts colours as `#RRGGBB` only.
 
 ## [Showing on Sahaba, seats in the bar] - 2026-12-30 [migration: none]

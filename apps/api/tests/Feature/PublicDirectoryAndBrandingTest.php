@@ -246,6 +246,9 @@ class PublicDirectoryAndBrandingTest extends TestCase
             ->assertOk();
 
         $logoUrl = $res->json('data.logo_url');
+        // The settings page swaps this tenant for the one it loaded, so both have the same shape.
+        $current = $this->getJson('/api/v1/tenant/current', $headers)->json('data');
+        $this->assertSame($current, $res->json('data.tenant'));
         $this->assertNotNull($logoUrl);
         $this->assertStringContainsString('/public/academy/logo?tenant=academy-gamma&v=', $logoUrl);
 
@@ -269,8 +272,10 @@ class PublicDirectoryAndBrandingTest extends TestCase
         $this->get($logoUrl)->assertOk()->assertHeader('Content-Type', 'image/png');
 
         // 4. Delete logo
-        $this->deleteJson('/api/v1/tenant/logo', [], $headers)
+        $removed = $this->deleteJson('/api/v1/tenant/logo', [], $headers)
             ->assertOk();
+        $this->assertSame(array_keys($current), array_keys($removed->json('data.tenant')));
+        $this->assertSame($current['features'], $removed->json('data.tenant.features'));
 
         Storage::disk('local')->assertMissing($path);
         $this->assertNull($env['tenant']->fresh()->logo_url);

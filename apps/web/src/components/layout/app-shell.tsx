@@ -385,7 +385,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, experienceOverride
             <div className="shrink-0 px-3 pt-3">
               <div className="flex items-center gap-2.5 rounded-md border border-border bg-surface-raised px-3 py-2.5">
                 {tenant?.branding?.logo_url && area === 'tenant' ? (
-                  <img src={mediaSrc(tenant.branding.logo_url) ?? undefined} alt="" className="h-8 w-auto min-w-8 max-w-20 shrink-0 rounded-sm border border-border bg-white object-contain p-0.5" />
+                  <img src={mediaSrc(tenant.branding.logo_url) ?? undefined} alt="" className="h-8 w-auto min-w-8 max-w-20 shrink-0 rounded border border-border bg-white object-contain p-0.5" />
                 ) : (
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-sm bg-primary-subtle text-sm font-bold text-primary-subtle-fg" aria-hidden>
                     {(contextName ?? BRAND.nameAr).slice(0, 1)}
