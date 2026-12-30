@@ -37,7 +37,23 @@ class TenantLandingController extends Controller
         return ApiResponse::success($this->landing->getState($tenant) + [
             // The page exists from day one with the default design; only the super admin can close it.
             'public_page' => ['open' => $page['open'], 'message' => $page['message'], 'until' => $page['until']],
+            // OD-72: whether the platform's home page and /academies show this account.
+            'listed' => (bool) $tenant->is_listed,
         ]);
+    }
+
+    /** PUT /tenant/landing/listing {listed} — the academy shows or hides itself on the platform's own pages (OD-72). */
+    public function setListed(Request $request): JsonResponse
+    {
+        $listed = (bool) $request->validate(['listed' => 'required|boolean'])['listed'];
+        $tenant = $this->context->getTenantOrFail();
+        // A card that leads to a closed page helps nobody. Hiding is always allowed.
+        if ($listed && ! AccessResolver::for($tenant)->isOpen('public.academy')) {
+            return ApiResponse::error('PUBLIC_PAGE_CLOSED', 'صفحتك العامة مقفلة من إدارة المنصة، فما تقدر تظهر في صفحة سحابة الحين.', Response::HTTP_CONFLICT);
+        }
+        $this->landing->setListed($tenant, $listed, (string) $request->user()->id);
+
+        return ApiResponse::success(['listed' => $listed]);
     }
 
     /**

@@ -43,6 +43,7 @@ class CapacityController extends Controller
                 'iban' => $pricing->iban,
                 'instructions' => $pricing->transfer_instructions,
                 'currency' => Dialect::currency(),
+                'phone' => Dialect::isEgyptian() ? (config('platform.egypt_transfer_phone') ?: null) : null,
             ] : null,
         ]);
     }

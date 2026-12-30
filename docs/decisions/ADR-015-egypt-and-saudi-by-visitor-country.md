@@ -22,7 +22,7 @@
 
 ## Consequences
 
-- New or changed Arabic text needs a catalog entry: `node scripts/dialect/extract.mjs missing`.
+- New or changed Arabic text needs a catalog entry in the same change: `node scripts/dialect/extract.mjs missing` lists what is missing, `add <file.json>` adds it, and `npm run lint:design` fails until none is left (OD-72).
 - Country detection chooses wording and defaults only; it is never an authorization input (VPNs can change it).
 - Outside this ADR: academy time zone stays `Asia/Riyadh`; emails and WhatsApp messages sent to other people from
   queued jobs stay Saudi; page titles served to search engines stay Saudi.

@@ -20,7 +20,7 @@ export function BreezeHero({ academy, stats, showStats }: HeroProps) {
         <div className="flex flex-col items-center gap-6 text-center">
           {academy.logo_url && (
             <span className="grid h-24 w-24 place-items-center rounded-full bg-surface p-3 shadow-lg ring-8 ring-surface/60">
-              <HeroLogo academy={academy} className="h-16 w-16 rounded-full" />
+              <HeroLogo academy={academy} className="h-16 w-16" />
             </span>
           )}
           <HeroMeta academy={academy} className="justify-center text-fg-muted" chipClassName="rounded-full bg-surface px-3 py-1 text-primary shadow-xs" />

@@ -141,6 +141,8 @@ final class AuditCatalog
         'tenant.payment_settings.updated' => ['settings', 'عدّل وسائل الدفع'],
         'tenant.learner_access.updated' => ['settings', 'عدّل حد الأجهزة'],
         'tenant.landing.published' => ['settings', 'نشر الصفحة العامة'],
+        'tenant.landing.listed' => ['settings', 'أظهر الأكاديمية في صفحة سحابة'],
+        'tenant.landing.unlisted' => ['settings', 'أخفى الأكاديمية من صفحة سحابة'],
         'tenant.logo.updated' => ['settings', 'غيّر الشعار'],
         'tenant.logo.removed' => ['settings', 'حذف الشعار'],
         'tenant.capacity.requested' => ['settings', 'طلب زيادة السعة'],

@@ -12,6 +12,7 @@ import { SeatsEditor } from '../capacity/seats-editor';
 import { usePlatformCan } from '../platform-session';
 import { tenantControlApi, type TenantOverview } from './api';
 import { TenantDetailsForm } from './tenant-details-form';
+import { TenantListing } from './tenant-listing';
 import { TenantOwnersPanel } from './tenant-owners-panel';
 import { TenantRemovalPanel } from './tenant-removal-panel';
 
@@ -26,6 +27,7 @@ export function ManageTenantModal({ tenant, onClose, onUpdated, onDeleted }: {
 }) {
   const canDelete = usePlatformCan('tenants.delete');
   const canSeats = usePlatformCan('capacity.manage');
+  const canList = usePlatformCan('directory.manage');
   const [tab, setTab] = useState<Tab>('details');
   const [busy, setBusy] = useState(false);
   const [overview, setOverview] = useState<TenantOverview | null>(null);
@@ -58,7 +60,10 @@ export function ManageTenantModal({ tenant, onClose, onUpdated, onDeleted }: {
         <div className="space-y-5 text-start">
           <Tabs fullWidth tabs={tabs} activeTab={tab} onChange={(id) => !busy && setTab(id as Tab)} />
           {tab === 'details' ? (
-            <TenantDetailsForm tenant={tenant} onUpdated={onUpdated} onBusy={setBusy} />
+            <>
+              {canList && <TenantListing tenant={tenant} onUpdated={onUpdated} />}
+              <TenantDetailsForm tenant={tenant} onUpdated={onUpdated} onBusy={setBusy} />
+            </>
           ) : tab === 'seats' ? (
             <SeatsEditor tenantId={tenant.id} onBusy={setBusy} />
           ) : failed ? (

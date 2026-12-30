@@ -45,7 +45,7 @@ export function BeaconHeader() {
             <img
               src={academy.logo_url}
               alt=""
-              className="h-9 w-9 border border-border bg-white object-contain p-0.5"
+              className="h-9 min-w-9 w-auto max-w-20 sm:max-w-28 border border-border bg-white object-contain p-0.5"
             />
           ) : (
             <span className="grid h-9 w-9 place-items-center bg-primary text-xs font-bold text-primary-fg">

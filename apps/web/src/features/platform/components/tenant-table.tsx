@@ -85,7 +85,10 @@ export const TenantTable: React.FC<TenantTableProps> = ({ tenants, filtered, onT
                     ? <span className={`ltr-isolate ${t.database_config.status === 'ready' ? 'text-success' : 'text-warning'}`}>{t.database_config.connection_identifier}</span>
                     : <span className="text-danger">غير مهيأة</span>}
                 </td>
-                <td className={TD}><Badge variant={status.variant}>{status.label}</Badge></td>
+                <td className={TD}>
+                  <Badge variant={status.variant}>{status.label}</Badge>
+                  {t.is_listed && <div className="mt-1 text-xs text-fg-muted">ظاهرة في سحابة</div>}
+                </td>
                 <td className="whitespace-nowrap px-2.5 py-2">
                   <div className="flex items-center gap-1">
                     {canManage && (

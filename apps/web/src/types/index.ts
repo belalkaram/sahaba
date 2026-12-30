@@ -29,6 +29,9 @@ export interface Tenant {
   /** Platform console only: the tenant's registered domains and its isolated data store. */
   domains?: TenantDomainItem[] | null;
   database_config?: TenantDatabaseConfig | null;
+  /** Platform console only: shown on the platform's home page, and first there. */
+  is_listed?: boolean;
+  is_featured?: boolean;
 }
 
 export interface TenantDomainItem {

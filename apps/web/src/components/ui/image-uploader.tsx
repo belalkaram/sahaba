@@ -11,20 +11,25 @@ export interface ImageUploaderProps {
   /** Loads the current stored image as a blob (authenticated). Omit/ignore when `hasImage` is false. */
   loadCurrent?: () => Promise<Blob>;
   hasImage: boolean;
+  /** Address of the current image, for one anyone may see; used instead of `loadCurrent`. */
+  src?: string | null;
   /** Changing this re-loads the preview (e.g. bump after a successful upload). */
   version?: number;
   onUpload: (file: File) => Promise<void>;
   onRemove: () => Promise<void>;
-  shape?: 'cover' | 'avatar';
+  /** `logo` shows the whole image, whatever its proportions; the others fill their frame. */
+  shape?: 'cover' | 'avatar' | 'logo';
   label: string;
   hint?: string;
   disabled?: boolean;
 }
 
 /** Image picker with live preview. Validates type/size on the client; the server re-validates. */
-export function ImageUploader({ loadCurrent, hasImage, version = 0, onUpload, onRemove, shape = 'cover', label, hint, disabled }: ImageUploaderProps) {
+export function ImageUploader({ loadCurrent, hasImage, src, version = 0, onUpload, onRemove, shape = 'cover', label, hint, disabled }: ImageUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+  const shown = hasImage && src && src !== brokenSrc ? src : preview;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -90,10 +95,11 @@ export function ImageUploader({ loadCurrent, hasImage, version = 0, onUpload, on
         <div
           className={cn(
             'relative grid shrink-0 place-items-center overflow-hidden border border-dashed border-border-strong bg-surface-muted text-fg-subtle',
-            shape === 'avatar' ? 'h-24 w-24 rounded-full' : 'aspect-[16/9] w-48 rounded-lg',
+            shape === 'avatar' ? 'h-24 w-24 rounded-full' : shape === 'logo' ? 'h-24 w-40 rounded-lg' : 'aspect-[16/9] w-48 rounded-lg',
+            shape === 'logo' && shown && 'bg-white p-2',
           )}
         >
-          {preview ? <img src={preview} alt="" className="h-full w-full object-cover" /> : <ImagePlus size={26} strokeWidth={1.5} aria-hidden />}
+          {shown ? <img src={shown} alt="" onError={() => setBrokenSrc(shown)} className={cn('h-full w-full', shape === 'logo' ? 'object-contain' : 'object-cover')} /> : <ImagePlus size={26} strokeWidth={1.5} aria-hidden />}
           {busy && (
             <span className="absolute inset-0 grid place-items-center bg-surface-overlay">
               <Loader2 className="animate-spin text-fg" size={22} aria-hidden />

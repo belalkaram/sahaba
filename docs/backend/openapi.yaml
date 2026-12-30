@@ -3760,6 +3760,15 @@ paths:
           description: Standard success envelope { data, meta }
         default:
           description: Standard error envelope { error, meta }
+  /tenant/landing/listing:
+    put:
+      summary: "tenant.landing.listing"
+      description: "Auth: tenant.auth. Permission: tenant.branding."
+      responses:
+        '200':
+          description: Standard success envelope { data, meta }
+        default:
+          description: Standard error envelope { error, meta }
   /tenant/logo:
     post:
       summary: "tenant.logo.store"

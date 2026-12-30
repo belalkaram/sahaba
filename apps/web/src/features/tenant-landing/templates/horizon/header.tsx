@@ -58,7 +58,7 @@ export function HorizonHeader() {
             <img
               src={academy.logo_url}
               alt=""
-              className="h-9 w-9 rounded object-contain"
+              className="h-9 min-w-9 w-auto max-w-20 sm:max-w-28 rounded object-contain"
             />
           ) : (
             <span className="font-display text-xl font-light text-primary">

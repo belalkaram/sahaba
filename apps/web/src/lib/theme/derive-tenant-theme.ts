@@ -118,6 +118,11 @@ function enforceAA(
   return fallback;
 }
 
+/** `hex` itself when it is readable on `bgHex`, otherwise the nearest shade of it that is. */
+function readableOn(bgHex: string, hex: string): string {
+  return contrastRatio(hex, bgHex) >= 4.5 ? hex : enforceAA(hexToOklch(hex), bgHex, 4.5, bgHex === '#FFFFFF' ? '#1A1A1A' : '#FFFFFF', [], 'brand');
+}
+
 // ─── Token builders ────────────────────────────────────────────────────────
 
 /** Derives {--prefix}, {--prefix-hover}, {--prefix-fg}, {--prefix-subtle}, {--prefix-subtle-fg}, {--prefix-ring}. */
@@ -203,9 +208,10 @@ function surfaceTokens(surfaceHex: string, darkMode: boolean, warnings: string[]
 
 function gradientBrand(primary: string, secondary: string): string {
   const ok    = hexToOklch(primary);
-  const dark  = oklchToHex({ ...ok, l: Math.max(0.05, ok.l - 0.12) });
   const light = oklchToHex({ ...ok, l: Math.min(0.95, ok.l + 0.08), c: ok.c * 0.9 });
-  return `linear-gradient(135deg, ${dark} 0%, ${primary} 55%, ${light} 100%)`;
+  // The gradient carries white text and starts from the owner's secondary colour.
+  const start = readableOn('#FFFFFF', secondary);
+  return `linear-gradient(135deg, ${start} 0%, ${primary} 55%, ${light} 100%)`;
 }
 
 /**
@@ -290,6 +296,37 @@ export function deriveTenantTheme(palette: TenantPalette): DeriveResult {
   ].join('\n');
 
   return { css, warnings };
+}
+
+/**
+ * OD-73: the academy's colour inside its own workspace: buttons, links, active items and brand gradients.
+ * Surfaces and text stay the platform's. The colour is also used as text there, so a light one is
+ * shown in the nearest readable shade instead of being ignored.
+ */
+export function deriveWorkspaceTheme(primaryHex: string | null | undefined): string {
+  const hex = /^#[0-9a-fA-F]{6}$/;
+  if (!primaryHex || !hex.test(primaryHex) || primaryHex.toLowerCase() === DEFAULT_PALETTE.primary.toLowerCase()) return '';
+  const block = (selector: string, shade: string, dark: boolean) => {
+    const tokens = colorTokens(shade, 'primary', false, []);
+    if (dark) {
+      const { c, h } = hexToOklch(shade);
+      tokens['--primary-subtle'] = `color-mix(in srgb, ${shade} 18%, transparent)`;
+      tokens['--primary-subtle-fg'] = oklchToHex({ l: 0.86, c: c * 0.6, h });
+      tokens['--chrome-active-bg'] = tokens['--primary-subtle'];
+      tokens['--chrome-active-fg'] = tokens['--primary-subtle-fg'];
+      tokens['--chrome-primary'] = shade;
+      tokens['--chrome-primary-hover'] = tokens['--primary-hover'];
+      tokens['--chrome-primary-fg'] = tokens['--primary-fg'];
+    }
+    tokens['--primary-gradient'] = primaryGradient(shade);
+    tokens['--primary-glow'] = primaryGlow(shade);
+    tokens['--gradient-brand'] = gradientBrand(readableOn('#FFFFFF', primaryHex), readableOn('#FFFFFF', primaryHex));
+    return `${selector} { ${Object.entries(tokens).map(([k, v]) => `${k}: ${v};`).join(' ')} }`;
+  };
+  return [
+    block(':root:root', readableOn('#FFFFFF', primaryHex), false),
+    block(':root[data-theme="dark"][data-theme]', readableOn('#1A2422', primaryHex), true),
+  ].join('\n');
 }
 
 /** Platform default palette (emerald + sand). Used when an academy has no published settings. */

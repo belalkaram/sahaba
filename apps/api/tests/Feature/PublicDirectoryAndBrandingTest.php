@@ -260,6 +260,14 @@ class PublicDirectoryAndBrandingTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Type', 'image/png');
 
+        // 3b. Every reader gets the same working address, also after the settings form is saved (OD-73).
+        $this->putJson('/api/v1/tenant/settings', ['logo_url' => null, 'brand_settings' => ['font' => 'x']], $headers)
+            ->assertOk()->assertJsonPath('data.tenant.logo_url', $logoUrl);
+        $this->getJson('/api/v1/public/academy/profile', $headers)->assertJsonPath('data.logo_url', $logoUrl);
+        $this->getJson('/api/v1/auth/me', $headers)->assertOk()->assertJsonPath('data.tenant.branding.logo_url', $logoUrl);
+        $this->assertStringStartsWith('/api/v1/public/academy/logo?tenant=academy-gamma&v=', $logoUrl);
+        $this->get($logoUrl)->assertOk()->assertHeader('Content-Type', 'image/png');
+
         // 4. Delete logo
         $this->deleteJson('/api/v1/tenant/logo', [], $headers)
             ->assertOk();

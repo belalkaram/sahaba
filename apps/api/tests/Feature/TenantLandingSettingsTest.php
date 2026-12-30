@@ -484,4 +484,73 @@ class TenantLandingSettingsTest extends TestCase
             ->assertJsonMissingPath('data.landing.content.contact.phone_published');
         $this->assertStringNotContainsString('private@example.com', $res->getContent());
     }
+
+    public function test_the_academy_shows_and_hides_itself_on_the_platforms_home_page(): void
+    {
+        $env = $this->createTenantEnv('tl-listing-'.uniqid());
+        $as = fn (string $token) => $this->withHeaders(['X-Tenant-Slug' => $env['slug'], 'Authorization' => 'Bearer '.$token]);
+        $shown = fn () => collect($this->getJson('/api/v1/public/directory/academies?search='.$env['slug'])->assertOk()->json('data.academies'))->pluck('slug')->all();
+        $url = '/api/v1/tenant/landing/listing';
+
+        $as($env['teacherToken'])->putJson($url, ['listed' => true])->assertForbidden();
+        $as($env['ownerToken'])->getJson('/api/v1/tenant/landing')->assertOk()->assertJsonPath('data.listed', false);
+        $this->assertSame([], $shown());
+
+        $as($env['ownerToken'])->putJson($url, [])->assertStatus(422);
+        $as($env['ownerToken'])->putJson($url, ['listed' => true])->assertOk()->assertJsonPath('data.listed', true);
+        $this->assertSame([$env['slug']], $shown());
+        $this->assertDatabaseHas('audit_logs', ['action' => 'tenant.landing.listed', 'tenant_id' => $env['tenant']->id]);
+
+        $as($env['ownerToken'])->putJson($url, ['listed' => false])->assertOk();
+        $this->assertSame([], $shown());
+
+        // The platform closed the page: it cannot be shown again, only hidden.
+        AccessPolicy::create(['scope' => 'tenant', 'scope_key' => $env['tenant']->id, 'rules' => ['pages' => ['public.academy' => ['state' => 'closed']]], 'version' => 1]);
+        $as($env['ownerToken'])->putJson($url, ['listed' => true])->assertStatus(409);
+        $as($env['ownerToken'])->putJson($url, ['listed' => false])->assertOk();
+    }
+
+    /** OD-73: one colour choice for the settings page and the public page, published or not. */
+    public function test_colours_saved_in_the_settings_reach_the_public_page(): void
+    {
+        $env = $this->createTenantEnv('tl_sync');
+        $headers = $this->headers('tl_sync', $env['ownerToken']);
+        $public = fn (string $key) => $this->getJson('/api/v1/public/academy/profile', ['X-Tenant-Slug' => 'tl_sync'])->assertOk()->json('data.landing.palette.'.$key);
+        $save = fn (array $body) => $this->putJson('/api/v1/tenant/settings', $body, $headers);
+
+        // Never published: the page still follows the settings.
+        $save(['primary_color' => '#1D4ED8', 'secondary_color' => '#9333EA'])->assertOk()->assertJsonPath('data.tenant.primary_color', '#1D4ED8');
+        $this->assertSame(['#1D4ED8', '#9333EA'], [$public('primary'), $public('secondary')]);
+
+        // Publishing from the public page editor writes both colours back.
+        $draft = $this->validDraft();
+        $draft['palette']['primary'] = '#B45309';
+        $draft['palette']['secondary'] = '#92400E';
+        $this->putJson('/api/v1/tenant/landing/draft', $draft, $headers)->assertOk();
+        $this->postJson('/api/v1/tenant/landing/publish', [], $headers)->assertOk();
+        $this->getJson('/api/v1/tenant/current', $headers)->assertJsonPath('data.primary_color', '#B45309')->assertJsonPath('data.secondary_color', '#92400E');
+
+        // A draft colour waits through a save that changes something else, and the other palette colours stay.
+        $draft['palette']['primary'] = '#111827';
+        $this->putJson('/api/v1/tenant/landing/draft', $draft, $headers)->assertOk();
+        $save(['name' => 'اسم جديد', 'primary_color' => '#B45309', 'secondary_color' => '#BE185D'])->assertOk();
+        $this->assertSame(['#B45309', '#BE185D', '#9C6B36'], [$public('primary'), $public('secondary'), $public('accent')]);
+        $row = TenantLandingSettings::where('tenant_id', $env['tenant']->id)->first();
+        $this->assertSame(['#111827', '#BE185D'], [$row->draft['palette']['primary'], $row->draft['palette']['secondary']]);
+
+        $save(['primary_color' => 'red'])->assertStatus(422);
+        $this->assertSame('#B45309', $env['tenant']->fresh()->primary_color);
+    }
+
+    /** OD-73: visitors see a new colour, name or logo at once, not after the page cache ends. */
+    public function test_saving_the_settings_refreshes_the_public_pages(): void
+    {
+        config(['services.web_revalidate.url' => 'http://web.test/internal/revalidate', 'services.web_revalidate.secret' => 'test-revalidate-secret']);
+        Http::fake(['web.test/*' => Http::response([], 200)]);
+
+        $env = $this->createTenantEnv('tl_fresh');
+        $this->putJson('/api/v1/tenant/settings', ['primary_color' => '#1D4ED8'], $this->headers('tl_fresh', $env['ownerToken']))->assertOk();
+
+        Http::assertSent(fn ($request) => $request['tag'] === 'tenant-landing-tl_fresh');
+    }
 }

@@ -521,6 +521,9 @@ Route::middleware(['tenant'])->group(function () {
         Route::prefix('tenant/landing')->middleware('tenant.can:tenant.branding')->group(function () {
             Route::get('/', [TenantLandingController::class, 'show'])
                 ->name('api.tenant.landing.show');
+            Route::put('/listing', [TenantLandingController::class, 'setListed'])
+                ->middleware('throttle:20,1')
+                ->name('api.tenant.landing.listing');
             Route::put('/draft', [TenantLandingController::class, 'saveDraft'])
                 ->name('api.tenant.landing.draft.save');
             Route::post('/publish', [TenantLandingController::class, 'publish'])

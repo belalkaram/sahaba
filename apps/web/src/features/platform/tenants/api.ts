@@ -34,6 +34,11 @@ export const tenantControlApi = {
   async updateOwner(id: string, ownerId: string, data: OwnerInput): Promise<TenantOwner> {
     return (await apiClient.put<{ owner: TenantOwner }>(`/tenants/${id}/owners/${ownerId}`, data, options())).data.owner;
   },
+  /** Shown on the platform's home page, and first there (OD-40). */
+  async setListing(id: string, field: 'is_listed' | 'is_featured', value: boolean): Promise<{ is_listed: boolean; is_featured: boolean }> {
+    const { academy } = (await apiClient.post<{ academy: { is_listed: boolean; is_featured: boolean } }>(`/platform/directory/academies/${id}/toggle`, { field, value }, options())).data;
+    return { is_listed: academy.is_listed, is_featured: academy.is_featured };
+  },
   async wipeData(id: string, confirmSlug: string): Promise<{ files_deleted: boolean }> {
     return (await apiClient.post<{ files_deleted: boolean }>(`/tenants/${id}/wipe-data`, { confirm_slug: confirmSlug }, options())).data;
   },

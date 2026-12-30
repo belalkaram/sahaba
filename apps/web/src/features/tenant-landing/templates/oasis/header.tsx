@@ -40,7 +40,7 @@ export function OasisHeader() {
             <img
               src={academy.logo_url}
               alt=""
-              className="h-10 w-10 shrink-0 rounded-md border border-border bg-white object-contain p-1"
+              className="h-10 min-w-10 w-auto max-w-20 sm:max-w-28 shrink-0 rounded-md border border-border bg-white object-contain p-1"
             />
           ) : (
             <BrandMark size={36} decorative />

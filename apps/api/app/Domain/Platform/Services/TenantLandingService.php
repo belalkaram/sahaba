@@ -5,6 +5,7 @@ namespace App\Domain\Platform\Services;
 use App\Models\Tenant;
 use App\Models\TenantLandingSettings;
 use App\Support\Audit\AuditLogger;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -15,12 +16,16 @@ use Illuminate\Support\Str;
  *
  * Invariants:
  * - Only the control DB is touched here (TenantLandingSettings lives in the control DB).
- * - On publish, palette.primary is synced back to tenants.primary_color (OD-42).
+ * - The primary and secondary colours are one choice, shared by the settings page and the public page:
+ *   publish writes them to the tenant, and saving them in the settings writes them here (OD-42, OD-73).
  * - Preview tokens are stored as SHA-256 hashes; the raw token is returned once and never persisted.
- * - A missing published record means the tenant uses the platform default (template=oasis, platform palette).
+ * - A missing published record means the tenant uses the platform default (template=oasis, platform palette with the
+ *   tenant's own colours when it has any).
  */
 class TenantLandingService
 {
+    private const HEX = '/^#[0-9a-fA-F]{6}$/';
+
     /** The five allowed template IDs. */
     public const TEMPLATES = ['oasis', 'beacon', 'breeze', 'atlas', 'horizon'];
 
@@ -63,6 +68,64 @@ class TenantLandingService
         ];
     }
 
+    /** The defaults in the tenant's own colours: a page that was never published still follows the settings. */
+    private static function defaultsFor(Tenant $tenant): array
+    {
+        $settings = self::defaults();
+        $primary = self::hex($tenant->primary_color);
+        $secondary = self::hex($tenant->secondary_color) ?? $primary;
+        $settings['palette'] = array_filter(['primary' => $primary, 'secondary' => $secondary]) + $settings['palette'];
+
+        return $settings;
+    }
+
+    private static function hex(mixed $value): ?string
+    {
+        return is_string($value) && preg_match(self::HEX, $value) ? $value : null;
+    }
+
+    /**
+     * The colours visitors see now. The settings page shows these, so it never disagrees with the public page.
+     *
+     * @return array{primary: string, secondary: string}
+     */
+    public function brandColors(Tenant $tenant): array
+    {
+        $published = TenantLandingSettings::where('tenant_id', $tenant->id)->first()?->published;
+        $palette = ($published ?? self::defaultsFor($tenant))['palette'];
+
+        return ['primary' => $palette['primary'], 'secondary' => $palette['secondary']];
+    }
+
+    /**
+     * OD-73: colours saved in the settings reach the public page at once. A colour that did not change
+     * is left alone, so saving the name does not undo a colour waiting in an unpublished draft.
+     */
+    public function applyBrandColors(Tenant $tenant, ?string $primary, ?string $secondary): void
+    {
+        $current = $this->brandColors($tenant);
+        $changed = array_filter(
+            ['primary' => self::hex($primary), 'secondary' => self::hex($secondary)],
+            fn (?string $colour, string $key) => $colour !== null && strcasecmp($colour, $current[$key]) !== 0,
+            ARRAY_FILTER_USE_BOTH,
+        );
+
+        DB::transaction(function () use ($tenant, $current, $changed) {
+            $colours = $changed + $current;
+            $tenant->update(['primary_color' => $colours['primary'], 'secondary_color' => $colours['secondary']]);
+
+            $row = $changed === [] ? null : TenantLandingSettings::where('tenant_id', $tenant->id)->lockForUpdate()->first();
+            foreach (['published', 'draft'] as $copy) {
+                if ($row?->{$copy}) {
+                    $settings = $row->{$copy};
+                    $settings['palette'] = $changed + $settings['palette'];
+                    $row->{$copy} = $settings;
+                }
+            }
+            $row?->save();
+        });
+    }
+
     /**
      * Get the current state: published record (or defaults) + draft (or null) + available templates + presets.
      */
@@ -71,7 +134,7 @@ class TenantLandingService
         $row = TenantLandingSettings::where('tenant_id', $tenant->id)->first();
 
         return [
-            'published' => $row?->published ?? self::defaults(),
+            'published' => $row?->published ?? self::defaultsFor($tenant),
             'draft' => $row?->draft,
             'version' => $row?->version ?? 0,
             'published_at' => $row?->published_at?->toIso8601String(),
@@ -95,7 +158,7 @@ class TenantLandingService
     /**
      * Publish the current draft.
      * - If no draft exists, publishes the defaults.
-     * - Copies palette.primary → tenants.primary_color (OD-42, keeps workspace consistent).
+     * - Copies palette.primary and palette.secondary to the tenant (OD-42, OD-73: keeps the workspace consistent).
      * - Writes an audit entry.
      *
      * @throws \DomainException if no draft exists and no previous record exists
@@ -125,11 +188,11 @@ class TenantLandingService
                 'preview_expires_at' => null,
             ]);
 
-            // OD-42: sync primary colour back to the tenant record so the workspace matches.
-            $primary = $draft['palette']['primary'] ?? null;
-            if ($primary && preg_match('/^#[0-9a-fA-F]{6}$/', $primary)) {
-                $tenant->update(['primary_color' => $primary]);
-            }
+            // OD-42, OD-73: sync the colours back to the tenant record so the workspace and settings match.
+            $tenant->update(array_filter([
+                'primary_color' => self::hex($draft['palette']['primary'] ?? null),
+                'secondary_color' => self::hex($draft['palette']['secondary'] ?? null),
+            ]));
 
             AuditLogger::log(
                 action: 'tenant.landing.published',
@@ -153,10 +216,11 @@ class TenantLandingService
     }
 
     /**
-     * ADR-007 §8: ask the web app to drop the cached public pages of this academy right after publish.
+     * ADR-007 §8: ask the web app to drop the cached public pages of this academy right after a publish or a
+     * change to the name, colours or logo.
      * Best effort: a failure is logged and the pages still refresh within PUBLIC_REVALIDATE_SECONDS.
      */
-    private function revalidatePublicPages(string $slug): void
+    public function revalidatePublicPages(string $slug): void
     {
         $url = config('services.web_revalidate.url');
         $secret = config('services.web_revalidate.secret');
@@ -224,7 +288,7 @@ class TenantLandingService
             return $this->stripUnpublishedContact($row->draft);
         }
 
-        $data = $row?->published ?? self::defaults();
+        $data = $row?->published ?? self::defaultsFor($tenant);
 
         return $this->stripUnpublishedContact($data);
     }
@@ -281,5 +345,17 @@ class TenantLandingService
             ['name_ar' => 'الربيع',              'primary' => '#15803D', 'secondary' => '#166534', 'accent' => '#BE185D', 'surface' => '#F0FFF4'],
             ['name_ar' => 'الحبر',               'primary' => '#1E3A5F', 'secondary' => '#1E3A5F', 'accent' => '#6B7280', 'surface' => '#FAFAFA'],
         ];
+    }
+
+    /** OD-72: the platform's home page and directory show the account, or stop showing it. */
+    public function setListed(Tenant $tenant, bool $listed, string $actorId): void
+    {
+        if ((bool) $tenant->is_listed === $listed) {
+            return;
+        }
+        // A hidden academy keeps no featured place, as when the platform hides it.
+        $tenant->update(['is_listed' => $listed] + ($listed ? [] : ['is_featured' => false]));
+        Cache::forget('public.stats');
+        AuditLogger::log(action: $listed ? 'tenant.landing.listed' : 'tenant.landing.unlisted', tenantId: $tenant->id, entityType: 'Tenant', entityId: $tenant->id, actorType: 'staff', actorId: $actorId);
     }
 }

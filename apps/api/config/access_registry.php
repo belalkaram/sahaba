@@ -1583,6 +1583,7 @@ return [
         'api.tenant.capacity_requests.index' => ['pages' => ['admin.capacity']],
         'api.tenant.capacity_requests.store' => ['pages' => ['admin.capacity']],
         'api.tenant.landing.show' => ['pages' => ['admin.landing']],
+        'api.tenant.landing.listing' => ['pages' => ['admin.landing']],
         'api.tenant.landing.draft.save' => ['pages' => ['admin.landing']],
         'api.tenant.landing.draft.discard' => ['pages' => ['admin.landing']],
         'api.tenant.landing.preview_token' => ['pages' => ['admin.landing']],

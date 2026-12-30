@@ -2,7 +2,7 @@
 
 import { Can } from '../../../components/guards/Can';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Gauge, KeyRound, Landmark, Send } from 'lucide-react';
+import { Gauge, KeyRound, Send } from 'lucide-react';
 import { ApiError } from '../../../lib/api-client';
 import { capacityApi, type CapacitySummary, type TenantCapacityRequest, type TransferDetails } from '../../../lib/capacity-api';
 import { PageHeader } from '../../../components/ui/page-header';
@@ -19,6 +19,7 @@ import { useToast } from '../../../components/ui/toast';
 import { formatDateTime, formatNumber, normalizeDigits } from '../../../lib/format';
 import { useTenantKind } from '../../../hooks/useTenantKind';
 import { currencyLabel } from '../../../lib/dialect';
+import { TransferDetailsBox } from '../../../features/capacity/transfer-details';
 
 const STATUS = {
   pending: { label: 'عند إدارة المنصة للمراجعة', variant: 'warning' },
@@ -127,22 +128,8 @@ export default function CapacityPage() {
           ) : (
             <form onSubmit={submit} noValidate>
               <Card>
-                <CardHeader title="زوّد السعة" description="الدفع حالياً بتحويل بنكي. حوّل المبلغ وارفع الإثبات." icon={<KeyRound size={18} aria-hidden />} />
-                {load.transfer && (load.transfer.iban || load.transfer.bank_name) && (
-                  <div className="mb-4 space-y-1 rounded-md border border-border bg-surface-sunken p-3 text-sm">
-                    <p className="flex items-center gap-2 font-semibold text-fg">
-                      <Landmark size={16} aria-hidden /> بيانات التحويل
-                    </p>
-                    {load.transfer.bank_name && <p>البنك: {load.transfer.bank_name}</p>}
-                    {load.transfer.account_holder_name && <p>اسم المستفيد: {load.transfer.account_holder_name}</p>}
-                    {load.transfer.iban && (
-                      <p>
-                        الآيبان: <span className="ltr-isolate font-mono font-semibold">{load.transfer.iban}</span>
-                      </p>
-                    )}
-                    {load.transfer.instructions && <p className="whitespace-pre-line text-fg-muted">{load.transfer.instructions}</p>}
-                  </div>
-                )}
+                <CardHeader title="زوّد السعة" description="حوّل المبلغ وارفع إثبات التحويل، وإدارة المنصة تضيف المقاعد." icon={<KeyRound size={18} aria-hidden />} />
+                {load.transfer && <TransferDetailsBox transfer={load.transfer} />}
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Input label="كم مقعد تبي؟" inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} error={errors.seats} required />
                   <Input label={`المبلغ اللي حوّلته (${currencyLabel()})`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount} required />
