@@ -1,21 +1,27 @@
 /**
- * Saudi-market input helpers. The API validates the same rules (App\Support\Saudi\SaudiRules);
+ * Saudi and Egyptian input helpers. The API validates the same rules (SaudiRules / EgyptRules);
  * these only give the applicant instant feedback.
  */
-import { normalizeDigits } from './format';
+import { normalizeDigits } from './format.ts';
 
-/** Canonical Saudi mobile 05XXXXXXXX from 05…, 5…, 9665…, +9665…, 009665… (Arabic digits accepted); null if invalid. */
+/**
+ * Canonical mobile: Saudi 05XXXXXXXX (from 05…, 5…, 966…) or Egyptian 01XXXXXXXXX (from 01…, 20…);
+ * Arabic digits accepted; null if invalid.
+ */
 export function normalizeMobile(value: string): string | null {
   let d = normalizeDigits(value).replace(/^\+/, '');
   if (d.startsWith('00966')) d = d.slice(5);
   else if (d.startsWith('966')) d = d.slice(3);
   if (d.startsWith('0')) d = d.slice(1);
-  return /^5\d{8}$/.test(d) ? `0${d}` : null;
+  if (/^5\d{8}$/.test(d)) return `0${d}`;
+  const eg = normalizeDigits(value).replace(/^\+/, '').replace(/^(0020|20)/, '').replace(/^0/, '');
+  return /^1[0125]\d{8}$/.test(eg) ? `0${eg}` : null;
 }
 
 /** National ID (1…) or iqama (2…): 10 digits plus the checksum. */
 export function isValidNationalId(value: string): boolean {
   const id = normalizeDigits(value);
+  if (/^[23]\d{13}$/.test(id)) return isValidBirthDate(id);
   if (!/^[12]\d{9}$/.test(id)) return false;
   let sum = 0;
   for (let i = 0; i < 10; i++) {
@@ -27,6 +33,15 @@ export function isValidNationalId(value: string): boolean {
     sum += digit;
   }
   return sum % 10 === 0;
+}
+
+/** The date inside an Egyptian national ID: century digit, then YYMMDD. */
+function isValidBirthDate(id: string): boolean {
+  const year = (id[0] === '2' ? 1900 : 2000) + Number(id.slice(1, 3));
+  const month = Number(id.slice(3, 5));
+  const day = Number(id.slice(5, 7));
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
 export function passwordProblem(password: string): string | null {

@@ -132,7 +132,7 @@ class IdentityController extends Controller
 
         $opened = $this->workspaces->openWorkspace($identity, $link);
         if (isset($opened['error'])) {
-            return ApiResponse::error($opened['error'], 'تعذّر فتح مساحة العمل دي.', Response::HTTP_FORBIDDEN);
+            return ApiResponse::error($opened['error'], 'تعذّر فتح مساحة العمل هذي.', Response::HTTP_FORBIDDEN);
         }
         AuditLogger::log(action: 'identity.workspace.opened', tenantId: $link->tenant_id, entityType: 'IdentityLink', entityId: $link->id, actorType: 'identity', actorId: $identity->id);
 

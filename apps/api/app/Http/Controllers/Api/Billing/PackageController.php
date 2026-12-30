@@ -9,6 +9,7 @@ use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
 use App\Support\Authorization\AbacEngine;
+use App\Support\Dialect;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -124,7 +125,7 @@ class PackageController extends Controller
             'code' => $validated['code'] ?? null,
             'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
-            'currency' => $validated['currency'] ?? 'EGP',
+            'currency' => $validated['currency'] ?? Dialect::currency(),
             'billing_cycle' => $validated['billing_cycle'] ?? 'monthly',
             ...self::duration($validated),
             'status' => 'active',

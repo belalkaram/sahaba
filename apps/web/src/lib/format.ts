@@ -9,6 +9,8 @@
  * - Inputs accept both digit sets; call normalizeDigits() before sending values to the API.
  */
 
+import { defaultCurrency } from './dialect.ts';
+
 const LOCALE_NUM = 'ar-SA-u-nu-arab';
 const LOCALE_GREGORY = 'ar-SA-u-ca-gregory-nu-arab';
 const LOCALE_HIJRI = 'ar-SA-u-ca-islamic-umalqura-nu-arab';
@@ -57,7 +59,7 @@ export function pctValue(value: number | string | null | undefined): string {
 
 export function formatCurrency(
   value: number | string | null | undefined,
-  currency = 'SAR',
+  currency: string = defaultCurrency(),
   maximumFractionDigits = 2,
 ): string {
   const n = typeof value === 'string' ? Number(value) : value;

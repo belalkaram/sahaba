@@ -18,6 +18,7 @@ import {
 import { formatNumber } from '../../../../../lib/format';
 import { ApiError } from '../../../../../lib/api-client';
 import { DataState } from '../../../../../components/ui/data-state';
+import { currencyLabel } from '../../../../../lib/dialect';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -232,7 +233,7 @@ export default function StudentPlanPaymentPage({ params }: PageProps) {
         <div className="text-end bg-surface-raised px-4 py-2.5 rounded-md border border-border">
           <div className="text-xs text-fg-muted">المبلغ المطلوب</div>
           <div className="text-2xl font-bold text-primary font-mono">
-            {formatNumber(pkg.price)} {pkg.currency || 'SAR'}
+            {formatNumber(pkg.price)} {currencyLabel(pkg.currency)}
           </div>
         </div>
       </div>

@@ -31,7 +31,7 @@ import { ConfirmationCancelled, useConfirmed } from './use-confirmed';
 type Pending = { title: string; impact: Impact; send: (reason: string) => Promise<unknown> };
 
 const GATE_NOTES: Record<string, string> = {
-  report: 'القفل الآن في وضع التجربة: بيتسجل بس، والسيرفر ما بيمنع أحد.',
+  report: 'القفل الحين في وضع التجربة: ينسجّل بس، والسيرفر ما يمنع أحد.',
   off: 'القفل متوقف من إعدادات السيرفر، فالتغييرات هنا مو مطبّقة.',
 };
 
@@ -85,7 +85,7 @@ export function AccessConsole({ initialTenant }: { initialTenant?: string }) {
   const changes = draftSize(draft);
 
   const pick = async (next: Scope) => {
-    if (changes > 0 && !(await confirm({ title: 'فيه تغييرات ما اتطبقت', description: 'لو انتقلت بتضيع.', confirmText: 'انتقل بدون تطبيق' }))) return;
+    if (changes > 0 && !(await confirm({ title: 'فيه تغييرات ما تطبّقت', description: 'لو انتقلت بتضيع.', confirmText: 'انتقل بدون تطبيق' }))) return;
     setScope(next);
     // Keeps a refresh, or a copied link, on what is on the screen.
     window.history.replaceState(null, '', next.scope === 'tenant' && next.scope_key ? `?tenant=${next.scope_key}` : window.location.pathname);
@@ -111,7 +111,7 @@ export function AccessConsole({ initialTenant }: { initialTenant?: string }) {
     try {
       await run(() => pending.send(reason));
       setPending(null);
-      toast.success('اتطبق التغيير', 'اللي شغّالين الآن بيشوفوه من غير ما يسجّلوا خروج.');
+      toast.success('تطبّق التغيير', 'اللي شغّالين الحين بيشوفونه بدون ما يسجّلون خروج.');
       await Promise.all([loadState(scope), loadRegistry()]);
     } catch (err) {
       if (err instanceof ConfirmationCancelled) return;
@@ -145,7 +145,7 @@ export function AccessConsole({ initialTenant }: { initialTenant?: string }) {
           <Select label="المؤسسة" searchable placeholder="اختار المؤسسة" value={scope.scope_key} onValueChange={(key) => void pick({ scope: 'tenant', scope_key: key })} options={tenants.map((t) => ({ value: t.id, label: t.name + special('tenant', t.id) }))} />
         )}
         <p className="text-sm text-fg-muted">
-          {scope.scope === 'platform' ? 'اللي تقفله هنا يتقفل عند الكل، ومحدش يقدر يفتحه لوحده.' : scope.scope === 'type' ? 'ينطبق على كل الحسابات من هذا النوع، إلا المؤسسة اللي لها إعداد خاص.' : 'ينطبق على هذي المؤسسة وحدها.'}
+          {scope.scope === 'platform' ? 'اللي تقفله هنا يتقفل عند الكل، ومحد يقدر يفتحه لحاله.' : scope.scope === 'type' ? 'ينطبق على كل الحسابات من هذا النوع، إلا المؤسسة اللي لها إعداد خاص.' : 'ينطبق على هذي المؤسسة وحدها.'}
         </p>
       </Card>
 
@@ -189,7 +189,7 @@ export function AccessConsole({ initialTenant }: { initialTenant?: string }) {
           {tab === 'pages' ? <PageTree {...{ registry, state, draft }} onChange={setDraft} readOnly={!canEdit} /> : <PermissionCeiling {...{ registry, state, draft }} onChange={setDraft} readOnly={!canEdit} />}
           {changes > 0 && (
             <div className="sticky bottom-24 z-20 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface-raised p-3 shadow-[var(--glass-shadow)] md:bottom-4">
-              <p role="status" className="text-sm text-fg">{formatNumber(changes)} تغيير لسه ما اتطبق</p>
+              <p role="status" className="text-sm text-fg">{formatNumber(changes)} تغيير للحين ما تطبّق</p>
               <div className="ms-auto flex gap-2">
                 <Button variant="secondary" size="sm" onClick={() => setDraft(EMPTY_DRAFT)}>إلغاء</Button>
                 <Button size="sm" isLoading={busy && !pending} onClick={() => void reviewSet(`على: ${state.name}`, toChangeSet(draft))}>راجع التأثير</Button>

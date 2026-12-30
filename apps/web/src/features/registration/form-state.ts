@@ -1,3 +1,4 @@
+import { currentDialect } from '../../lib/dialect';
 import { isValidNationalId, normalizeMobile, passwordProblem } from '../../lib/saudi';
 
 export interface RegistrationForm {
@@ -54,6 +55,8 @@ export const STEPS = [
 export type FieldErrors = Partial<Record<keyof RegistrationForm, string>>;
 
 const required = (v: string, message: string) => (v.trim() === '' ? message : undefined);
+const mobileError = () =>
+  currentDialect() === 'eg' ? 'اكتب رقم موبايل مصري صحيح يبدأ بـ 01.' : 'اكتب جوال سعودي صحيح يبدأ بـ 05.';
 
 /** Client-side mirror of the server rules, per step. The server stays the authority. */
 export function validateStep(step: number, f: RegistrationForm, proveEmail = false): FieldErrors {
@@ -61,10 +64,10 @@ export function validateStep(step: number, f: RegistrationForm, proveEmail = fal
   switch (STEPS[step].id) {
     case 'student':
       if (f.full_name.trim().length < 6) e.full_name = 'اكتب الاسم كامل (٦ أحرف على الأقل).';
-      if (!isValidNationalId(f.national_id)) e.national_id = 'رقم الهوية مو صحيح (١٠ أرقام تبدأ بـ ١ أو ٢).';
+      if (!isValidNationalId(f.national_id)) e.national_id = currentDialect() === 'eg' ? 'الرقم القومي مش صحيح (١٤ رقم).' : 'رقم الهوية مو صحيح (١٠ أرقام تبدأ بـ ١ أو ٢).';
       e.education_stage = required(f.education_stage, 'اختار المرحلة الدراسية.');
       e.grade = required(f.grade, 'اختار الصف.');
-      if (!normalizeMobile(f.student_phone)) e.student_phone = 'اكتب جوال سعودي صحيح يبدأ بـ 05.';
+      if (!normalizeMobile(f.student_phone)) e.student_phone = mobileError();
       if (proveEmail && !f.email.trim()) e.email = 'اكتب بريدك الإلكتروني.';
       else if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'البريد الإلكتروني مو صحيح.';
       else if (proveEmail && !f.email_token) e.email = 'أكّد الإيميل بالرمز قبل ما تكمل.';
@@ -76,7 +79,7 @@ export function validateStep(step: number, f: RegistrationForm, proveEmail = fal
       break;
     case 'guardian':
       if (f.guardian_name.trim().length < 6) e.guardian_name = 'اكتب اسم ولي الأمر كامل.';
-      if (!normalizeMobile(f.guardian_phone)) e.guardian_phone = 'اكتب جوال سعودي صحيح يبدأ بـ 05.';
+      if (!normalizeMobile(f.guardian_phone)) e.guardian_phone = mobileError();
       else if (normalizeMobile(f.guardian_phone) === normalizeMobile(f.student_phone)) e.guardian_phone = 'جوال ولي الأمر لازم يختلف عن جوال الطالب.';
       break;
     case 'security': {

@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Egypt and Saudi Arabia] - 2026-12-30 [migration: none]
+
+- **Wording by country:** visitors from Egypt read Egyptian Arabic, everyone else Saudi Arabic (ADR-015, OD-69). `?dialect=eg|sa` checks either side. Egyptian strings that were in the Saudi text were rewritten in Saudi.
+- **Currency:** new prices default to EGP for Egypt and SAR otherwise; every record keeps its own currency, nothing is converted. The legacy platform student fee reads 10 ر.س / 15 ج.م.
+- **Registration:** Egyptian mobile numbers, national ID, governorates and stage names, for registration and sign-in.
+- **Maintenance:** after adding Arabic text run `node scripts/dialect/extract.mjs missing` in `apps/web`.
+
 ## [Deploy .env permissions & Redis queue health reporting] - 2026-12-29
 
 - **Deploy workflow (`.github/workflows/deploy.yml`):** restore `chmod 640` on the API `.env` and Web `.env` / `.env.local` after `chmod -R 755` so deploys no longer leave `.env` world-readable.

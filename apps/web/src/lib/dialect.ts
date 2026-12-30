@@ -1,108 +1,75 @@
+/**
+ * Saudi / Egyptian wording and currency (ADR-015). Saudi Arabic in the source is the key; the Egyptian
+ * catalog is `src/i18n/eg.json`. Kept import-free so `node --test` can load this file directly.
+ */
 export type Dialect = 'sa' | 'eg';
 
-const SA_TO_EG_ENTRIES: ReadonlyArray<[string, string]> = [
-  // Multi-word Saudi phrases (longest first)
-  ['الخدمة مو متاحة الحين', 'الخدمة مش متاحة دلوقتي'],
-  ['للحين ما تفعّل', 'لسه ما اتفعّلش'],
-  ['ما فيه مؤسسات مربوطة', 'مفيش مؤسسات مربوطة'],
-  ['ما فيه طلبات هنا', 'مفيش طلبات هنا'],
-  ['ما فيه بيانات للحين', 'مفيش بيانات لسه'],
-  ['ما فيه بيانات', 'مفيش بيانات'],
-  ['للحين ما فيه شي هنا', 'لسه مفيش حاجة هنا'],
-  ['ما فيه شي نعرضه', 'مفيش حاجة نعرضها'],
-  ['ما فيه شي', 'مفيش حاجة'],
-  ['ما فيه مواد معروضة لهذا المعلم حالياً', 'مفيش كورسات معروضة للمدرس ده دلوقتي'],
-  ['ما فيه', 'مفيش'],
-  ['ما عندك صلاحية تشوف هذي البيانات', 'معندكش صلاحية تشوف البيانات دي'],
-  ['ما عندك صلاحية تسوّي هذا الشي', 'معندكش صلاحية تعمل الحاجة دي'],
-  ['ما عندك صلاحية', 'معندكش صلاحية'],
-  ['ما قدرنا نوافق على طلبك', 'مقدرناش نوافق على طلبك'],
-  ['ما قدرنا نحفظ القرار', 'مقدرناش نحفظ القرار'],
-  ['ما قدرنا نرسل الطلب', 'مقدرناش نبعت الطلب'],
-  ['ما قدرنا نرسل', 'مقدرناش نبعت'],
-  ['ما قدرنا', 'مقدرناش'],
-  ['تم إنشاء المؤسسة', 'اتعملت المؤسسة'],
-  ['تم إنشاء مؤسسة', 'اتعملت مؤسسة'],
-  ['تم إنشاء مؤسستك', 'اتعملت مؤسستك'],
-  ['كلمة المرور اللي اخترتها', 'الباسورد اللي اخترته'],
-  ['مو متاحة الحين', 'مش متاحة دلوقتي'],
-  ['مو متاح للحين', 'مش متاح لسه'],
-  ['مو متاح', 'مش متاح'],
-  ['مو صحيح', 'مش صحيح'],
-  ['مو بس', 'مش بس'],
-  ['مو المنصة', 'مش المنصة'],
-  ['عند هذي الجهة للحين', 'عند الجهة دي لسه'],
-  ['ما بدأ للحين', 'لسه ما بدأش'],
-  ['ما بدأ', 'لسه ما بدأش'],
-  ['ما وصلت لدرجة النجاح', 'موصلتش لدرجة النجاح'],
-  ['ما سجّلت دخولك للحين', 'لسه مسجلتش دخولك'],
-  ['تقدر تدخل الحين', 'تقدر تدخل دلوقتي'],
-  ['تقدر تسجّل دخولك الحين', 'تقدر تسجل دخولك دلوقتي'],
-  ['بنرسل لك إيميل', 'هنبعتلك إيميل'],
-  ['وبنرسل لك رمز', 'وهنبعتلك كود'],
-  ['أرسلنا رمز', 'بعتنا كود'],
-  ['أرسل الرمز', 'ابعت الكود'],
-  ['رقم ثاني', 'رقم تاني'],
-  ['مرة ثانية', 'مرة تانية'],
-  ['بعد شوي', 'بعد شوية'],
-  ['مين إحنا ووش نبي', 'إحنا مين وعاوزين إيه'],
-  ['وش أخبارك؟ عساك طيّب.', 'إيه أخبارك؟ يا رب تكون بخير.'],
-  ['وش أخبارك', 'إيه أخبارك'],
-  ['عساك طيّب', 'يا رب تكون بخير'],
-  ['يا هلا والله', 'أهلاً بيك'],
-  ['حيّاك الله', 'أهلاً وسهلاً بيك'],
-  ['يا هلا بك', 'أهلاً بيك'],
-  ['وش يعني', 'يعني إيه'],
-  ['وش صار', 'إيه اللي حصل'],
-  ['على وش', 'على إيه'],
-  ['متأكد تبي تحذف', 'متأكد عاوز تحذف'],
-  ['تبي تحذف', 'عاوز تحذف'],
-  ['تبي تزوّد', 'عاوز تزود'],
-  ['تبي', 'عاوز'],
-  ['يبي', 'عاوز'],
-  ['انرسل الطلب', 'اترسل الطلب'],
-  ['انرفض الطلب', 'اترفض الطلب'],
-  ['انرفض', 'اترفض'],
-  ['التغت', 'اتلغت'],
-  ['بتطلع هنا', 'بتظهر هنا'],
-  ['يطلع هنا', 'بيظهر هنا'],
-  ['هذا الطلب', 'الطلب ده'],
-  ['هذا المعرّف', 'المعرّف ده'],
-  ['هذا الشي', 'الحاجة دي'],
-  ['هذي الجهة', 'الجهة دي'],
-  ['هذي البيانات', 'البيانات دي'],
-  ['عشان كذا', 'عشان كده'],
-  ['شدّ حيلك', 'شد حيلك'],
-  ['تفرق بكرة', 'تفرق بكرا'],
-  ['ما فات شي ما يتعوّض', 'مفيش حاجة متتعوضش'],
-  ['وينك يا طويل العمر؟', 'فينك يا غالي؟'],
-  ['كل شي تحت يدك', 'كل حاجة تحت إيدك'],
-  ['كل شي', 'كل حاجة'],
-  ['من وين وقفنا', 'من فين وقفنا'],
-  ['كم يوم ما شفناك', 'كام يوم مشفناكش'],
-  ['اشتقنا لك شوي', 'وحشتنا شوية'],
-  ['زين إنك رجعت', 'كويس إنك رجعت'],
-  ['صار خطأ', 'حصل خطأ'],
-  ['جرّب', 'جرّب'],
-  ['حياك', 'أهلاً بيك'],
-  ['الحين', 'دلوقتي'],
-  ['للحين', 'لسه'],
-  ['وش ', 'إيه '],
-  [' هذي ', ' دي '],
-  [' هذا ', ' ده '],
-];
+export const DIALECT_COOKIE = 'lms_dialect';
 
-export function saToEg(text: string): string {
-  if (!text) return text;
-  let out = text;
-  for (const [sa, eg] of SA_TO_EG_ENTRIES) {
-    if (out.includes(sa)) {
-      out = out.split(sa).join(eg);
-    }
-  }
-  return out;
+/** Set by the proxy from the visitor's country; `sa` for everyone outside Egypt and on the server. */
+export function currentDialect(): Dialect {
+  if (typeof document === 'undefined') return 'sa';
+  return /(?:^|;\s*)lms_dialect=eg\b/.test(document.cookie) ? 'eg' : 'sa';
 }
 
-export function pickDialectText(dialect: Dialect, sa: string, eg: string): string {
-  return dialect === 'eg' ? eg : sa;
+export function defaultCurrency(): 'SAR' | 'EGP' {
+  return currentDialect() === 'eg' ? 'EGP' : 'SAR';
+}
+
+/** «ر.س» / «ج.م» for a record's own currency; the visitor's currency when the record has none. */
+export function currencyLabel(currency?: string | null): string {
+  const code = currency || defaultCurrency();
+  return code === 'SAR' ? 'ر.س' : code === 'EGP' ? 'ج.م' : code;
+}
+
+const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
+const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Exact strings first, then templates (`{0}` = a value). Text that is not in the catalog is returned
+ * unchanged, so names and content typed by users are never rewritten.
+ */
+export function createTranslator(catalog: Record<string, string>): (text: string) => string {
+  const exact = new Map<string, string>();
+  const templates: { anchor: string; pattern: RegExp; holes: number[]; out: string }[] = [];
+
+  for (const [sa, eg] of Object.entries(catalog)) {
+    exact.set(sa, eg);
+    if (!/\{\d+\}/.test(sa)) continue;
+    const parts = sa.split(/\{(\d+)\}/);
+    const literals = parts.filter((_, i) => i % 2 === 0);
+    const anchor = literals.reduce((a, b) => (b.length > a.length ? b : a), '');
+    // Too little fixed text would match unrelated sentences.
+    if (literals.join('').replace(/[^\u0621-\u064A]/g, '').length < 3) continue;
+    templates.push({
+      anchor,
+      pattern: new RegExp(`^${parts.map((p, i) => (i % 2 ? '(.*?)' : escapeRegex(p))).join('')}$`),
+      holes: parts.filter((_, i) => i % 2 === 1).map(Number),
+      out: eg,
+    });
+  }
+  // The most specific template wins.
+  templates.sort((a, b) => b.pattern.source.length - a.pattern.source.length);
+
+  const lookup = (key: string, depth: number): string | undefined => {
+    const hit = exact.get(key);
+    if (hit !== undefined) return hit;
+    if (depth > 2) return undefined;
+    for (const t of templates) {
+      if (!key.includes(t.anchor)) continue;
+      const match = t.pattern.exec(key);
+      if (!match) continue;
+      const values = new Map(t.holes.map((hole, i) => [hole, lookup(match[i + 1], depth + 1) ?? match[i + 1]]));
+      return t.out.replace(/\{(\d+)\}/g, (_, n) => values.get(Number(n)) ?? '');
+    }
+    return undefined;
+  };
+
+  return (text) => {
+    if (!/[\u0621-\u064A]/.test(text)) return text;
+    const key = normalize(text);
+    const found = lookup(key, 0);
+    if (found === undefined) return text;
+    return `${/^\s*/.exec(text)![0]}${found}${/\s*$/.exec(text)![0]}`;
+  };
 }

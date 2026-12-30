@@ -12,6 +12,7 @@ use App\Models\Tenant;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
 use App\Tenancy\TenantProvisioningService;
+use App\Tenancy\TenantSlug;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -24,23 +25,6 @@ use Throwable;
 
 class SchoolRegistrationController extends Controller
 {
-    protected const RESERVED_SLUGS = [
-        'admin',
-        'api',
-        'platform',
-        'app',
-        'system',
-        'www',
-        'demo',
-        'auth',
-        'public',
-        'login',
-        'register',
-        'root',
-        'mail',
-        'support',
-    ];
-
     public function __construct(
         protected TenantProvisioningService $provisioningService
     ) {}
@@ -62,13 +46,7 @@ class SchoolRegistrationController extends Controller
         // 2. Validation
         $validated = $request->validate([
             'school_name' => 'required|string|min:3|max:255',
-            'slug' => [
-                'required',
-                'string',
-                'min:3',
-                'max:40',
-                'regex:/^[a-z0-9][a-z0-9-]*[a-z0-9]$/',
-            ],
+            'slug' => TenantSlug::rules(),
             'type' => ['nullable', 'string', Rule::in(['individual_teacher', 'organization', 'content_creator', 'school', 'center', 'tutor', 'academy', 'university'])],
             'organization_kind' => ['nullable', 'string', Rule::in(['center', 'academy', 'school', 'institute'])],
             'services' => 'nullable|array',
@@ -110,20 +88,8 @@ class SchoolRegistrationController extends Controller
             $services = $validated['services'] ?? ['online', 'offline'];
         }
 
-        // 3. Reserved slug validation
-        if (in_array($slug, self::RESERVED_SLUGS, true)) {
-            throw ValidationException::withMessages([
-                'slug' => ['اسم النطاق هذا محجوز مسبقاً من قبل النظام.'],
-            ]);
-        }
-
-        // 4. Duplicate slug validation (a pending organization application holds its slug too)
-        if (Tenant::where('slug', $slug)->exists()
-            || OrganizationApplication::where('slug', $slug)->where('status', 'pending')->exists()) {
-            throw ValidationException::withMessages([
-                'slug' => ['اسم النطاق مستخدم بالفعل، يرجى اختيار اسم آخر.'],
-            ]);
-        }
+        // 3. Not reserved, not taken (a pending organization application holds its slug too)
+        TenantSlug::assertAvailable($slug);
 
         // The owner must hold the mailbox the account is created with.
         $emailProof = app(EmailVerificationService::class);

@@ -55,7 +55,7 @@ export function RoleTemplates({ registry, canEdit, run }: { registry: Registry; 
     try {
       const body = { tenant_type: type, version: role.version, reason: reason.trim() };
       const { tenants } = await run(() => accessPolicyApi.saveRole(role.name, review.reset ? { ...body, reset: true } : { ...body, permissions: draft!.permissions, hidden_pages: draft!.hidden }));
-      toast.success('انحفظ القالب', `بيتطبق الآن على ${formatNumber(tenants)} مؤسسة في الخلفية.`);
+      toast.success('انحفظ القالب', `بيتطبق الحين على ${formatNumber(tenants)} مؤسسة في الخلفية.`);
       setReview(null);
       await load();
     } catch (err) {

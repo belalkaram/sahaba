@@ -53,7 +53,7 @@ class EmailVerificationService
                 '',
                 AccountMailer::PLATFORM,
                 'رمز تأكيد الإيميل',
-                'اكتب الرمز ده في صفحة التسجيل. الرمز صالح لمدة '.self::CODE_TTL_MINUTES.' دقايق. لو ما طلبتوش، تجاهل الرسالة.',
+                'اكتب هذا الرمز في صفحة التسجيل. الرمز صالح لمدة '.self::CODE_TTL_MINUTES.' دقايق. لو ما طلبته، تجاهل الرسالة.',
                 code: $code,
             );
         } catch (Throwable $e) {
@@ -89,7 +89,7 @@ class EmailVerificationService
         }
 
         if (! is_string($token) || $token === '' || Cache::get($this->tokenKey($token)) !== $this->normalize($email)) {
-            throw ValidationException::withMessages(['email_token' => ['أكّد الإيميل برمز التحقق الأول.']]);
+            throw ValidationException::withMessages(['email_token' => ['أكّد الإيميل برمز التحقق أول.']]);
         }
     }
 

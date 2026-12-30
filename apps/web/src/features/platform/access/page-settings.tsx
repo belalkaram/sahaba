@@ -59,7 +59,7 @@ export function PageSettings({ page, state, draft, onChange, onClose }: PageSett
                 <Textarea label="الرسالة اللي تظهر (اختياري)" value={message} maxLength={300} placeholder="مثلاً: عندنا تحديث بسيط، وراجعين الليلة." onChange={(e) => setMessage(e.target.value)} />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <DatePicker label="تتقفل من" withTime value={from} onValueChange={setFrom} helperText="فاضي = على طول" />
-                  <DatePicker label="تفتح لوحدها في" withTime value={until} min={new Date().toISOString()} error={badDates ? 'لازم يكون بعد وقت القفل' : undefined} onValueChange={setUntil} helperText="فاضي = لحد ما تفتحها أنت" />
+                  <DatePicker label="تنفتح لحالها في" withTime value={until} min={new Date().toISOString()} error={badDates ? 'لازم يكون بعد وقت القفل' : undefined} onValueChange={setUntil} helperText="فاضي = لين تفتحها أنت" />
                 </div>
               </>
             )}

@@ -79,7 +79,7 @@ export default function RegisterSchoolPage() {
         : 'المعرّف من ٣ إلى ٤٠ حرف إنجليزي أو رقم أو شرطة، وما يبدأ أو ينتهي بشرطة.') ??
       (formData.adminName.trim().length < 2 ? 'اكتب اسمك الكامل.' : null) ??
       emailProblem(formData.adminEmail) ??
-      (proveEmail && !emailToken ? 'أكّد الإيميل بالرمز اللي بنبعته عليه.' : null) ??
+      (proveEmail && !emailToken ? 'أكّد الإيميل بالرمز اللي بنرسله عليه.' : null) ??
       phoneProblem(formData.adminPhone) ??
       (formData.password.length < 8 ? 'كلمة المرور لازم تكون ٨ أحرف أو أكثر.' : null);
     if (problem) {
@@ -326,7 +326,7 @@ export default function RegisterSchoolPage() {
                   email={formData.adminEmail}
                   token={emailToken}
                   placeholder="admin@institution.edu"
-                  helperText="هتدخل بيه، وبنبعت عليه حالة طلبك."
+                  helperText="بتدخل فيه، وبنرسل عليه حالة طلبك."
                   onEmailChange={(v) => setFormData((d) => ({ ...d, adminEmail: v }))}
                   onToken={(v) => {
                     setEmailToken(v);
@@ -376,7 +376,7 @@ export default function RegisterSchoolPage() {
                         : 'جهّزنا قاعدة بياناتك الخاصة وحساب المدير حقك. تقدر تسجّل دخولك الحين.'}
                     </p>
                     <p className="text-xs text-secondary mt-2">
-                      بعتنا لك رسالة على <span className="ltr-isolate font-semibold text-fg">{email}</span> فيها التفاصيل.
+                      أرسلنا لك رسالة على <span className="ltr-isolate font-semibold text-fg">{email}</span> فيها التفاصيل.
                     </p>
                   </div>
 

@@ -80,7 +80,7 @@ class StudentRegistrationService
                 $outcome = $this->runner->run($tenant, function () use ($tenant, $data) {
                     $outcome = $this->createRequest($data);
                     if ($outcome['status'] === 'submitted') {
-                        $this->alert->requested($tenant, $data['full_name'], SaudiRules::gradeLabel($data['education_stage'], (int) $data['grade']), $outcome['reference']);
+                        $this->alert->requested($tenant, $data['full_name'], SaudiRules::gradeLabel($data['education_stage'], (int) $data['grade'], $data['region']), $outcome['reference']);
                     }
 
                     return $outcome;
@@ -183,7 +183,7 @@ class StudentRegistrationService
                 'email' => $locked->email,
                 'phone' => $locked->student_phone,
                 'password' => $locked->password_hash,
-                'grade_level' => SaudiRules::gradeLabel($locked->education_stage, $locked->grade),
+                'grade_level' => SaudiRules::gradeLabel($locked->education_stage, $locked->grade, $locked->region),
                 'parent_name' => $locked->guardian_name,
                 'parent_phone' => $locked->guardian_phone,
                 'relation_type' => 'guardian',

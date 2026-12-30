@@ -18,6 +18,7 @@ use App\Models\Subscription;
 use App\Models\TenantSetting;
 use App\Models\TenantUser;
 use App\Support\Authorization\ScopeResolver;
+use App\Support\Dialect;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -198,7 +199,7 @@ class StudentFollowUpService
             ...$this->person($student),
             'package' => $package,
             'amount' => $amount,
-            'currency' => $currency ?? 'SAR',
+            'currency' => $currency ?? Dialect::currency(),
             'due_at' => $dueAt->toIso8601String(),
             'status' => $dueAt->isPast() ? 'overdue' : 'due_soon',
         ];

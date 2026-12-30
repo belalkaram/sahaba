@@ -24,12 +24,13 @@ import { InstalmentPlanModal } from '../../../features/packages/components/insta
 
 import { X } from 'lucide-react';
 import { apiMessage } from '../../../lib/api-message';
+import { defaultCurrency } from '../../../lib/dialect';
 const initialFormData: PackageFormData = {
   name: '',
   code: '',
   description: '',
   price: 0,
-  currency: 'SAR',
+  currency: defaultCurrency(),
   billing_cycle: 'custom',
   duration_months: 1,
   duration_days: 0,
@@ -111,7 +112,7 @@ export default function AdminPackagesPage() {
       code: pkg.code || '',
       description: pkg.description || '',
       price: Number(pkg.price || 0),
-      currency: pkg.currency || 'SAR',
+      currency: pkg.currency || defaultCurrency(),
       billing_cycle: pkg.billing_cycle || 'monthly',
       duration_months: pkg.duration_months ?? 0,
       duration_days: pkg.duration_days ?? 0,

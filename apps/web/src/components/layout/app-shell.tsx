@@ -41,6 +41,7 @@ import { readableBrandColor } from '../../lib/brand-color';
 import { onPartialFailure } from '../../lib/partial-failure';
 import { gsap, useGSAP, MOTION, prefersReducedMotion } from '../../lib/motion';
 import type { Experience } from '../../types/auth';
+import { currentDialect } from '../../lib/dialect';
 
 const experienceLabels: Record<Experience, string> = {
   admin: 'مدير المؤسسة',
@@ -61,12 +62,14 @@ export interface AppShellProps {
 }
 
 /* -------------------------------------------------------------------------
- * Saudi Live Clock Component (توقيت مكة المكرمة / السعودية)
+ * Live clock of the visitor's country: Mecca time, or Cairo time for Egypt (ADR-015)
  * ----------------------------------------------------------------------- */
 function SaudiLiveClock({ compact }: { compact?: boolean }) {
   const [mounted, setMounted] = useState(false);
   const [timeStr, setTimeStr] = useState<string>('');
   const [dateStr, setDateStr] = useState<string>('');
+  const egypt = mounted && currentDialect() === 'eg';
+  const zone = () => (currentDialect() === 'eg' ? 'Africa/Cairo' : 'Asia/Riyadh');
 
   useEffect(() => {
     setMounted(true);
@@ -74,13 +77,13 @@ function SaudiLiveClock({ compact }: { compact?: boolean }) {
       const now = new Date();
       try {
         const timeFmt = new Intl.DateTimeFormat('ar-EG', {
-          timeZone: 'Asia/Riyadh',
+          timeZone: zone(),
           hour: '2-digit',
           minute: '2-digit',
           hour12: true,
         });
         const dateFmt = new Intl.DateTimeFormat('ar-EG', {
-          timeZone: 'Asia/Riyadh',
+          timeZone: zone(),
           weekday: 'short',
           day: 'numeric',
           month: 'short',
@@ -112,7 +115,7 @@ function SaudiLiveClock({ compact }: { compact?: boolean }) {
     return (
       <div
         className="flex flex-col items-center justify-center py-1 text-center"
-        title={`توقيت السعودية:\n${dateStr}\n${timeStr}`}
+        title={`${egypt ? 'توقيت مصر' : 'توقيت السعودية'}:\n${dateStr}\n${timeStr}`}
       >
         <Clock size={16} className="text-primary mb-1 shrink-0" strokeWidth={1.75} aria-hidden />
         <span className="text-[10px] font-bold text-fg leading-tight font-mono tabular-nums">{timeStr}</span>
@@ -125,9 +128,9 @@ function SaudiLiveClock({ compact }: { compact?: boolean }) {
       <div className="flex items-center justify-between gap-1 mb-1 text-[11px] font-semibold text-fg-subtle">
         <span className="flex items-center gap-1.5">
           <Clock size={13} className="text-primary shrink-0" strokeWidth={2} aria-hidden />
-          <span>توقيت السعودية</span>
+          <span>{egypt ? 'توقيت مصر' : 'توقيت السعودية'}</span>
         </span>
-        <span className="text-[10px] font-bold text-primary-hover px-1.5 py-0.5 rounded-xs bg-primary-subtle/50">مكة</span>
+        <span className="text-[10px] font-bold text-primary-hover px-1.5 py-0.5 rounded-xs bg-primary-subtle/50">{egypt ? 'القاهرة' : 'مكة'}</span>
       </div>
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-xs font-bold text-fg tracking-tight">{dateStr}</span>

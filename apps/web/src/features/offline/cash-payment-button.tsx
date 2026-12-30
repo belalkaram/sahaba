@@ -17,6 +17,7 @@ import { cashPaymentApi, type CashOptions } from '../../lib/cash-payment-api';
 import { educationApi } from '../../lib/education-api';
 import { formatCurrency, formatDateShort } from '../../lib/format';
 import type { Student } from '../../types';
+import { defaultCurrency } from '../../lib/dialect';
 
 /** «دفع كاش»: shown only to those who may take cash, in an academy with the offline module. */
 export function CashPaymentButton({ onRecorded }: { onRecorded?: () => void }) {
@@ -134,7 +135,7 @@ function CashForm({ onDone }: { onDone: () => void }) {
   const part = kind === 'instalment' ? options.instalments.find((i) => i.id === id) : undefined;
   const splits = pack?.first_instalment !== null && pack?.first_instalment !== undefined;
   const amount = part ? part.amount : inParts && splits ? pack!.first_instalment! : pack?.price;
-  const currency = part?.currency ?? pack?.currency ?? 'SAR';
+  const currency = part?.currency ?? pack?.currency ?? defaultCurrency();
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();

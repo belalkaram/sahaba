@@ -132,7 +132,7 @@ class LoginController extends Controller
                     $query->orWhere('phone', $mobile);
                 }
             })
-            ->first();
+            ->first() ?? $this->byEmailInAnyCase($identifier);
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
             return ApiResponse::error(
@@ -173,5 +173,21 @@ class LoginController extends Controller
             'token_type' => 'Bearer',
             'auth_method' => 'password',
         ], $authPayload));
+    }
+
+    /**
+     * Phones capitalise the first letter of an email, and older accounts were saved as they were typed. The exact
+     * match is always tried first; two accounts that differ only in letter case are never guessed between.
+     */
+    private function byEmailInAnyCase(string $identifier): ?TenantUser
+    {
+        if (! str_contains($identifier, '@')) {
+            return null;
+        }
+        $matches = TenantUser::with(['roles.permissions', 'student', 'staff', 'parentProfile'])
+            ->whereRaw('lower(email) = ?', [mb_strtolower($identifier)])
+            ->limit(2)->get();
+
+        return $matches->count() === 1 ? $matches->first() : null;
     }
 }

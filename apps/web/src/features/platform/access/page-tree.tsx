@@ -41,7 +41,7 @@ export function PageTree({ registry, state, draft, onChange, readOnly }: PageTre
     if (view.open) return null;
     if (view.source === 'module') return `خدمة «${labelOf(view.by)}» مقفولة`;
     if (view.source === 'above') return view.by === 'platform' ? 'مقفولة على كل المنصة' : 'مقفولة لنوع الحساب';
-    if (view.source === 'needs') return `محتاجة «${labelOf(view.by)}»`;
+    if (view.source === 'needs') return `تحتاج «${labelOf(view.by)}»`;
     return state.scope === 'tenant' ? 'مقفولة لهذي المؤسسة' : 'مقفولة من هنا';
   };
 
@@ -67,7 +67,7 @@ export function PageTree({ registry, state, draft, onChange, readOnly }: PageTre
               <div className="min-w-0">
                 <h3 className="flex flex-wrap items-center gap-2 text-sm font-bold text-fg">
                   {catalog?.label ?? (portal === 'platform' ? 'المنصة' : 'صفحات عامة')}
-                  {change && <Badge variant="accent" size="sm">اتغيّر</Badge>}
+                  {change && <Badge variant="accent" size="sm">تغيّر</Badge>}
                 </h3>
                 <p className="text-xs text-fg-muted">
                   {current?.allowed === false ? 'غير متاحة لنوع هذا الحساب' : heldAbove ? 'مقفولة من مستوى أعلى' : `${formatNumber(group.pages.filter((p) => views[p.key]?.open).length)} من ${formatNumber(group.pages.length)} مفتوحة`}
@@ -95,7 +95,7 @@ export function PageTree({ registry, state, draft, onChange, readOnly }: PageTre
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-center gap-2 text-sm text-fg">
                         <span className={cn(!view.open && 'text-fg-muted')}>{label}</span>
-                        {view.changed && <Badge variant="accent" size="sm">اتغيّرت</Badge>}
+                        {view.changed && <Badge variant="accent" size="sm">تغيّرت</Badge>}
                         {view.scheduled && <CalendarClock size={14} className="text-warning" aria-label="لها موعد" />}
                         {page.locked && <span className="inline-flex items-center gap-1 text-xs text-fg-subtle"><Lock size={12} aria-hidden /> أساسية</span>}
                       </p>

@@ -18,6 +18,7 @@ import { Forbidden } from '../../../components/ui/forbidden';
 import { useToast } from '../../../components/ui/toast';
 import { formatDateTime, formatNumber, normalizeDigits } from '../../../lib/format';
 import { useTenantKind } from '../../../hooks/useTenantKind';
+import { currencyLabel } from '../../../lib/dialect';
 
 const STATUS = {
   pending: { label: 'عند إدارة المنصة للمراجعة', variant: 'warning' },
@@ -144,7 +145,7 @@ export default function CapacityPage() {
                 )}
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Input label="كم مقعد تبي؟" inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} error={errors.seats} required />
-                  <Input label="المبلغ اللي حوّلته (ر.س)" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount} required />
+                  <Input label={`المبلغ اللي حوّلته (${currencyLabel()})`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount} required />
                 </div>
                 <div className="mt-4 space-y-4">
                   <FileUpload label="إثبات التحويل" accept="image/jpeg,image/png,image/webp,application/pdf" maxSizeMB={5} selectedFile={proof} onFileSelect={setProof} onClear={() => setProof(null)} error={errors.proof} helperText="صورة أو PDF لين ٥ ميجابايت." />

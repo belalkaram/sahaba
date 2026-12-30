@@ -40,7 +40,7 @@ class MailTest extends Command
                 '',
                 AccountMailer::PLATFORM,
                 'رسالة تجربة',
-                'لو وصلتك الرسالة دي يبقى إرسال الإيميل من المنصة شغال.',
+                'لو وصلتك هذي الرسالة فمعناه إن إرسال الإيميل من المنصة يشتغل.',
             );
         } catch (Throwable $e) {
             $this->error('Sending failed: '.$e->getMessage());

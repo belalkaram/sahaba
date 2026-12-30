@@ -15,6 +15,7 @@ use App\Models\PlatformPricing;
 use App\Models\Student;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
+use App\Support\Dialect;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -115,7 +116,7 @@ class PaymentRequestController extends Controller
                 $instalmentSequence = 1;
             }
         }
-        $currency = $package->currency ?? $pricing->currency ?? 'SAR';
+        $currency = $package->currency ?? Dialect::currency();
         $periodMonth = $validated['period_month'] ?? now()->format('Y-m');
 
         $studentId = $user->student->id;

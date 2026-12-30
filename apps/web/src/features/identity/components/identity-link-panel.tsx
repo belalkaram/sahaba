@@ -62,7 +62,7 @@ export function IdentityLinkPanel({ userId }: { userId: string }) {
     <Card className="space-y-3 p-5">
       <h3 className="text-base font-bold text-fg">الدخول الموحّد برقم الجوال</h3>
       <p className="text-sm text-fg-muted">
-        يخلّي صاحب الحساب يدخل مؤسساته كلها برقم جواله وكود واتساب. الدعوة بتتبعت لرقم الجوال المسجّل هنا، وهو اللي يقبلها. مؤسستك بتشوف ربطها هي بس.
+        يخلّي صاحب الحساب يدخل مؤسساته كلها برقم جواله وكود واتساب. الدعوة بتنرسل لرقم الجوال المسجّل هنا، وهو اللي يقبلها. مؤسستك تشوف ربطها هي بس.
       </p>
       {link ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -72,7 +72,7 @@ export function IdentityLinkPanel({ userId }: { userId: string }) {
           </Button>
         </div>
       ) : (
-        <Button size="sm" disabled={busy} onClick={() => void act(() => identityApi.invite(userId), 'ما قدرنا نبعت الدعوة')}>
+        <Button size="sm" disabled={busy} onClick={() => void act(() => identityApi.invite(userId), 'ما قدرنا نرسل الدعوة')}>
           دعوة للدخول الموحّد
         </Button>
       )}

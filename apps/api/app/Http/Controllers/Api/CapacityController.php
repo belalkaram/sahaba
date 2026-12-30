@@ -9,6 +9,7 @@ use App\Models\PlatformPricing;
 use App\Models\TenantUser;
 use App\Support\ApiResponse;
 use App\Support\Audit\AuditLogger;
+use App\Support\Dialect;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,7 +41,7 @@ class CapacityController extends Controller
                 'account_holder_name' => $pricing->account_holder_name,
                 'iban' => $pricing->iban,
                 'instructions' => $pricing->transfer_instructions,
-                'currency' => $pricing->currency ?? 'SAR',
+                'currency' => Dialect::currency(),
             ] : null,
         ]);
     }
@@ -78,7 +79,7 @@ class CapacityController extends Controller
             'tenant_id' => $tenantId,
             'seats_requested' => (int) $validated['seats'],
             'amount' => $validated['amount'],
-            'currency' => 'SAR',
+            'currency' => Dialect::currency(),
             'proof_path' => $path,
             'note' => $validated['note'] ?? null,
             'status' => 'pending',

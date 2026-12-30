@@ -52,6 +52,7 @@ return [
         'Accept',
         'Authorization',
         'Content-Type',
+        'X-Dialect',
         'Origin',
         'X-Requested-With',
         'X-Tenant',

@@ -16,6 +16,7 @@ use App\Tenancy\TenantContext;
 use App\Tenancy\TenantDatabaseManager;
 use App\Tenancy\TenantProfile;
 use App\Tenancy\TenantProvisioningService;
+use App\Tenancy\TenantSlug;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -72,7 +73,7 @@ class TenantController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'slug' => 'required|string|max:50|unique:tenants,slug',
+            'slug' => TenantSlug::rules(max: 50),
             'domain' => 'nullable|string|max:255|unique:tenant_domains,domain',
             'type' => ['required', 'string', Rule::in(self::ALLOWED_TYPES)],
             'organization_kind' => ['nullable', 'string', Rule::in(self::ALLOWED_ORGANIZATION_KINDS)],
@@ -95,18 +96,34 @@ class TenantController extends Controller
             'owner.email' => 'required_with:owner|email|max:255',
             'owner.phone' => 'nullable|string|max:30',
             'owner.password' => 'required_with:owner|string|min:8',
+        ], [
+            'name.required' => 'اكتب اسم الحساب.',
+            'slug.*' => TenantSlug::FORMAT_MESSAGE,
+            'domain.unique' => 'هذا الدومين مربوط بحساب آخر.',
+            'owner.name.*' => 'اكتب اسم صاحب الحساب.',
+            'owner.email.*' => 'اكتب بريد صاحب الحساب بشكل صحيح.',
+            'owner.password.*' => 'كلمة المرور لا تقل عن ٨ أحرف.',
         ]);
+        TenantSlug::assertAvailable($validated['slug']);
 
         // ADR-012: a content creator is online only.
         if (! empty($validated['services']) && array_diff($validated['services'], TenantProfile::allowedServices($validated['type']))) {
             throw ValidationException::withMessages(['services' => ['هذه الخدمة غير متاحة لهذا النوع من الحسابات.']]);
         }
 
+        // On a remote database this can pass PHP's 30 s limit, and a fatal timeout or a closed tab would skip
+        // the cleanup and leave an account without its data. Only a finite limit is raised (CLI has none).
+        $timeLimit = (int) ini_get('max_execution_time');
+        if ($timeLimit > 0 && $timeLimit < 300) {
+            @set_time_limit(300);
+        }
+        ignore_user_abort(true);
+
         try {
             $tenant = $provisioningService->provision(
                 $validated,
                 actorType: 'platform_admin',
-                actorId: (string) ($request->user()?->id ?? 'admin')
+                actorId: (string) ($request->attributes->get('platform_user')?->id ?? 'admin')
             );
 
             return ApiResponse::success(['tenant' => $tenant], Response::HTTP_CREATED);
@@ -121,7 +138,7 @@ class TenantController extends Controller
 
             return ApiResponse::error(
                 'TENANT_PROVISIONING_FAILED',
-                'Failed to provision tenant.',
+                'لم يتم إنشاء الحساب، ولم يُحفظ أي جزء منه. حاول مرة أخرى.',
                 Response::HTTP_INTERNAL_SERVER_ERROR
             );
         }

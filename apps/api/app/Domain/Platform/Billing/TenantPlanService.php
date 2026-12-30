@@ -6,6 +6,7 @@ use App\Models\PlatformInvoice;
 use App\Models\Tenant;
 use App\Models\TenantPlan;
 use App\Support\Audit\AuditLogger;
+use App\Support\Dialect;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -29,7 +30,7 @@ class TenantPlanService
             $plan = TenantPlan::updateOrCreate(['tenant_id' => $tenant->id], [
                 'billing_cycle' => $data['billing_cycle'],
                 'amount' => $data['amount'],
-                'currency' => strtoupper($data['currency'] ?? 'SAR'),
+                'currency' => strtoupper($data['currency'] ?? Dialect::currency()),
                 'grace_days' => (int) ($data['grace_days'] ?? 7),
                 'starts_at' => $start->toDateString(),
                 'next_due_at' => $data['billing_cycle'] === TenantPlan::MONTHLY ? $start->toDateString() : null,

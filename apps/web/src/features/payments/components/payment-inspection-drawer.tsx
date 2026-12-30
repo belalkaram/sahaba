@@ -11,6 +11,7 @@ import { FileTextIcon } from '../../../components/icons';
 import { formatDateTime } from '../../../lib/format';
 import { ProtectedImage } from '../../../components/ui/protected-image';
 import { ProtectedFileLink } from '../../../components/ui/protected-file-link';
+import { currencyLabel } from '../../../lib/dialect';
 export interface PaymentInspectionDrawerProps {
   payment: PaymentRequestItem | null;
   isOpen: boolean;
@@ -63,7 +64,7 @@ export const PaymentInspectionDrawer: React.FC<PaymentInspectionDrawerProps> = (
           <div className="text-end">
             <div className="text-xs text-fg-muted">المبلغ</div>
             <div className="text-xl font-bold text-primary font-mono mt-0.5">
-              {payment.amount} {payment.currency || 'ر.س'}
+              {payment.amount} {currencyLabel(payment.currency)}
             </div>
           </div>
         </div>

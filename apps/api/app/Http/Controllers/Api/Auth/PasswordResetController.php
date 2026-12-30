@@ -20,7 +20,7 @@ class PasswordResetController extends Controller
         $data = $request->validate(['email' => ['required', 'email:rfc', 'max:255']]);
         $this->service->request($context->getTenantOrFail(), $data['email']);
 
-        return ApiResponse::success(['message' => 'لو الإيميل مسجّل عندنا، هيوصلك رمز خلال دقايق.']);
+        return ApiResponse::success(['message' => 'لو الإيميل مسجّل عندنا، بيوصلك رمز خلال دقايق.']);
     }
 
     /** POST /auth/password/reset {email, code, password, password_confirmation} */
@@ -33,7 +33,7 @@ class PasswordResetController extends Controller
         ], ['password.regex' => 'كلمة المرور يجب أن تحتوي على حروف وأرقام.']);
 
         return $this->service->reset($context->getTenantOrFail(), $data['email'], $data['code'], $data['password'])
-            ? ApiResponse::success(['message' => 'اتغيرت كلمة المرور.'])
-            : ApiResponse::error('INVALID_CODE', 'الرمز غلط أو انتهت صلاحيته.', Response::HTTP_UNPROCESSABLE_ENTITY);
+            ? ApiResponse::success(['message' => 'تغيّرت كلمة المرور.'])
+            : ApiResponse::error('INVALID_CODE', 'الرمز خطأ أو انتهت صلاحيته.', Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 }

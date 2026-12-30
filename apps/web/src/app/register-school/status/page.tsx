@@ -35,7 +35,7 @@ function StatusBody() {
     organizationApplicationApi
       .publicStatus(slug, code)
       .then((r) => !cancelled && setResult(r))
-      .catch((e) => !cancelled && setError(e instanceof ApiError && e.status === 404 ? 'ما لقينا طلب بالبيانات دي.' : 'ما قدرنا نجيب حالة الطلب. جرّب بعد شوي.'));
+      .catch((e) => !cancelled && setError(e instanceof ApiError && e.status === 404 ? 'ما لقينا طلب بهذي البيانات.' : 'ما قدرنا نجيب حالة الطلب. جرّب بعد شوي.'));
     return () => {
       cancelled = true;
     };

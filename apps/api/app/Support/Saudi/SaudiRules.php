@@ -2,9 +2,12 @@
 
 namespace App\Support\Saudi;
 
+use App\Support\Egypt\EgyptRules;
+
 /**
  * Saudi-market input rules: national ID / iqama checksum, mobile numbers, administrative regions and
  * the three school stages. Kept in one place so the API and the registration form agree.
+ * The same entry points accept the Egyptian forms (EgyptRules, ADR-015).
  */
 final class SaudiRules
 {
@@ -46,7 +49,7 @@ final class SaudiRules
     }
 
     /**
-     * Canonical Saudi mobile: 05XXXXXXXX. Accepts 05…, 5…, 9665…, +9665…, 009665…; null when not a Saudi mobile.
+     * Canonical mobile: Saudi 05XXXXXXXX (from 05…, 5…, 9665…, +9665…, 009665…) or Egyptian 01XXXXXXXXX; null otherwise.
      */
     public static function normalizeMobile(?string $value): ?string
     {
@@ -65,10 +68,12 @@ final class SaudiRules
             $digits = substr($digits, 1);
         }
 
-        return preg_match('/^5\d{8}$/', $digits) === 1 ? '0'.$digits : null;
+        return preg_match('/^5\d{8}$/', $digits) === 1
+            ? '0'.$digits
+            : EgyptRules::normalizeMobile(self::normalizeDigits($value));
     }
 
-    /** National ID (starts with 1) or iqama (starts with 2): 10 digits with the Luhn-style checksum. */
+    /** Saudi ID (1…) or iqama (2…): 10 digits with the Luhn-style checksum. Or an Egyptian 14-digit national ID. */
     public static function isValidNationalId(?string $value): bool
     {
         if ($value === null) {
@@ -77,7 +82,7 @@ final class SaudiRules
 
         $id = self::normalizeDigits($value);
         if (preg_match('/^[12]\d{9}$/', $id) !== 1) {
-            return false;
+            return EgyptRules::isValidNationalId($id);
         }
 
         $sum = 0;
@@ -114,8 +119,15 @@ final class SaudiRules
     }
 
     /** e.g. "الصف الأول الثانوي" — the format the rest of the system already uses for grade_level. */
-    public static function gradeLabel(string $stage, int $grade): string
+    public static function gradeLabel(string $stage, int $grade, ?string $region = null): string
     {
-        return 'الصف '.(self::ORDINALS[$grade] ?? $grade).' '.(self::STAGES[$stage]['label'] ?? '');
+        $stages = EgyptRules::isRegion($region) ? EgyptRules::STAGES : self::STAGES;
+
+        return 'الصف '.(self::ORDINALS[$grade] ?? $grade).' '.($stages[$stage]['label'] ?? '');
+    }
+
+    public static function regionLabel(string $region): string
+    {
+        return self::REGIONS[$region] ?? EgyptRules::REGIONS[$region] ?? $region;
     }
 }

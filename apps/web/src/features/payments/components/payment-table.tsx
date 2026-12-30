@@ -9,6 +9,7 @@ import { PaymentRequestItem } from '../../../lib/billing-api';
 
 import { CreditCard } from 'lucide-react';
 import { formatDate } from '../../../lib/format';
+import { currencyLabel } from '../../../lib/dialect';
 export interface PaymentTableProps {
   payments: PaymentRequestItem[];
   loading: boolean;
@@ -95,7 +96,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
                 <div className="font-medium text-fg">{p.package?.name || 'باقة مخصصة'}</div>
                 {p.package?.price && (
                   <div className="text-xs text-fg-muted">
-                    سعر الباقة: {p.package.price} ر.س
+                    سعر الباقة: {p.package.price} {currencyLabel(p.currency)}
                   </div>
                 )}
               </td>
@@ -107,7 +108,7 @@ export const PaymentTable: React.FC<PaymentTableProps> = ({
               </td>
               <td className="py-3.5 px-4">
                 <span className="font-bold text-sm text-primary font-mono">
-                  {p.amount} {p.currency || 'ر.س'}
+                  {p.amount} {currencyLabel(p.currency)}
                 </span>
               </td>
               <td className="py-3.5 px-4">{getStatusBadge(p.status)}</td>
