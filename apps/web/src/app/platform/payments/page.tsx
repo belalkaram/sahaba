@@ -27,6 +27,7 @@ import {
   X,
   Eye,
 } from 'lucide-react';
+import { currencyLabel, currentDialect } from '../../../lib/dialect';
 
 export default function PlatformPaymentsPage() {
   // Filters
@@ -167,9 +168,9 @@ export default function PlatformPaymentsPage() {
             <CreditCard size={16} />
           </div>
           <div className="text-2xl font-bold text-primary font-mono">
-            {formatNumber(metrics?.total_amount_collected ?? 0)} ر.س
+            {formatNumber(metrics?.total_amount_collected ?? 0)} {currencyLabel()}
           </div>
-          <div className="text-xs text-fg-muted">رسوم الطلاب الشهرية (10 ر.س)</div>
+          <div className="text-xs text-fg-muted">رسوم الطلاب الشهرية ({currentDialect() === 'eg' ? 15 : 10} {currencyLabel()})</div>
         </Card>
       </div>
 
@@ -285,7 +286,7 @@ export default function PlatformPaymentsPage() {
                   </td>
                   <td className="py-3.5 px-4">
                     <span className="font-bold text-primary font-mono text-sm">
-                      {formatNumber(p.amount)} {p.currency || 'ر.س'}
+                      {formatNumber(p.amount)} {currencyLabel(p.currency)}
                     </span>
                   </td>
                   <td className="py-3.5 px-4">
@@ -372,7 +373,7 @@ export default function PlatformPaymentsPage() {
               <div className="text-end">
                 <div className="text-xs text-fg-muted">المبلغ المسدد</div>
                 <div className="text-xl font-bold text-primary font-mono mt-0.5">
-                  {formatNumber(inspectingPayment.amount)} {inspectingPayment.currency || 'ر.س'}
+                  {formatNumber(inspectingPayment.amount)} {currencyLabel(inspectingPayment.currency)}
                 </div>
               </div>
             </div>
@@ -493,7 +494,7 @@ export default function PlatformPaymentsPage() {
               />
             </div>
             <div className="flex items-center justify-between text-xs text-fg-muted pt-2 border-t border-border">
-              <span>المبلغ: {previewProofPayment.amount} ر.س</span>
+              <span>المبلغ: {previewProofPayment.amount} {currencyLabel(previewProofPayment.currency)}</span>
               <a
                 href={previewProofPayment.proof_url || ''}
                 target="_blank"

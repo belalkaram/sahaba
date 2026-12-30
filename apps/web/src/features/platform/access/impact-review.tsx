@@ -51,7 +51,7 @@ export function ImpactReview({ impact, title, registry, busy, onClose, onApply }
         ))}
 
         <section>
-          <h3 className="mb-2 text-sm font-bold text-fg">مين هيتأثر</h3>
+          <h3 className="mb-2 text-sm font-bold text-fg">مين بيتأثر</h3>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {AUDIENCE.filter(([key]) => impact.audience[key] !== null).map(([key, label]) => (
               <div key={key} className="rounded-md border border-border-subtle px-3 py-2">
@@ -63,17 +63,17 @@ export function ImpactReview({ impact, title, registry, busy, onClose, onApply }
           {impact.audience.parents === null && <p className="mt-2 text-xs text-fg-muted">الأعداد من آخر إحصاء للمنصة.</p>}
         </section>
 
-        <PageList title="صفحات هتتقفل" pages={impact.closes} note={(p) => (p.by_label && p.by_label !== p.label ? `عشان محتاجة «${p.by_label}»` : null)} />
-        <PageList title="صفحات هتفتح" pages={impact.opens} />
-        <PageList title="صفحات هتفضل مفتوحة بس ناقصها جزء" pages={impact.weakened} note={(p) => (p.loses?.length ? `ينقصها: ${p.loses.join('، ')}` : null)} />
-        <PageList title="فتحتها، لكنها لسه مقفولة لسبب ثاني" pages={impact.still_closed} note={(p) => (p.by_label && p.by_label !== p.label ? `بسبب «${p.by_label}»` : null)} />
-        <Names title="خدمات هتتقفل" names={impact.modules_off.map(moduleLabel)} />
-        <Names title="صلاحيات محدش هيقدر يستخدمها" names={impact.permissions_closed.map(permissionLabel)} />
-        <Names title="صلاحيات هترجع" names={impact.permissions_opened.map(permissionLabel)} />
-        {quiet && !blocked && <p className="text-sm text-fg-muted">ما فيه صفحة هتتقفل أو تفتح. التغيير في الأسماء أو الترتيب أو المواعيد بس.</p>}
+        <PageList title="صفحات بتتقفل" pages={impact.closes} note={(p) => (p.by_label && p.by_label !== p.label ? `لأنها تحتاج «${p.by_label}»` : null)} />
+        <PageList title="صفحات بتنفتح" pages={impact.opens} />
+        <PageList title="صفحات بتبقى مفتوحة بس ناقصها جزء" pages={impact.weakened} note={(p) => (p.loses?.length ? `ينقصها: ${p.loses.join('، ')}` : null)} />
+        <PageList title="فتحتها، لكنها للحين مقفولة لسبب ثاني" pages={impact.still_closed} note={(p) => (p.by_label && p.by_label !== p.label ? `بسبب «${p.by_label}»` : null)} />
+        <Names title="خدمات بتتقفل" names={impact.modules_off.map(moduleLabel)} />
+        <Names title="صلاحيات محد بيقدر يستخدمها" names={impact.permissions_closed.map(permissionLabel)} />
+        <Names title="صلاحيات بترجع" names={impact.permissions_opened.map(permissionLabel)} />
+        {quiet && !blocked && <p className="text-sm text-fg-muted">ما فيه صفحة بتتقفل أو تنفتح. التغيير في الأسماء أو الترتيب أو المواعيد بس.</p>}
 
         {!blocked && (
-          <Textarea label="سبب التغيير" required value={reason} maxLength={300} placeholder="مثلاً: صيانة في صفحة الاختبارات" onChange={(e) => setReason(e.target.value)} helperText="بيتسجل في السجل مع اسمك." />
+          <Textarea label="سبب التغيير" required value={reason} maxLength={300} placeholder="مثلاً: صيانة في صفحة الاختبارات" onChange={(e) => setReason(e.target.value)} helperText="ينسجّل في السجل مع اسمك." />
         )}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>{blocked ? 'ارجع وعدّل' : 'إلغاء'}</Button>

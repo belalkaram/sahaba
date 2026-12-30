@@ -123,13 +123,13 @@ export function UserAccessPanel({ userId, reloadKey }: { userId: string; reloadK
           )}
         </div>
         <Button variant="secondary" size="sm" icon={<Eye size={14} aria-hidden />} onClick={() => setPreview(true)}>
-          شوف اللي هيشوفه
+          شوف اللي بيشوفه
         </Button>
       </div>
 
       <div className="rounded-md border border-border-subtle p-3">
         <Select
-          label="ليه مش شايف صفحة معيّنة؟"
+          label="ليش ما يشوف صفحة معيّنة؟"
           searchable
           clearable
           placeholder="اختار الصفحة"

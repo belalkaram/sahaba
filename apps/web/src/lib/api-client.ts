@@ -196,6 +196,11 @@ export class ApiClient {
       requestHeaders.set("Accept", "application/json");
     }
 
+    // ADR-015: the API words its messages and picks lists and currency for the same country as the page.
+    if (typeof document !== "undefined" && /(?:^|;\s*)lms_dialect=eg\b/.test(document.cookie)) {
+      requestHeaders.set("X-Dialect", "eg");
+    }
+
     const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
 
     if (body !== undefined && !isFormData && !requestHeaders.has("Content-Type")) {

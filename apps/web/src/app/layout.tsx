@@ -50,6 +50,17 @@ const themeBootScript = `
     root.classList.toggle('dark', dark);
   } catch (e) {}
   /*
+   * Egyptian visitors: keep the page hidden until the wording has been switched (dialect-context), so
+   * Saudi text never flashes first. Shown anyway after 3s if scripts are slow or fail.
+   */
+  try {
+    if (/(?:^|;\\s*)lms_dialect=eg\\b/.test(document.cookie)) {
+      var doc = document.documentElement;
+      doc.classList.add('dialect-pending');
+      setTimeout(function () { doc.classList.remove('dialect-pending'); }, 3000);
+    }
+  } catch (e) {}
+  /*
    * Landing entrance animations: hide the animated elements before first paint (globals.css,
    * html.motion-ready) so they never flash visible-then-hidden. If the motion code has not taken
    * over after 3.5s (slow or failed JS) the class is dropped and everything shows as plain content.

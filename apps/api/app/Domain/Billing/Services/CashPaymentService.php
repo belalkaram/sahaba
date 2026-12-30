@@ -9,6 +9,7 @@ use App\Models\Student;
 use App\Models\Subscription;
 use App\Models\TenantUser;
 use App\Support\Audit\AuditLogger;
+use App\Support\Dialect;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -102,7 +103,7 @@ class CashPaymentService
         }
         $package = Package::findOrFail($part->package_id);
 
-        return ['package_id' => $package->id, 'amount' => $part->amount, 'currency' => $package->currency ?? 'SAR', 'instalment_id' => $part->id, 'instalment_sequence' => $part->sequence];
+        return ['package_id' => $package->id, 'amount' => $part->amount, 'currency' => $package->currency ?? Dialect::currency(), 'instalment_id' => $part->id, 'instalment_sequence' => $part->sequence];
     }
 
     /** The price is the package's; it is never taken from the request. @return array<string, mixed> */
@@ -132,6 +133,6 @@ class CashPaymentService
             throw new DomainException('INSTALMENTS_NOT_OFFERED');
         }
 
-        return ['package_id' => $package->id, 'amount' => $amount, 'currency' => $package->currency ?? 'SAR', 'instalment_sequence' => $inInstalments ? 1 : null];
+        return ['package_id' => $package->id, 'amount' => $amount, 'currency' => $package->currency ?? Dialect::currency(), 'instalment_sequence' => $inInstalments ? 1 : null];
     }
 }

@@ -36,10 +36,10 @@ export function ForgotPasswordForm() {
     try {
       await action();
     } catch (err) {
-      if (err instanceof ApiError && err.status === 429) setError('محاولات كثيرة. استنى شوية وجرّب تاني.');
+      if (err instanceof ApiError && err.status === 429) setError('محاولات كثيرة. انتظر شوي وجرّب مرة ثانية.');
       else if (err instanceof ApiError && err.code === 'INVALID_CODE') setError(err.message);
-      else if (err instanceof ApiError && err.status === 404) setError('رمز الحساب مش صحيح.');
-      else setError('ما قدرنا نكمل الطلب. تأكد من البيانات ومن النت وجرّب تاني.');
+      else if (err instanceof ApiError && err.status === 404) setError('رمز الحساب مو صحيح.');
+      else setError('ما قدرنا نكمل الطلب. تأكد من البيانات ومن النت وجرّب مرة ثانية.');
     } finally {
       setBusy(false);
     }
@@ -84,8 +84,8 @@ export function ForgotPasswordForm() {
     return (
       <div role="status" className="space-y-4 text-center">
         <CheckCircle2 size={40} className="mx-auto text-success" aria-hidden />
-        <p className="font-bold text-fg">اتغيرت كلمة المرور</p>
-        <p className="text-sm text-fg-muted">خرجنا حسابك من كل الأجهزة. ادخل بكلمة المرور الجديدة.</p>
+        <p className="font-bold text-fg">تغيّرت كلمة المرور</p>
+        <p className="text-sm text-fg-muted">طلّعنا حسابك من كل الأجهزة. ادخل بكلمة المرور الجديدة.</p>
         <Link href={loginHref} className={buttonClasses('primary', 'lg')}>
           تسجيل الدخول
         </Link>
@@ -97,7 +97,7 @@ export function ForgotPasswordForm() {
     return (
       <form onSubmit={reset} className="space-y-4" noValidate>
         <p className="text-sm text-fg-muted">
-          لو <span className="ltr-isolate font-semibold text-fg">{email.trim()}</span> مسجّل عندنا، هيوصلك رمز خلال دقايق. بص كمان في الرسائل غير المرغوب فيها.
+          لو <span className="ltr-isolate font-semibold text-fg">{email.trim()}</span> مسجّل عندنا، راح يوصلك رمز خلال دقايق. شوف كمان في الرسائل غير المرغوب فيها.
         </p>
         <Input label="رمز التأكيد" inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={6} required value={code} onChange={(e) => setCode(normalizeDigits(e.target.value).replace(/\D/g, ''))} />
         <Input label="كلمة المرور الجديدة" type="password" autoComplete="new-password" dir="ltr" required helperText="٨ أحرف على الأقل، وفيها حروف وأرقام." value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -107,7 +107,7 @@ export function ForgotPasswordForm() {
           غيّر كلمة المرور
         </Button>
         <Button type="button" variant="ghost" fullWidth onClick={() => { setStep('email'); setError(null); }}>
-          ما وصلش الرمز؟ ارجع وابعت تاني
+          ما وصلك الرمز؟ ارجع وأرسله مرة ثانية
         </Button>
       </form>
     );

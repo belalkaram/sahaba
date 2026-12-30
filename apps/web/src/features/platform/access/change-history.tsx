@@ -29,7 +29,7 @@ export function ChangeHistory({ scope, canRevert, onRevert }: { scope: Scope; ca
 
   if (error) return <DataState state="error" message={error} onRetry={() => void load()} />;
   if (!data) return <DataState state="loading" />;
-  if (data.changes.length === 0) return <p className="py-10 text-center text-sm text-fg-muted">ما صار أي تغيير هنا لسه.</p>;
+  if (data.changes.length === 0) return <p className="py-10 text-center text-sm text-fg-muted">للحين ما صار أي تغيير هنا.</p>;
 
   return (
     <div className="space-y-3">

@@ -5,6 +5,7 @@ import React from 'react';
 import { Modal } from '../../../components/ui/modal';
 import { Button } from '../../../components/ui/button';
 import { PaymentRequestItem } from '../../../lib/billing-api';
+import { currencyLabel } from '../../../lib/dialect';
 
 const REJECTION_PRESETS = [
   'الإيصال مو واضح أو ما ينقرا',
@@ -63,7 +64,7 @@ export const PaymentApprovalModal: React.FC<PaymentApprovalModalProps> = ({
           <div className="flex justify-between">
             <span className="text-fg-muted">المبلغ المدفوع:</span>
             <span className="text-success font-bold font-mono">
-              {payment.amount} {payment.currency || 'ر.س'}
+              {payment.amount} {currencyLabel(payment.currency)}
             </span>
           </div>
         </div>

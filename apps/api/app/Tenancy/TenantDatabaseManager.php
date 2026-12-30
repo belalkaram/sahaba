@@ -250,8 +250,9 @@ SQL);
      * in one transaction and fails with "out of shared memory" (max_locks_per_transaction) once a
      * schema has a few dozen tables - which every tenant does.
      */
-    private function dropSchema(string $schema): void
+    public function dropSchema(string $schema): void
     {
+        $this->assertPostgres();
         $db = DB::connection('tenant');
 
         $tables = $db->select(
@@ -263,6 +264,16 @@ SQL);
         }
 
         $db->statement('DROP SCHEMA IF EXISTS "'.$schema.'" CASCADE');
+    }
+
+    public function schemaExists(string $schema): bool
+    {
+        return DB::connection('tenant')->selectOne('select 1 as x from pg_namespace where nspname = ?', [$schema]) !== null;
+    }
+
+    public function renameSchema(string $from, string $to): void
+    {
+        DB::connection('tenant')->statement('ALTER SCHEMA "'.$from.'" RENAME TO "'.$to.'"');
     }
 
     /**

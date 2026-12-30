@@ -1,170 +1,103 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { useEffect } from 'react';
 import { apiClient } from '../lib/api-client';
-import { saToEg, type Dialect } from '../lib/dialect';
+import { createTranslator, currentDialect, type Dialect } from '../lib/dialect';
 
-interface DialectContextValue {
-  dialect: Dialect;
-  isEgyptian: boolean;
-  setDialect: (next: Dialect) => void;
-  t: (sa: string, eg?: string) => string;
-}
+const ATTRIBUTES = ['placeholder', 'title', 'aria-label', 'alt'] as const;
+/** Text the user typed or code is never rewritten. */
+const SKIP_TEXT = 'script,style,noscript,textarea,code,pre,[contenteditable="true"],[data-no-dialect="true"]';
 
-const DialectContext = createContext<DialectContextValue>({
-  dialect: 'sa',
-  isEgyptian: false,
-  setDialect: () => {},
-  t: (sa) => sa,
-});
+/**
+ * Rewrites what is on screen into Egyptian Arabic and keeps doing so as React renders. It runs after
+ * hydration on the DOM, so server rendering and static pages stay Saudi and need no per-visitor build.
+ */
+function translatePage(translate: (text: string) => string): () => void {
+  const written = new WeakMap<Node, string>();
 
-const SKIP_TAGS = new Set(['CODE', 'PRE', 'SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'NOSCRIPT']);
-
-function shouldSkipElement(el: Element | null): boolean {
-  let cur: Element | null = el;
-  while (cur) {
-    if (SKIP_TAGS.has(cur.tagName)) return true;
-    if (cur.classList?.contains('ltr-isolate') || cur.getAttribute('data-no-dialect') === 'true') {
-      return true;
-    }
-    cur = cur.parentElement;
-  }
-  return false;
-}
-
-function readCookieDialect(): Dialect | null {
-  if (typeof document === 'undefined') return null;
-  const match = document.cookie.match(/(?:^|;\s*)lms_dialect=(eg|sa)\b/);
-  return (match?.[1] as Dialect | undefined) ?? null;
-}
-
-function readQueryDialect(): Dialect | null {
-  if (typeof window === 'undefined') return null;
-  const param = new URLSearchParams(window.location.search).get('dialect');
-  return param === 'eg' || param === 'sa' ? param : null;
-}
-
-export function DialectProvider({ children }: { children: React.ReactNode }) {
-  const [dialect, setDialectState] = useState<Dialect>(() => readQueryDialect() ?? readCookieDialect() ?? 'sa');
-
-  const setDialect = (next: Dialect) => {
-    setDialectState(next);
-    if (typeof document !== 'undefined') {
-      document.cookie = `lms_dialect=${next}; path=/; max-age=86400; SameSite=Lax`;
-      document.documentElement.dataset.dialect = next;
+  const text = (node: Node) => {
+    const value = node.nodeValue;
+    if (!value || written.get(node) === value || node.parentElement?.closest(SKIP_TEXT)) return;
+    const next = translate(value);
+    if (next !== value) {
+      written.set(node, next);
+      node.nodeValue = next;
     }
   };
 
-  useEffect(() => {
-    const queryOverride = readQueryDialect();
-    if (queryOverride) {
-      setDialect(queryOverride);
-      return;
+  const attributes = (el: Element) => {
+    if (el.closest('[data-no-dialect="true"]')) return;
+    for (const name of ATTRIBUTES) {
+      const value = el.getAttribute(name);
+      if (!value) continue;
+      const next = translate(value);
+      if (next !== value) el.setAttribute(name, next);
     }
+  };
 
+  const tree = (root: Node) => {
+    if (root.nodeType === Node.TEXT_NODE) return text(root);
+    if (!(root instanceof Element)) return;
+    attributes(root);
+    root.querySelectorAll(ATTRIBUTES.map((a) => `[${a}]`).join()).forEach(attributes);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) text(walker.currentNode);
+  };
+
+  const observer = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.type === 'characterData') text(m.target);
+      else if (m.type === 'attributes') attributes(m.target as Element);
+      else m.addedNodes.forEach(tree);
+    }
+  });
+
+  tree(document.documentElement);
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: [...ATTRIBUTES],
+  });
+
+  return () => observer.disconnect();
+}
+
+export function DialectProvider({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    let stop: (() => void) | undefined;
     let cancelled = false;
-    apiClient
-      .get<{ dialect?: Dialect }>('/public/config')
-      .then((res) => {
-        if (cancelled) return;
-        const serverDialect = res.data?.dialect;
-        if (serverDialect === 'eg' || serverDialect === 'sa') {
-          setDialect(serverDialect);
-        }
-      })
-      .catch(() => {
-        // Keep current/default dialect if config endpoint is temporarily unreachable.
-      });
+    const reveal = () => document.documentElement.classList.remove('dialect-pending');
+
+    const apply = async (dialect: Dialect) => {
+      document.documentElement.dataset.dialect = dialect;
+      if (dialect === 'eg') {
+        const catalog = (await import('../i18n/eg.json')).default as Record<string, string>;
+        if (!cancelled) stop = translatePage(createTranslator(catalog));
+      }
+      reveal();
+    };
+
+    const resolve = async (): Promise<Dialect> => {
+      if (/(?:^|;\s*)lms_dialect=/.test(document.cookie)) return currentDialect();
+      // No country header in front of the web server (local setups): ask the API.
+      const res = await apiClient.get<{ dialect?: Dialect }>('/public/config');
+      const dialect = res.data?.dialect === 'eg' ? 'eg' : 'sa';
+      document.cookie = `lms_dialect=${dialect}; path=/; max-age=86400; SameSite=Lax`;
+      return dialect;
+    };
+
+    resolve()
+      .then((dialect) => (cancelled ? undefined : apply(dialect)))
+      // Unreachable API or catalog: the Saudi page is still usable.
+      .catch(reveal);
 
     return () => {
       cancelled = true;
+      stop?.();
     };
   }, []);
 
-  useEffect(() => {
-    document.documentElement.dataset.dialect = dialect;
-    if (dialect !== 'eg') return;
-
-    const processedText = new WeakSet<Text>();
-
-    const adaptTextNode = (node: Text) => {
-      if (processedText.has(node)) return;
-      if (shouldSkipElement(node.parentElement)) return;
-      const val = node.nodeValue;
-      if (!val || !val.trim()) return;
-      const next = saToEg(val);
-      if (next !== val) {
-        node.nodeValue = next;
-      }
-      processedText.add(node);
-    };
-
-    const adaptElement = (root: ParentNode) => {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      let current = walker.nextNode();
-      while (current) {
-        adaptTextNode(current as Text);
-        current = walker.nextNode();
-      }
-      if (root instanceof Element) {
-        for (const attr of ['placeholder', 'title', 'aria-label'] as const) {
-          const v = root.getAttribute(attr);
-          if (v) {
-            const next = saToEg(v);
-            if (next !== v) root.setAttribute(attr, next);
-          }
-        }
-        root.querySelectorAll('[placeholder],[title],[aria-label]').forEach((el) => {
-          if (shouldSkipElement(el)) return;
-          for (const attr of ['placeholder', 'title', 'aria-label'] as const) {
-            const v = el.getAttribute(attr);
-            if (v) {
-              const next = saToEg(v);
-              if (next !== v) el.setAttribute(attr, next);
-            }
-          }
-        });
-      }
-    };
-
-    adaptElement(document.body);
-
-    const observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.type === 'characterData' && m.target.nodeType === Node.TEXT_NODE) {
-          adaptTextNode(m.target as Text);
-        } else if (m.type === 'childList') {
-          m.addedNodes.forEach((n) => {
-            if (n.nodeType === Node.TEXT_NODE) {
-              adaptTextNode(n as Text);
-            } else if (n instanceof Element) {
-              adaptElement(n);
-            }
-          });
-        }
-      }
-    });
-
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [dialect]);
-
-  const value = useMemo<DialectContextValue>(
-    () => ({
-      dialect,
-      isEgyptian: dialect === 'eg',
-      setDialect,
-      t: (sa, eg) => (dialect === 'eg' ? (eg ?? saToEg(sa)) : sa),
-    }),
-    [dialect]
-  );
-
-  return <DialectContext.Provider value={value}>{children}</DialectContext.Provider>;
-}
-
-export function useDialect(): DialectContextValue {
-  return useContext(DialectContext);
+  return <>{children}</>;
 }

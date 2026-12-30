@@ -92,6 +92,7 @@ use App\Http\Controllers\Api\Platform\PlatformSettingsController;
 use App\Http\Controllers\Api\Platform\PlatformWaapiController;
 use App\Http\Controllers\Api\Platform\RoleTemplateController;
 use App\Http\Controllers\Api\Platform\SupportAccessController;
+use App\Http\Controllers\Api\Platform\TenantControlController;
 use App\Http\Controllers\Api\Platform\TenantController;
 use App\Http\Controllers\Api\Public\ContactMessageController;
 use App\Http\Controllers\Api\Public\EmailVerificationController;
@@ -226,6 +227,13 @@ Route::middleware(['platform.auth', 'access.gate'])->group(function () {
         Route::post('/{id}/suspend', [TenantController::class, 'suspend'])->middleware('platform.can:tenants.manage')->name('api.platform.tenants.suspend');
         Route::post('/{id}/activate', [TenantController::class, 'activate'])->middleware('platform.can:tenants.manage')->name('api.platform.tenants.activate');
         Route::post('/{id}/convert-to-organization', [TenantController::class, 'convertToOrganization'])->middleware('platform.can:tenants.manage')->name('api.platform.tenants.convert_to_organization');
+
+        // OD-70: owners' sign-in details, emptying and deleting. A named account whose password was just typed.
+        Route::get('/{id}/overview', [TenantControlController::class, 'overview'])->whereUuid('id')->middleware('platform.can:tenants.manage')->name('api.platform.tenants.overview');
+        Route::post('/{id}/owners', [TenantControlController::class, 'storeOwner'])->whereUuid('id')->middleware(['platform.can:tenants.manage', 'platform.person:recent'])->name('api.platform.tenants.owners.store');
+        Route::put('/{id}/owners/{ownerId}', [TenantControlController::class, 'updateOwner'])->whereUuid(['id', 'ownerId'])->middleware(['platform.can:tenants.manage', 'platform.person:recent'])->name('api.platform.tenants.owners.update');
+        Route::post('/{id}/wipe-data', [TenantControlController::class, 'wipe'])->whereUuid('id')->middleware(['platform.can:tenants.delete', 'platform.person:recent'])->name('api.platform.tenants.wipe');
+        Route::delete('/{id}', [TenantControlController::class, 'destroy'])->whereUuid('id')->middleware(['platform.can:tenants.delete', 'platform.person:recent'])->name('api.platform.tenants.destroy');
 
         // Support Access — returns a one-time exchange code (R0-5), not the token directly
         Route::post('/{id}/support-access', [SupportAccessController::class, 'generateToken'])->middleware('platform.can:support.access')->name('api.platform.tenants.support_access');

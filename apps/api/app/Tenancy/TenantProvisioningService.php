@@ -38,6 +38,12 @@ class TenantProvisioningService
 
         TenantModuleService::assertKnown($data['modules'] ?? []);
 
+        // No account has this code, so a schema with its name holds the data of an old one. Never open it to a new
+        // owner, and never drop it as part of a failed creation (checked before the try/cleanup below).
+        if ($this->dbManager->schemaExists($this->dbManager->schemaName('tenant_'.$slug))) {
+            throw ValidationException::withMessages(['slug' => ['يوجد بيانات قديمة محفوظة بهذا الكود، اختر كوداً آخر.']]);
+        }
+
         $tenant = null;
 
         try {
@@ -159,7 +165,7 @@ class TenantProvisioningService
                 $ownerData = $data['owner'];
                 $ownerUser = TenantUser::create([
                     'name' => $ownerData['name'],
-                    'email' => $ownerData['email'] ?? null,
+                    'email' => isset($ownerData['email']) ? strtolower(trim($ownerData['email'])) : null,
                     'phone' => $ownerData['phone'] ?? null,
                     'password' => $ownerData['password'],
                     'type' => 'staff',

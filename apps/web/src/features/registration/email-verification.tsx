@@ -68,7 +68,7 @@ export function VerifiedEmailField({ label, email, token, required, error, place
     } catch (err) {
       // A code went out less than a minute ago: let the person type it.
       if (err instanceof ApiError && err.code === 'CODE_RECENTLY_SENT') setSentTo(address);
-      setProblem(err instanceof ApiError ? err.message : 'ما قدرنا نبعت الرمز. تأكد من النت وجرّب تاني.');
+      setProblem(err instanceof ApiError ? err.message : 'ما قدرنا نرسل الرمز. تأكد من النت وجرّب مرة ثانية.');
     } finally {
       setBusy(false);
     }
@@ -84,7 +84,7 @@ export function VerifiedEmailField({ label, email, token, required, error, place
     try {
       onToken(await publicApi.confirmEmailCode(address, code));
     } catch (err) {
-      setProblem(err instanceof ApiError ? err.message : 'ما قدرنا نتحقق من الرمز. جرّب تاني.');
+      setProblem(err instanceof ApiError ? err.message : 'ما قدرنا نتحقق من الرمز. جرّب مرة ثانية.');
     } finally {
       setBusy(false);
     }
@@ -132,7 +132,7 @@ export function VerifiedEmailField({ label, email, token, required, error, place
       {codeStep && (
         <div className="space-y-3 rounded-lg border border-border bg-surface-sunken p-4">
           <p className="text-sm text-fg-muted">
-            بعتنا رمز من ٦ أرقام على <span className="ltr-isolate font-semibold text-fg">{address}</span>. لو ما وصلش، بص في الرسائل غير المرغوب فيها.
+            أرسلنا رمز من ٦ أرقام على <span className="ltr-isolate font-semibold text-fg">{address}</span>. لو ما وصلك، شوف في الرسائل غير المرغوب فيها.
           </p>
           <Input
             label="رمز التأكيد"
@@ -151,7 +151,7 @@ export function VerifiedEmailField({ label, email, token, required, error, place
               تأكيد الرمز
             </Button>
             <Button type="button" variant="ghost" onClick={send} disabled={busy || wait > 0}>
-              {wait > 0 ? `إعادة الإرسال بعد ${wait} ثانية` : 'أرسل الرمز تاني'}
+              {wait > 0 ? `إعادة الإرسال بعد ${wait} ثانية` : 'أرسل الرمز مرة ثانية'}
             </Button>
           </div>
         </div>

@@ -48,7 +48,29 @@ const PROTECTED_PREFIXES = [
 /** The platform's own domain; an academy lives at `<slug>.<this>`. */
 const ROOT_DOMAIN = process.env.PLATFORM_ROOT_DOMAIN || 'sahabaplatform.com';
 
+/**
+ * ADR-015: the wording and currency follow the visitor's country (Egypt, or Saudi for everyone else).
+ * Cloudflare sends the country; `?dialect=eg|sa` forces one for an hour, for checking the other side.
+ */
+function withDialect(request: NextRequest, response: NextResponse): NextResponse {
+  const asked = request.nextUrl.searchParams.get('dialect');
+  const forced = asked === 'eg' || asked === 'sa' ? asked : request.cookies.get('lms_dialect_force')?.value;
+  const country = request.headers.get('cf-ipcountry')?.toUpperCase();
+  const detected = country && country !== 'XX' && country !== 'T1' ? (country === 'EG' ? 'eg' : 'sa') : null;
+  const dialect = forced === 'eg' || forced === 'sa' ? forced : detected;
+
+  if (asked === 'eg' || asked === 'sa') response.cookies.set('lms_dialect_force', asked, { maxAge: 3600, sameSite: 'lax', path: '/' });
+  if (dialect && request.cookies.get('lms_dialect')?.value !== dialect) {
+    response.cookies.set('lms_dialect', dialect, { maxAge: 86400, sameSite: 'lax', path: '/' });
+  }
+  return response;
+}
+
 export function proxy(request: NextRequest) {
+  return withDialect(request, route(request));
+}
+
+function route(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
 
   // `<academy>.sahabaplatform.com` opens that academy's landing page on the main domain.
@@ -90,15 +112,7 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
+// Every page (the dialect cookie); Next's assets, the API and files are left alone.
 export const config = {
-  matcher: [
-    '/',
-    '/teacher/:path*',
-    '/staff/:path*',
-    '/student/:path*',
-    '/parent/:path*',
-    '/admin/:path*',
-    '/notifications/:path*',
-    '/exam/:path*',
-  ],
+  matcher: ['/((?!_next/|api/|.*\\..*).*)'],
 };

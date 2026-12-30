@@ -13,6 +13,7 @@ import { EditIcon, TrashIcon, ShieldIcon } from '../../../components/icons';
 import { Package, ReceiptText } from 'lucide-react';
 import { formatNumber } from '../../../lib/format';
 import { packageDuration } from '../../../lib/package-duration';
+import { currencyLabel } from '../../../lib/dialect';
 export interface PackageTableProps {
   packages: PackageItem[];
   loading: boolean;
@@ -82,7 +83,7 @@ export const PackageTable: React.FC<PackageTableProps> = ({
 
                 <td className="py-3.5 px-4 font-mono">
                   <div className="font-bold text-sm text-primary">
-                    {pkg.price} {pkg.currency || 'ر.س'}
+                    {pkg.price} {currencyLabel(pkg.currency)}
                   </div>
                   <div className="text-xs text-fg-muted">
                     المدة: {packageDuration(pkg)}

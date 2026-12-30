@@ -40,7 +40,7 @@ class NewDeviceAlert
                 (string) $user->name,
                 $tenant->name,
                 'دخول من جهاز جديد',
-                'حسابك اتفتح من جهاز أول مرة نشوفه. لو ده انت، تجاهل الرسالة. لو مش انت، غيّر كلمة المرور فورًا.',
+                'انفتح حسابك من جهاز أول مرة نشوفه. لو هذا أنت، تجاهل الرسالة. لو مو أنت، غيّر كلمة المرور على طول.',
                 actionLabel: 'غيّر كلمة المرور',
                 actionUrl: config('platform.web_url').'/forgot-password?tenant='.urlencode($tenant->slug),
                 details: [

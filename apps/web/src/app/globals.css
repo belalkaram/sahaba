@@ -576,3 +576,8 @@ html.motion-ready [data-hero-visual] {
 .font-form :is(h1, h2, h3, .font-display) {
   font-weight: 700;
 }
+
+/* ADR-015: hidden until the Egyptian wording is in place (dialect-context). */
+html.dialect-pending body {
+  visibility: hidden;
+}

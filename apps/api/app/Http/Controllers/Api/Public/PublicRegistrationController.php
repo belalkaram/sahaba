@@ -8,6 +8,8 @@ use App\Domain\Identity\Services\StudentRegistrationService;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant;
 use App\Support\ApiResponse;
+use App\Support\Dialect;
+use App\Support\Egypt\EgyptRules;
 use App\Support\Saudi\SaudiRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,7 +17,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Unauthenticated student self-registration (Saudi market). */
+/** Unauthenticated student self-registration (Saudi and Egyptian students). */
 class PublicRegistrationController extends Controller
 {
     public function __construct(protected StudentRegistrationService $service) {}
@@ -23,9 +25,12 @@ class PublicRegistrationController extends Controller
     /** Reference lists for the form (regions, stages) so the client never hard-codes them. */
     public function options(): JsonResponse
     {
+        // The visitor sees their own country's lists (ADR-015); both are accepted on submit.
+        $rules = Dialect::isEgyptian() ? EgyptRules::class : SaudiRules::class;
+
         return ApiResponse::success([
-            'regions' => collect(SaudiRules::REGIONS)->map(fn ($label, $key) => ['value' => $key, 'label' => $label])->values(),
-            'stages' => collect(SaudiRules::STAGES)->map(fn ($s, $key) => ['value' => $key, 'label' => $s['name'], 'grades' => $s['grades']])->values(),
+            'regions' => collect($rules::REGIONS)->map(fn ($label, $key) => ['value' => $key, 'label' => $label])->values(),
+            'stages' => collect($rules::STAGES)->map(fn ($s, $key) => ['value' => $key, 'label' => $s['name'], 'grades' => $s['grades']])->values(),
             'max_tenants' => StudentRegistrationService::MAX_TENANTS,
         ]);
     }
@@ -72,14 +77,14 @@ class PublicRegistrationController extends Controller
                     $fail('رقم الهوية غير صحيح.');
                 }
             }],
-            'region' => ['required', Rule::in(array_keys(SaudiRules::REGIONS))],
+            'region' => ['required', Rule::in(array_keys(SaudiRules::REGIONS + EgyptRules::REGIONS))],
             'governorate' => ['required', 'string', 'max:120'],
             'address' => ['required', 'string', 'min:5', 'max:300'],
             'education_stage' => ['required', Rule::in(array_keys(SaudiRules::STAGES))],
             'grade' => ['required', 'integer', 'min:1', 'max:6'],
-            'student_phone' => ['required', 'regex:/^05\d{8}$/'],
+            'student_phone' => ['required', 'regex:/^(05\d{8}|01[0125]\d{8})$/'],
             'guardian_name' => ['required', 'string', 'min:6', 'max:200'],
-            'guardian_phone' => ['required', 'regex:/^05\d{8}$/', 'different:student_phone'],
+            'guardian_phone' => ['required', 'regex:/^(05\d{8}|01[0125]\d{8})$/', 'different:student_phone'],
             'guardian_occupation' => ['nullable', 'string', 'max:150'],
             // With email proof on, every applicant gives an address: the decision is mailed to it.
             'email' => [EmailVerificationService::required() ? 'required' : 'nullable', 'email:rfc', 'max:190'],
@@ -88,8 +93,8 @@ class PublicRegistrationController extends Controller
             'tenants' => ['required', 'array', 'min:1', 'max:'.StudentRegistrationService::MAX_TENANTS],
             'tenants.*' => ['required', 'string', 'max:100'],
         ], [
-            'student_phone.regex' => 'رقم جوال الطالب يجب أن يكون جوالًا سعوديًا يبدأ بـ 05.',
-            'guardian_phone.regex' => 'رقم جوال ولي الأمر يجب أن يكون جوالًا سعوديًا يبدأ بـ 05.',
+            'student_phone.regex' => 'رقم جوال الطالب غير صحيح.',
+            'guardian_phone.regex' => 'رقم جوال ولي الأمر غير صحيح.',
             'guardian_phone.different' => 'يجب أن يختلف جوال ولي الأمر عن جوال الطالب.',
             'email.required' => 'البريد الإلكتروني مطلوب.',
             'password.regex' => 'كلمة المرور يجب أن تحتوي على حروف وأرقام.',

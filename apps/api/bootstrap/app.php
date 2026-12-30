@@ -49,6 +49,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) use ($trustedProxies): void {
         $middleware->trustProxies(at: $trustedProxies === ['*'] ? '*' : $trustedProxies);
+        // A password is stored exactly as it was typed, whatever form field carries it (Laravel only skips `password`).
+        $middleware->trimStrings(except: ['*.password']);
         $middleware->prepend(SecurityHeadersMiddleware::class);
         $middleware->prepend(RequestCorrelationMiddleware::class);
         $middleware->appendToGroup('api', ResolveDialect::class);

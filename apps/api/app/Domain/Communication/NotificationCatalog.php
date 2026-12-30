@@ -107,7 +107,7 @@ final class NotificationCatalog
             self::PAYMENT_RECEIVED => [
                 'label' => 'استلام طلب الدفع',
                 'title' => 'استلمنا طلب الدفع',
-                'message' => 'استلمنا طلب الدفع لـ«:package» وهو قيد المراجعة. هنبلغك أول ما يتقبل أو يترفض.',
+                'message' => 'استلمنا طلب الدفع لـ«:package» وهو قيد المراجعة. بنبلغك أول ما ينقبل أو ينرفض.',
                 'mail' => true,
                 'recipients' => 'student',
             ],

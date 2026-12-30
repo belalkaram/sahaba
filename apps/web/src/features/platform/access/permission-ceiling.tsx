@@ -13,7 +13,7 @@ export function PermissionCeiling({ registry, state, draft, onChange, readOnly }
   const term = search.trim();
   return (
     <div className="space-y-4">
-      <p className="text-sm text-fg-muted">الصلاحية اللي تقفلها هنا محدش يقدر يستخدمها ولا يعطيها لغيره، حتى مالك المؤسسة.</p>
+      <p className="text-sm text-fg-muted">الصلاحية اللي تقفلها هنا محد يقدر يستخدمها ولا يعطيها لغيره، حتى مالك المؤسسة.</p>
       <SearchInput value={search} onChange={setSearch} placeholder="دوّر على صلاحية…" />
       {registry.modules.map((m) => {
         const items = registry.permissions.filter((p) => p.module === m.key && (!term || p.label.includes(term) || p.name.includes(term)));
@@ -28,7 +28,7 @@ export function PermissionCeiling({ registry, state, draft, onChange, readOnly }
                 return (
                   <li key={p.name} data-ceiling={p.name} className="flex items-center gap-3 border-b border-border-subtle px-4 py-2.5">
                     <span className="min-w-0 flex-1 text-sm text-fg">
-                      {p.label} {changeOf(draft, 'permissions', p.name) && <Badge variant="accent" size="sm">اتغيّرت</Badge>}
+                      {p.label} {changeOf(draft, 'permissions', p.name) && <Badge variant="accent" size="sm">تغيّرت</Badge>}
                       {above && <span className="block text-xs text-fg-muted">مقفولة من مستوى أعلى</span>}
                     </span>
                     <Switch ariaLabel={p.label} checked={!own && !above} disabled={readOnly || above} onChange={(open) => onChange(withChange(state, draft, { section: 'permissions', key: p.name, state: open ? 'inherit' : 'closed' }))} />

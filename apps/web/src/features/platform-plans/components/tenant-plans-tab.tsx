@@ -15,6 +15,7 @@ import { Pagination } from '../../../components/ui/pagination';
 import { useToast } from '../../../components/ui/toast';
 import { formatDate, formatNumber } from '../../../lib/format';
 import { platformPlansApi, type PlatformBillingCycle, type TenantWithPlanRow } from '../api';
+import { defaultCurrency } from '../../../lib/dialect';
 
 const PLAN_STATUS_BADGE: Record<string, { label: string; variant: 'success' | 'danger' | 'neutral' }> = {
   active: { label: 'نشط', variant: 'success' },
@@ -42,7 +43,7 @@ export function TenantPlansTab() {
   const [editingTenant, setEditingTenant] = useState<TenantWithPlanRow | null>(null);
   const [cycle, setCycle] = useState<PlatformBillingCycle>('monthly');
   const [amount, setAmount] = useState('0');
-  const [currency, setCurrency] = useState('SAR');
+  const [currency, setCurrency] = useState<string>(defaultCurrency());
   const [graceDays, setGraceDays] = useState('7');
   const [startsAt, setStartsAt] = useState('');
   const [notes, setNotes] = useState('');
@@ -70,7 +71,7 @@ export function TenantPlansTab() {
     setEditingTenant(row);
     setCycle(row.plan?.billing_cycle ?? 'monthly');
     setAmount(String(row.plan?.amount ?? 0));
-    setCurrency(row.plan?.currency ?? 'SAR');
+    setCurrency(row.plan?.currency ?? defaultCurrency());
     setGraceDays(String(row.plan?.grace_days ?? 7));
     setStartsAt(row.plan?.starts_at?.slice(0, 10) ?? new Date().toISOString().slice(0, 10));
     setNotes(row.plan?.notes ?? '');
@@ -84,7 +85,7 @@ export function TenantPlansTab() {
       await platformPlansApi.setTenantPlan(editingTenant.id, {
         billing_cycle: cycle,
         amount: Number(amount) || 0,
-        currency: currency.trim().toUpperCase() || 'SAR',
+        currency: currency.trim().toUpperCase() || defaultCurrency(),
         grace_days: Number(graceDays) || 7,
         starts_at: startsAt || undefined,
         notes: notes.trim() || undefined,

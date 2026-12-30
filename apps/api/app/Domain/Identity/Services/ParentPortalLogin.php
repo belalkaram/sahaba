@@ -67,8 +67,9 @@ class ParentPortalLogin
         $mobile = SaudiRules::normalizeMobile($value);
         if ($mobile !== null) {
             $local = substr($mobile, 1);
+            $code = str_starts_with($mobile, '05') ? '966' : '20';
 
-            return [$mobile, $local, '966'.$local, '00966'.$local, '9660'.$local];
+            return [$mobile, $local, $code.$local, '00'.$code.$local, $code.'0'.$local];
         }
 
         $typed = SaudiRules::normalizeDigits($value);

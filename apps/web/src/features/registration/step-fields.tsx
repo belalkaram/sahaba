@@ -6,6 +6,7 @@ import { Select } from '../../components/ui/select';
 import { Textarea } from '../../components/ui/textarea';
 import { VerifiedEmailField } from './email-verification';
 import type { RegistrationOptions } from '../../lib/public-api';
+import { currentDialect } from '../../lib/dialect';
 import { passwordStrength } from '../../lib/saudi';
 import { cn } from '../../lib/cn';
 import type { FieldErrors, RegistrationForm } from './form-state';
@@ -20,21 +21,22 @@ const grid = 'grid gap-4 sm:grid-cols-2';
 
 export function StudentStep({ form, errors, set, options, proveEmail }: StepProps & { options: RegistrationOptions; proveEmail: boolean }) {
   const stage = options.stages.find((s) => s.value === form.education_stage);
+  const egypt = currentDialect() === 'eg';
   return (
     <div className={grid}>
       <div className="sm:col-span-2">
         <Input label="الاسم الكامل" required autoComplete="name" value={form.full_name} error={errors.full_name} onChange={(e) => set('full_name', e.target.value)} placeholder="كما في الهوية" />
       </div>
       <Input
-        label="رقم الهوية / الإقامة"
+        label={egypt ? 'الرقم القومي' : 'رقم الهوية / الإقامة'}
         required
         inputMode="numeric"
-        maxLength={10}
+        maxLength={egypt ? 14 : 10}
         dir="ltr"
         className="text-start"
         value={form.national_id}
         error={errors.national_id}
-        helperText="١٠ أرقام تبدأ بـ ١ للمواطنين أو ٢ للمقيمين."
+        helperText={egypt ? '١٤ رقم زي ما هم في البطاقة أو شهادة الميلاد.' : '١٠ أرقام تبدأ بـ ١ للمواطنين أو ٢ للمقيمين.'}
         onChange={(e) => set('national_id', e.target.value)}
       />
       <Input
@@ -46,7 +48,7 @@ export function StudentStep({ form, errors, set, options, proveEmail }: StepProp
         dir="ltr"
         value={form.student_phone}
         error={errors.student_phone}
-        helperText="مثلاً: 05XXXXXXXX — بتسجّل الدخول فيه بعدين."
+        helperText={egypt ? 'مثلاً: 01XXXXXXXXX — هتدخل بيه بعدين.' : 'مثلاً: 05XXXXXXXX — بتسجّل الدخول فيه بعدين.'}
         onChange={(e) => set('student_phone', e.target.value)}
       />
       <Select
@@ -78,7 +80,7 @@ export function StudentStep({ form, errors, set, options, proveEmail }: StepProp
           email={form.email}
           token={form.email_token}
           error={errors.email ?? errors.email_token}
-          helperText="بنبعت عليه حالة طلبك."
+          helperText="بنرسل عليه حالة طلبك."
           onEmailChange={(v) => set('email', v)}
           onToken={(v) => {
             set('email_token', v);
@@ -93,10 +95,11 @@ export function StudentStep({ form, errors, set, options, proveEmail }: StepProp
 const GRADE_NAMES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
 
 export function AddressStep({ form, errors, set, options }: StepProps & { options: RegistrationOptions }) {
+  const egypt = currentDialect() === 'eg';
   return (
     <div className={grid}>
-      <Select label="المنطقة" required placeholder="اختار المنطقة" value={form.region} error={errors.region} options={options.regions} onChange={(e) => set('region', e.target.value)} />
-      <Input label="المحافظة / المدينة" required value={form.governorate} error={errors.governorate} onChange={(e) => set('governorate', e.target.value)} />
+      <Select label={egypt ? 'المحافظة' : 'المنطقة'} required placeholder={egypt ? 'اختار المحافظة' : 'اختار المنطقة'} value={form.region} error={errors.region} options={options.regions} onChange={(e) => set('region', e.target.value)} />
+      <Input label={egypt ? 'المركز / المدينة' : 'المحافظة / المدينة'} required value={form.governorate} error={errors.governorate} onChange={(e) => set('governorate', e.target.value)} />
       <div className="sm:col-span-2">
         <Textarea label="العنوان" required rows={3} value={form.address} error={errors.address} onChange={(e) => set('address', e.target.value)} placeholder="الحي، الشارع، أقرب معلم" />
       </div>
@@ -118,7 +121,7 @@ export function GuardianStep({ form, errors, set }: StepProps) {
         dir="ltr"
         value={form.guardian_phone}
         error={errors.guardian_phone}
-        helperText="بيدخل فيه ولي الأمر للمنصة عشان يتابع ابنه."
+        helperText="يدخل فيه ولي الأمر للمنصة عشان يتابع ولده."
         onChange={(e) => set('guardian_phone', e.target.value)}
       />
       <Input label="مهنة ولي الأمر" value={form.guardian_occupation} error={errors.guardian_occupation} onChange={(e) => set('guardian_occupation', e.target.value)} />

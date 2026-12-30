@@ -1,5 +1,6 @@
 'use client';
 
+import { currentDialect } from '../../lib/dialect';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -51,7 +52,7 @@ export function RegistrationStatusCheck() {
     const slug = tenant.trim().toLowerCase();
     const mobile = normalizeMobile(phone);
     if (!mobile) {
-      setError('اكتب رقم جوال سعودي صحيح يبدأ بـ 05.');
+      setError(currentDialect() === 'eg' ? 'اكتب رقم موبايل مصري صحيح يبدأ بـ 01.' : 'اكتب رقم جوال سعودي صحيح يبدأ بـ 05.');
       return;
     }
     setLoading(true);

@@ -11,6 +11,7 @@ use App\Models\Student;
 use App\Models\Subscription;
 use App\Support\ApiResponse;
 use App\Support\Authorization\ScopeResolver;
+use App\Support\Dialect;
 use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,7 @@ class CashPaymentController extends Controller
                 'id' => $package->id,
                 'name' => $package->name,
                 'price' => $package->price,
-                'currency' => $package->currency ?? 'SAR',
+                'currency' => $package->currency ?? Dialect::currency(),
                 'billing_cycle' => $package->billing_cycle,
                 'first_instalment' => $instalments->firstPartAmount($package),
             ]),
@@ -47,7 +48,7 @@ class CashPaymentController extends Controller
                     'id' => $part->id,
                     'sequence' => $part->sequence,
                     'amount' => $part->amount,
-                    'currency' => $part->package?->currency ?? 'SAR',
+                    'currency' => $part->package?->currency ?? Dialect::currency(),
                     'due_at' => $part->due_at,
                     'package_name' => $part->package?->name,
                 ]),

@@ -66,7 +66,7 @@ function ImagePicker({
         }}
         className="block w-full text-xs file:me-3 file:rounded-md file:border file:border-border file:bg-surface-muted file:px-3 file:py-1.5 file:font-semibold"
       />
-      {file && <p className="text-fg-muted">بيرتفع: {file.name}</p>}
+      {file && <p className="text-fg-muted">بينرفع: {file.name}</p>}
       {existing && !file && (
         <label className="flex items-center gap-2 text-fg-muted">
           <input type="checkbox" checked={remove} onChange={(e) => onRemove(e.target.checked)} />

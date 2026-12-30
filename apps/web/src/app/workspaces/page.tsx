@@ -94,7 +94,7 @@ export default function WorkspacesPage() {
     run(async () => {
       await identityApi.requestOtp(phone.trim());
       setStep('code');
-    }, 'ما قدرنا نبعت الكود');
+    }, 'ما قدرنا نرسل الكود');
 
   const verify = () =>
     run(async () => {

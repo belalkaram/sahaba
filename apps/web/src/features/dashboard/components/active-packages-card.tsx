@@ -8,6 +8,7 @@ import { Badge } from '../../../components/ui/badge';
 import { CreditCardIcon } from '../../../components/icons';
 import type { PackagesSummary } from '../api/dashboard-api';
 import { UNAVAILABLE_HINT } from '../lib/summary-view';
+import { currencyLabel } from '../../../lib/dialect';
 
 /** The first active packages (the server sends at most 4). `packages` is absent when the account may not see them. */
 export const ActivePackagesCard: React.FC<{ packages?: PackagesSummary; creator?: boolean }> = ({ packages, creator = false }) => (
@@ -40,7 +41,7 @@ export const ActivePackagesCard: React.FC<{ packages?: PackagesSummary; creator?
             <div>
               <div className="font-bold text-fg">{pkg.name}</div>
               <div className="text-xs text-fg-muted font-mono mt-0.5">
-                {pkg.price ? `${pkg.price} ر.س` : 'مجانية'} • {packageDuration(pkg)}
+                {pkg.price ? `${pkg.price} ${currencyLabel(pkg.currency)}` : 'مجانية'} • {packageDuration(pkg)}
               </div>
             </div>
             <Badge variant={pkg.status === 'active' ? 'success' : 'neutral'}>
