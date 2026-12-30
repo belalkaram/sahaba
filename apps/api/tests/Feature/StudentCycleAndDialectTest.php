@@ -47,10 +47,10 @@ class StudentCycleAndDialectTest extends TestCase
     public function test_dialect_localizes_saudi_text_to_egyptian_only_when_egyptian(): void
     {
         Dialect::setCurrent(Dialect::EGYPTIAN);
-        $this->assertSame('الخدمة مش متاحة دلوقتي', Dialect::localize('الخدمة مو متاحة الحين'));
+        $this->assertSame('مقدرناش نوافق على طلبك', Dialect::localize('ما قدرنا نوافق على طلبك'));
 
         Dialect::setCurrent(Dialect::SAUDI);
-        $this->assertSame('الخدمة مو متاحة الحين', Dialect::localize('الخدمة مو متاحة الحين'));
+        $this->assertSame('ما قدرنا نوافق على طلبك', Dialect::localize('ما قدرنا نوافق على طلبك'));
     }
 
     public function test_full_teacher_and_two_students_cycle(): void

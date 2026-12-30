@@ -87,7 +87,7 @@ class AccountEmailsTest extends TestCase
 
         $this->assertTrue(Hash::check('Newpass123', $this->user->fresh()->password));
         $this->assertSame(0, TenantToken::where('user_id', $this->user->id)->count());
-        $this->assertStringContainsString('اتغيرت كلمة المرور', (string) $this->mails()[1]->getSubject());
+        $this->assertStringContainsString('تغيّرت كلمة المرور', (string) $this->mails()[1]->getSubject());
         // Used once.
         $this->api('/auth/password/reset', $new + ['code' => $m[1]])->assertStatus(422);
     }

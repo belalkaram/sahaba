@@ -137,7 +137,7 @@ class EmailVerificationTest extends TestCase
 
         $signup(['email_token' => $this->tokenFor('laila@example.com')])->assertStatus(201);
         $welcome = $this->lastMail();
-        $this->assertStringContainsString('أهلاً بيك', (string) $welcome->getSubject());
+        $this->assertStringContainsString('أهلاً فيك', (string) $welcome->getSubject());
         $this->assertStringContainsString('/login?tenant='.$tenant->slug, (string) $welcome->getTextBody());
         $this->assertStringNotContainsString('Secret1234', (string) $welcome->getHtmlBody());
 
